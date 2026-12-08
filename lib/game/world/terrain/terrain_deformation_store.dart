@@ -290,6 +290,7 @@ class TerrainDeformationStore {
     for (final e in restoredSamples.entries) {
       restored.samples[e.key] = e.value;
       sum += e.value;
+      if (e.value > _maxRecordedDepth) _maxRecordedDepth = e.value;
     }
     restored.depthSum = sum;
     // Mark dirty so deleting the cold disk entry preserves the region if re-checkpointed before eviction.

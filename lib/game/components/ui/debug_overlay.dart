@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/config/game_config.dart';
 import '../../../core/constants/game_constants.dart';
@@ -38,8 +39,13 @@ class DebugOverlayWidget extends StatelessWidget {
               final loadedParts = spriteSet.loadedComponentCount;
 
               return Container(
-                constraints:
-                    const BoxConstraints(maxWidth: 380, maxHeight: 430),
+                constraints: BoxConstraints(
+                  maxWidth: 380,
+                  maxHeight: math.min(
+                    430.0,
+                    math.max(180.0, screenSize.height - 110.0),
+                  ),
+                ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
