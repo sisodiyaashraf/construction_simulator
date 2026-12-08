@@ -1,0 +1,77 @@
+{
+  "component_name": "excavator_stick",
+  "component_type": "stick",
+  "source_image_id": 17,
+  "source_filename": "excavator_excavation_site_background_16.png",
+  "output_filename": "excavator_stick.png",
+  "width": 768,
+  "height": 367,
+  "pivot_norm_x": 0.946,
+  "pivot_norm_y": 0.26,
+  "pivot_pixel_x": 727,
+  "pivot_pixel_y": 95,
+  "facing_direction": "right",
+  "component_status": "Available (Clean)",
+  "qa_status": "Pass",
+  "asset_id": 17,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_16.png",
+  "source_image_hash": "b4f6892b7dd725d9d5fc52d27b4770ae6ba2e11aa7c05d81dd1f2db074e34768",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 768,
+    "height": 367
+  },
+  "bounding_box": {
+    "x": 1907,
+    "y": 180,
+    "width": 768,
+    "height": 367
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.946,
+    "normalized_y": 0.26,
+    "pixel_x": 727,
+    "pixel_y": 95,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "bucket_joint": {
+      "normalized_x": 0.062,
+      "normalized_y": 0.675,
+      "pixel_x": 48,
+      "pixel_y": 248
+    },
+    "stick_cyl_lug": {
+      "normalized_x": 0.902,
+      "normalized_y": 0.095,
+      "pixel_x": 693,
+      "pixel_y": 35
+    },
+    "bucket_cyl_lug": {
+      "normalized_x": 0.72,
+      "normalized_y": 0.135,
+      "pixel_x": 553,
+      "pixel_y": 50
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "connected_component_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_stick.png",
+  "notes": "100% isolated style-matched dipper arm/stick from asset #17.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.946, 0.260)",
+    "sprite_size": [
+      768,
+      367
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_stick.png",
+  "flame_load_path": "excavator/components/excavator_stick.png",
+  "exported_sha256": "d2be1113937f576028dbdc3063dc88dca52b9c473139f189c3d4c67d5c906f0a",
+  "exported_at": "2026-12-07T18:39:31.128330"
+}

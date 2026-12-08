@@ -1,0 +1,401 @@
+{
+  "manifest_version": "13.3.0",
+  "export_stage": "Stage 13.3 Excavator Component Extraction & Flutter Asset Preparation",
+  "export_timestamp": "2026-12-07T18:39:31.149922",
+  "images_directory": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\excavator\\components",
+  "metadata_directory": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\metadata\\excavator_components",
+  "reference_complete_excavator": "assets/images/excavator/excavator_custom_manual_name.png",
+  "target_component_order": [
+    "undercarriage",
+    "chassis",
+    "cabin",
+    "boom",
+    "stick",
+    "bucket",
+    "hydraulic_cylinder",
+    "hydraulic_rod"
+  ],
+  "exported_count": 8,
+  "components": [
+    {
+      "component_type": "hydraulic_rod",
+      "output_filename": "excavator_piston_rod.png",
+      "metadata_filename": "excavator_piston_rod.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_piston_rod.png",
+      "dimensions": {
+        "width": 555,
+        "height": 73
+      },
+      "pivot_norm_x": 0.946,
+      "pivot_norm_y": 0.5,
+      "pivot_pixel_x": 525,
+      "pivot_pixel_y": 36,
+      "secondary_pivots": {
+        "inner_end": {
+          "normalized_x": 0.054,
+          "normalized_y": 0.5,
+          "pixel_x": 30,
+          "pixel_y": 36
+        }
+      },
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "qa_status": "Pass",
+      "component_status": "Available (Clean)",
+      "sha256": "0b61f3a038ce523cc5ee1a13dbde025fd361915b51d67b7fe3b0c7ce354408da"
+    },
+    {
+      "component_type": "hydraulic_cylinder",
+      "output_filename": "excavator_cylinder_barrel.png",
+      "metadata_filename": "excavator_cylinder_barrel.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_cylinder_barrel.png",
+      "dimensions": {
+        "width": 620,
+        "height": 138
+      },
+      "pivot_norm_x": 0.072,
+      "pivot_norm_y": 0.545,
+      "pivot_pixel_x": 45,
+      "pivot_pixel_y": 75,
+      "secondary_pivots": {
+        "gland_opening": {
+          "normalized_x": 0.99,
+          "normalized_y": 0.545,
+          "pixel_x": 614,
+          "pixel_y": 75
+        }
+      },
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "qa_status": "Pass",
+      "component_status": "Available (With Cleanup)",
+      "sha256": "535e9d7aafda824699863ec3cca25fa95d6cab2f2e86433c8b1587b8a5b70e51"
+    },
+    {
+      "component_type": "bucket",
+      "output_filename": "excavator_bucket.png",
+      "metadata_filename": "excavator_bucket.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_bucket.png",
+      "dimensions": {
+        "width": 448,
+        "height": 355
+      },
+      "pivot_norm_x": 0.6384,
+      "pivot_norm_y": 0.1157,
+      "pivot_pixel_x": 286,
+      "pivot_pixel_y": 41,
+      "secondary_pivots": {
+        "link_pin": {
+          "normalized_x": 0.8237,
+          "normalized_y": 0.2856,
+          "pixel_x": 369,
+          "pixel_y": 101
+        },
+        "tooth_tip": {
+          "normalized_x": 0.035,
+          "normalized_y": 0.875,
+          "pixel_x": 16,
+          "pixel_y": 311
+        }
+      },
+      "source_image_id": 1,
+      "source_filename": "excavator_custom_manual_name.png",
+      "qa_status": "Pass",
+      "component_status": "Available (With Cleanup)",
+      "sha256": "d4da6def8f847db40ac4c1d6401eb7d6582bd226cea3ff095da3c9f7da5f7cdb"
+    },
+    {
+      "component_type": "stick",
+      "output_filename": "excavator_stick.png",
+      "metadata_filename": "excavator_stick.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_stick.png",
+      "dimensions": {
+        "width": 768,
+        "height": 367
+      },
+      "pivot_norm_x": 0.946,
+      "pivot_norm_y": 0.26,
+      "pivot_pixel_x": 727,
+      "pivot_pixel_y": 95,
+      "secondary_pivots": {
+        "bucket_joint": {
+          "normalized_x": 0.062,
+          "normalized_y": 0.675,
+          "pixel_x": 48,
+          "pixel_y": 248
+        },
+        "stick_cyl_lug": {
+          "normalized_x": 0.902,
+          "normalized_y": 0.095,
+          "pixel_x": 693,
+          "pixel_y": 35
+        },
+        "bucket_cyl_lug": {
+          "normalized_x": 0.72,
+          "normalized_y": 0.135,
+          "pixel_x": 553,
+          "pixel_y": 50
+        }
+      },
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "qa_status": "Pass",
+      "component_status": "Available (Clean)",
+      "sha256": "d2be1113937f576028dbdc3063dc88dca52b9c473139f189c3d4c67d5c906f0a"
+    },
+    {
+      "component_type": "boom",
+      "output_filename": "excavator_boom.png",
+      "metadata_filename": "excavator_boom.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_boom.png",
+      "dimensions": {
+        "width": 983,
+        "height": 512
+      },
+      "pivot_norm_x": 0.0541,
+      "pivot_norm_y": 0.9038,
+      "pivot_pixel_x": 53,
+      "pivot_pixel_y": 463,
+      "secondary_pivots": {
+        "stick_joint": {
+          "normalized_x": 0.9484,
+          "normalized_y": 0.1785,
+          "pixel_x": 932,
+          "pixel_y": 91
+        },
+        "cylinder_lug": {
+          "normalized_x": 0.455,
+          "normalized_y": 0.145,
+          "pixel_x": 447,
+          "pixel_y": 74
+        },
+        "mid_boss": {
+          "normalized_x": 0.3417,
+          "normalized_y": 0.398,
+          "pixel_x": 336,
+          "pixel_y": 204
+        }
+      },
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "qa_status": "Pass",
+      "component_status": "Available (With Cleanup)",
+      "sha256": "3715620ffb6b6e80c18b4843d331153f3210d30f455d3656a614667407893fd7"
+    },
+    {
+      "component_type": "cabin",
+      "output_filename": "excavator_cabin.png",
+      "metadata_filename": "excavator_cabin.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_cabin.png",
+      "dimensions": {
+        "width": 1066,
+        "height": 723
+      },
+      "pivot_norm_x": 0.695,
+      "pivot_norm_y": 0.96,
+      "pivot_pixel_x": 741,
+      "pivot_pixel_y": 694,
+      "secondary_pivots": {
+        "boom_mount": {
+          "normalized_x": 0.865,
+          "normalized_y": 0.72,
+          "pixel_x": 922,
+          "pixel_y": 521
+        },
+        "boom_cyl_mount": {
+          "normalized_x": 0.905,
+          "normalized_y": 0.865,
+          "pixel_x": 965,
+          "pixel_y": 625
+        }
+      },
+      "source_image_id": 10,
+      "source_filename": "excavator_excavation_site_background_09.png",
+      "qa_status": "Pass",
+      "component_status": "Available (Clean)",
+      "sha256": "a355b56b4ec2327b67c6fb263067689ca54df19c75da6e8356aa7799a8546561"
+    },
+    {
+      "component_type": "chassis",
+      "output_filename": "excavator_chassis.png",
+      "metadata_filename": "excavator_chassis.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_chassis.png",
+      "dimensions": {
+        "width": 1164,
+        "height": 220
+      },
+      "pivot_norm_x": 0.62,
+      "pivot_norm_y": 0.86,
+      "pivot_pixel_x": 722,
+      "pivot_pixel_y": 189,
+      "secondary_pivots": {
+        "upper_deck_center": {
+          "normalized_x": 0.5,
+          "normalized_y": 0.14,
+          "pixel_x": 582,
+          "pixel_y": 31
+        }
+      },
+      "source_image_id": 10,
+      "source_filename": "excavator_excavation_site_background_09.png",
+      "qa_status": "Pass",
+      "component_status": "Available (Clean)",
+      "sha256": "08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62"
+    },
+    {
+      "component_type": "undercarriage",
+      "output_filename": "excavator_undercarriage.png",
+      "metadata_filename": "excavator_undercarriage.json",
+      "flutter_asset_path": "assets/images/excavator/components/excavator_undercarriage.png",
+      "dimensions": {
+        "width": 1398,
+        "height": 410
+      },
+      "pivot_norm_x": 0.5,
+      "pivot_norm_y": 0.98,
+      "pivot_pixel_x": 699,
+      "pivot_pixel_y": 402,
+      "secondary_pivots": {
+        "slew_top": {
+          "normalized_x": 0.5,
+          "normalized_y": 0.045,
+          "pixel_x": 699,
+          "pixel_y": 18
+        },
+        "sprocket_center": {
+          "normalized_x": 0.125,
+          "normalized_y": 0.575,
+          "pixel_x": 175,
+          "pixel_y": 236
+        },
+        "idler_center": {
+          "normalized_x": 0.895,
+          "normalized_y": 0.575,
+          "pixel_x": 1251,
+          "pixel_y": 236
+        }
+      },
+      "source_image_id": 13,
+      "source_filename": "excavator_excavation_site_background_12.png",
+      "qa_status": "Pass",
+      "component_status": "Available (Clean)",
+      "sha256": "98687383f1f88e363fc54a216843bbf2427e70d9d76384e8c0cfdd48bbb67609"
+    }
+  ],
+  "availability_table": [
+    {
+      "component_type": "undercarriage",
+      "canonical_filename": "excavator_undercarriage.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 13,
+      "source_filename": "excavator_excavation_site_background_12.png",
+      "dimensions": [
+        1398,
+        410
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Isolated right-facing crawler tracks + slew pedestal from asset #13 matching hero excavator."
+    },
+    {
+      "component_type": "chassis",
+      "canonical_filename": "excavator_chassis.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 10,
+      "source_filename": "excavator_excavation_site_background_09.png",
+      "dimensions": [
+        1164,
+        220
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Isolated dark-grey rotating upper frame + geared slew ring from asset #10."
+    },
+    {
+      "component_type": "cabin",
+      "canonical_filename": "excavator_cabin.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 10,
+      "source_filename": "excavator_excavation_site_background_09.png",
+      "dimensions": [
+        1066,
+        723
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Exact style match right-facing cabin & engine cowl from asset #10 (unobstructed)."
+    },
+    {
+      "component_type": "boom",
+      "canonical_filename": "excavator_boom.png",
+      "availability": "Available (With Cleanup)",
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "dimensions": [
+        983,
+        512
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Curved main boom from asset #17; diamond coupler bracket cleanly masked along intact tip border."
+    },
+    {
+      "component_type": "stick",
+      "canonical_filename": "excavator_stick.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "dimensions": [
+        768,
+        367
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "100% isolated style-matched dipper arm/stick from asset #17."
+    },
+    {
+      "component_type": "bucket",
+      "canonical_filename": "excavator_bucket.png",
+      "availability": "Available (With Cleanup)",
+      "source_image_id": 1,
+      "source_filename": "excavator_custom_manual_name.png",
+      "dimensions": [
+        448,
+        355
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Hero excavator 2D side-view bucket extracted cleanly from asset #1 along intact black outline."
+    },
+    {
+      "component_type": "hydraulic_cylinder",
+      "canonical_filename": "excavator_cylinder_barrel.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "dimensions": [
+        620,
+        138
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "Hydraulic barrel from asset #17 split strictly along black vertical gland cap border."
+    },
+    {
+      "component_type": "hydraulic_rod",
+      "canonical_filename": "excavator_piston_rod.png",
+      "availability": "Available (Clean)",
+      "source_image_id": 17,
+      "source_filename": "excavator_excavation_site_background_16.png",
+      "dimensions": [
+        555,
+        73
+      ],
+      "qa_status": "Reviewed",
+      "approval_status": "Approved",
+      "notes": "100% isolated chrome hydraulic piston rod with clevis eyes from asset #17."
+    }
+  ],
+  "skipped": [],
+  "errors": []
+}

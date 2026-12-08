@@ -1,8 +1,12 @@
 import 'dart:ui' as ui;
 import 'package:flame/cache.dart';
+import 'package:flame/components.dart';
+import 'package:flame/flame.dart';
 import 'package:flutter/foundation.dart';
 import '../../core/utils/asset_path_resolver.dart';
+import '../models/excavator_component_metadata.dart';
 import '../models/game_asset_definition.dart';
+import '../models/game_manifest_validation.dart';
 
 /// Exception thrown when a required game asset cannot be found or loaded.
 class GameAssetNotFoundException implements Exception {
@@ -13,76 +17,370 @@ class GameAssetNotFoundException implements Exception {
   String toString() => 'GameAssetNotFoundException: $message';
 }
 
+/// Availability status for articulated excavator component artwork.
+class ExcavatorArtworkStatus {
+  const ExcavatorArtworkStatus({
+    required this.hasCompleteVisual,
+    required this.availablePartialParts,
+    required this.missingRequiredParts,
+  });
+
+  final bool hasCompleteVisual;
+  final Map<String, String> availablePartialParts;
+  final List<String> missingRequiredParts;
+
+  bool get isReadyForFullRigging => missingRequiredParts.isEmpty;
+}
+
+/// Container holding cached [Sprite] instances for modular excavator assembly.
+class ExcavatorSpriteSet {
+  const ExcavatorSpriteSet({
+    this.undercarriage,
+    this.chassis,
+    this.cabin,
+    this.boom,
+    this.stick,
+    this.bucket,
+    this.cylinderBarrel,
+    this.pistonRod,
+    this.fallbackIllustration,
+  });
+
+  final Sprite? undercarriage;
+  final Sprite? chassis;
+  final Sprite? cabin;
+  final Sprite? boom;
+  final Sprite? stick;
+  final Sprite? bucket;
+  final Sprite? cylinderBarrel;
+  final Sprite? pistonRod;
+  final Sprite? fallbackIllustration;
+
+  /// Core structural parts required to render the articulated side-view excavator.
+  bool get hasCoreArticulatedParts =>
+      undercarriage != null &&
+      chassis != null &&
+      cabin != null &&
+      boom != null &&
+      stick != null &&
+      bucket != null;
+
+  /// All eight approved Stage 13.3 component sprites loaded cleanly.
+  bool get hasAllEightComponents =>
+      hasCoreArticulatedParts &&
+      cylinderBarrel != null &&
+      pistonRod != null;
+
+  int get loadedComponentCount {
+    int count = 0;
+    if (undercarriage != null) count++;
+    if (chassis != null) count++;
+    if (cabin != null) count++;
+    if (boom != null) count++;
+    if (stick != null) count++;
+    if (bucket != null) count++;
+    if (cylinderBarrel != null) count++;
+    if (pistonRod != null) count++;
+    return count;
+  }
+
+  List<String> get missingComponentKeys {
+    final missing = <String>[];
+    if (undercarriage == null) missing.add('undercarriage');
+    if (chassis == null) missing.add('chassis');
+    if (cabin == null) missing.add('cabin');
+    if (boom == null) missing.add('boom');
+    if (stick == null) missing.add('stick');
+    if (bucket == null) missing.add('bucket');
+    if (cylinderBarrel == null) missing.add('hydraulic_cylinder');
+    if (pistonRod == null) missing.add('hydraulic_rod');
+    return missing;
+  }
+}
+
 /// Repository managing registered game asset definitions, manifests, and Flame preloading.
 class GameAssetRepository {
-  GameAssetRepository();
+  GameAssetRepository({
+    Map<String, GameAssetDefinition>? customManifest,
+  }) : _activeManifest = customManifest ?? _defaultManifest;
 
-  /// Explicit manifest for Stage 12 approved asset batch.
-  static final Map<String, GameAssetDefinition> _manifest = {
+  static const String componentManifestAssetPath =
+      'assets/metadata/excavator_components/excavator_components_manifest.json';
+
+  static const String idUndercarriage = 'excavator_undercarriage';
+  static const String idChassis = 'excavator_chassis';
+  static const String idCabin = 'excavator_cabin';
+  static const String idBoom = 'excavator_boom';
+  static const String idStick = 'excavator_stick';
+  static const String idBucket = 'excavator_bucket';
+  static const String idCylinderBarrel = 'excavator_cylinder_barrel';
+  static const String idPistonRod = 'excavator_piston_rod';
+
+  final Map<String, GameAssetDefinition> _activeManifest;
+  ExcavatorComponentsManifest? _cachedComponentManifest;
+
+  /// Active scene and Stage 13.3 modular excavator component assets.
+  static final Map<String, GameAssetDefinition> _defaultManifest = {
+    idUndercarriage: const GameAssetDefinition(
+      id: idUndercarriage,
+      sourceFilename: 'excavator_undercarriage.png',
+      targetAssetPath:
+          'assets/images/excavator/components/excavator_undercarriage.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1398,
+      height: 410,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'undercarriage',
+        'sha256':
+            '98687383f1f88e363fc54a216843bbf2427e70d9d76384e8c0cfdd48bbb67609',
+      },
+    ),
+    idChassis: const GameAssetDefinition(
+      id: idChassis,
+      sourceFilename: 'excavator_chassis.png',
+      targetAssetPath:
+          'assets/images/excavator/components/excavator_chassis.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1164,
+      height: 220,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'chassis',
+        'sha256':
+            '08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62',
+      },
+    ),
+    idCabin: const GameAssetDefinition(
+      id: idCabin,
+      sourceFilename: 'excavator_cabin.png',
+      targetAssetPath: 'assets/images/excavator/components/excavator_cabin.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1066,
+      height: 723,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'cabin',
+        'sha256':
+            'a355b56b4ec2327b67c6fb263067689ca54df19c75da6e8356aa7799a8546561',
+      },
+    ),
+    idBoom: const GameAssetDefinition(
+      id: idBoom,
+      sourceFilename: 'excavator_boom.png',
+      targetAssetPath: 'assets/images/excavator/components/excavator_boom.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 983,
+      height: 512,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'boom',
+        'sha256':
+            '3715620ffb6b6e80c18b4843d331153f3210d30f455d3656a614667407893fd7',
+      },
+    ),
+    idStick: const GameAssetDefinition(
+      id: idStick,
+      sourceFilename: 'excavator_stick.png',
+      targetAssetPath: 'assets/images/excavator/components/excavator_stick.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 768,
+      height: 367,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'stick',
+        'sha256':
+            'd2be1113937f576028dbdc3063dc88dca52b9c473139f189c3d4c67d5c906f0a',
+      },
+    ),
+    idBucket: const GameAssetDefinition(
+      id: idBucket,
+      sourceFilename: 'excavator_bucket.png',
+      targetAssetPath:
+          'assets/images/excavator/components/excavator_bucket.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 448,
+      height: 355,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'bucket',
+        'sha256':
+            'd4da6def8f847db40ac4c1d6401eb7d6582bd226cea3ff095da3c9f7da5f7cdb',
+      },
+    ),
+    idCylinderBarrel: const GameAssetDefinition(
+      id: idCylinderBarrel,
+      sourceFilename: 'excavator_cylinder_barrel.png',
+      targetAssetPath:
+          'assets/images/excavator/components/excavator_cylinder_barrel.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 620,
+      height: 138,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'hydraulic_cylinder',
+        'sha256':
+            '535e9d7aafda824699863ec3cca25fa95d6cab2f2e86433c8b1587b8a5b70e51',
+      },
+    ),
+    idPistonRod: const GameAssetDefinition(
+      id: idPistonRod,
+      sourceFilename: 'excavator_piston_rod.png',
+      targetAssetPath:
+          'assets/images/excavator/components/excavator_piston_rod.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 555,
+      height: 73,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'component_type': 'hydraulic_rod',
+        'sha256':
+            '0b61f3a038ce523cc5ee1a13dbde025fd361915b51d67b7fe3b0c7ce354408da',
+      },
+    ),
     'excavator_full_illustration': const GameAssetDefinition(
       id: 'excavator_full_illustration',
-      sourceFilename: 'Gemini_Generated_Image_1pjuvw1pjuvw1pju.png',
-      targetAssetPath: 'assets/images/excavator/Gemini_Generated_Image_1pjuvw1pjuvw1pju.png',
+      sourceFilename: 'excavator_custom_manual_name.png',
+      targetAssetPath: 'assets/images/excavator/excavator_custom_manual_name.png',
       assetType: GameAssetType.excavatorIllustration,
-      width: 2752,
-      height: 1536,
-      hasAlpha: false,
+      width: 2315,
+      height: 1262,
+      hasAlpha: true,
       isTemporaryVisual: true,
+      md5: 'a1fa5b5dadea2df0cb8e7fedc4b3c459',
+      qaTier: 'clean',
       metadata: {
         'processor_asset_id': 1,
-        'label': 'Complete Excavator Vehicle Illustration',
-        'notes': 'Temporary complete vehicle graphic pending isolated component separation',
+        'label': 'Complete Side-View Excavator (Fallback Transparent PNG)',
+        'notes':
+            'Preserved fallback complete vehicle sprite; superseded by 8 approved '
+            'articulated components from Stage 13.3.',
       },
     ),
     'construction_site_backdrop': const GameAssetDefinition(
       id: 'construction_site_backdrop',
-      sourceFilename: 'Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png',
-      targetAssetPath: 'assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png',
+      sourceFilename: 'construction_site_panoramic_background_15.png',
+      targetAssetPath:
+          'assets/images/environment/construction_site_panoramic_background_15.png',
       assetType: GameAssetType.background,
-      width: 2816,
+      width: 2752,
       height: 1536,
       hasAlpha: false,
       isTemporaryVisual: false,
+      qaTier: 'clean',
       metadata: {
-        'processor_asset_id': 8,
-        'label': 'Construction Site Panoramic Backdrop',
-      },
-    ),
-    'ground_terrain_surface': const GameAssetDefinition(
-      id: 'ground_terrain_surface',
-      sourceFilename: 'Gemini_Generated_Image_3s83433s83433s83.png',
-      targetAssetPath: 'assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png',
-      assetType: GameAssetType.terrain,
-      width: 2816,
-      height: 1536,
-      hasAlpha: false,
-      isTemporaryVisual: false,
-      metadata: {
-        'processor_asset_id': 3,
-        'label': 'Excavation Ground Terrain Surface',
+        'label': 'Side-View Construction Site Panoramic Scene',
+        'notes':
+            'Includes sky, distant hills, flat construction lane, dirt pile, '
+            'excavation pit, and soil strata cross-section.',
       },
     ),
   };
 
-  /// Returns all registered asset definitions.
-  List<GameAssetDefinition> getAllDefinitions() => _manifest.values.toList();
+  /// Reports that all eight isolated excavator component sprites are approved and integrated.
+  static const ExcavatorArtworkStatus excavatorArtworkStatus =
+      ExcavatorArtworkStatus(
+    hasCompleteVisual: true,
+    availablePartialParts: {
+      'undercarriage':
+          'assets/images/excavator/components/excavator_undercarriage.png',
+      'chassis': 'assets/images/excavator/components/excavator_chassis.png',
+      'cabin': 'assets/images/excavator/components/excavator_cabin.png',
+      'boom': 'assets/images/excavator/components/excavator_boom.png',
+      'stick': 'assets/images/excavator/components/excavator_stick.png',
+      'bucket': 'assets/images/excavator/components/excavator_bucket.png',
+      'hydraulic_cylinder':
+          'assets/images/excavator/components/excavator_cylinder_barrel.png',
+      'hydraulic_rod':
+          'assets/images/excavator/components/excavator_piston_rod.png',
+    },
+    missingRequiredParts: [],
+  );
+
+  /// Returns all registered active asset definitions.
+  List<GameAssetDefinition> getAllDefinitions() =>
+      _activeManifest.values.toList();
 
   /// Retrieves an asset definition by unique identifier.
-  GameAssetDefinition? getAsset(String id) => _manifest[id];
+  GameAssetDefinition? getAsset(String id) => _activeManifest[id];
 
-  /// Asynchronously preloads all manifest assets into Flame's image cache.
+  /// Total estimated decoded RGBA texture memory (bytes) for active manifest assets.
+  int get totalEstimatedMemoryBytes => _activeManifest.values
+      .fold<int>(0, (sum, def) => sum + def.decodedMemoryBytes);
+
+  /// Parses an exported processor `game_assets_manifest.json` string strictly into
+  /// validated [GameAssetDefinition] records without silently ignoring invalid entries.
+  static List<GameAssetDefinition> parseExportManifestJson(String jsonSource) {
+    final doc = GameManifestDocument.parseAndValidate(jsonSource);
+    return doc.entries
+        .map(
+          (entry) => GameAssetDefinition(
+            id: 'asset_${entry.assetId}',
+            sourceFilename: entry.originalFilename,
+            targetAssetPath: entry.path,
+            assetType: _inferAssetType(entry.path, entry.category),
+            width: entry.width,
+            height: entry.height,
+            hasAlpha: !entry.path.contains('panoramic_background'),
+            isTemporaryVisual:
+                entry.path.contains('excavator_custom_manual_name'),
+            md5: entry.md5,
+            qaTier: entry.qaTier,
+            metadata: {
+              'category': entry.category,
+              'status': entry.status,
+            },
+          ),
+        )
+        .toList();
+  }
+
+  static GameAssetType _inferAssetType(String path, String category) {
+    if (path.startsWith('assets/spritesheets/')) {
+      return GameAssetType.spritesheet;
+    }
+    if (path.contains('panoramic_background')) {
+      return GameAssetType.background;
+    }
+    if (path.startsWith('assets/images/excavator/')) {
+      return GameAssetType.excavatorIllustration;
+    }
+    if (category == 'environment') {
+      return GameAssetType.background;
+    }
+    return GameAssetType.excavatorComponent;
+  }
+
+  /// Asynchronously preloads all active manifest assets into Flame's image cache.
   ///
-  /// Never reloads on each frame. Gracefully falls back if an asset is not yet on disk.
+  /// Never reloads on each frame. Gracefully skips missing optional assets.
   Future<Map<String, ui.Image>> preloadAssets(Images images) async {
     final loadedImages = <String, ui.Image>{};
 
-    for (final def in _manifest.values) {
+    for (final def in _activeManifest.values) {
       final key = AssetPathResolver.resolveFlameImageKey(def.targetAssetPath);
+      if (images.containsKey(key)) {
+        loadedImages[def.id] = images.fromCache(key);
+        continue;
+      }
       try {
-        final image = await images.load(key).timeout(const Duration(seconds: 2));
+        // Verify asset exists in bundle before calling Flame's Images.load,
+        // preventing Flame from leaving a rejected Future inside its cache map.
+        await Flame.bundle.load(def.targetAssetPath);
+        final image = await images.load(key).timeout(const Duration(seconds: 3));
         loadedImages[def.id] = image;
       } catch (e) {
-        debugPrint('Warning: Game asset "${def.id}" ($key) failed to preload: $e');
+        debugPrint(
+          'Warning: Game asset "${def.id}" ($key) failed to preload: $e',
+        );
       }
     }
 
@@ -91,17 +389,62 @@ class GameAssetRepository {
 
   /// Checks if an asset exists in Flame's cache.
   bool isLoaded(Images images, String assetId) {
-    final def = _manifest[assetId];
+    final def = _activeManifest[assetId];
     if (def == null) return false;
     final key = AssetPathResolver.resolveFlameImageKey(def.targetAssetPath);
     return images.containsKey(key);
   }
 
-  /// Retrieves a loaded image from Flame's cache.
+  /// Retrieves a loaded image from Flame's cache, or null if unavailable.
   ui.Image? getImage(Images images, String assetId) {
-    final def = _manifest[assetId];
+    final def = _activeManifest[assetId];
     if (def == null) return null;
     final key = AssetPathResolver.resolveFlameImageKey(def.targetAssetPath);
+    if (!images.containsKey(key)) return null;
     return images.fromCache(key);
+  }
+
+  /// Loads and caches [ExcavatorComponentsManifest] from bundled Stage 13.3 metadata.
+  Future<ExcavatorComponentsManifest?> loadComponentManifest() async {
+    if (_cachedComponentManifest != null) {
+      return _cachedComponentManifest;
+    }
+    try {
+      final rawJson = await Flame.bundle.loadString(
+        componentManifestAssetPath,
+        cache: false,
+      );
+      _cachedComponentManifest =
+          ExcavatorComponentsManifest.parseJson(rawJson);
+      return _cachedComponentManifest;
+    } catch (e) {
+      debugPrint(
+        'Warning: Excavator component manifest failed to load from $componentManifestAssetPath: $e',
+      );
+      return null;
+    }
+  }
+
+  ExcavatorComponentsManifest? get cachedComponentManifest =>
+      _cachedComponentManifest;
+
+  /// Builds cached [Sprite] wrappers for all loaded modular components without reloading textures.
+  ExcavatorSpriteSet getComponentSprites(Images images) {
+    Sprite? spriteFor(String id) {
+      final img = getImage(images, id);
+      return img != null ? Sprite(img) : null;
+    }
+
+    return ExcavatorSpriteSet(
+      undercarriage: spriteFor(idUndercarriage),
+      chassis: spriteFor(idChassis),
+      cabin: spriteFor(idCabin),
+      boom: spriteFor(idBoom),
+      stick: spriteFor(idStick),
+      bucket: spriteFor(idBucket),
+      cylinderBarrel: spriteFor(idCylinderBarrel),
+      pistonRod: spriteFor(idPistonRod),
+      fallbackIllustration: spriteFor('excavator_full_illustration'),
+    );
   }
 }

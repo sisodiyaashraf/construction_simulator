@@ -1,0 +1,71 @@
+{
+  "component_name": "excavator_cabin",
+  "component_type": "cabin",
+  "source_image_id": 10,
+  "source_filename": "excavator_excavation_site_background_09.png",
+  "output_filename": "excavator_cabin.png",
+  "width": 1066,
+  "height": 723,
+  "pivot_norm_x": 0.695,
+  "pivot_norm_y": 0.96,
+  "pivot_pixel_x": 741,
+  "pivot_pixel_y": 694,
+  "facing_direction": "right",
+  "component_status": "Available (Clean)",
+  "qa_status": "Pass",
+  "asset_id": 10,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_09.png",
+  "source_image_hash": "04b67a7e6b2662ec4f7ded50aa86dc402ed7fffdd126e58355bdb8b7e9a494af",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 1066,
+    "height": 723
+  },
+  "bounding_box": {
+    "x": 217,
+    "y": 431,
+    "width": 1066,
+    "height": 723
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.695,
+    "normalized_y": 0.96,
+    "pixel_x": 741,
+    "pixel_y": 694,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "boom_mount": {
+      "normalized_x": 0.865,
+      "normalized_y": 0.72,
+      "pixel_x": 922,
+      "pixel_y": 521
+    },
+    "boom_cyl_mount": {
+      "normalized_x": 0.905,
+      "normalized_y": 0.865,
+      "pixel_x": 965,
+      "pixel_y": 625
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "connected_component_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_cabin.png",
+  "notes": "Exact style match right-facing cabin & engine cowl from asset #10 (unobstructed).",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.695, 0.960)",
+    "sprite_size": [
+      1066,
+      723
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_cabin.png",
+  "flame_load_path": "excavator/components/excavator_cabin.png",
+  "exported_sha256": "a355b56b4ec2327b67c6fb263067689ca54df19c75da6e8356aa7799a8546561",
+  "exported_at": "2026-12-07T18:39:31.141117"
+}

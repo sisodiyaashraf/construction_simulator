@@ -22,6 +22,14 @@ class AssetPathResolver {
     return validChars.hasMatch(path);
   }
 
+  /// Flags filenames containing spaces or parentheses that may cause issues
+  /// with strict asset tooling even when Flutter accepts them.
+  static bool hasStrictPortableFilename(String path) {
+    if (!isValidPath(path)) return false;
+    final strictChars = RegExp(r'^[a-zA-Z0-9_\-\./]+$');
+    return strictChars.hasMatch(path);
+  }
+
   /// Resolves an asset path for Flame's [Images] cache.
   ///
   /// Flame's `images.load(...)` by default searches inside `assets/images/`.

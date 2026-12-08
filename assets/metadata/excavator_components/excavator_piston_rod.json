@@ -1,0 +1,65 @@
+{
+  "component_name": "excavator_piston_rod",
+  "component_type": "hydraulic_rod",
+  "source_image_id": 17,
+  "source_filename": "excavator_excavation_site_background_16.png",
+  "output_filename": "excavator_piston_rod.png",
+  "width": 555,
+  "height": 73,
+  "pivot_norm_x": 0.946,
+  "pivot_norm_y": 0.5,
+  "pivot_pixel_x": 525,
+  "pivot_pixel_y": 36,
+  "facing_direction": "right",
+  "component_status": "Available (Clean)",
+  "qa_status": "Pass",
+  "asset_id": 17,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_16.png",
+  "source_image_hash": "b4f6892b7dd725d9d5fc52d27b4770ae6ba2e11aa7c05d81dd1f2db074e34768",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 555,
+    "height": 73
+  },
+  "bounding_box": {
+    "x": 1995,
+    "y": 862,
+    "width": 555,
+    "height": 73
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.946,
+    "normalized_y": 0.5,
+    "pixel_x": 525,
+    "pixel_y": 36,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "inner_end": {
+      "normalized_x": 0.054,
+      "normalized_y": 0.5,
+      "pixel_x": 30,
+      "pixel_y": 36
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "connected_component_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_piston_rod.png",
+  "notes": "100% isolated chrome hydraulic piston rod with clevis eyes from asset #17.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.946, 0.500)",
+    "sprite_size": [
+      555,
+      73
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_piston_rod.png",
+  "flame_load_path": "excavator/components/excavator_piston_rod.png",
+  "exported_sha256": "0b61f3a038ce523cc5ee1a13dbde025fd361915b51d67b7fe3b0c7ce354408da",
+  "exported_at": "2026-12-07T18:39:31.118699"
+}

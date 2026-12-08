@@ -1,0 +1,77 @@
+{
+  "component_name": "excavator_boom",
+  "component_type": "boom",
+  "source_image_id": 17,
+  "source_filename": "excavator_excavation_site_background_16.png",
+  "output_filename": "excavator_boom.png",
+  "width": 983,
+  "height": 512,
+  "pivot_norm_x": 0.0541,
+  "pivot_norm_y": 0.9038,
+  "pivot_pixel_x": 53,
+  "pivot_pixel_y": 463,
+  "facing_direction": "right",
+  "component_status": "Available (With Cleanup)",
+  "qa_status": "Pass",
+  "asset_id": 17,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_16.png",
+  "source_image_hash": "b4f6892b7dd725d9d5fc52d27b4770ae6ba2e11aa7c05d81dd1f2db074e34768",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 983,
+    "height": 512
+  },
+  "bounding_box": {
+    "x": 815,
+    "y": 139,
+    "width": 983,
+    "height": 512
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.0541,
+    "normalized_y": 0.9038,
+    "pixel_x": 53,
+    "pixel_y": 463,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "stick_joint": {
+      "normalized_x": 0.9484,
+      "normalized_y": 0.1785,
+      "pixel_x": 932,
+      "pixel_y": 91
+    },
+    "cylinder_lug": {
+      "normalized_x": 0.455,
+      "normalized_y": 0.145,
+      "pixel_x": 447,
+      "pixel_y": 74
+    },
+    "mid_boss": {
+      "normalized_x": 0.3417,
+      "normalized_y": 0.398,
+      "pixel_x": 336,
+      "pixel_y": 204
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "contour_masked_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_boom.png",
+  "notes": "Curved main boom from asset #17; diamond coupler bracket cleanly masked along intact tip border.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.054, 0.904)",
+    "sprite_size": [
+      983,
+      512
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_boom.png",
+  "flame_load_path": "excavator/components/excavator_boom.png",
+  "exported_sha256": "3715620ffb6b6e80c18b4843d331153f3210d30f455d3656a614667407893fd7",
+  "exported_at": "2026-12-07T18:39:31.133998"
+}

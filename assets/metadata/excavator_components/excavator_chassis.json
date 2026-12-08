@@ -1,0 +1,65 @@
+{
+  "component_name": "excavator_chassis",
+  "component_type": "chassis",
+  "source_image_id": 10,
+  "source_filename": "excavator_excavation_site_background_09.png",
+  "output_filename": "excavator_chassis.png",
+  "width": 1164,
+  "height": 220,
+  "pivot_norm_x": 0.62,
+  "pivot_norm_y": 0.86,
+  "pivot_pixel_x": 722,
+  "pivot_pixel_y": 189,
+  "facing_direction": "right",
+  "component_status": "Available (Clean)",
+  "qa_status": "Pass",
+  "asset_id": 10,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_09.png",
+  "source_image_hash": "04b67a7e6b2662ec4f7ded50aa86dc402ed7fffdd126e58355bdb8b7e9a494af",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 1164,
+    "height": 220
+  },
+  "bounding_box": {
+    "x": 1406,
+    "y": 211,
+    "width": 1164,
+    "height": 220
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.62,
+    "normalized_y": 0.86,
+    "pixel_x": 722,
+    "pixel_y": 189,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "upper_deck_center": {
+      "normalized_x": 0.5,
+      "normalized_y": 0.14,
+      "pixel_x": 582,
+      "pixel_y": 31
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "connected_component_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_chassis.png",
+  "notes": "Isolated dark-grey rotating upper frame + geared slew ring from asset #10.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.620, 0.860)",
+    "sprite_size": [
+      1164,
+      220
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_chassis.png",
+  "flame_load_path": "excavator/components/excavator_chassis.png",
+  "exported_sha256": "08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62",
+  "exported_at": "2026-12-07T18:39:31.145636"
+}

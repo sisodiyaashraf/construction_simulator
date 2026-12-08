@@ -1,0 +1,77 @@
+{
+  "component_name": "excavator_undercarriage",
+  "component_type": "undercarriage",
+  "source_image_id": 13,
+  "source_filename": "excavator_excavation_site_background_12.png",
+  "output_filename": "excavator_undercarriage.png",
+  "width": 1398,
+  "height": 410,
+  "pivot_norm_x": 0.5,
+  "pivot_norm_y": 0.98,
+  "pivot_pixel_x": 699,
+  "pivot_pixel_y": 402,
+  "facing_direction": "right",
+  "component_status": "Available (Clean)",
+  "qa_status": "Pass",
+  "asset_id": 13,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_excavation_site_background_12.png",
+  "source_image_hash": "016030d7dff6bfadbd6393020658fc7453ab24ef7bc45dc7026f941ec1cada9d",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 1398,
+    "height": 410
+  },
+  "bounding_box": {
+    "x": 110,
+    "y": 104,
+    "width": 1398,
+    "height": 410
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.5,
+    "normalized_y": 0.98,
+    "pixel_x": 699,
+    "pixel_y": 402,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "slew_top": {
+      "normalized_x": 0.5,
+      "normalized_y": 0.045,
+      "pixel_x": 699,
+      "pixel_y": 18
+    },
+    "sprocket_center": {
+      "normalized_x": 0.125,
+      "normalized_y": 0.575,
+      "pixel_x": 175,
+      "pixel_y": 236
+    },
+    "idler_center": {
+      "normalized_x": 0.895,
+      "normalized_y": 0.575,
+      "pixel_x": 1251,
+      "pixel_y": 236
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "connected_component_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_undercarriage.png",
+  "notes": "Isolated right-facing crawler tracks + slew pedestal from asset #13 matching hero excavator.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.500, 0.980)",
+    "sprite_size": [
+      1398,
+      410
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_undercarriage.png",
+  "flame_load_path": "excavator/components/excavator_undercarriage.png",
+  "exported_sha256": "98687383f1f88e363fc54a216843bbf2427e70d9d76384e8c0cfdd48bbb67609",
+  "exported_at": "2026-12-07T18:39:31.149208"
+}

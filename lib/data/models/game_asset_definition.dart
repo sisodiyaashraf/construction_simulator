@@ -19,6 +19,8 @@ class GameAssetDefinition {
     required this.height,
     this.hasAlpha = true,
     this.isTemporaryVisual = false,
+    this.md5,
+    this.qaTier,
     this.metadata = const {},
   });
 
@@ -30,9 +32,14 @@ class GameAssetDefinition {
   final int height;
   final bool hasAlpha;
   final bool isTemporaryVisual;
+  final String? md5;
+  final String? qaTier;
   final Map<String, dynamic> metadata;
 
   double get aspectRatio => height == 0 ? 1.0 : width / height;
+
+  /// Estimated decoded RGBA8888 texture memory in bytes.
+  int get decodedMemoryBytes => width * height * 4;
 
   Map<String, dynamic> toMap() {
     return {
@@ -44,6 +51,8 @@ class GameAssetDefinition {
       'height': height,
       'hasAlpha': hasAlpha,
       'isTemporaryVisual': isTemporaryVisual,
+      if (md5 != null) 'md5': md5,
+      if (qaTier != null) 'qaTier': qaTier,
       'metadata': metadata,
     };
   }
@@ -61,6 +70,8 @@ class GameAssetDefinition {
       height: map['height'] as int? ?? 0,
       hasAlpha: map['hasAlpha'] as bool? ?? true,
       isTemporaryVisual: map['isTemporaryVisual'] as bool? ?? false,
+      md5: map['md5'] as String?,
+      qaTier: map['qaTier'] as String?,
       metadata: Map<String, dynamic>.from(map['metadata'] as Map? ?? {}),
     );
   }

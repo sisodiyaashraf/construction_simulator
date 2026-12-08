@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flame: ^1.35.1
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -22,11 +23,13 @@ flutter:
     - assets/README.md
     - assets/images/
     - assets/images/excavator/
+    - assets/images/excavator/components/
     - assets/images/environment/
     - assets/images/vehicles/
     - assets/images/objects/
     - assets/spritesheets/
     - assets/atlases/
     - assets/metadata/
+    - assets/metadata/excavator_components/
     - assets/audio/
     - assets/fonts/

@@ -17,6 +17,30 @@ class GameConstants {
   static const double defaultExcavatorX = 0.0;
   static const double defaultExcavatorY = groundSurfaceY;
 
+  /// Expansive Stage 15.1 world bounds supporting continuous multi-segment travel.
+  static const double worldMinX = -100000.0;
+  static const double worldMaxX = 100000.0;
+  static const double cameraMinX = -100000.0;
+  static const double cameraMaxX = 100000.0;
+
+  /// Stage 14.2 locomotion & joint control speeds.
+  static const double defaultMoveSpeed = 140.0;
+  static const double moveAcceleration = 420.0;
+  static const double moveDeceleration = 560.0;
+  static const double cabinRotationSpeedDeg = 28.0;
+  static const double boomRotationSpeedDeg = 42.0;
+  static const double stickRotationSpeedDeg = 55.0;
+  static const double bucketRotationSpeedDeg = 70.0;
+  static const double cameraFollowSmoothness = 6.0;
+  static const double defaultBucketCollisionRadius = 16.0;
+
+  /// Stage 15.3 bucket soil storage & dumping defaults (world px^2 units).
+  static const double defaultBucketCapacity = 2500.0;
+  static const double defaultBucketDumpRate = 2000.0;
+  static const double minDumpDownwardDot = 0.45;
+  static const int defaultMaxSoilDeposits = 128;
+  static const double defaultDepositMergeDistance = 36.0;
+
   /// Default background sky color for construction site atmosphere.
   static const Color skyColor = Color(0xFF8AB4F8);
   static const Color horizonColor = Color(0xFFD3E3FD);
@@ -27,4 +51,5 @@ class GameConstants {
 
   /// Overlay keys
   static const String debugOverlayKey = 'debug_overlay';
+  static const String operatorOverlayKey = 'operator_controls';
 }

@@ -1,0 +1,71 @@
+{
+  "component_name": "excavator_bucket",
+  "component_type": "bucket",
+  "source_image_id": 1,
+  "source_filename": "excavator_custom_manual_name.png",
+  "output_filename": "excavator_bucket.png",
+  "width": 448,
+  "height": 355,
+  "pivot_norm_x": 0.6384,
+  "pivot_norm_y": 0.1157,
+  "pivot_pixel_x": 286,
+  "pivot_pixel_y": 41,
+  "facing_direction": "right",
+  "component_status": "Available (With Cleanup)",
+  "qa_status": "Pass",
+  "asset_id": 1,
+  "source_image_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\excavater\\excavator_custom_manual_name.png",
+  "source_image_hash": "e69111e82787e2c765b761a88144064221b0556dda50b2315a563e706689bf50",
+  "original_dimensions": {
+    "width": 2752,
+    "height": 1536
+  },
+  "export_dimensions": {
+    "width": 448,
+    "height": 355
+  },
+  "bounding_box": {
+    "x": 1785,
+    "y": 877,
+    "width": 448,
+    "height": 355
+  },
+  "pivot_coordinates": {
+    "normalized_x": 0.6384,
+    "normalized_y": 0.1157,
+    "pixel_x": 286,
+    "pixel_y": 41,
+    "pivot_status": "Verified"
+  },
+  "secondary_pivots": {
+    "link_pin": {
+      "normalized_x": 0.8237,
+      "normalized_y": 0.2856,
+      "pixel_x": 369,
+      "pixel_y": 101
+    },
+    "tooth_tip": {
+      "normalized_x": 0.035,
+      "normalized_y": 0.875,
+      "pixel_x": 16,
+      "pixel_y": 311
+    }
+  },
+  "transparency_status": "True Alpha",
+  "processing_method": "color_contour_masked_alpha",
+  "manual_review_status": "Reviewed",
+  "approval_status": "Approved",
+  "export_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\components\\excavator_bucket.png",
+  "notes": "Hero excavator 2D side-view bucket extracted cleanly from asset #1 along intact black outline.",
+  "flame_component_spec": {
+    "anchor": "Anchor(0.638, 0.116)",
+    "sprite_size": [
+      448,
+      355
+    ]
+  },
+  "flutter_asset_path": "assets/images/excavator/components/excavator_bucket.png",
+  "flame_load_path": "excavator/components/excavator_bucket.png",
+  "exported_sha256": "d4da6def8f847db40ac4c1d6401eb7d6582bd226cea3ff095da3c9f7da5f7cdb",
+  "exported_at": "2026-12-07T18:39:31.125268"
+}
