@@ -52,4 +52,7 @@ class GameConstants {
   /// Overlay keys
   static const String debugOverlayKey = 'debug_overlay';
   static const String operatorOverlayKey = 'operator_controls';
+  static const String missionHudOverlayKey = 'mission_hud';
+  static const String missionBriefingOverlayKey = 'mission_briefing';
+  static const String missionCompletedOverlayKey = 'mission_completed';
 }

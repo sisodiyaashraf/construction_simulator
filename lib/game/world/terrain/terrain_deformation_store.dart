@@ -363,6 +363,97 @@ class TerrainDeformationStore {
     return true;
   }
 
+  /// Safely detects legacy multi-sample V-shaped trench spikes across hot and archived
+  /// regions and deterministically rounds them via conservative mass redistribution.
+  ///
+  /// Preserves exact [totalExcavatedVolume] (`< 1e-6` drift), skips already-rounded
+  /// slopes (`<= sampleSpacing * 0.90`) and isolated single-sample probes, and never
+  /// erases saved terrain. Returns count of relaxed sample columns.
+  int migrateLegacySharpTrenches({
+    double minSpikeDepth = 30.0,
+    int passes = 4,
+  }) {
+    final regionIndices = <int>{
+      ..._hotRegions.keys,
+      ...archiveBackend.archivedRegionIndices,
+    }.toList()
+      ..sort();
+    if (regionIndices.isEmpty) return 0;
+
+    final maxSlopeDelta = sampleSpacing * 0.90;
+    final minSpikeExcess = sampleSpacing * 0.45;
+    final candidateSamples = <int>{};
+
+    for (final regIdx in regionIndices) {
+      final region = _ensureRegionHotIfModified(regIdx);
+      if (region == null || region.samples.length < 3) continue;
+      final base = regIdx * regionSize;
+      for (final localIdx in region.samples.keys) {
+        final k = base + localIdx;
+        final d = getDepthDeltaAtIndex(k);
+        if (d < minSpikeDepth) continue;
+        final leftD = getDepthDeltaAtIndex(k - 1);
+        final rightD = getDepthDeltaAtIndex(k + 1);
+        if (leftD <= 1e-4 || rightD <= 1e-4) continue;
+        final maxEdge = math.max((d - leftD).abs(), (d - rightD).abs());
+        final excess = d - 0.5 * (leftD + rightD);
+        if (maxEdge > maxSlopeDelta && excess > minSpikeExcess) {
+          for (int offset = -2; offset <= 2; offset++) {
+            candidateSamples.add(k + offset);
+          }
+        }
+      }
+    }
+
+    if (candidateSamples.isEmpty) return 0;
+
+    final sortedSamples = candidateSamples.toList()..sort();
+    final relaxedSet = <int>{};
+
+    for (int pass = 0; pass < passes; pass++) {
+      bool changedAny = false;
+      for (final k in sortedSamples) {
+        final d = getDepthDeltaAtIndex(k);
+        final leftD = getDepthDeltaAtIndex(k - 1);
+        final rightD = getDepthDeltaAtIndex(k + 1);
+        final avgNeighbor = 0.5 * (leftD + rightD);
+        final excess = d - avgNeighbor;
+        if (excess <= minSpikeExcess) continue;
+
+        final transferTotal = excess * 0.52;
+        final leftRoom = math.max(0.0, d - leftD - sampleSpacing * 0.30);
+        final rightRoom = math.max(0.0, d - rightD - sampleSpacing * 0.30);
+        final maxLeftGain = math.min(maxDigDepth - leftD, leftRoom);
+        final maxRightGain = math.min(maxDigDepth - rightD, rightRoom);
+
+        var wantLeft = transferTotal * 0.5;
+        var wantRight = transferTotal * 0.5;
+        final leftGain = math.min(wantLeft, maxLeftGain);
+        final rightGain = math.min(wantRight, maxRightGain);
+        final totalMoved = leftGain + rightGain;
+        if (totalMoved <= 1e-4) continue;
+
+        final newCenter = d - totalMoved;
+        if (newCenter < 0.0) continue;
+
+        // Apply only if both neighbors can accept safely without overflow, conserving sum strictly.
+        if (canStoreSample(k - 1) && canStoreSample(k + 1)) {
+          setDepthAtIndex(k - 1, leftD + leftGain);
+          setDepthAtIndex(k + 1, rightD + rightGain);
+          setDepthAtIndex(k, newCenter);
+          relaxedSet
+            ..add(k - 1)
+            ..add(k)
+            ..add(k + 1);
+          changedAny = true;
+        }
+      }
+      if (!changedAny) break;
+    }
+
+    return relaxedSet.length;
+  }
+
   /// Iterates currently hot sample entries `(globalSampleIndex -> depthDelta)`.
   Iterable<MapEntry<int, double>> get entries sync* {
     for (final regionEntry in _hotRegions.entries) {

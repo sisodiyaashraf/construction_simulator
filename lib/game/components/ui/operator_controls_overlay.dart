@@ -20,29 +20,44 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Positioned.fill(
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: ValueListenableBuilder<GameConfig>(
-            valueListenable: game.configNotifier,
-            builder: (context, config, _) {
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildTopModeBar(config),
-                  _buildBottomControlPads(),
-                ],
-              );
-            },
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compactVertical = constraints.maxHeight < 380;
+            final hPad = constraints.maxWidth < 760 ? 6.0 : 10.0;
+            final vPad = compactVertical ? 4.0 : 8.0;
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
+              child: ValueListenableBuilder<GameConfig>(
+                valueListenable: game.configNotifier,
+                builder: (context, config, _) {
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildTopModeBar(context, config),
+                      _buildBottomControlPads(),
+                    ],
+                  );
+                },
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildTopModeBar(GameConfig config) {
+  Widget _buildTopModeBar(BuildContext context, GameConfig config) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
+        _ActionPillButton(
+          key: const ValueKey('op_btn_pause_menu'),
+          icon: Icons.settings,
+          label: 'MENU',
+          isActive: false,
+          onTap: () => _openPauseSettingsMenu(context),
+        ),
+        const SizedBox(width: 10),
         _ActionPillButton(
           key: const ValueKey('op_btn_reset_pose'),
           icon: Icons.restart_alt,
@@ -50,7 +65,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
           isActive: false,
           onTap: game.resetRigPose,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         _ActionPillButton(
           key: const ValueKey('op_btn_cam_follow'),
           icon: config.cameraFollowEnabled
@@ -64,7 +79,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         _ActionPillButton(
           key: const ValueKey('op_btn_mode_toggle'),
           icon: config.developerDebugMode
@@ -78,12 +93,194 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
     );
   }
 
+  Future<void> _openPauseSettingsMenu(BuildContext context) async {
+    game.releaseAllInputs();
+    final t = game.telemetryNotifier.value;
+    await showDialog<void>(
+      context: context,
+      builder: (menuContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1A222D),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: Colors.amber, width: 1.5),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          title: const Row(
+            children: [
+              Icon(Icons.pause_circle_outline, color: Colors.amber, size: 18),
+              SizedBox(width: 8),
+              Text(
+                'SIMULATOR SETTINGS',
+                style: TextStyle(
+                  color: Colors.amber,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'World X: ${t.worldX.toStringAsFixed(0)} | '
+                    'Bucket: ${t.bucketSoilVolume.toStringAsFixed(0)} | '
+                    'Piles: ${t.activeSoilPileCount} (${t.totalDepositedSoil.toStringAsFixed(0)})',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10.5,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    key: const ValueKey('menu_btn_reset_world'),
+                    onPressed: () async {
+                      final confirmed =
+                          await _showResetWorldConfirmation(menuContext);
+                      if (confirmed == true) {
+                        await game.resetWorldSafely();
+                        if (menuContext.mounted) {
+                          Navigator.of(menuContext).pop();
+                        }
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.delete_forever,
+                      color: Colors.deepOrangeAccent,
+                      size: 18,
+                    ),
+                    label: const Text(
+                      'RESET WORLD',
+                      style: TextStyle(
+                        color: Colors.deepOrangeAccent,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.deepOrangeAccent),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              key: const ValueKey('menu_btn_resume'),
+              onPressed: () => Navigator.of(menuContext).pop(),
+              child: const Text(
+                'RESUME',
+                style: TextStyle(
+                  color: Colors.amberAccent,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<bool?> _showResetWorldConfirmation(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (confirmContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1A222D),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: Colors.deepOrangeAccent, width: 1.5),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          title: const Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.deepOrangeAccent,
+                size: 18,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'CONFIRM RESET WORLD',
+                style: TextStyle(
+                  color: Colors.deepOrangeAccent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: const SingleChildScrollView(
+              child: Text(
+                'Terrain changes, bucket soil contents, deposited soil piles, saved excavator world position, and Mission 01 progress will all be cleared and restored to the initial spawn.',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              key: const ValueKey('confirm_reset_cancel'),
+              onPressed: () => Navigator.of(confirmContext).pop(false),
+              child: const Text(
+                'CANCEL',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ),
+            ElevatedButton(
+              key: const ValueKey('confirm_reset_confirm'),
+              onPressed: () => Navigator.of(confirmContext).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepOrangeAccent,
+                foregroundColor: Colors.black,
+              ),
+              child: const Text(
+                'RESET WORLD',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildBottomControlPads() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // LEFT: Locomotion (Reverse / Forward) + live ground speed
+        // LEFT: Locomotion (Reverse / Forward) + live ground speed & active drive indicator
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -91,110 +288,218 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
             ValueListenableBuilder<ExcavatorTelemetry>(
               valueListenable: game.telemetryNotifier,
               builder: (context, telemetry, _) {
+                final isDriving = telemetry.velocityX.abs() > 1.0;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 4),
+                  margin: const EdgeInsets.only(bottom: 3),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(165),
+                    color: Colors.black.withAlpha(135),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Text(
-                    'DRIVE ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'monospace',
+                    border: Border.all(
+                      color: isDriving
+                          ? Colors.amberAccent.withAlpha(180)
+                          : Colors.white24,
                     ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isDriving ? Colors.amberAccent : Colors.white38,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        'TRACK ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
+                        style: TextStyle(
+                          color: isDriving ? Colors.amberAccent : Colors.white70,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _HoldControlButton(
-                  key: const ValueKey('op_btn_reverse'),
-                  icon: Icons.arrow_back,
-                  label: 'REV',
-                  width: 72,
-                  height: 60,
-                  onHoldChanged: (pressed) => game.setOperatorControl(
-                    OperatorControlAction.moveReverse,
-                    pressed,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _HoldControlButton(
-                  key: const ValueKey('op_btn_forward'),
-                  icon: Icons.arrow_forward,
-                  label: 'FWD',
-                  width: 72,
-                  height: 60,
-                  onHoldChanged: (pressed) => game.setOperatorControl(
-                    OperatorControlAction.moveForward,
-                    pressed,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        // RIGHT: Dedicated DIG & DUMP hold actions + compact 2x2 paired joint hold controls
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.black.withAlpha(155),
+                color: Colors.black.withAlpha(115),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Colors.deepOrangeAccent.withAlpha(140),
-                ),
+                border: Border.all(color: Colors.white24),
               ),
-              child: Column(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _HoldControlButton(
-                    key: const ValueKey('op_btn_dig'),
-                    icon: Icons.hardware,
-                    label: 'DIG',
-                    width: 60,
-                    height: 58,
-                    activeColor: Colors.deepOrangeAccent,
-                    accentColor: Colors.deepOrangeAccent,
+                    key: const ValueKey('op_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 58,
+                    height: 48,
                     onHoldChanged: (pressed) => game.setOperatorControl(
-                      OperatorControlAction.dig,
+                      OperatorControlAction.moveReverse,
                       pressed,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(width: 6),
                   _HoldControlButton(
-                    key: const ValueKey('op_btn_dump'),
-                    icon: Icons.arrow_downward,
-                    label: 'DUMP',
-                    width: 60,
-                    height: 58,
-                    activeColor: Colors.lightGreenAccent,
-                    accentColor: Colors.lightGreenAccent,
+                    key: const ValueKey('op_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 58,
+                    height: 48,
                     onHoldChanged: (pressed) => game.setOperatorControl(
-                      OperatorControlAction.dump,
+                      OperatorControlAction.moveForward,
                       pressed,
                     ),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+
+        // RIGHT: Separated Bucket Operations (Fill Gauge + DIG/DUMP) & 2x2 Arm Controls
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueListenableBuilder<ExcavatorTelemetry>(
+                  valueListenable: game.telemetryNotifier,
+                  builder: (context, telemetry, _) {
+                    final pct =
+                        telemetry.bucketFillPercentage.clamp(0.0, 100.0);
+                    final isDig = telemetry.isDiggingActive;
+                    final isDump = telemetry.isDumpingActive;
+                    final needTilt = isDump &&
+                        telemetry.bucketSoilVolume > 0.0 &&
+                        !telemetry.isBucketDumpOriented;
+                    final Color statusColor = isDig
+                        ? Colors.deepOrangeAccent
+                        : (needTilt
+                            ? Colors.amberAccent
+                            : (isDump ? Colors.lightGreenAccent : Colors.white70));
+                    final String statusLabel = isDig
+                        ? 'DIG'
+                        : (needTilt
+                            ? 'TILT'
+                            : (isDump
+                                ? 'POUR'
+                                : '${pct.toStringAsFixed(0)}%'));
+
+                    return Container(
+                      width: 60,
+                      margin: const EdgeInsets.only(bottom: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withAlpha(140),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: (isDig || isDump)
+                              ? statusColor.withAlpha(200)
+                              : Colors.white24,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            statusLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: LinearProgressIndicator(
+                              value: pct / 100.0,
+                              minHeight: 3,
+                              backgroundColor: Colors.white12,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                pct >= 95.0
+                                    ? Colors.deepOrangeAccent
+                                    : Colors.amberAccent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(115),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Colors.deepOrangeAccent.withAlpha(135),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('op_btn_dig'),
+                        icon: Icons.hardware,
+                        label: 'DIG',
+                        width: 52,
+                        height: 44,
+                        iconSize: 16,
+                        fontSize: 9,
+                        activeColor: Colors.deepOrangeAccent,
+                        accentColor: Colors.deepOrangeAccent,
+                        onHoldChanged: (pressed) => game.setOperatorControl(
+                          OperatorControlAction.dig,
+                          pressed,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      _HoldControlButton(
+                        key: const ValueKey('op_btn_dump'),
+                        icon: Icons.arrow_downward,
+                        label: 'DUMP',
+                        width: 52,
+                        height: 44,
+                        iconSize: 16,
+                        fontSize: 9,
+                        activeColor: Colors.lightGreenAccent,
+                        accentColor: Colors.lightGreenAccent,
+                        onHoldChanged: (pressed) => game.setOperatorControl(
+                          OperatorControlAction.dump,
+                          pressed,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.black.withAlpha(155),
+                color: Colors.black.withAlpha(110),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.white24),
               ),
@@ -221,7 +526,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                           p,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       _buildPairGroup(
                         title: 'BOOM',
                         leftKey: const ValueKey('op_btn_boom_up'),
@@ -241,7 +546,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -262,7 +567,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                           p,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       _buildPairGroup(
                         title: 'BUCKET',
                         leftKey: const ValueKey('op_btn_bucket_open'),
@@ -309,7 +614,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
           title,
           style: const TextStyle(
             color: Colors.amberAccent,
-            fontSize: 9,
+            fontSize: 8,
             fontWeight: FontWeight.bold,
             fontFamily: 'monospace',
           ),
@@ -322,17 +627,21 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               key: leftKey,
               icon: leftIcon,
               label: leftLabel,
-              width: 58,
-              height: 46,
+              width: 48,
+              height: 38,
+              iconSize: 15,
+              fontSize: 8.5,
               onHoldChanged: onLeft,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 3),
             _HoldControlButton(
               key: rightKey,
               icon: rightIcon,
               label: rightLabel,
-              width: 58,
-              height: 46,
+              width: 48,
+              height: 38,
+              iconSize: 15,
+              fontSize: 8.5,
               onHoldChanged: onRight,
             ),
           ],
@@ -348,8 +657,10 @@ class _HoldControlButton extends StatefulWidget {
     required this.icon,
     required this.label,
     required this.onHoldChanged,
-    this.width = 64,
-    this.height = 52,
+    this.width = 56,
+    this.height = 46,
+    this.iconSize = 16,
+    this.fontSize = 9.5,
     this.activeColor = Colors.amber,
     this.accentColor = Colors.amberAccent,
     super.key,
@@ -360,6 +671,8 @@ class _HoldControlButton extends StatefulWidget {
   final ValueChanged<bool> onHoldChanged;
   final double width;
   final double height;
+  final double iconSize;
+  final double fontSize;
   final Color activeColor;
   final Color accentColor;
 
@@ -404,42 +717,60 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
   @override
   Widget build(BuildContext context) {
     final held = _isHeld;
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _handleDown,
-      onPointerUp: (e) => _handleRelease(e.pointer),
-      onPointerCancel: (e) => _handleRelease(e.pointer),
-      child: Container(
-        width: widget.width,
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: held
-              ? widget.activeColor.withAlpha(220)
-              : const Color(0xFF1F2937).withAlpha(215),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: held ? widget.accentColor : Colors.white38,
-            width: held ? 2.0 : 1.2,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              widget.icon,
-              size: 18,
-              color: held ? Colors.black : widget.accentColor,
-            ),
-            Text(
-              widget.label,
-              style: TextStyle(
-                color: held ? Colors.black : Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'monospace',
+    return Semantics(
+      button: true,
+      selected: held,
+      label: widget.label,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _handleDown,
+        onPointerUp: (e) => _handleRelease(e.pointer),
+        onPointerCancel: (e) => _handleRelease(e.pointer),
+        child: AnimatedScale(
+          scale: held ? 0.94 : 1.0,
+          duration: const Duration(milliseconds: 65),
+          child: Container(
+            width: widget.width,
+            height: widget.height,
+            decoration: BoxDecoration(
+              color: held
+                  ? widget.activeColor.withAlpha(225)
+                  : const Color(0xFF1A222D).withAlpha(148),
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(
+                color: held ? widget.accentColor : Colors.white30,
+                width: held ? 2.0 : 1.0,
               ),
+              boxShadow: held
+                  ? [
+                      BoxShadow(
+                        color: widget.activeColor.withAlpha(130),
+                        blurRadius: 8,
+                        spreadRadius: 0.5,
+                      ),
+                    ]
+                  : null,
             ),
-          ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  widget.icon,
+                  size: widget.iconSize,
+                  color: held ? Colors.black : widget.accentColor,
+                ),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    color: held ? Colors.black : Colors.white,
+                    fontSize: widget.fontSize,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -466,14 +797,14 @@ class _ActionPillButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: isActive
-              ? Colors.amber.withAlpha(210)
-              : Colors.black.withAlpha(175),
+              ? Colors.amber.withAlpha(205)
+              : Colors.black.withAlpha(135),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isActive ? Colors.amberAccent : Colors.white38,
+            color: isActive ? Colors.amberAccent : Colors.white30,
           ),
         ),
         child: Row(
@@ -481,7 +812,7 @@ class _ActionPillButton extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 14,
+              size: 13,
               color: isActive ? Colors.black : Colors.amberAccent,
             ),
             const SizedBox(width: 4),
@@ -489,7 +820,7 @@ class _ActionPillButton extends StatelessWidget {
               label,
               style: TextStyle(
                 color: isActive ? Colors.black : Colors.white,
-                fontSize: 10,
+                fontSize: 9.5,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
               ),

@@ -17,7 +17,7 @@ class TerrainVisualDetail {
   final double radiusX;
   final double radiusY;
   final Color color;
-  final int kind; // 0 = pebble, 1 = soil patch, 2 = grass tuft
+  final int kind; // 0 = pebble, 1 = soil patch, 2 = grass tuft, 3 = surface gravel
 }
 
 /// One horizontal chunk of continuous deformable side-view construction terrain.
@@ -107,6 +107,45 @@ class TerrainSegment {
     }
   }
 
+  Path _buildTopContourPath(double step, int count) {
+    final path = Path()..moveTo(startX, surfaceHeights.first);
+    if (count <= 2) {
+      for (int i = 1; i < count; i++) {
+        final x = i == count - 1 ? endX + 0.5 : startX + i * step;
+        path.lineTo(x, surfaceHeights[i]);
+      }
+      return path;
+    }
+    for (int i = 1; i < count - 1; i++) {
+      final xi = startX + i * step;
+      final yi = surfaceHeights[i];
+      final xNext = (i + 1 == count - 1) ? endX + 0.5 : startX + (i + 1) * step;
+      final yNext = surfaceHeights[i + 1];
+      path.quadraticBezierTo(xi, yi, (xi + xNext) * 0.5, (yi + yNext) * 0.5);
+    }
+    path.lineTo(endX + 0.5, surfaceHeights.last);
+    return path;
+  }
+
+  static final Paint _bedrockPaint = Paint()..color = const Color(0xFF3E2B22);
+  static final Paint _deepAggregateBandPaint = Paint()
+    ..color = const Color(0xFF33221B);
+  static final Paint _subsoilPaint = Paint()..color = const Color(0xFF5D4037);
+  static final Paint _siltyClayTransitionPaint = Paint()
+    ..color = const Color(0xFF4D352C);
+  static final Paint _topsoilPaint = Paint()..color = const Color(0xFF795548);
+  static final Paint _grassVergePaint = Paint()..color = const Color(0xFF689F38);
+  static final Paint _roadbedPaint = Paint()..color = const Color(0xFFB39B73);
+  static final Paint _trenchRimPaint = Paint()..color = const Color(0xFF422C24);
+  static final Paint _strataStrokePaint = Paint()
+    ..color = const Color(0xFF2B1D16).withAlpha(115)
+    ..strokeWidth = 2.0
+    ..style = PaintingStyle.stroke;
+  static final Paint _surfaceOutlinePaint = Paint()
+    ..color = const Color(0xFF263238)
+    ..strokeWidth = 2.4
+    ..style = PaintingStyle.stroke;
+
   ui.Picture _recordPicture() {
     final recorder = ui.PictureRecorder();
     final c = Canvas(recorder);
@@ -114,14 +153,9 @@ class TerrainSegment {
     final count = surfaceHeights.length;
     final step = count > 1 ? width / (count - 1) : width;
 
-    // Build exact top soil contour clip so excavated trenches cut cleanly through
-    // every layer (grass, lane, topsoil, subsoil, gravel, and stones) with zero floating bits.
-    final soilClip = Path()..moveTo(startX, surfaceHeights.first);
-    for (int i = 1; i < count; i++) {
-      final x = i == count - 1 ? endX + 0.5 : startX + i * step;
-      soilClip.lineTo(x, surfaceHeights[i]);
-    }
-    soilClip
+    // Build smoothly curved top soil contour clip so excavated trenches cut cleanly
+    // through every layer without jagged V-notches or floating bits.
+    final soilClip = _buildTopContourPath(step, count)
       ..lineTo(endX + 0.5, bottomY)
       ..lineTo(startX, bottomY)
       ..close();
@@ -129,10 +163,14 @@ class TerrainSegment {
     c.save();
     c.clipPath(soilClip);
 
-    // 1. Deep bedrock / gravel layer (bottom)
+    // 1. Deep bedrock & lower gravelly aggregate stratum
     c.drawRect(
       Rect.fromLTRB(startX, baseGroundY + 95, endX + 0.5, bottomY),
-      Paint()..color = const Color(0xFF3E2B22),
+      _bedrockPaint,
+    );
+    c.drawRect(
+      Rect.fromLTRB(startX, baseGroundY + 190, endX + 0.5, bottomY),
+      _deepAggregateBandPaint,
     );
 
     // 2. Subsoil middle band bounded continuously by strata curves
@@ -146,32 +184,41 @@ class TerrainSegment {
       midLoamPath.lineTo(x, subsoilStrataHeights[i]);
     }
     midLoamPath.close();
-    c.drawPath(midLoamPath, Paint()..color = const Color(0xFF5D4037));
+    c.drawPath(midLoamPath, _subsoilPaint);
 
-    // 3. Upper compacted soil bounded continuously at top by active surfaceHeights
-    final upperSoilPath = Path()..moveTo(startX, surfaceHeights.first);
+    // Subtle deeper clay shelf transition near bottom of mid-loam band
+    final clayBandPath = Path()..moveTo(startX, subsoilStrataHeights.first - 14.0);
     for (int i = 1; i < count; i++) {
       final x = i == count - 1 ? endX + 0.5 : startX + i * step;
-      upperSoilPath.lineTo(x, surfaceHeights[i]);
+      clayBandPath.lineTo(x, subsoilStrataHeights[i] - 14.0);
     }
+    for (int i = count - 1; i >= 0; i--) {
+      final x = i == count - 1 ? endX + 0.5 : startX + i * step;
+      clayBandPath.lineTo(x, subsoilStrataHeights[i]);
+    }
+    clayBandPath.close();
+    c.drawPath(clayBandPath, _siltyClayTransitionPaint);
+
+    // 3. Upper compacted topsoil bounded continuously at top by active surfaceHeights
+    final upperSoilPath = _buildTopContourPath(step, count);
     for (int i = count - 1; i >= 0; i--) {
       final x = i == count - 1 ? endX + 0.5 : startX + i * step;
       upperSoilPath.lineTo(x, topsoilStrataHeights[i]);
     }
     upperSoilPath.close();
-    c.drawPath(upperSoilPath, Paint()..color = const Color(0xFF795548));
+    c.drawPath(upperSoilPath, _topsoilPaint);
 
     // Undisturbed surface grass shoulder & roadbed lane (clipped away naturally inside excavated trenches!)
     c.drawRect(
       Rect.fromLTRB(startX, baseGroundY, endX + 0.5, baseGroundY + 14.0),
-      Paint()..color = const Color(0xFF689F38),
+      _grassVergePaint,
     );
     c.drawRect(
       Rect.fromLTRB(startX, baseGroundY + 2.0, endX + 0.5, baseGroundY + 9.0),
-      Paint()..color = const Color(0xFFB39B73),
+      _roadbedPaint,
     );
 
-    // Subtle shaded trench rim along excavated edges
+    // Subtle shaded trench rim along excavated edges & cut-bank bevel
     final trenchRimPath = Path()..moveTo(startX, surfaceHeights.first);
     for (int i = 1; i < count; i++) {
       final x = i == count - 1 ? endX + 0.5 : startX + i * step;
@@ -179,20 +226,16 @@ class TerrainSegment {
     }
     for (int i = count - 1; i >= 0; i--) {
       final x = i == count - 1 ? endX + 0.5 : startX + i * step;
-      final dugRimY = (surfaceHeights[i] > baseGroundY + 1.5)
-          ? surfaceHeights[i] + 6.0
-          : surfaceHeights[i];
-      trenchRimPath.lineTo(x, dugRimY);
+      final depthHere = surfaceHeights[i] - baseGroundY;
+      final rimThickness = depthHere > 1.5
+          ? (4.5 + (depthHere * 0.06).clamp(0.0, 5.5))
+          : 0.0;
+      trenchRimPath.lineTo(x, surfaceHeights[i] + rimThickness);
     }
     trenchRimPath.close();
-    c.drawPath(trenchRimPath, Paint()..color = const Color(0xFF4E342E));
+    c.drawPath(trenchRimPath, _trenchRimPaint);
 
     // Strata separator lines
-    final strataStroke = Paint()
-      ..color = const Color(0xFF2B1D16).withAlpha(110)
-      ..strokeWidth = 2.0
-      ..style = PaintingStyle.stroke;
-
     final topsoilStrokePath = Path()..moveTo(startX, topsoilStrataHeights.first);
     final subsoilStrokePath = Path()..moveTo(startX, subsoilStrataHeights.first);
     for (int i = 1; i < count; i++) {
@@ -200,21 +243,27 @@ class TerrainSegment {
       topsoilStrokePath.lineTo(x, topsoilStrataHeights[i]);
       subsoilStrokePath.lineTo(x, subsoilStrataHeights[i]);
     }
-    c.drawPath(topsoilStrokePath, strataStroke);
-    c.drawPath(subsoilStrokePath, strataStroke);
+    c.drawPath(topsoilStrokePath, _strataStrokePaint);
+    c.drawPath(subsoilStrokePath, _strataStrokePaint);
 
-    // Embedded rocks/clods strictly below active surface
+    // Embedded rocks/clods/roadbed gravel strictly respecting active excavated surface
+    final detailPaint = Paint();
     for (final d in details) {
       if (d.kind == 2) continue;
       final surfaceYHere = sampleHeightAt(d.worldX);
-      if (d.worldY - d.radiusY < surfaceYHere + 2.0) continue;
+      if (d.kind == 3) {
+        if ((surfaceYHere - baseGroundY).abs() > 1.5) continue;
+      } else if (d.worldY - d.radiusY < surfaceYHere + 2.0) {
+        continue;
+      }
+      detailPaint.color = d.color;
       c.drawOval(
         Rect.fromCenter(
           center: Offset(d.worldX, d.worldY),
           width: d.radiusX * 2,
           height: d.radiusY * 2,
         ),
-        Paint()..color = d.color,
+        detailPaint,
       );
     }
 
@@ -225,27 +274,18 @@ class TerrainSegment {
       if (d.kind != 2) continue;
       final surfaceYHere = sampleHeightAt(d.worldX);
       if ((surfaceYHere - baseGroundY).abs() > 1.5) continue;
+      detailPaint.color = d.color;
       final path = Path()
         ..moveTo(d.worldX - d.radiusX, baseGroundY + 1.0)
         ..lineTo(d.worldX, baseGroundY - d.radiusY)
         ..lineTo(d.worldX + d.radiusX, baseGroundY + 1.0)
         ..close();
-      c.drawPath(path, Paint()..color = d.color);
+      c.drawPath(path, detailPaint);
     }
 
     // Crisp cartoon-style dark ground outline following active surface continuously
-    final surfaceLinePath = Path()..moveTo(startX, surfaceHeights.first);
-    for (int i = 1; i < count; i++) {
-      final x = i == count - 1 ? endX + 0.5 : startX + i * step;
-      surfaceLinePath.lineTo(x, surfaceHeights[i]);
-    }
-    c.drawPath(
-      surfaceLinePath,
-      Paint()
-        ..color = const Color(0xFF263238)
-        ..strokeWidth = 2.4
-        ..style = PaintingStyle.stroke,
-    );
+    final surfaceLinePath = _buildTopContourPath(step, count);
+    c.drawPath(surfaceLinePath, _surfaceOutlinePaint);
 
     return recorder.endRecording();
   }

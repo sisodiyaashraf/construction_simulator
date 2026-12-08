@@ -8,12 +8,19 @@ import '../components/environment/ground_component.dart';
 import '../components/excavator/excavator_bucket_soil.dart';
 import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
+import '../components/excavator/excavator_rig_pose.dart';
 import '../construction_game.dart';
+import '../missions/mission_archive.dart';
+import '../missions/mission_config.dart';
+import '../missions/mission_manager.dart';
+import '../missions/mission_zones_component.dart';
 import 'terrain/soil_deposit.dart';
+import 'terrain/soil_state_archive.dart';
 import 'terrain/terrain_component.dart';
 import 'terrain/terrain_config.dart';
 import 'terrain/terrain_deformation_store.dart';
 import 'terrain/terrain_region_archive.dart';
+import 'terrain/world_state_archive.dart';
 
 /// Immutable mass-conservation snapshot across terrain, bucket, and soil deposits.
 class SoilAccountingSnapshot {
@@ -60,25 +67,67 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   ConstructionWorld({
     TerrainConfig terrainConfig = const TerrainConfig(),
     TerrainRegionArchiveBackend? terrainArchiveBackend,
+    SoilStateArchiveBackend? soilStateArchiveBackend,
+    WorldStateArchiveBackend? worldStateArchiveBackend,
+    MissionArchiveBackend? missionArchiveBackend,
+    MissionConfig? missionConfig,
   })  : _terrainConfig = terrainConfig,
-        _hasCustomArchiveBackend = terrainArchiveBackend != null {
+        _hasCustomArchiveBackend = terrainArchiveBackend != null,
+        _hasCustomSoilArchiveBackend = soilStateArchiveBackend != null,
+        _hasCustomWorldArchiveBackend = worldStateArchiveBackend != null,
+        _hasCustomMissionArchiveBackend = missionArchiveBackend != null,
+        _soilStateArchiveBackend =
+            soilStateArchiveBackend ?? MemorySoilStateArchive(),
+        _worldStateArchiveBackend =
+            worldStateArchiveBackend ?? MemoryWorldStateArchive(),
+        _missionArchiveBackend =
+            missionArchiveBackend ?? MemoryMissionArchive() {
     _deformationStore = TerrainDeformationStore(
       sampleSpacing: terrainConfig.sampleSpacing,
       maxDigDepth: terrainConfig.maxDigDepth,
       maxStoredSamples: terrainConfig.maxStoredDeformationSamples,
       archiveBackend: terrainArchiveBackend,
     );
+    _missionManager = MissionManager(
+      config: missionConfig,
+      archiveBackend: _missionArchiveBackend,
+    );
   }
 
   final TerrainConfig _terrainConfig;
   late TerrainDeformationStore _deformationStore;
   bool _hasCustomArchiveBackend;
+  SoilStateArchiveBackend _soilStateArchiveBackend;
+  bool _hasCustomSoilArchiveBackend;
+  WorldStateArchiveBackend _worldStateArchiveBackend;
+  bool _hasCustomWorldArchiveBackend;
+  MissionArchiveBackend _missionArchiveBackend;
+  bool _hasCustomMissionArchiveBackend;
+  late final MissionManager _missionManager;
   final SoilDepositStore _soilDepositStore = SoilDepositStore();
   ExcavatorBucketSoil? _bucketSoil;
+  bool _soilStateDirty = false;
+  bool _worldStateDirty = false;
+  bool _worldResetInProgress = false;
+  double _lastSavedWorldX = GameConstants.defaultExcavatorX;
+  double _lastSavedCameraX = 0.0;
+  Future<void> _serialPersistenceChain = Future<void>.value();
 
   bool get hasCustomArchiveBackend => _hasCustomArchiveBackend;
+  bool get hasCustomSoilArchiveBackend => _hasCustomSoilArchiveBackend;
+  bool get hasCustomWorldArchiveBackend => _hasCustomWorldArchiveBackend;
+  bool get hasCustomMissionArchiveBackend => _hasCustomMissionArchiveBackend;
   TerrainDeformationStore get deformationStore => _deformationStore;
+  SoilStateArchiveBackend get soilStateArchiveBackend =>
+      _soilStateArchiveBackend;
+  WorldStateArchiveBackend get worldStateArchiveBackend =>
+      _worldStateArchiveBackend;
+  MissionArchiveBackend get missionArchiveBackend => _missionArchiveBackend;
+  MissionManager get missionManager => _missionManager;
   SoilDepositStore get soilDepositStore => _soilDepositStore;
+  bool get isSoilStateDirty => _soilStateDirty;
+  bool get isWorldStateDirty => _worldStateDirty;
+  bool get isWorldResetInProgress => _worldResetInProgress;
 
   /// Attaches a resolved persistent [TerrainRegionArchiveBackend] before initial terrain load.
   void attachArchiveBackend(TerrainRegionArchiveBackend backend) {
@@ -92,16 +141,42 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
   }
 
+  /// Attaches a resolved persistent [SoilStateArchiveBackend] before initial soil hydration.
+  void attachSoilArchiveBackend(SoilStateArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomSoilArchiveBackend = true;
+    _soilStateArchiveBackend = backend;
+  }
+
+  /// Attaches a resolved persistent [WorldStateArchiveBackend] before initial position hydration.
+  void attachWorldArchiveBackend(WorldStateArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomWorldArchiveBackend = true;
+    _worldStateArchiveBackend = backend;
+  }
+
+  /// Attaches a resolved persistent [MissionArchiveBackend] before initial mission hydration.
+  void attachMissionArchiveBackend(MissionArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomMissionArchiveBackend = true;
+    _missionArchiveBackend = backend;
+    _missionManager.attachArchiveBackend(backend);
+  }
+
   late ConstructionBackdrop backdrop;
   late GroundComponent ground;
   late TerrainComponent terrain;
   late SoilDepositComponent soilDeposits;
+  late MissionZonesComponent missionZones;
+  late SoilPourParticleSystem soilParticles;
   late ExcavatorComponent excavator;
 
   double lastRemovedVolumePerUpdate = 0.0;
   double lastDepositedVolumePerUpdate = 0.0;
   double _totalCollectedDuringSession = 0.0;
   double _totalDumpedDuringSession = 0.0;
+  Vector2? _prevBucketTipWorld;
+  double? _prevBucketAngleDeg;
 
   double get totalCollectedDuringSession => _totalCollectedDuringSession;
   double get totalDumpedDuringSession => _totalDumpedDuringSession;
@@ -129,8 +204,38 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   Future<void> onLoad() async {
     await super.onLoad();
 
+    if (!_worldStateArchiveBackend.isInitialized) {
+      await _worldStateArchiveBackend.initialize();
+    }
     if (!_deformationStore.archiveBackend.isInitialized) {
       await _deformationStore.initializeArchive();
+    }
+    if (!_soilStateArchiveBackend.isInitialized) {
+      await _soilStateArchiveBackend.initialize();
+    }
+    if (!_missionArchiveBackend.isInitialized) {
+      await _missionArchiveBackend.initialize();
+    }
+
+    // Complete any interrupted RESET WORLD transaction deterministically BEFORE mounting world!
+    if (_worldStateArchiveBackend.requiresResetRecovery) {
+      await _deformationStore.archiveBackend.purgePersistedArchive();
+      _deformationStore.clear();
+      await _soilStateArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      await _missionArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      await _worldStateArchiveBackend.commitResetTransaction();
+    } else {
+      _soilStateArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _missionArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _deformationStore.migrateLegacySharpTrenches();
     }
 
     if (game.autoPreload) {
@@ -139,6 +244,23 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       _manifest = game.assetRepository.cachedComponentManifest;
     }
 
+    final restoredWorld = _worldStateArchiveBackend.loadedSnapshot;
+    final initialX = restoredWorld != null
+        ? restoredWorld.excavatorWorldX
+            .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+            .toDouble()
+        : GameConstants.defaultExcavatorX;
+    final initialCamX = restoredWorld != null
+        ? (game.config.cameraFollowEnabled
+            ? initialX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX)
+            : restoredWorld.cameraX
+                .clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX))
+        : 0.0;
+    game.camera.viewfinder.position = Vector2(
+      initialCamX,
+      game.camera.viewfinder.position.y,
+    );
+
     final scene = _resolveCachedSprites();
     final hasPanoramicBackdrop = scene.backdropSprite != null;
 
@@ -146,6 +268,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       backdropSprite: scene.backdropSprite,
       isFullPanoramicScene: hasPanoramicBackdrop,
     );
+    backdrop.updateCameraSpan(initialCamX, GameConstants.logicalWidth);
     await add(backdrop);
 
     terrain = TerrainComponent(
@@ -155,9 +278,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showDiggingDebug: game.config.showDiggingDebug,
     );
     terrain.updateTerrainForViewport(
-      cameraCenterX: game.camera.viewfinder.position.x,
+      cameraCenterX: initialCamX,
       viewportWidth: GameConstants.logicalWidth,
-      excavatorX: GameConstants.defaultExcavatorX,
+      excavatorX: initialX,
       force: true,
     );
     await add(terrain);
@@ -170,29 +293,65 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     await add(ground);
 
+    _bucketSoil ??= ExcavatorBucketSoil(
+      maxCapacity: game.config.bucketCapacity,
+    );
+    final restoredSoil = _soilStateArchiveBackend.loadedSnapshot;
+    if (restoredSoil != null &&
+        restoredSoil.worldGeneration ==
+            _worldStateArchiveBackend.activeGeneration) {
+      _bucketSoil!.restoreState(
+        volume: restoredSoil.bucketVolume,
+        capacity: game.config.bucketCapacity,
+        soilCategory: restoredSoil.bucketCategory,
+      );
+      _soilDepositStore.restoreDeposits(
+        deposits: restoredSoil.deposits,
+        nextDepositSeq: restoredSoil.nextDepositSeq,
+        cumulativeAddedVolume: restoredSoil.cumulativeAddedVolume,
+        evaluateReferenceSurfaceY: terrain.generator.evaluateSurfaceY,
+      );
+      _totalCollectedDuringSession = restoredSoil.totalCollectedTracked;
+      _totalDumpedDuringSession = restoredSoil.totalDumpedTracked;
+      if (restoredSoil.bucketVolume > _bucketSoil!.maxCapacity ||
+          _soilDepositStore.compactionCount > 0) {
+        _soilStateDirty = true;
+      }
+    }
+
     soilDeposits = SoilDepositComponent(
       store: _soilDepositStore,
       showDebug: game.config.showSoilDebug,
       priority: 3,
     );
-    soilDeposits.updateCameraSpan(
-      game.camera.viewfinder.position.x,
-      GameConstants.logicalWidth,
-    );
+    soilDeposits.updateCameraSpan(initialCamX, GameConstants.logicalWidth);
     await add(soilDeposits);
 
-    _bucketSoil ??= ExcavatorBucketSoil(
-      maxCapacity: game.config.bucketCapacity,
+    _missionManager.restoreFromArchive(
+      activeGeneration: _worldStateArchiveBackend.activeGeneration,
+      currentBucketSoilVolume: _bucketSoil!.currentVolume,
     );
-    excavator = _buildExcavator(scene, initialX: GameConstants.defaultExcavatorX);
+    missionZones = MissionZonesComponent(
+      missionManager: _missionManager,
+      priority: 4,
+    );
+    await add(missionZones);
+
+    soilParticles = SoilPourParticleSystem(priority: 6);
+    await add(soilParticles);
+
+    excavator = _buildExcavator(scene, initialX: initialX);
     await add(excavator);
+    _lastSavedWorldX = initialX;
+    _lastSavedCameraX = initialCamX;
+    _worldStateDirty = false;
     _initialized = true;
   }
 
   @override
   void update(double dt) {
     super.update(dt);
-    if (!isReady) return;
+    if (!isReady || _worldResetInProgress) return;
 
     final safeDt = dt.clamp(0.0, 0.1);
     if (safeDt <= 0.0) return;
@@ -228,35 +387,87 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
     // Apply bucket terrain digging only when DIG is held AND remaining bucket capacity > 0.
     // Soil removal is constrained to remainingCapacity BEFORE deformation so zero soil is lost.
+    final curBucketTip = excavator.computeBucketTipWorld();
+    final curBucketAngleDeg = excavator.rigPose.bucketAngleDeg;
+    final curlDeltaDeg = _prevBucketAngleDeg != null
+        ? (curBucketAngleDeg - _prevBucketAngleDeg!)
+        : 0.0;
+
     bool dugThisStep = false;
     if (game.operatorInput.dig && !excavator.bucketSoil.isFull) {
       final remainingCap = excavator.bucketSoil.remainingCapacity;
       final digResult = terrain.digWithBucket(
-        bucketTipWorld: excavator.computeBucketTipWorld(),
+        bucketTipWorld: curBucketTip,
         bucketCollisionBoundsWorld: excavator.computeBucketCollisionBoundsWorld(),
         dt: safeDt,
         maxVolumeToRemove: remainingCap,
+        previousBucketTipWorld: _prevBucketTipWorld,
+        curlDeltaDeg: curlDeltaDeg,
+        isScoopOriented: !excavator.isBucketOrientedForDumping,
       );
       if (digResult.validDig && digResult.removedVolume > 0.0) {
         dugThisStep = true;
         lastRemovedVolumePerUpdate = digResult.removedVolume;
         final collected = excavator.bucketSoil.collect(digResult.removedVolume);
         _totalCollectedDuringSession += collected;
+        if (collected > 0.0) {
+          _soilStateDirty = true;
+        }
+        _missionManager.recordDig(
+          digResult,
+          collectedVolume: collected,
+          bucketCurrentVolumeAfterCollect: excavator.bucketSoil.currentVolume,
+        );
       }
     }
+
+    _prevBucketTipWorld = curBucketTip;
+    _prevBucketAngleDeg = curBucketAngleDeg;
 
     // Dump carried soil only when DUMP is actively held, bucket is oriented downward,
     // and discharge mouth is above solid terrain.
     if (game.operatorInput.dump && !dugThisStep) {
       lastDepositedVolumePerUpdate = _tryDumpBucketSoil(safeDt);
       _totalDumpedDuringSession += lastDepositedVolumePerUpdate;
+      if (lastDepositedVolumePerUpdate > 0.0) {
+        _soilStateDirty = true;
+        final dischargeWorld = excavator.computeBucketDischargeWorld();
+        final groundAtPour = terrain.getGroundHeightAt(dischargeWorld.x);
+        soilParticles.emitForTransfer(
+          mouthWorld: dischargeWorld,
+          transferredVolume: lastDepositedVolumePerUpdate,
+          groundY: groundAtPour,
+          initialVx: excavator.currentVelocityX,
+        );
+      }
     }
+    excavator.setActiveDumping(lastDepositedVolumePerUpdate > 0.0);
 
-    // Keep excavator tracks supported along continuous road grade.
+    // Sync live mission HUD observations (current depth inside zone & carried soil).
+    final tipDepthInTerrain =
+        _deformationStore.getDepthDeltaAtWorldX(curBucketTip.x);
+    _missionManager.updateLiveObservations(
+      bucketSoilVolume: excavator.bucketSoil.currentVolume,
+      bucketTipWorldX: curBucketTip.x,
+      terrainDepthAtTipPx: tipDepthInTerrain,
+    );
+
+    // Keep excavator tracks supported along continuous road grade and pass
+    // longitudinal grade across track footprint for subtle damped chassis suspension.
     final terrainY = terrain.getTrackSupportHeightAt(excavator.position.x);
+    final rearSupportY =
+        terrain.getTrackSupportHeightAt(excavator.position.x - 48.0);
+    final frontSupportY =
+        terrain.getTrackSupportHeightAt(excavator.position.x + 48.0);
+    excavator.setTerrainGradeAngle(math.atan2(frontSupportY - rearSupportY, 96.0));
     if (excavator.groundY != terrainY) {
       excavator.groundY = terrainY;
       excavator.position.y = terrainY;
+    }
+
+    if ((excavator.position.x - _lastSavedWorldX).abs() > 0.25 ||
+        (resolvedCamX - _lastSavedCameraX).abs() > 0.5) {
+      _worldStateDirty = true;
     }
   }
 
@@ -305,10 +516,200 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     add(soilDeposits);
 
+    soilParticles.clear();
+    soilParticles.removeFromParent();
+    soilParticles = SoilPourParticleSystem(priority: 6);
+    add(soilParticles);
+
     _bucketSoil?.setCapacity(game.config.bucketCapacity);
+    _soilStateDirty = true;
     excavator.removeFromParent();
     excavator = _buildExcavator(scene, initialX: preservedX);
     add(excavator);
+  }
+
+  /// Captures a consistent serialized snapshot of bucket soil, mounds, and accounting.
+  SoilStateSnapshot buildSoilStateSnapshot() {
+    final bucket = _bucketSoil ??
+        ExcavatorBucketSoil(maxCapacity: game.config.bucketCapacity);
+    return SoilStateSnapshot(
+      worldGeneration: _worldStateArchiveBackend.activeGeneration,
+      bucketVolume: bucket.currentVolume,
+      bucketCapacity: bucket.maxCapacity,
+      bucketCategory: bucket.category,
+      deposits: _soilDepositStore.toPersistedDeposits(
+        evaluateReferenceSurfaceY:
+            _initialized ? terrain.generator.evaluateSurfaceY : null,
+      ),
+      nextDepositSeq: _soilDepositStore.nextDepositSeq,
+      cumulativeAddedVolume: _soilDepositStore.cumulativeAddedVolume,
+      totalCollectedTracked: _totalCollectedDuringSession,
+      totalDumpedTracked: _totalDumpedDuringSession,
+      inTransferVolume: 0.0,
+    );
+  }
+
+  /// Captures the excavator's live world position & camera state for current generation.
+  WorldStateSnapshot buildWorldStateSnapshot() {
+    return WorldStateSnapshot(
+      generation: _worldStateArchiveBackend.activeGeneration,
+      phase: WorldStatePhase.ready,
+      excavatorWorldX: excavator.position.x,
+      excavatorGroundY: excavator.groundY,
+      cameraX: game.camera.viewfinder.position.x,
+      cameraFollowEnabled: game.config.cameraFollowEnabled,
+    );
+  }
+
+  /// Queues a non-blocking atomic checkpoint of soil state if dirty (or forced).
+  void queueSoilStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    if (!force && !_soilStateDirty) return;
+    if (_soilStateArchiveBackend.queueSave(buildSoilStateSnapshot())) {
+      _soilStateDirty = false;
+    }
+  }
+
+  /// Queues a non-blocking atomic checkpoint of excavator world position if dirty.
+  void queueWorldStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    if (!force && !_worldStateDirty) return;
+    final snap = buildWorldStateSnapshot();
+    if (_worldStateArchiveBackend.queueSave(snap)) {
+      _lastSavedWorldX = snap.excavatorWorldX;
+      _lastSavedCameraX = snap.cameraX;
+      _worldStateDirty = false;
+    }
+  }
+
+  /// Queues a non-blocking atomic checkpoint of mission progress if dirty.
+  void queueMissionStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    _missionManager.queueCheckpoint(force: force);
+  }
+
+  Future<T> _serializePersistenceOp<T>(Future<T> Function() action) {
+    final next = _serialPersistenceChain.then((_) => action());
+    _serialPersistenceChain = next.then((_) {}, onError: (_) {});
+    return next;
+  }
+
+  /// Checkpoints dirty terrain, soil, mission, and world position and flushes all archives.
+  Future<void> flushPersistentState({bool checkpointDirty = true}) {
+    return _serializePersistenceOp<void>(() async {
+      if (_worldResetInProgress) return;
+      if (checkpointDirty && _initialized) {
+        if (_soilStateDirty) {
+          queueSoilStateCheckpoint();
+        }
+        if (_worldStateDirty) {
+          queueWorldStateCheckpoint();
+        }
+        if (_missionManager.isDirty) {
+          queueMissionStateCheckpoint();
+        }
+      }
+      await Future.wait([
+        _deformationStore.flushPendingArchiveWrites(
+          checkpointHot: checkpointDirty,
+        ),
+        _soilStateArchiveBackend.flushPending(),
+        _worldStateArchiveBackend.flushPending(),
+        _missionArchiveBackend.flushPending(),
+      ]);
+    });
+  }
+
+  /// Coordinated generational RESET WORLD transaction.
+  ///
+  /// Stages reset intent before purging terrain/soil/mission files so any pre-commit
+  /// failure leaves the previous world intact, while an interrupted reset completes
+  /// safely on startup.
+  Future<bool> resetWorldSafely() {
+    return _serializePersistenceOp<bool>(() async {
+      if (!_initialized) return false;
+      _worldResetInProgress = true;
+      try {
+        game.releaseAllInputs();
+
+        // Phase 1: Stage reset intent durably & bump active generation
+        final staged = await _worldStateArchiveBackend.beginResetTransaction();
+        if (!staged) {
+          // Pre-commit failure -> previous world remains intact
+          return false;
+        }
+
+        // Phase 2: Fence & purge all persisted soil, terrain region, and mission archives
+        await _soilStateArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _missionArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _deformationStore.archiveBackend.purgePersistedArchive();
+        _deformationStore.clear();
+
+        // Phase 3: Commit clean generation at ready phase
+        final committed =
+            await _worldStateArchiveBackend.commitResetTransaction();
+
+        // Phase 4: Reinitialize live world components & clean mission state at spawn X = 0
+        _bucketSoil?.clear();
+        excavator.bucketSoil.clear();
+        excavator.setActiveDumping(false);
+        _soilDepositStore.clear();
+        soilParticles.clear();
+        _missionManager.resetForWorldReset(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+
+        _totalCollectedDuringSession = 0.0;
+        _totalDumpedDuringSession = 0.0;
+        lastRemovedVolumePerUpdate = 0.0;
+        lastDepositedVolumePerUpdate = 0.0;
+        _prevBucketTipWorld = null;
+        _prevBucketAngleDeg = null;
+        _soilStateDirty = false;
+        _worldStateDirty = false;
+
+        final spawnX = GameConstants.defaultExcavatorX;
+        game.camera.viewfinder.position = Vector2(0.0, 0.0);
+        backdrop.updateCameraSpan(0.0, GameConstants.logicalWidth);
+
+        terrain.removeFromParent();
+        final freshTerrain = TerrainComponent(
+          config: _terrainConfig,
+          deformationStore: _deformationStore,
+          showSegmentDebug: game.config.showTerrainDebug,
+          showDiggingDebug: game.config.showDiggingDebug,
+        );
+        freshTerrain.updateTerrainForViewport(
+          cameraCenterX: 0.0,
+          viewportWidth: GameConstants.logicalWidth,
+          excavatorX: spawnX,
+          force: true,
+        );
+        terrain = freshTerrain;
+        add(terrain);
+
+        soilDeposits.updateCameraSpan(0.0, GameConstants.logicalWidth);
+
+        final spawnGroundY = terrain.getTrackSupportHeightAt(spawnX);
+        excavator.stopMovementAndClearInput();
+        excavator.position.x = spawnX;
+        excavator.groundY = spawnGroundY;
+        excavator.position.y = spawnGroundY;
+        excavator.setTerrainGradeAngle(0.0);
+        excavator.updatePose(const ExcavatorRigPose.defaultPose());
+        _lastSavedWorldX = spawnX;
+        _lastSavedCameraX = 0.0;
+
+        game.syncPoseFromExcavator(const ExcavatorRigPose.defaultPose());
+        return committed;
+      } finally {
+        _worldResetInProgress = false;
+      }
+    });
   }
 
   double _tryDumpBucketSoil(double dt) {
@@ -335,19 +736,30 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
 
     final safeDumpDt = dt.clamp(0.0, 0.05);
+    final bucketBefore = excavator.bucketSoil.currentVolume;
     final requested = math.min(
-      excavator.bucketSoil.currentVolume,
+      bucketBefore,
       game.config.bucketDumpRate * safeDumpDt,
     );
     final removed = excavator.bucketSoil.remove(requested);
     if (removed <= 0.0) return 0.0;
 
-    _soilDepositStore.addDeposit(
+    final deposit = _soilDepositStore.addDeposit(
       worldX: dischargeWorld.x,
       baseGroundY: terrainSurfaceAtDischarge,
+      groundRelativeOffset: terrainSurfaceAtDischarge -
+          terrain.generator.evaluateSurfaceY(dischargeWorld.x),
       volume: removed,
       category: excavator.bucketSoil.category,
     );
+    if (deposit != null) {
+      _soilStateDirty = true;
+      _missionManager.recordDump(
+        dischargedVolume: removed,
+        dischargeWorldX: dischargeWorld.x,
+        bucketVolumeBeforeDump: bucketBefore,
+      );
+    }
     return removed;
   }
 

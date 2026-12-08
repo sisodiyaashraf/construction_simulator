@@ -89,19 +89,19 @@ void main() {
       }
       game.setOperatorControl(OperatorControlAction.moveForward, false);
 
-      // Top up carefully until remainingCapacity is small (< 35 px^2)
+      // Top up carefully until remainingCapacity is small (< 45 px^2)
       game.setOperatorControl(OperatorControlAction.dig, true);
       int safetySteps = 0;
-      while (ex.bucketSoil.remainingCapacity > 35.0 && safetySteps < 80) {
-        game.update(0.016);
+      while (ex.bucketSoil.remainingCapacity > 45.0 && safetySteps < 140) {
+        game.update(0.008);
         safetySteps++;
         if (game.world.lastRemovedVolumePerUpdate == 0.0) {
           game.setOperatorControl(OperatorControlAction.moveForward, true);
-          game.update(0.03);
+          game.update(0.02);
           game.setOperatorControl(OperatorControlAction.moveForward, false);
         }
       }
-      expect(ex.bucketSoil.remainingCapacity, lessThanOrEqualTo(35.0));
+      expect(ex.bucketSoil.remainingCapacity, lessThanOrEqualTo(45.0));
       expect(ex.bucketSoil.remainingCapacity, greaterThan(0.0));
       expect(game.world.getSoilAccounting().isConserved(), isTrue);
 

@@ -124,6 +124,9 @@ class ExcavatorComponent extends PositionComponent {
   late final ExcavatorCabin cabin;
   late final ExcavatorBoom boom;
   late final ExcavatorHydraulicCylinder hydraulicCylinder;
+  late final ExcavatorHydraulicCylinder stickHydraulicCylinder;
+  late final ExcavatorHydraulicCylinder bucketHydraulicCylinder;
+  late final ExcavatorBucketLinkage bucketLinkage;
   late final ExcavatorStick stick;
   late final ExcavatorBucket bucket;
 
@@ -132,11 +135,26 @@ class ExcavatorComponent extends PositionComponent {
   double _naturalStickAngleRad = 2.9210;
   Vector2 _boomMidBossRelToRoot = Vector2(52.3, -47.9);
   Vector2 _boomStickPinRelToRoot = Vector2(162.6, -68.7);
+  Vector2 _boomCylLugRelToRoot = Vector2(72.9, -71.9);
   Vector2 _stickBucketPinRelToBoomPin = Vector2(-125.6, 28.2);
+  Vector2 _stickCylLugRelToBoomPin = Vector2(14.5, 6.76);
+  Vector2 _bucketLinkPinRelToWrist = Vector2(15.36, 11.16);
   Vector2 _bucketTipRelToWristPin = Vector2(-50.0, 49.9);
   Vector2 _bucketDischargeRelToWristPin = Vector2(-23.0, 27.8);
   double _currentHydLengthPx = 0.0;
+  double _currentStickHydLengthPx = 0.0;
+  double _currentBucketHydLengthPx = 0.0;
   double _velocityX = 0.0;
+  double _cabinVelDeg = 0.0;
+  double _boomVelDeg = 0.0;
+  double _stickVelDeg = 0.0;
+  double _bucketVelDeg = 0.0;
+  Vector2 _baseChassisPosition = Vector2.zero();
+  double _chassisSinkOffsetY = 0.0;
+  double _chassisSinkVelY = 0.0;
+  double _chassisPitchOffsetRad = 0.0;
+  double _chassisPitchVelRad = 0.0;
+  double _terrainGradeRad = 0.0;
 
   // Cached reach envelope path built lazily when geometry changes (not per frame).
   Path? _cachedReachPath;
@@ -156,8 +174,26 @@ class ExcavatorComponent extends PositionComponent {
       isUsingRealComponents || (realVisualSprite != null && !useModularPartsOnly);
 
   double get currentHydraulicLengthPx => _currentHydLengthPx;
+  double get currentBoomHydraulicLengthPx => _currentHydLengthPx;
+  double get currentStickHydraulicLengthPx => _currentStickHydLengthPx;
+  double get currentBucketHydraulicLengthPx => _currentBucketHydLengthPx;
+  double get currentChassisPitchRad => _chassisPitchOffsetRad;
+  double get currentChassisSinkY => _chassisSinkOffsetY;
   double get currentVelocityX => _velocityX;
   bool get isMoving => _velocityX.abs() > 0.01;
+  bool get hasInitializedChildren => _childrenInitialized;
+
+  /// Updates the terrain longitudinal slope angle (`frontTrackY - rearTrackY`)
+  /// beneath the crawler tracks so only the upper chassis responds with subtle damped suspension.
+  void setTerrainGradeAngle(double gradeRad) {
+    _terrainGradeRad = gradeRad.clamp(-0.08, 0.08);
+  }
+
+  void setActiveDumping(bool active) {
+    if (_childrenInitialized) {
+      bucket.isActivelyDumping = active;
+    }
+  }
 
   @override
   Future<void> onLoad() async {
@@ -184,6 +220,7 @@ class ExcavatorComponent extends PositionComponent {
       position: Vector2(undercarriage.size.x * 0.5, 4),
       size: Vector2(138, 14),
     );
+    _baseChassisPosition = chassis.position.clone();
     await undercarriage.add(chassis);
 
     cabin = ExcavatorCabin(
@@ -210,12 +247,34 @@ class ExcavatorComponent extends PositionComponent {
     );
     await boom.add(stick);
 
+    _boomCylLugRelToRoot = Vector2(boom.size.x * 0.42, 2.0);
+    _stickCylLugRelToBoomPin = Vector2(-10.0, -10.0);
+    stickHydraulicCylinder = ExcavatorHydraulicCylinder(
+      position: Vector2(boom.size.x * 0.42, 2.0),
+      size: Vector2(52, 9),
+      fixedProceduralBarrelLength: 32.0,
+    );
+    await boom.add(stickHydraulicCylinder);
+
     bucket = ExcavatorBucket(
       position: Vector2(stick.size.x - 5, stick.size.y * 0.5),
       size: Vector2(40, 35),
       soilStorage: bucketSoil,
     );
     await stick.add(bucket);
+    _bucketLinkPinRelToWrist = Vector2(6.0, -10.0);
+    bucketLinkage = ExcavatorBucketLinkage(
+      stickPivotLocal: Vector2.zero(),
+      stickTailLugLocal: Vector2(-10.0, -10.0),
+      rockerPivotLocal: Vector2(stick.size.x * 0.72, 2.0),
+    );
+    await stick.add(bucketLinkage);
+    bucketHydraulicCylinder = ExcavatorHydraulicCylinder(
+      position: Vector2(stick.size.x * 0.22, 2.0),
+      size: Vector2(44, 7.5),
+      fixedProceduralBarrelLength: 26.0,
+    );
+    await stick.add(bucketHydraulicCylinder);
     _bucketTipRelToWristPin = Vector2(-8.0, 28.0);
     _bucketDischargeRelToWristPin = Vector2(12.0, 18.0);
   }
@@ -267,6 +326,7 @@ class ExcavatorComponent extends PositionComponent {
       sprite: chSprite,
       anchor: Anchor(chPivot.x / chSize.x, chPivot.y / chSize.y),
     );
+    _baseChassisPosition = chassis.position.clone();
     await undercarriage.add(chassis);
 
     // 3. Cabin & Engine Body aligned onto chassis slew center
@@ -295,9 +355,11 @@ class ExcavatorComponent extends PositionComponent {
     final boomStickJoint =
         secFor('boom', 'stick_joint', boomSize, 0.9484, 0.1785);
     final boomMidBoss = secFor('boom', 'mid_boss', boomSize, 0.3417, 0.3980);
+    final boomCylLug = secFor('boom', 'cylinder_lug', boomSize, 0.4550, 0.1450);
 
     _boomStickPinRelToRoot = boomStickJoint - boomBasePivot;
     _boomMidBossRelToRoot = boomMidBoss - boomBasePivot;
+    _boomCylLugRelToRoot = boomCylLug - boomBasePivot;
     _naturalBoomAngleRad =
         math.atan2(_boomStickPinRelToRoot.y, _boomStickPinRelToRoot.x);
 
@@ -339,12 +401,31 @@ class ExcavatorComponent extends PositionComponent {
     );
     await chassis.add(hydraulicCylinder);
 
-    // 6. Stick / Dipper Arm mounted onto Boom's distal stick_joint
+    // 6. Stick / Dipper Arm mounted onto Boom's distal stick_joint + Stick hydraulic cylinder
     final stickSprite = sprites.stick!;
     final stickSize = sizeFor('stick', stickSprite, s);
     final stickBoomPivot = pivotFor('stick', stickSize, 0.9460, 0.2600);
     final stickBucketJoint =
         secFor('stick', 'bucket_joint', stickSize, 0.0620, 0.6750);
+    final stickTailPinRel = Vector2(
+      16.0 * math.cos(25.0 * math.pi / 180.0),
+      16.0 * math.sin(25.0 * math.pi / 180.0),
+    );
+    _stickCylLugRelToBoomPin = stickTailPinRel;
+
+    stickHydraulicCylinder = ExcavatorHydraulicCylinder(
+      position: boomCylLug,
+      size: barrelSize,
+      barrelSprite: barrelSprite,
+      pistonRodSprite: rodSprite,
+      barrelRenderSize: barrelSize,
+      rodRenderSize: rodSize,
+      barrelBasePivotNormX: barrelMeta?.primaryPivot.normalizedX ?? 0.0720,
+      barrelBasePivotNormY: barrelMeta?.primaryPivot.normalizedY ?? 0.5450,
+      rodTipPivotNormX: rodMeta?.primaryPivot.normalizedX ?? 0.9460,
+      rodTipPivotNormY: rodMeta?.primaryPivot.normalizedY ?? 0.5000,
+    );
+    await boom.add(stickHydraulicCylinder);
 
     _stickBucketPinRelToBoomPin = stickBucketJoint - stickBoomPivot;
     _naturalStickAngleRad =
@@ -361,14 +442,36 @@ class ExcavatorComponent extends PositionComponent {
     );
     await boom.add(stick);
 
-    // 7. Bucket mounted onto Stick's distal bucket_joint
+    // 7. Bucket mounted onto Stick's distal bucket_joint + Four-bar H-linkage & Bucket cylinder
     final bktSprite = sprites.bucket!;
     final bktSize = sizeFor('bucket', bktSprite, s);
     final bktPivot = pivotFor('bucket', bktSize, 0.6384, 0.1157);
+    final bktLinkPin = secFor('bucket', 'link_pin', bktSize, 0.8237, 0.2856);
     final bktToothTip = secFor('bucket', 'tooth_tip', bktSize, 0.0350, 0.8750);
+    _bucketLinkPinRelToWrist = bktLinkPin - bktPivot;
     _bucketTipRelToWristPin = bktToothTip - bktPivot;
     _bucketDischargeRelToWristPin =
         Vector2(bktSize.x * 0.36, bktSize.y * 0.54) - bktPivot;
+
+    final stickRockerPivot = Vector2(stickSize.x * 0.275, stickSize.y * 0.900);
+    final stickBucketCylBase =
+        Vector2(stickSize.x * 0.835, stickSize.y * 0.545);
+
+    bucketLinkage = ExcavatorBucketLinkage(
+      stickPivotLocal: stickBoomPivot,
+      stickTailLugLocal: stickBoomPivot + stickTailPinRel,
+      rockerPivotLocal: stickRockerPivot,
+    );
+    await stick.add(bucketLinkage);
+
+    bucketHydraulicCylinder = ExcavatorHydraulicCylinder(
+      position: stickBucketCylBase,
+      size: Vector2(88, 9),
+      fixedProceduralBarrelLength: 50.0,
+      barrelColor: const Color(0xFFFF9800),
+      priority: 6,
+    );
+    await stick.add(bucketHydraulicCylinder);
 
     bucket = ExcavatorBucket(
       position: stickBucketJoint,
@@ -388,6 +491,46 @@ class ExcavatorComponent extends PositionComponent {
 
     _updateLocomotion(safeDt);
     _updateJointControls(safeDt);
+    _updateChassisSuspension(safeDt);
+  }
+
+  void _updateChassisSuspension(double dt) {
+    if (!_childrenInitialized) return;
+    // Heavy spring-damper on superstructure (chassis) only: responds subtly to
+    // uneven terrain grade beneath the crawler tracks without shaking or tilting tracks.
+    final targetPitch = (_terrainGradeRad * 0.45).clamp(-0.024, 0.024);
+    final targetSink = _terrainGradeRad.abs() > 1e-4
+        ? (_terrainGradeRad.abs() * 18.0 + bucketSoil.fillRatio * 0.5).clamp(0.0, 1.8)
+        : 0.0;
+
+    // Heavily damped second-order response (omega = 12 rad/s, zeta = 0.88)
+    const omega = 12.0;
+    const zeta = 0.88;
+    final pitchForce = (targetPitch - _chassisPitchOffsetRad) * omega * omega -
+        2.0 * zeta * omega * _chassisPitchVelRad;
+    _chassisPitchVelRad += pitchForce * dt;
+    _chassisPitchOffsetRad += _chassisPitchVelRad * dt;
+
+    final sinkForce = (targetSink - _chassisSinkOffsetY) * omega * omega -
+        2.0 * zeta * omega * _chassisSinkVelY;
+    _chassisSinkVelY += sinkForce * dt;
+    _chassisSinkOffsetY = (_chassisSinkOffsetY + _chassisSinkVelY * dt).clamp(-1.5, 2.0);
+
+    if (targetPitch == 0.0 &&
+        _chassisPitchOffsetRad.abs() < 1e-4 &&
+        _chassisPitchVelRad.abs() < 1e-4) {
+      _chassisPitchOffsetRad = 0.0;
+      _chassisPitchVelRad = 0.0;
+    }
+    if (targetSink == 0.0 &&
+        _chassisSinkOffsetY.abs() < 1e-3 &&
+        _chassisSinkVelY.abs() < 1e-3) {
+      _chassisSinkOffsetY = 0.0;
+      _chassisSinkVelY = 0.0;
+    }
+
+    chassis.angle = rigPose.cabinAngleRad + _chassisPitchOffsetRad;
+    chassis.position.y = _baseChassisPosition.y + _chassisSinkOffsetY;
   }
 
   void _updateLocomotion(double dt) {
@@ -409,6 +552,7 @@ class ExcavatorComponent extends PositionComponent {
       }
     }
 
+    final prevX = position.x;
     if (_velocityX != 0.0) {
       final nextX = position.x + _velocityX * dt;
       if (nextX <= minWorldX) {
@@ -422,31 +566,61 @@ class ExcavatorComponent extends PositionComponent {
       }
     }
 
+    if (_childrenInitialized) {
+      undercarriage.advanceTrack(position.x - prevX, dt: dt);
+    }
+
     // Strictly lock tracks flush onto ground elevation with zero vertical drift.
     if (position.y != groundY) {
       position.y = groundY;
     }
   }
 
-  void _updateJointControls(double dt) {
-    final cAxis = operatorInput.cabinAxis;
-    final bAxis = operatorInput.boomAxis;
-    final sAxis = operatorInput.stickAxis;
-    final kAxis = operatorInput.bucketAxis;
+  static double _stepJointVelocity(
+    double currentVel,
+    double targetVel,
+    double dt,
+  ) {
+    final responsiveness = targetVel.abs() > 1e-4 ? 14.0 : 18.0;
+    final alpha = 1.0 - math.exp(-responsiveness * dt);
+    final next = currentVel + (targetVel - currentVel) * alpha;
+    return (targetVel == 0.0 && next.abs() < 0.25) ? 0.0 : next;
+  }
 
-    if (cAxis == 0.0 && bAxis == 0.0 && sAxis == 0.0 && kAxis == 0.0) {
+  void _updateJointControls(double dt) {
+    _cabinVelDeg = _stepJointVelocity(
+      _cabinVelDeg,
+      operatorInput.cabinAxis * GameConstants.cabinRotationSpeedDeg,
+      dt,
+    );
+    _boomVelDeg = _stepJointVelocity(
+      _boomVelDeg,
+      operatorInput.boomAxis * GameConstants.boomRotationSpeedDeg,
+      dt,
+    );
+    _stickVelDeg = _stepJointVelocity(
+      _stickVelDeg,
+      operatorInput.stickAxis * GameConstants.stickRotationSpeedDeg,
+      dt,
+    );
+    _bucketVelDeg = _stepJointVelocity(
+      _bucketVelDeg,
+      operatorInput.bucketAxis * GameConstants.bucketRotationSpeedDeg,
+      dt,
+    );
+
+    if (_cabinVelDeg == 0.0 &&
+        _boomVelDeg == 0.0 &&
+        _stickVelDeg == 0.0 &&
+        _bucketVelDeg == 0.0) {
       return;
     }
 
     final updated = rigPose.copyWith(
-      cabinAngleDeg:
-          rigPose.cabinAngleDeg + cAxis * GameConstants.cabinRotationSpeedDeg * dt,
-      boomAngleDeg:
-          rigPose.boomAngleDeg + bAxis * GameConstants.boomRotationSpeedDeg * dt,
-      stickAngleDeg:
-          rigPose.stickAngleDeg + sAxis * GameConstants.stickRotationSpeedDeg * dt,
-      bucketAngleDeg:
-          rigPose.bucketAngleDeg + kAxis * GameConstants.bucketRotationSpeedDeg * dt,
+      cabinAngleDeg: rigPose.cabinAngleDeg + _cabinVelDeg * dt,
+      boomAngleDeg: rigPose.boomAngleDeg + _boomVelDeg * dt,
+      stickAngleDeg: rigPose.stickAngleDeg + _stickVelDeg * dt,
+      bucketAngleDeg: rigPose.bucketAngleDeg + _bucketVelDeg * dt,
     );
 
     if (updated != rigPose) {
@@ -459,6 +633,20 @@ class ExcavatorComponent extends PositionComponent {
   void stopMovementAndClearInput() {
     operatorInput.resetAll();
     _velocityX = 0.0;
+    _cabinVelDeg = 0.0;
+    _boomVelDeg = 0.0;
+    _stickVelDeg = 0.0;
+    _bucketVelDeg = 0.0;
+    _chassisSinkOffsetY = 0.0;
+    _chassisSinkVelY = 0.0;
+    _chassisPitchOffsetRad = 0.0;
+    _chassisPitchVelRad = 0.0;
+    _terrainGradeRad = 0.0;
+    if (_childrenInitialized) {
+      undercarriage.stopTrackMotion();
+      chassis.angle = rigPose.cabinAngleRad;
+      chassis.position.y = _baseChassisPosition.y;
+    }
   }
 
   /// Updates the modular rig pose and refreshes parent-child joint angles.
@@ -472,7 +660,8 @@ class ExcavatorComponent extends PositionComponent {
   }
 
   void _applyPoseToModularHierarchy() {
-    chassis.angle = rigPose.cabinAngleRad;
+    chassis.angle = rigPose.cabinAngleRad + _chassisPitchOffsetRad;
+    chassis.position.y = _baseChassisPosition.y + _chassisSinkOffsetY;
 
     if (isUsingRealComponents) {
       final boomDelta = rigPose.boomAngleRad - _naturalBoomAngleRad;
@@ -481,8 +670,10 @@ class ExcavatorComponent extends PositionComponent {
           _naturalBoomAngleRad + rigPose.stickAngleRad - _naturalStickAngleRad;
       bucket.angle =
           _naturalStickAngleRad + rigPose.bucketAngleRad - _bucketRestOffsetRad;
+      bucket.worldTiltRad =
+          chassis.angle + boom.angle + stick.angle + bucket.angle;
 
-      // Exact mid-boom hydraulic lug coordinate inside Chassis local space
+      // 1. Exact mid-boom hydraulic lug coordinate inside Chassis local space
       final cosB = math.cos(boomDelta);
       final sinB = math.sin(boomDelta);
       final targetX = boom.position.x +
@@ -497,12 +688,54 @@ class ExcavatorComponent extends PositionComponent {
       _currentHydLengthPx = math.sqrt(dx * dx + dy * dy);
       hydraulicCylinder.angle = math.atan2(dy, dx);
       hydraulicCylinder.extensionLength = _currentHydLengthPx;
+
+      // 2. Stick hydraulic cylinder aiming from boom.cylinder_lug -> stick tail lug
+      final cosS = math.cos(stick.angle);
+      final sinS = math.sin(stick.angle);
+      final stickLugX = stick.position.x +
+          _stickCylLugRelToBoomPin.x * cosS -
+          _stickCylLugRelToBoomPin.y * sinS;
+      final stickLugY = stick.position.y +
+          _stickCylLugRelToBoomPin.x * sinS +
+          _stickCylLugRelToBoomPin.y * cosS;
+      final sDx = stickLugX - stickHydraulicCylinder.position.x;
+      final sDy = stickLugY - stickHydraulicCylinder.position.y;
+      _currentStickHydLengthPx = math.sqrt(sDx * sDx + sDy * sDy);
+      stickHydraulicCylinder.angle = math.atan2(sDy, sDx);
+      stickHydraulicCylinder.extensionLength = _currentStickHydLengthPx;
+
+      // 3. Bucket four-bar H-linkage & Bucket cylinder (inside Stick local space)
+      final cosBk = math.cos(bucket.angle);
+      final sinBk = math.sin(bucket.angle);
+      final linkPinX = bucket.position.x +
+          _bucketLinkPinRelToWrist.x * cosBk -
+          _bucketLinkPinRelToWrist.y * sinBk;
+      final linkPinY = bucket.position.y +
+          _bucketLinkPinRelToWrist.x * sinBk +
+          _bucketLinkPinRelToWrist.y * cosBk;
+      final linkPinStick = Vector2(linkPinX, linkPinY);
+      final rockerTip = _solveBucketRockerTip(
+        rockerPivot: bucketLinkage.rockerPivotLocal,
+        linkPin: linkPinStick,
+        armLength: 22.0,
+        dogboneLength: 36.0,
+      );
+      bucketLinkage.bucketLinkPinLocal = linkPinStick;
+      bucketLinkage.rockerTipLocal = rockerTip;
+
+      final bDx = rockerTip.x - bucketHydraulicCylinder.position.x;
+      final bDy = rockerTip.y - bucketHydraulicCylinder.position.y;
+      _currentBucketHydLengthPx = math.sqrt(bDx * bDx + bDy * bDy);
+      bucketHydraulicCylinder.angle = math.atan2(bDy, bDx);
+      bucketHydraulicCylinder.extensionLength = _currentBucketHydLengthPx;
       return;
     }
 
     boom.angle = rigPose.boomAngleRad;
     stick.angle = rigPose.stickAngleRad;
     bucket.angle = rigPose.bucketAngleRad;
+    bucket.worldTiltRad =
+        chassis.angle + boom.angle + stick.angle + bucket.angle;
 
     // Align procedural hydraulic boom cylinder toward mid-boom attachment pin
     final fk = ExcavatorForwardKinematics.compute(
@@ -514,6 +747,77 @@ class ExcavatorComponent extends PositionComponent {
     hydraulicCylinder.angle = fk.cylinderAngleRad - rigPose.cabinAngleRad;
     hydraulicCylinder.size.x = _currentHydLengthPx;
     hydraulicCylinder.extensionLength = _currentHydLengthPx;
+
+    // Procedural stick & bucket cylinders
+    final cosS = math.cos(stick.angle);
+    final sinS = math.sin(stick.angle);
+    final stickLugX = stick.position.x +
+        _stickCylLugRelToBoomPin.x * cosS -
+        _stickCylLugRelToBoomPin.y * sinS;
+    final stickLugY = stick.position.y +
+        _stickCylLugRelToBoomPin.x * sinS +
+        _stickCylLugRelToBoomPin.y * cosS;
+    final sDx = stickLugX - stickHydraulicCylinder.position.x;
+    final sDy = stickLugY - stickHydraulicCylinder.position.y;
+    _currentStickHydLengthPx = math.sqrt(sDx * sDx + sDy * sDy);
+    stickHydraulicCylinder.angle = math.atan2(sDy, sDx);
+    stickHydraulicCylinder.extensionLength = _currentStickHydLengthPx;
+
+    final cosBk = math.cos(bucket.angle);
+    final sinBk = math.sin(bucket.angle);
+    final linkPinStick = Vector2(
+      bucket.position.x +
+          _bucketLinkPinRelToWrist.x * cosBk -
+          _bucketLinkPinRelToWrist.y * sinBk,
+      bucket.position.y +
+          _bucketLinkPinRelToWrist.x * sinBk +
+          _bucketLinkPinRelToWrist.y * cosBk,
+    );
+    final rockerTip = _solveBucketRockerTip(
+      rockerPivot: bucketLinkage.rockerPivotLocal,
+      linkPin: linkPinStick,
+      armLength: 16.0,
+      dogboneLength: 26.0,
+    );
+    bucketLinkage.bucketLinkPinLocal = linkPinStick;
+    bucketLinkage.rockerTipLocal = rockerTip;
+    final bDx = rockerTip.x - bucketHydraulicCylinder.position.x;
+    final bDy = rockerTip.y - bucketHydraulicCylinder.position.y;
+    _currentBucketHydLengthPx = math.sqrt(bDx * bDx + bDy * bDy);
+    bucketHydraulicCylinder.angle = math.atan2(bDy, bDx);
+    bucketHydraulicCylinder.extensionLength = _currentBucketHydLengthPx;
+  }
+
+  static Vector2 _solveBucketRockerTip({
+    required Vector2 rockerPivot,
+    required Vector2 linkPin,
+    required double armLength,
+    required double dogboneLength,
+  }) {
+    final dx = linkPin.x - rockerPivot.x;
+    final dy = linkPin.y - rockerPivot.y;
+    final d = math.sqrt(dx * dx + dy * dy);
+    if (d < 1e-4) {
+      return Vector2(rockerPivot.x, rockerPivot.y + armLength);
+    }
+    final clampedD = d.clamp(
+      (armLength - dogboneLength).abs() + 0.05,
+      armLength + dogboneLength - 0.05,
+    );
+    final a = (armLength * armLength -
+            dogboneLength * dogboneLength +
+            clampedD * clampedD) /
+        (2.0 * clampedD);
+    final hSq = math.max(0.0, armLength * armLength - a * a);
+    final h = math.sqrt(hSq);
+    final ux = dx / d;
+    final uy = dy / d;
+    final mx = rockerPivot.x + a * ux;
+    final my = rockerPivot.y + a * uy;
+    // Choose outer back-of-stick intersection branch (larger stick-local Y >= rockerPivot.y)
+    final p1 = Vector2(mx - h * (-uy), my - h * ux);
+    final p2 = Vector2(mx + h * (-uy), my + h * ux);
+    return p1.y >= p2.y ? p1 : p2;
   }
 
   /// Computes exact live joint positions in ExcavatorComponent local space.
@@ -592,6 +896,27 @@ class ExcavatorComponent extends PositionComponent {
               _bucketTipRelToWristPin.y * cosBk,
         );
 
+    final stickPivotPx = Vector2(
+      stick.size.x * stick.anchor.x,
+      stick.size.y * stick.anchor.y,
+    );
+    Vector2 stickLocalToRoot(Vector2 pt) {
+      final rel = pt - stickPivotPx;
+      return stickPinPt +
+          Vector2(rel.x * cosS - rel.y * sinS, rel.x * sinS + rel.y * cosS);
+    }
+
+    final stickCylBasePt = boomBasePt +
+        Vector2(
+          _boomCylLugRelToRoot.x * cosB - _boomCylLugRelToRoot.y * sinB,
+          _boomCylLugRelToRoot.x * sinB + _boomCylLugRelToRoot.y * cosB,
+        );
+    final stickCylPinPt = stickLocalToRoot(bucketLinkage.stickTailLugLocal);
+    final bucketCylBasePt = stickLocalToRoot(bucketHydraulicCylinder.position);
+    final rockerPivotPt = stickLocalToRoot(bucketLinkage.rockerPivotLocal);
+    final rockerTipPt = stickLocalToRoot(bucketLinkage.rockerTipLocal);
+    final bucketLinkPinPt = stickLocalToRoot(bucketLinkage.bucketLinkPinLocal);
+
     return {
       'ground': groundPt,
       'slew': slewPt,
@@ -601,6 +926,12 @@ class ExcavatorComponent extends PositionComponent {
       'bucketTip': bucketTipPt,
       'hydBase': hydBasePt,
       'hydBoomLug': hydBoomLugPt,
+      'stickCylBase': stickCylBasePt,
+      'stickCylPin': stickCylPinPt,
+      'bucketCylBase': bucketCylBasePt,
+      'rockerPivot': rockerPivotPt,
+      'rockerTip': rockerTipPt,
+      'bucketLinkPin': bucketLinkPinPt,
     };
   }
 
@@ -986,6 +1317,38 @@ class ExcavatorComponent extends PositionComponent {
       'Hyd Lug',
       color: Colors.purpleAccent,
     );
+
+    final sBase = joints['stickCylBase'];
+    final sPin = joints['stickCylPin'];
+    if (sBase != null && sPin != null) {
+      canvas.drawLine(
+        Offset(sBase.x, sBase.y),
+        Offset(sPin.x, sPin.y),
+        linePaint,
+      );
+      ExcavatorPivotConfig.drawPivotMarker(
+        canvas,
+        sBase,
+        'Stick Cyl',
+        color: Colors.cyanAccent,
+      );
+    }
+
+    final bBase = joints['bucketCylBase'];
+    final rTip = joints['rockerTip'];
+    if (bBase != null && rTip != null) {
+      canvas.drawLine(
+        Offset(bBase.x, bBase.y),
+        Offset(rTip.x, rTip.y),
+        linePaint,
+      );
+      ExcavatorPivotConfig.drawPivotMarker(
+        canvas,
+        rTip,
+        'H-Link Tip',
+        color: Colors.purpleAccent,
+      );
+    }
   }
 
   void _renderReachEnvelope(Canvas canvas) {

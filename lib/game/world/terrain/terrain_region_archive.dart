@@ -130,6 +130,7 @@ abstract class TerrainRegionArchiveBackend {
   bool get isInitialized;
 
   Future<void> initialize();
+  List<int> get archivedRegionIndices;
   bool containsRegion(int regionIndex);
   bool saveRegion(ArchivedTerrainRegion region);
   void queueCheckpoint(ArchivedTerrainRegion region);
@@ -137,6 +138,7 @@ abstract class TerrainRegionArchiveBackend {
   Map<int, double>? loadAndRemoveRegion(int regionIndex);
   double regionDepthSum(int regionIndex);
   Future<void> flushPending();
+  Future<void> purgePersistedArchive();
   void clear();
 }
 
@@ -220,6 +222,9 @@ class MemoryTerrainRegionArchive implements TerrainRegionArchiveBackend {
   }
 
   @override
+  List<int> get archivedRegionIndices => _regions.keys.toList(growable: false);
+
+  @override
   bool containsRegion(int regionIndex) => _regions.containsKey(regionIndex);
 
   @override
@@ -283,6 +288,11 @@ class MemoryTerrainRegionArchive implements TerrainRegionArchiveBackend {
 
   @override
   Future<void> flushPending() async {}
+
+  @override
+  Future<void> purgePersistedArchive() async {
+    clear();
+  }
 
   @override
   void clear() {
@@ -546,6 +556,9 @@ class LocalFileTerrainRegionArchive implements TerrainRegionArchiveBackend {
   }
 
   @override
+  List<int> get archivedRegionIndices => _index.keys.toList(growable: false);
+
+  @override
   bool containsRegion(int regionIndex) => _index.containsKey(regionIndex);
 
   @override
@@ -764,6 +777,31 @@ class LocalFileTerrainRegionArchive implements TerrainRegionArchiveBackend {
       await _activeFlush;
       if (_failureCount > beforeFail) break;
     }
+  }
+
+  @override
+  Future<void> purgePersistedArchive() async {
+    _pendingWrites.clear();
+    await _activeFlush;
+    _pendingWrites.clear();
+    try {
+      if (await _directory.exists()) {
+        final entities = await _directory.list().toList();
+        for (final entity in entities) {
+          if (entity is! File) continue;
+          final name = _basename(entity.path);
+          if (_regionFilePattern.hasMatch(name) || name.endsWith('.bin.tmp')) {
+            try {
+              await entity.delete();
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (e) {
+      _failureCount++;
+      _lastError = 'Failed purging persisted terrain archive: $e';
+    }
+    clear();
   }
 
   @override

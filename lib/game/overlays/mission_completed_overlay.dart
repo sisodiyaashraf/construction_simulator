@@ -1,0 +1,242 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../construction_game.dart';
+import '../missions/mission_manager.dart';
+
+/// Compact reward & completion dialog shown once all Mission 01 objectives pass.
+class MissionCompletedOverlayWidget extends StatelessWidget {
+  const MissionCompletedOverlayWidget({
+    required this.game,
+    super.key,
+  });
+
+  final ConstructionGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: const Alignment(0.0, -0.08),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxW = math.min(440.0, constraints.maxWidth * 0.68);
+          final maxH = math.max(170.0, constraints.maxHeight - 130.0);
+
+          return ValueListenableBuilder<MissionUiState>(
+            valueListenable: game.missionUiNotifier,
+            builder: (context, ui, _) {
+              final cfg = ui.config;
+              final p = ui.progress;
+
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: maxW,
+                  maxHeight: maxH,
+                ),
+                child: Material(
+                  color: const Color(0xEE132018),
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: const BorderSide(
+                      color: Colors.lightGreenAccent,
+                      width: 1.6,
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.emoji_events,
+                              color: Colors.amberAccent,
+                              size: 18,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'MISSION COMPLETED',
+                              style: TextStyle(
+                                color: Colors.lightGreenAccent,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          cfg.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black26,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: Column(
+                            children: [
+                              _StatLine(
+                                label: 'Max Pit Depth',
+                                value:
+                                    '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toInt()} px',
+                              ),
+                              _StatLine(
+                                label: 'Soil Excavated',
+                                value:
+                                    '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                              ),
+                              _StatLine(
+                                label: 'Soil Disposed',
+                                value:
+                                    '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withAlpha(28),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: Colors.amberAccent.withAlpha(150),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'REWARD',
+                                style: TextStyle(
+                                  color: Colors.amberAccent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  '+${cfg.rewardCoins} COINS (TOTAL ${ui.totalCoins})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    color: Colors.amberAccent,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: ElevatedButton(
+                            key: const ValueKey('mission_btn_continue'),
+                            onPressed:
+                                game.missionManager.dismissCompletionModal,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.lightGreenAccent,
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 7,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text(
+                              'CONTINUE',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StatLine extends StatelessWidget {
+  const _StatLine({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 9.5,
+              fontFamily: 'monospace',
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                color: Colors.lightGreenAccent,
+                fontSize: 9.5,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

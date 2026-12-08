@@ -9,7 +9,13 @@ import 'core/constants/game_constants.dart';
 import 'game/components/ui/debug_overlay.dart';
 import 'game/components/ui/operator_controls_overlay.dart';
 import 'game/construction_game.dart';
+import 'game/missions/mission_archive.dart';
+import 'game/overlays/mission_briefing_overlay.dart';
+import 'game/overlays/mission_completed_overlay.dart';
+import 'game/overlays/mission_hud_overlay.dart';
+import 'game/world/terrain/soil_state_archive.dart';
 import 'game/world/terrain/terrain_region_archive.dart';
+import 'game/world/terrain/world_state_archive.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,21 +33,46 @@ void main() async {
   await Flame.device.fullScreen();
   await Flame.device.setLandscape();
 
-  // Resolve persistent local terrain archive under Android/desktop application documents directory
+  // Resolve persistent local terrain, soil, world-state, and mission archives
   final persistentArchive = await resolveDefaultPersistentTerrainArchive();
+  final persistentSoilArchive = await resolveDefaultPersistentSoilStateArchive(
+    overrideDirectory: persistentArchive?.directory,
+  );
+  final persistentWorldArchive = await resolveDefaultPersistentWorldStateArchive(
+    overrideDirectory: persistentArchive?.directory,
+  );
+  final persistentMissionArchive = await resolveDefaultPersistentMissionArchive(
+    overrideDirectory: persistentArchive?.directory,
+  );
 
-  runApp(ConstructionSimulatorApp(terrainArchiveBackend: persistentArchive));
+  runApp(
+    ConstructionSimulatorApp(
+      terrainArchiveBackend: persistentArchive,
+      soilStateArchiveBackend: persistentSoilArchive,
+      worldStateArchiveBackend: persistentWorldArchive,
+      missionArchiveBackend: persistentMissionArchive,
+    ),
+  );
 }
 
 /// Root widget for Construction Simulator application.
 ///
 /// Defaults to clean Operator Mode (debug overlays hidden until switched),
 /// resets held touch inputs automatically if the app loses focus, and flushes
-/// pending terrain archive writes safely on pause/exit.
+/// pending terrain, soil, mission, and world archive writes safely on pause/exit.
 class ConstructionSimulatorApp extends StatefulWidget {
-  const ConstructionSimulatorApp({super.key, this.terrainArchiveBackend});
+  const ConstructionSimulatorApp({
+    super.key,
+    this.terrainArchiveBackend,
+    this.soilStateArchiveBackend,
+    this.worldStateArchiveBackend,
+    this.missionArchiveBackend,
+  });
 
   final TerrainRegionArchiveBackend? terrainArchiveBackend;
+  final SoilStateArchiveBackend? soilStateArchiveBackend;
+  final WorldStateArchiveBackend? worldStateArchiveBackend;
+  final MissionArchiveBackend? missionArchiveBackend;
 
   @override
   State<ConstructionSimulatorApp> createState() =>
@@ -52,6 +83,9 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     with WidgetsBindingObserver {
   late final ConstructionGame _game = ConstructionGame(
     terrainArchiveBackend: widget.terrainArchiveBackend,
+    soilStateArchiveBackend: widget.soilStateArchiveBackend,
+    worldStateArchiveBackend: widget.worldStateArchiveBackend,
+    missionArchiveBackend: widget.missionArchiveBackend,
     config: const GameConfig(
       showDebugOverlay: false,
       developerDebugMode: false,
@@ -98,11 +132,24 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
             GameConstants.operatorOverlayKey: (context, game) {
               return OperatorControlsOverlayWidget(game: game);
             },
+            GameConstants.missionHudOverlayKey: (context, game) {
+              return MissionHudOverlayWidget(game: game);
+            },
+            GameConstants.missionBriefingOverlayKey: (context, game) {
+              return MissionBriefingOverlayWidget(game: game);
+            },
+            GameConstants.missionCompletedOverlayKey: (context, game) {
+              return MissionCompletedOverlayWidget(game: game);
+            },
             GameConstants.debugOverlayKey: (context, game) {
               return DebugOverlayWidget(game: game);
             },
           },
-          initialActiveOverlays: const [GameConstants.operatorOverlayKey],
+          initialActiveOverlays: const [
+            GameConstants.operatorOverlayKey,
+            GameConstants.missionHudOverlayKey,
+            GameConstants.missionBriefingOverlayKey,
+          ],
         ),
       ),
     );

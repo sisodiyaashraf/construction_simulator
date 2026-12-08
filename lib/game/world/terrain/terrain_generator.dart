@@ -129,55 +129,75 @@ class TerrainGenerator {
     const pad = 14.0;
     final span = math.max(20.0, (endX - startX) - pad * 2);
 
-    // Embedded rocks/pebbles in subsoil & gravel bands
+    // Embedded rocks/pebbles in subsoil & gravel bands (varied Cobbles + Gravel)
     const stoneColors = [
       Color(0xFF6D6A65),
       Color(0xFF8C867E),
       Color(0xFF4F4B46),
       Color(0xFFA0988B),
+      Color(0xFF78716A),
     ];
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < 24; i++) {
       final wx = startX + pad + rng.nextDouble() * span;
-      final wy = config.baseGroundY + 34.0 + rng.nextDouble() * (config.soilDepth - 54.0);
+      final isDeep = i >= 14;
+      final wy = isDeep
+          ? config.baseGroundY + 110.0 + rng.nextDouble() * math.max(12.0, config.soilDepth - 130.0)
+          : config.baseGroundY + 30.0 + rng.nextDouble() * math.max(20.0, config.soilDepth - 55.0);
       items.add(
         TerrainVisualDetail(
           worldX: wx,
           worldY: wy,
-          radiusX: 3.5 + rng.nextDouble() * 8.5,
-          radiusY: 2.5 + rng.nextDouble() * 5.0,
+          radiusX: (isDeep ? 4.5 : 3.2) + rng.nextDouble() * (isDeep ? 9.5 : 6.5),
+          radiusY: (isDeep ? 2.8 : 2.1) + rng.nextDouble() * 4.5,
           color: stoneColors[i % stoneColors.length],
           kind: 0,
         ),
       );
     }
 
-    // Subtle dirt clods near topsoil
-    for (int i = 0; i < 8; i++) {
+    // Subtle dirt clods & clay lenses near topsoil/mid loam
+    for (int i = 0; i < 12; i++) {
       final wx = startX + pad + rng.nextDouble() * span;
-      final wy = config.baseGroundY + 18.0 + rng.nextDouble() * 24.0;
+      final wy = config.baseGroundY + 16.0 + rng.nextDouble() * 42.0;
       items.add(
         TerrainVisualDetail(
           worldX: wx,
           worldY: wy,
-          radiusX: 5.0 + rng.nextDouble() * 8.0,
-          radiusY: 2.2 + rng.nextDouble() * 3.0,
-          color: const Color(0xFF4E342E).withAlpha(140),
+          radiusX: 5.0 + rng.nextDouble() * 9.0,
+          radiusY: 2.0 + rng.nextDouble() * 3.0,
+          color: (i.isEven ? const Color(0xFF4E342E) : const Color(0xFF6D4C41))
+              .withAlpha(145),
           kind: 1,
         ),
       );
     }
 
     // Grass tufts strictly along shoulder line
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 12; i++) {
       final wx = startX + pad + rng.nextDouble() * span;
       items.add(
         TerrainVisualDetail(
           worldX: wx,
           worldY: config.baseGroundY,
-          radiusX: 3.0 + rng.nextDouble() * 2.5,
-          radiusY: 3.0 + rng.nextDouble() * 4.5,
-          color: const Color(0xFF558B2F),
+          radiusX: 2.8 + rng.nextDouble() * 2.6,
+          radiusY: 3.0 + rng.nextDouble() * 4.8,
+          color: i.isEven ? const Color(0xFF558B2F) : const Color(0xFF689F38),
           kind: 2,
+        ),
+      );
+    }
+
+    // Uneven surface roadbed gravel specks along undisturbed ground grade
+    for (int i = 0; i < 10; i++) {
+      final wx = startX + pad + rng.nextDouble() * span;
+      items.add(
+        TerrainVisualDetail(
+          worldX: wx,
+          worldY: config.baseGroundY + 3.5 + rng.nextDouble() * 4.0,
+          radiusX: 2.0 + rng.nextDouble() * 3.2,
+          radiusY: 1.1 + rng.nextDouble() * 1.4,
+          color: const Color(0xFF8D7B68).withAlpha(190),
+          kind: 3,
         ),
       );
     }

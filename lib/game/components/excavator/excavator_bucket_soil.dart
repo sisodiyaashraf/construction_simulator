@@ -85,5 +85,20 @@ class ExcavatorBucketSoil {
 
   void clear() {
     _currentVolume = 0.0;
+    category = SoilCategory.mixed;
+  }
+
+  /// Restores persisted bucket volume safely clamped within `[0, maxCapacity]`.
+  void restoreState({
+    required double volume,
+    double? capacity,
+    SoilCategory soilCategory = SoilCategory.mixed,
+  }) {
+    if (capacity != null && capacity.isFinite && capacity > 0.0) {
+      _maxCapacity = capacity;
+    }
+    _currentVolume =
+        volume.isFinite ? volume.clamp(0.0, _maxCapacity).toDouble() : 0.0;
+    category = _currentVolume > 1e-6 ? soilCategory : SoilCategory.mixed;
   }
 }

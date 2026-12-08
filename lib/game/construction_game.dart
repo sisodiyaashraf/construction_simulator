@@ -8,9 +8,14 @@ import '../data/repositories/game_asset_repository.dart';
 import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
+import 'missions/mission_archive.dart';
+import 'missions/mission_config.dart';
+import 'missions/mission_manager.dart';
 import 'world/construction_world.dart';
+import 'world/terrain/soil_state_archive.dart';
 import 'world/terrain/terrain_config.dart';
 import 'world/terrain/terrain_region_archive.dart';
+import 'world/terrain/world_state_archive.dart';
 
 /// Immutable lightweight telemetry snapshot throttled for debug & HUD readouts.
 class ExcavatorTelemetry {
@@ -31,7 +36,7 @@ class ExcavatorTelemetry {
     this.isBucketDumpOriented = false,
     this.modifiedTerrainSamples = 0,
     this.maxDigDepthPx = 0.0,
-    this.deformationRadiusPx = 38.0,
+    this.deformationRadiusPx = 46.0,
     this.bucketSoilVolume = 0.0,
     this.bucketCapacity = GameConstants.defaultBucketCapacity,
     this.bucketFillPercentage = 0.0,
@@ -81,6 +86,10 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     ExcavatorOperatorInput? operatorInput,
     TerrainConfig terrainConfig = const TerrainConfig(),
     TerrainRegionArchiveBackend? terrainArchiveBackend,
+    SoilStateArchiveBackend? soilStateArchiveBackend,
+    WorldStateArchiveBackend? worldStateArchiveBackend,
+    MissionArchiveBackend? missionArchiveBackend,
+    MissionConfig? missionConfig,
     this.usePersistentArchive = true,
     this.autoPreload = true,
   })  : config = config ?? const GameConfig(),
@@ -90,11 +99,20 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
           world: ConstructionWorld(
             terrainConfig: terrainConfig,
             terrainArchiveBackend: terrainArchiveBackend,
+            soilStateArchiveBackend: soilStateArchiveBackend,
+            worldStateArchiveBackend: worldStateArchiveBackend,
+            missionArchiveBackend: missionArchiveBackend,
+            missionConfig: missionConfig,
           ),
           camera: GameCamera.create(),
         ) {
     configNotifier = ValueNotifier<GameConfig>(this.config);
+    world.missionManager.uiNotifier.addListener(_onMissionUiChanged);
   }
+
+  MissionManager get missionManager => world.missionManager;
+  ValueNotifier<MissionUiState> get missionUiNotifier =>
+      world.missionManager.uiNotifier;
 
   final bool autoPreload;
   final bool usePersistentArchive;
@@ -116,13 +134,20 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   double _timeAccumulator = 0.0;
   double _telemetryAccumulator = 0.0;
   double _archiveCheckpointAccumulator = 0.0;
+  double _soilCheckpointAccumulator = 0.0;
+  double _worldCheckpointAccumulator = 0.0;
+  double _missionCheckpointAccumulator = 0.0;
+
+  void _onMissionUiChanged() {
+    _syncMissionOverlays(world.missionManager.uiNotifier.value);
+  }
 
   @override
   Color backgroundColor() => GameConstants.skyColor;
 
   @override
   Future<void> onLoad() async {
-    // Attach default local persistent terrain archive before world mounts initial segments
+    // Attach default local persistent terrain & soil state archives before world mounts
     if (usePersistentArchive &&
         autoPreload &&
         !world.hasCustomArchiveBackend) {
@@ -132,6 +157,63 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       }
     } else if (!world.deformationStore.archiveBackend.isInitialized) {
       await world.deformationStore.initializeArchive();
+    }
+
+    if (usePersistentArchive && !world.hasCustomSoilArchiveBackend) {
+      final terrainBackend = world.deformationStore.archiveBackend;
+      if (terrainBackend is LocalFileTerrainRegionArchive) {
+        final pairedSoilArchive = LocalFileSoilStateArchive(
+          directory: terrainBackend.directory,
+        );
+        await pairedSoilArchive.initialize();
+        world.attachSoilArchiveBackend(pairedSoilArchive);
+      } else if (autoPreload) {
+        final resolvedSoilArchive =
+            await resolveDefaultPersistentSoilStateArchive();
+        if (resolvedSoilArchive != null) {
+          world.attachSoilArchiveBackend(resolvedSoilArchive);
+        }
+      }
+    } else if (!world.soilStateArchiveBackend.isInitialized) {
+      await world.soilStateArchiveBackend.initialize();
+    }
+
+    if (usePersistentArchive && !world.hasCustomWorldArchiveBackend) {
+      final terrainBackend = world.deformationStore.archiveBackend;
+      if (terrainBackend is LocalFileTerrainRegionArchive) {
+        final pairedWorldArchive = LocalFileWorldStateArchive(
+          directory: terrainBackend.directory,
+        );
+        await pairedWorldArchive.initialize();
+        world.attachWorldArchiveBackend(pairedWorldArchive);
+      } else if (autoPreload) {
+        final resolvedWorldArchive =
+            await resolveDefaultPersistentWorldStateArchive();
+        if (resolvedWorldArchive != null) {
+          world.attachWorldArchiveBackend(resolvedWorldArchive);
+        }
+      }
+    } else if (!world.worldStateArchiveBackend.isInitialized) {
+      await world.worldStateArchiveBackend.initialize();
+    }
+
+    if (usePersistentArchive && !world.hasCustomMissionArchiveBackend) {
+      final terrainBackend = world.deformationStore.archiveBackend;
+      if (terrainBackend is LocalFileTerrainRegionArchive) {
+        final pairedMissionArchive = LocalFileMissionArchive(
+          directory: terrainBackend.directory,
+        );
+        await pairedMissionArchive.initialize();
+        world.attachMissionArchiveBackend(pairedMissionArchive);
+      } else if (autoPreload) {
+        final resolvedMissionArchive =
+            await resolveDefaultPersistentMissionArchive();
+        if (resolvedMissionArchive != null) {
+          world.attachMissionArchiveBackend(resolvedMissionArchive);
+        }
+      }
+    } else if (!world.missionArchiveBackend.isInitialized) {
+      await world.missionArchiveBackend.initialize();
     }
 
     // Preload curated active game assets once before world initialisation
@@ -175,6 +257,32 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
         overlays.remove(GameConstants.operatorOverlayKey);
       }
     }
+    _syncMissionOverlays(world.missionManager.uiNotifier.value);
+  }
+
+  void _syncMissionOverlays(MissionUiState ui) {
+    final registered = overlays.registeredOverlays;
+    if (registered.contains(GameConstants.missionHudOverlayKey)) {
+      if (config.showOperatorControls) {
+        overlays.add(GameConstants.missionHudOverlayKey);
+      } else {
+        overlays.remove(GameConstants.missionHudOverlayKey);
+      }
+    }
+    if (registered.contains(GameConstants.missionBriefingOverlayKey)) {
+      if (ui.isBriefingVisible) {
+        overlays.add(GameConstants.missionBriefingOverlayKey);
+      } else {
+        overlays.remove(GameConstants.missionBriefingOverlayKey);
+      }
+    }
+    if (registered.contains(GameConstants.missionCompletedOverlayKey)) {
+      if (ui.isCompletionModalVisible) {
+        overlays.add(GameConstants.missionCompletedOverlayKey);
+      } else {
+        overlays.remove(GameConstants.missionCompletedOverlayKey);
+      }
+    }
   }
 
   /// Switches between clean gameplay Operator Mode and Developer Debug Mode.
@@ -199,9 +307,37 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     );
   }
 
-  /// Sets a continuous hold control state safely.
+  /// Sets a continuous hold control state safely and checkpoints on release.
   void setOperatorControl(OperatorControlAction action, bool pressed) {
+    final releasingDigOrDump = (action == OperatorControlAction.dig &&
+            operatorInput.dig &&
+            !pressed) ||
+        (action == OperatorControlAction.dump && operatorInput.dump && !pressed);
+    final releasingDrive = (action == OperatorControlAction.moveForward &&
+            operatorInput.moveForward &&
+            !pressed) ||
+        (action == OperatorControlAction.moveReverse &&
+            operatorInput.moveReverse &&
+            !pressed);
+
     operatorInput.setAction(action, pressed);
+
+    if (!world.isReady || world.isWorldResetInProgress) return;
+    if (releasingDigOrDump) {
+      if (action == OperatorControlAction.dig &&
+          world.deformationStore.dirtyHotRegionCount > 0) {
+        world.deformationStore.checkpointDirtyHotRegions();
+      }
+      if (world.isSoilStateDirty) {
+        world.queueSoilStateCheckpoint();
+      }
+      if (world.missionManager.isDirty) {
+        world.queueMissionStateCheckpoint();
+      }
+    }
+    if (releasingDrive && world.isWorldStateDirty) {
+      world.queueWorldStateCheckpoint();
+    }
   }
 
   /// Clears all held inputs immediately (called on pointer cancel or app pause).
@@ -227,10 +363,22 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     }
   }
 
-  /// Resets the modular rig pose back to its default parked angles.
+  /// Resets the modular rig pose back to its default parked angles (arm only).
   void resetRigPose() {
     updateRigPose(const ExcavatorRigPose.defaultPose());
     _publishTelemetry();
+  }
+
+  /// Executes the safe generational RESET WORLD transaction across position, camera,
+  /// terrain archive, bucket inventory, and deposited soil piles.
+  Future<bool> resetWorldSafely() async {
+    final ok = await world.resetWorldSafely();
+    if (ok) {
+      config = config.copyWith(rigPose: const ExcavatorRigPose.defaultPose());
+      configNotifier.value = config;
+      _publishTelemetry();
+    }
+    return ok;
   }
 
   @override
@@ -253,20 +401,62 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       _publishTelemetry();
     }
 
-    // Periodically queue dirty hot region checkpoints asynchronously without blocking update()
-    _archiveCheckpointAccumulator += dt;
-    if (_archiveCheckpointAccumulator >= 5.0) {
-      _archiveCheckpointAccumulator = 0.0;
-      if (world.isReady && world.deformationStore.dirtyHotRegionCount > 0) {
+    // Non-blocking batched checkpointing for terrain and soil state
+    if (world.isReady && world.deformationStore.dirtyHotRegionCount > 0) {
+      _archiveCheckpointAccumulator += dt;
+      final threshold = operatorInput.dig ? 2.0 : 0.4;
+      if (_archiveCheckpointAccumulator >= threshold) {
+        _archiveCheckpointAccumulator = 0.0;
         world.deformationStore.checkpointDirtyHotRegions();
       }
+    } else {
+      _archiveCheckpointAccumulator = 0.0;
+    }
+
+    if (world.isReady && !world.isWorldResetInProgress && world.isSoilStateDirty) {
+      _soilCheckpointAccumulator += dt;
+      final threshold = (operatorInput.dig || operatorInput.dump) ? 1.5 : 0.4;
+      if (_soilCheckpointAccumulator >= threshold) {
+        _soilCheckpointAccumulator = 0.0;
+        world.queueSoilStateCheckpoint();
+      }
+    } else {
+      _soilCheckpointAccumulator = 0.0;
+    }
+
+    if (world.isReady && !world.isWorldResetInProgress && world.isWorldStateDirty) {
+      _worldCheckpointAccumulator += dt;
+      final isDriving = operatorInput.moveForward || operatorInput.moveReverse;
+      final threshold = isDriving ? 1.5 : 0.4;
+      if (_worldCheckpointAccumulator >= threshold) {
+        _worldCheckpointAccumulator = 0.0;
+        world.queueWorldStateCheckpoint();
+      }
+    } else {
+      _worldCheckpointAccumulator = 0.0;
+    }
+
+    if (world.isReady &&
+        !world.isWorldResetInProgress &&
+        world.missionManager.isDirty) {
+      _missionCheckpointAccumulator += dt;
+      final threshold = (operatorInput.dig || operatorInput.dump) ? 1.5 : 0.4;
+      if (_missionCheckpointAccumulator >= threshold) {
+        _missionCheckpointAccumulator = 0.0;
+        world.queueMissionStateCheckpoint();
+      }
+    } else {
+      _missionCheckpointAccumulator = 0.0;
     }
   }
 
-  /// Checkpoints any modified hot regions and awaits serialized archive disk flush.
-  Future<void> saveAndFlushTerrainArchive() async {
-    await world.deformationStore.flushPendingArchiveWrites(checkpointHot: true);
-  }
+  /// Checkpoints modified terrain & soil state and awaits serialized atomic disk flushes.
+  Future<void> saveAndFlushTerrainArchive() =>
+      world.flushPersistentState(checkpointDirty: true);
+
+  /// Alias flushing all persistent terrain deformation, bucket load, and soil deposits.
+  Future<void> saveAndFlushAllState() =>
+      world.flushPersistentState(checkpointDirty: true);
 
   void _publishTelemetry() {
     if (!world.isReady) return;
@@ -308,11 +498,13 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   void onDispose() {
     if (_disposed) return;
     _disposed = true;
+    world.missionManager.uiNotifier.removeListener(_onMissionUiChanged);
     releaseAllInputs();
-    unawaited(world.deformationStore.flushPendingArchiveWrites(checkpointHot: true));
+    unawaited(world.flushPersistentState(checkpointDirty: true));
     fpsNotifier.dispose();
     telemetryNotifier.dispose();
     configNotifier.dispose();
+    world.missionManager.dispose();
     super.onDispose();
   }
 }
