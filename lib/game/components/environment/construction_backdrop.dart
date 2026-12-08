@@ -39,12 +39,12 @@ class ConstructionBackdrop extends PositionComponent {
     super.render(canvas);
 
     final worldOffsetX = -position.x;
-    final worldLeft = _cameraCenterX - _viewportWidth * 0.65;
-    final worldRight = _cameraCenterX + _viewportWidth * 0.65;
+    final worldLeft = _cameraCenterX - _viewportWidth * 0.75;
+    final worldRight = _cameraCenterX + _viewportWidth * 0.75;
     final localLeft = worldLeft + worldOffsetX;
     final localRight = worldRight + worldOffsetX;
     final groundLocalY = GameConstants.groundSurfaceY - position.y;
-    const topLocalY = -80.0;
+    const topLocalY = -280.0;
 
     // 1. Continuous sky gradient across visible camera window
     final skyRect = Rect.fromLTRB(

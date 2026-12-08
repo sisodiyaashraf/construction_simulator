@@ -713,5 +713,36 @@ void main() {
       expect(a2.queueSave(valid), isFalse);
       expect(a2.staleSaveRejectedCount, 1);
     });
+
+    testWidgets(
+        'Responsive viewport expands seamlessly on ultrawide 2392x1080 screens without blue pillarbox bars',
+        (WidgetTester tester) async {
+      final dir = await createTempDir('s154_ultrawide_');
+      addTearDown(() => tester.runAsync(() => safeDeleteDir(dir)));
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final a = await tester.runAsync(() => openArchives(dir));
+      final g = await mountFullMissionGame(
+        tester,
+        terrainBackend: a!.terrain,
+        soilBackend: a.soil,
+        worldBackend: a.world,
+        missionBackend: a.mission,
+      );
+
+      // Resize canvas to ultrawide RMX5110 aspect ratio (2392x1080 = ~2.215:1)
+      tester.view.physicalSize = const Size(2392, 1080);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(g.camera.viewport.size.x, closeTo(2392.0, 1.0));
+      expect(g.camera.viewport.size.y, closeTo(1080.0, 1.0));
+      expect(g.camera.viewport.virtualSize.y, closeTo(720.0, 1.0));
+      expect(g.camera.viewport.virtualSize.x, greaterThan(1590.0));
+      expect(g.currentLogicalViewportWidth, greaterThan(1590.0));
+    });
   });
 }

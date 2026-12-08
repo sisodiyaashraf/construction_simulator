@@ -10,9 +10,13 @@ import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
 import '../components/excavator/excavator_rig_pose.dart';
 import '../construction_game.dart';
+import '../missions/campaign_archive.dart';
+import '../missions/campaign_config.dart';
+import '../missions/campaign_manager.dart';
 import '../missions/mission_archive.dart';
 import '../missions/mission_config.dart';
 import '../missions/mission_manager.dart';
+import '../missions/mission_registry.dart';
 import '../missions/mission_zones_component.dart';
 import 'terrain/soil_deposit.dart';
 import 'terrain/soil_state_archive.dart';
@@ -70,27 +74,55 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     SoilStateArchiveBackend? soilStateArchiveBackend,
     WorldStateArchiveBackend? worldStateArchiveBackend,
     MissionArchiveBackend? missionArchiveBackend,
+    CampaignArchiveBackend? campaignArchiveBackend,
     MissionConfig? missionConfig,
+    CampaignConfig? campaignConfig,
   })  : _terrainConfig = terrainConfig,
         _hasCustomArchiveBackend = terrainArchiveBackend != null,
         _hasCustomSoilArchiveBackend = soilStateArchiveBackend != null,
         _hasCustomWorldArchiveBackend = worldStateArchiveBackend != null,
         _hasCustomMissionArchiveBackend = missionArchiveBackend != null,
+        _hasCustomCampaignArchiveBackend = campaignArchiveBackend != null,
         _soilStateArchiveBackend =
             soilStateArchiveBackend ?? MemorySoilStateArchive(),
         _worldStateArchiveBackend =
             worldStateArchiveBackend ?? MemoryWorldStateArchive(),
         _missionArchiveBackend =
-            missionArchiveBackend ?? MemoryMissionArchive() {
+            missionArchiveBackend ?? MemoryMissionArchive(),
+        _campaignArchiveBackend =
+            campaignArchiveBackend ?? MemoryCampaignArchive() {
     _deformationStore = TerrainDeformationStore(
       sampleSpacing: terrainConfig.sampleSpacing,
       maxDigDepth: terrainConfig.maxDigDepth,
       maxStoredSamples: terrainConfig.maxStoredDeformationSamples,
       archiveBackend: terrainArchiveBackend,
     );
+    final CampaignConfig resolvedCampaignCfg;
+    if (campaignConfig != null) {
+      resolvedCampaignCfg = campaignConfig;
+    } else if (missionConfig != null) {
+      final defaults = MissionRegistry.defaultCampaignMissions();
+      final list = <MissionConfig>[
+        missionConfig,
+        for (final m in defaults)
+          if (m.missionId != missionConfig.missionId) m,
+      ];
+      resolvedCampaignCfg = CampaignConfig(
+        registry: MissionRegistry(missions: list),
+      );
+    } else {
+      resolvedCampaignCfg = CampaignConfig();
+    }
     _missionManager = MissionManager(
-      config: missionConfig,
+      config: resolvedCampaignCfg.registry.firstMission,
       archiveBackend: _missionArchiveBackend,
+    );
+    _campaignManager = CampaignManager(
+      config: resolvedCampaignCfg,
+      missionArchiveBackend: _missionArchiveBackend,
+      campaignArchiveBackend: _campaignArchiveBackend,
+      missionManager: _missionManager,
+      onMissionWorldActivated: _handleMissionWorldActivated,
     );
   }
 
@@ -103,7 +135,10 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   bool _hasCustomWorldArchiveBackend;
   MissionArchiveBackend _missionArchiveBackend;
   bool _hasCustomMissionArchiveBackend;
+  CampaignArchiveBackend _campaignArchiveBackend;
+  bool _hasCustomCampaignArchiveBackend;
   late final MissionManager _missionManager;
+  late final CampaignManager _campaignManager;
   final SoilDepositStore _soilDepositStore = SoilDepositStore();
   ExcavatorBucketSoil? _bucketSoil;
   bool _soilStateDirty = false;
@@ -117,13 +152,16 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   bool get hasCustomSoilArchiveBackend => _hasCustomSoilArchiveBackend;
   bool get hasCustomWorldArchiveBackend => _hasCustomWorldArchiveBackend;
   bool get hasCustomMissionArchiveBackend => _hasCustomMissionArchiveBackend;
+  bool get hasCustomCampaignArchiveBackend => _hasCustomCampaignArchiveBackend;
   TerrainDeformationStore get deformationStore => _deformationStore;
   SoilStateArchiveBackend get soilStateArchiveBackend =>
       _soilStateArchiveBackend;
   WorldStateArchiveBackend get worldStateArchiveBackend =>
       _worldStateArchiveBackend;
   MissionArchiveBackend get missionArchiveBackend => _missionArchiveBackend;
+  CampaignArchiveBackend get campaignArchiveBackend => _campaignArchiveBackend;
   MissionManager get missionManager => _missionManager;
+  CampaignManager get campaignManager => _campaignManager;
   SoilDepositStore get soilDepositStore => _soilDepositStore;
   bool get isSoilStateDirty => _soilStateDirty;
   bool get isWorldStateDirty => _worldStateDirty;
@@ -161,6 +199,14 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     _hasCustomMissionArchiveBackend = true;
     _missionArchiveBackend = backend;
     _missionManager.attachArchiveBackend(backend);
+  }
+
+  /// Attaches a resolved persistent [CampaignArchiveBackend] before initial campaign hydration.
+  void attachCampaignArchiveBackend(CampaignArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomCampaignArchiveBackend = true;
+    _campaignArchiveBackend = backend;
+    _campaignManager.attachArchiveBackend(backend);
   }
 
   late ConstructionBackdrop backdrop;
@@ -216,6 +262,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (!_missionArchiveBackend.isInitialized) {
       await _missionArchiveBackend.initialize();
     }
+    if (!_campaignArchiveBackend.isInitialized) {
+      await _campaignArchiveBackend.initialize();
+    }
 
     // Complete any interrupted RESET WORLD transaction deterministically BEFORE mounting world!
     if (_worldStateArchiveBackend.requiresResetRecovery) {
@@ -227,12 +276,18 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       await _missionArchiveBackend.purgeAndAdvanceGeneration(
         _worldStateArchiveBackend.activeGeneration,
       );
+      await _campaignArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
       await _worldStateArchiveBackend.commitResetTransaction();
     } else {
       _soilStateArchiveBackend.setAcceptedGeneration(
         _worldStateArchiveBackend.activeGeneration,
       );
       _missionArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _campaignArchiveBackend.setAcceptedGeneration(
         _worldStateArchiveBackend.activeGeneration,
       );
       _deformationStore.migrateLegacySharpTrenches();
@@ -268,7 +323,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       backdropSprite: scene.backdropSprite,
       isFullPanoramicScene: hasPanoramicBackdrop,
     );
-    backdrop.updateCameraSpan(initialCamX, GameConstants.logicalWidth);
+    backdrop.updateCameraSpan(initialCamX, game.currentLogicalViewportWidth);
     await add(backdrop);
 
     terrain = TerrainComponent(
@@ -279,7 +334,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     terrain.updateTerrainForViewport(
       cameraCenterX: initialCamX,
-      viewportWidth: GameConstants.logicalWidth,
+      viewportWidth: game.currentLogicalViewportWidth,
       excavatorX: initialX,
       force: true,
     );
@@ -324,11 +379,12 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showDebug: game.config.showSoilDebug,
       priority: 3,
     );
-    soilDeposits.updateCameraSpan(initialCamX, GameConstants.logicalWidth);
+    soilDeposits.updateCameraSpan(initialCamX, game.currentLogicalViewportWidth);
     await add(soilDeposits);
 
-    _missionManager.restoreFromArchive(
+    _campaignManager.restoreFromArchives(
       activeGeneration: _worldStateArchiveBackend.activeGeneration,
+      legacyMissionSnapshot: _missionArchiveBackend.loadedSnapshot,
       currentBucketSoilVolume: _bucketSoil!.currentVolume,
     );
     missionZones = MissionZonesComponent(
@@ -373,14 +429,15 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       game.camera.viewfinder.position = Vector2(targetCamX, currentCam.y);
     }
 
-    // Update continuous horizon and camera-aware terrain segments in world space.
-    backdrop.updateCameraSpan(resolvedCamX, GameConstants.logicalWidth);
+    // Update continuous horizon and camera-aware terrain segments across full viewport width.
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(resolvedCamX, viewW);
     terrain.updateTerrainForViewport(
       cameraCenterX: resolvedCamX,
-      viewportWidth: GameConstants.logicalWidth,
+      viewportWidth: viewW,
       excavatorX: excavator.position.x,
     );
-    soilDeposits.updateCameraSpan(resolvedCamX, GameConstants.logicalWidth);
+    soilDeposits.updateCameraSpan(resolvedCamX, viewW);
 
     lastRemovedVolumePerUpdate = 0.0;
     lastDepositedVolumePerUpdate = 0.0;
@@ -471,6 +528,21 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
   }
 
+  /// Refreshes backdrop, terrain, and deposit coverage after dynamic window/device resize.
+  void syncViewportSpan() {
+    if (!isReady) return;
+    final camX = game.camera.viewfinder.position.x;
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(camX, viewW);
+    terrain.updateTerrainForViewport(
+      cameraCenterX: camX,
+      viewportWidth: viewW,
+      excavatorX: excavator.position.x,
+      force: true,
+    );
+    soilDeposits.updateCameraSpan(camX, viewW);
+  }
+
   /// Updates excavator visual display mode, rig pose, and debug flags dynamically
   /// while preserving current horizontal position and active terrain segments.
   void applyConfig() {
@@ -489,7 +561,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     updatedTerrain.updateTerrainForViewport(
       cameraCenterX: game.camera.viewfinder.position.x,
-      viewportWidth: GameConstants.logicalWidth,
+      viewportWidth: game.currentLogicalViewportWidth,
       excavatorX: preservedX,
       force: true,
     );
@@ -512,7 +584,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     soilDeposits.updateCameraSpan(
       game.camera.viewfinder.position.x,
-      GameConstants.logicalWidth,
+      game.currentLogicalViewportWidth,
     );
     add(soilDeposits);
 
@@ -582,10 +654,45 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
   }
 
-  /// Queues a non-blocking atomic checkpoint of mission progress if dirty.
+  /// Repositions excavator & camera smoothly when switching to another mission
+  /// while strictly preserving existing terrain deformation, bucket soil, and mounds.
+  void _handleMissionWorldActivated(MissionConfig nextConfig) {
+    if (!_initialized || _worldResetInProgress) return;
+    final targetX = nextConfig.startingExcavatorX
+        .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+        .toDouble();
+    final supportY = terrain.getTrackSupportHeightAt(targetX);
+    excavator.stopMovementAndClearInput();
+    excavator.position.x = targetX;
+    excavator.groundY = supportY;
+    excavator.position.y = supportY;
+
+    final camX = game.config.cameraFollowEnabled
+        ? targetX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX)
+        : targetX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX);
+    game.camera.viewfinder.position = Vector2(
+      camX,
+      game.camera.viewfinder.position.y,
+    );
+
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(camX, viewW);
+    terrain.updateTerrainForViewport(
+      cameraCenterX: camX,
+      viewportWidth: viewW,
+      excavatorX: targetX,
+      force: true,
+    );
+    soilDeposits.updateCameraSpan(camX, viewW);
+    _worldStateDirty = true;
+    queueWorldStateCheckpoint(force: true);
+  }
+
+  /// Queues a non-blocking atomic checkpoint of mission & campaign progress if dirty.
   void queueMissionStateCheckpoint({bool force = false}) {
     if (!_initialized || _worldResetInProgress) return;
     _missionManager.queueCheckpoint(force: force);
+    _campaignManager.queueCampaignCheckpoint(force: force);
   }
 
   Future<T> _serializePersistenceOp<T>(Future<T> Function() action) {
@@ -594,7 +701,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     return next;
   }
 
-  /// Checkpoints dirty terrain, soil, mission, and world position and flushes all archives.
+  /// Checkpoints dirty terrain, soil, campaign, mission, and world position and flushes all archives.
   Future<void> flushPersistentState({bool checkpointDirty = true}) {
     return _serializePersistenceOp<void>(() async {
       if (_worldResetInProgress) return;
@@ -605,7 +712,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         if (_worldStateDirty) {
           queueWorldStateCheckpoint();
         }
-        if (_missionManager.isDirty) {
+        if (_campaignManager.isDirty || _missionManager.isDirty) {
           queueMissionStateCheckpoint();
         }
       }
@@ -616,15 +723,16 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         _soilStateArchiveBackend.flushPending(),
         _worldStateArchiveBackend.flushPending(),
         _missionArchiveBackend.flushPending(),
+        _campaignArchiveBackend.flushPending(),
       ]);
     });
   }
 
   /// Coordinated generational RESET WORLD transaction.
   ///
-  /// Stages reset intent before purging terrain/soil/mission files so any pre-commit
-  /// failure leaves the previous world intact, while an interrupted reset completes
-  /// safely on startup.
+  /// Stages reset intent before purging terrain/soil/mission/campaign files so any
+  /// pre-commit failure leaves the previous world & campaign intact, while an
+  /// interrupted reset completes safely on startup.
   Future<bool> resetWorldSafely() {
     return _serializePersistenceOp<bool>(() async {
       if (!_initialized) return false;
@@ -639,11 +747,14 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
           return false;
         }
 
-        // Phase 2: Fence & purge all persisted soil, terrain region, and mission archives
+        // Phase 2: Fence & purge all persisted soil, terrain, mission, and campaign archives
         await _soilStateArchiveBackend.purgeAndAdvanceGeneration(
           _worldStateArchiveBackend.activeGeneration,
         );
         await _missionArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _campaignArchiveBackend.purgeAndAdvanceGeneration(
           _worldStateArchiveBackend.activeGeneration,
         );
         await _deformationStore.archiveBackend.purgePersistedArchive();
@@ -653,13 +764,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         final committed =
             await _worldStateArchiveBackend.commitResetTransaction();
 
-        // Phase 4: Reinitialize live world components & clean mission state at spawn X = 0
+        // Phase 4: Reinitialize live world components & clean campaign state at spawn X = 0
         _bucketSoil?.clear();
         excavator.bucketSoil.clear();
         excavator.setActiveDumping(false);
         _soilDepositStore.clear();
         soilParticles.clear();
-        _missionManager.resetForWorldReset(
+        _campaignManager.resetForWorldReset(
           _worldStateArchiveBackend.activeGeneration,
         );
 
@@ -674,7 +785,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
         final spawnX = GameConstants.defaultExcavatorX;
         game.camera.viewfinder.position = Vector2(0.0, 0.0);
-        backdrop.updateCameraSpan(0.0, GameConstants.logicalWidth);
+        backdrop.updateCameraSpan(0.0, game.currentLogicalViewportWidth);
 
         terrain.removeFromParent();
         final freshTerrain = TerrainComponent(
@@ -685,14 +796,14 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         );
         freshTerrain.updateTerrainForViewport(
           cameraCenterX: 0.0,
-          viewportWidth: GameConstants.logicalWidth,
+          viewportWidth: game.currentLogicalViewportWidth,
           excavatorX: spawnX,
           force: true,
         );
         terrain = freshTerrain;
         add(terrain);
 
-        soilDeposits.updateCameraSpan(0.0, GameConstants.logicalWidth);
+        soilDeposits.updateCameraSpan(0.0, game.currentLogicalViewportWidth);
 
         final spawnGroundY = terrain.getTrackSupportHeightAt(spawnX);
         excavator.stopMovementAndClearInput();

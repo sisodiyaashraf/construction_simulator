@@ -9,10 +9,12 @@ import 'core/constants/game_constants.dart';
 import 'game/components/ui/debug_overlay.dart';
 import 'game/components/ui/operator_controls_overlay.dart';
 import 'game/construction_game.dart';
+import 'game/missions/campaign_archive.dart';
 import 'game/missions/mission_archive.dart';
 import 'game/overlays/mission_briefing_overlay.dart';
 import 'game/overlays/mission_completed_overlay.dart';
 import 'game/overlays/mission_hud_overlay.dart';
+import 'game/overlays/mission_selection_overlay.dart';
 import 'game/world/terrain/soil_state_archive.dart';
 import 'game/world/terrain/terrain_region_archive.dart';
 import 'game/world/terrain/world_state_archive.dart';
@@ -33,7 +35,7 @@ void main() async {
   await Flame.device.fullScreen();
   await Flame.device.setLandscape();
 
-  // Resolve persistent local terrain, soil, world-state, and mission archives
+  // Resolve persistent local terrain, soil, world-state, mission, and campaign archives
   final persistentArchive = await resolveDefaultPersistentTerrainArchive();
   final persistentSoilArchive = await resolveDefaultPersistentSoilStateArchive(
     overrideDirectory: persistentArchive?.directory,
@@ -44,6 +46,10 @@ void main() async {
   final persistentMissionArchive = await resolveDefaultPersistentMissionArchive(
     overrideDirectory: persistentArchive?.directory,
   );
+  final persistentCampaignArchive =
+      await resolveDefaultPersistentCampaignArchive(
+    overrideDirectory: persistentArchive?.directory,
+  );
 
   runApp(
     ConstructionSimulatorApp(
@@ -51,6 +57,7 @@ void main() async {
       soilStateArchiveBackend: persistentSoilArchive,
       worldStateArchiveBackend: persistentWorldArchive,
       missionArchiveBackend: persistentMissionArchive,
+      campaignArchiveBackend: persistentCampaignArchive,
     ),
   );
 }
@@ -59,7 +66,7 @@ void main() async {
 ///
 /// Defaults to clean Operator Mode (debug overlays hidden until switched),
 /// resets held touch inputs automatically if the app loses focus, and flushes
-/// pending terrain, soil, mission, and world archive writes safely on pause/exit.
+/// pending terrain, soil, campaign, mission, and world archive writes safely on pause/exit.
 class ConstructionSimulatorApp extends StatefulWidget {
   const ConstructionSimulatorApp({
     super.key,
@@ -67,12 +74,14 @@ class ConstructionSimulatorApp extends StatefulWidget {
     this.soilStateArchiveBackend,
     this.worldStateArchiveBackend,
     this.missionArchiveBackend,
+    this.campaignArchiveBackend,
   });
 
   final TerrainRegionArchiveBackend? terrainArchiveBackend;
   final SoilStateArchiveBackend? soilStateArchiveBackend;
   final WorldStateArchiveBackend? worldStateArchiveBackend;
   final MissionArchiveBackend? missionArchiveBackend;
+  final CampaignArchiveBackend? campaignArchiveBackend;
 
   @override
   State<ConstructionSimulatorApp> createState() =>
@@ -86,6 +95,7 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     soilStateArchiveBackend: widget.soilStateArchiveBackend,
     worldStateArchiveBackend: widget.worldStateArchiveBackend,
     missionArchiveBackend: widget.missionArchiveBackend,
+    campaignArchiveBackend: widget.campaignArchiveBackend,
     config: const GameConfig(
       showDebugOverlay: false,
       developerDebugMode: false,
@@ -140,6 +150,9 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
             },
             GameConstants.missionCompletedOverlayKey: (context, game) {
               return MissionCompletedOverlayWidget(game: game);
+            },
+            GameConstants.missionSelectionOverlayKey: (context, game) {
+              return MissionSelectionOverlayWidget(game: game);
             },
             GameConstants.debugOverlayKey: (context, game) {
               return DebugOverlayWidget(game: game);

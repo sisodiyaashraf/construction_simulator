@@ -40,7 +40,7 @@ class MissionHudOverlayWidget extends StatelessWidget {
                     : (isBriefing ? Colors.amberAccent : Colors.amber);
 
                 return Container(
-                  width: 214,
+                  width: 242,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 6,
@@ -85,6 +85,30 @@ class MissionHudOverlayWidget extends StatelessWidget {
                               ),
                             ),
                           ),
+                          InkWell(
+                            key: const ValueKey('mission_btn_open_selection'),
+                            onTap: game.campaignManager.openSelection,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.withAlpha(30),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'MISSIONS',
+                                style: TextStyle(
+                                  color: Colors.amberAccent,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
                           InkWell(
                             key: const ValueKey('mission_btn_open_briefing'),
                             onTap: game.missionManager.openBriefing,
@@ -174,15 +198,20 @@ class MissionHudOverlayWidget extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              p.state.displayLabel,
-                              style: TextStyle(
-                                color: accent,
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'monospace',
+                            Expanded(
+                              child: Text(
+                                '${p.state.displayLabel} (${ui.completedMissions}/${ui.totalMissions})',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: accent,
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 6),
                             Text(
                               'COINS ${ui.totalCoins}',
                               style: const TextStyle(

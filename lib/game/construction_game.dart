@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,9 @@ import '../data/repositories/game_asset_repository.dart';
 import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
+import 'missions/campaign_archive.dart';
+import 'missions/campaign_config.dart';
+import 'missions/campaign_manager.dart';
 import 'missions/mission_archive.dart';
 import 'missions/mission_config.dart';
 import 'missions/mission_manager.dart';
@@ -89,7 +93,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     SoilStateArchiveBackend? soilStateArchiveBackend,
     WorldStateArchiveBackend? worldStateArchiveBackend,
     MissionArchiveBackend? missionArchiveBackend,
+    CampaignArchiveBackend? campaignArchiveBackend,
     MissionConfig? missionConfig,
+    CampaignConfig? campaignConfig,
     this.usePersistentArchive = true,
     this.autoPreload = true,
   })  : config = config ?? const GameConfig(),
@@ -102,17 +108,35 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
             soilStateArchiveBackend: soilStateArchiveBackend,
             worldStateArchiveBackend: worldStateArchiveBackend,
             missionArchiveBackend: missionArchiveBackend,
+            campaignArchiveBackend: campaignArchiveBackend,
             missionConfig: missionConfig,
+            campaignConfig: campaignConfig,
           ),
           camera: GameCamera.create(),
         ) {
     configNotifier = ValueNotifier<GameConfig>(this.config);
     world.missionManager.uiNotifier.addListener(_onMissionUiChanged);
+    world.campaignManager.uiNotifier.addListener(_onCampaignUiChanged);
   }
 
   MissionManager get missionManager => world.missionManager;
+  CampaignManager get campaignManager => world.campaignManager;
   ValueNotifier<MissionUiState> get missionUiNotifier =>
       world.missionManager.uiNotifier;
+  ValueNotifier<CampaignUiState> get campaignUiNotifier =>
+      world.campaignManager.uiNotifier;
+
+  /// Effective logical width shown by the responsive viewport (>= 1280.0).
+  double get currentLogicalViewportWidth =>
+      math.max(GameConstants.logicalWidth, camera.viewport.virtualSize.x);
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    if (world.isReady) {
+      world.syncViewportSpan();
+    }
+  }
 
   final bool autoPreload;
   final bool usePersistentArchive;
@@ -140,6 +164,10 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   void _onMissionUiChanged() {
     _syncMissionOverlays(world.missionManager.uiNotifier.value);
+  }
+
+  void _onCampaignUiChanged() {
+    _syncCampaignSelectionOverlay(world.campaignManager.uiNotifier.value);
   }
 
   @override
@@ -216,6 +244,32 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       await world.missionArchiveBackend.initialize();
     }
 
+    if (usePersistentArchive && !world.hasCustomCampaignArchiveBackend) {
+      final terrainBackend = world.deformationStore.archiveBackend;
+      final missionBackend = world.missionArchiveBackend;
+      if (terrainBackend is LocalFileTerrainRegionArchive) {
+        final pairedCampaign = LocalFileCampaignArchive(
+          directory: terrainBackend.directory,
+        );
+        await pairedCampaign.initialize();
+        world.attachCampaignArchiveBackend(pairedCampaign);
+      } else if (missionBackend is LocalFileMissionArchive) {
+        final pairedCampaign = LocalFileCampaignArchive(
+          directory: missionBackend.directory,
+        );
+        await pairedCampaign.initialize();
+        world.attachCampaignArchiveBackend(pairedCampaign);
+      } else if (autoPreload) {
+        final resolvedCampaign =
+            await resolveDefaultPersistentCampaignArchive();
+        if (resolvedCampaign != null) {
+          world.attachCampaignArchiveBackend(resolvedCampaign);
+        }
+      }
+    } else if (!world.campaignArchiveBackend.isInitialized) {
+      await world.campaignArchiveBackend.initialize();
+    }
+
     // Preload curated active game assets once before world initialisation
     if (autoPreload) {
       await assetRepository.preloadAssets(images);
@@ -258,6 +312,18 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       }
     }
     _syncMissionOverlays(world.missionManager.uiNotifier.value);
+    _syncCampaignSelectionOverlay(world.campaignManager.uiNotifier.value);
+  }
+
+  void _syncCampaignSelectionOverlay(CampaignUiState ui) {
+    final registered = overlays.registeredOverlays;
+    if (registered.contains(GameConstants.missionSelectionOverlayKey)) {
+      if (ui.isSelectionVisible) {
+        overlays.add(GameConstants.missionSelectionOverlayKey);
+      } else {
+        overlays.remove(GameConstants.missionSelectionOverlayKey);
+      }
+    }
   }
 
   void _syncMissionOverlays(MissionUiState ui) {
@@ -438,7 +504,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
     if (world.isReady &&
         !world.isWorldResetInProgress &&
-        world.missionManager.isDirty) {
+        (world.campaignManager.isDirty || world.missionManager.isDirty)) {
       _missionCheckpointAccumulator += dt;
       final threshold = (operatorInput.dig || operatorInput.dump) ? 1.5 : 0.4;
       if (_missionCheckpointAccumulator >= threshold) {
@@ -499,11 +565,13 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     if (_disposed) return;
     _disposed = true;
     world.missionManager.uiNotifier.removeListener(_onMissionUiChanged);
+    world.campaignManager.uiNotifier.removeListener(_onCampaignUiChanged);
     releaseAllInputs();
     unawaited(world.flushPersistentState(checkpointDirty: true));
     fpsNotifier.dispose();
     telemetryNotifier.dispose();
     configNotifier.dispose();
+    world.campaignManager.dispose();
     world.missionManager.dispose();
     super.onDispose();
   }

@@ -232,7 +232,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 360),
             child: const SingleChildScrollView(
               child: Text(
-                'Terrain changes, bucket soil contents, deposited soil piles, saved excavator world position, and Mission 01 progress will all be cleared and restored to the initial spawn.',
+                'Terrain changes, bucket soil contents, deposited soil piles, saved excavator position, and all campaign progress & coins will be cleared and restored to initial spawn.',
                 style: TextStyle(
                   color: Colors.white70,
                   fontSize: 11,

@@ -55,4 +55,5 @@ class GameConstants {
   static const String missionHudOverlayKey = 'mission_hud';
   static const String missionBriefingOverlayKey = 'mission_briefing';
   static const String missionCompletedOverlayKey = 'mission_completed';
+  static const String missionSelectionOverlayKey = 'mission_selection';
 }

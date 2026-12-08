@@ -7,6 +7,23 @@ import 'mission_config.dart';
 import 'mission_progress.dart';
 import 'mission_state.dart';
 
+/// Optional campaign coordinator contract attached to [MissionManager] so
+/// unlock checks, replay tracking, and persistent wallet rewards stay decoupled.
+abstract class MissionCampaignDelegate {
+  int get walletBalance;
+  int get completedMissionCount;
+  int get totalMissionCount;
+  bool canStartMission(String missionId);
+  bool isMissionAlreadyCompleted(String missionId);
+  void onMissionStarted(MissionConfig config);
+  ({int coinsGranted, String? unlockedNextTitle}) onMissionCompleted(
+    MissionConfig config,
+    MissionProgress progress,
+  );
+  void onActiveProgressUpdated();
+  bool queueCampaignCheckpoint({bool force = false});
+}
+
 /// Immutable UI presentation state published to mission HUD, briefing, and completion overlays.
 class MissionUiState {
   const MissionUiState({
@@ -15,6 +32,12 @@ class MissionUiState {
     required this.isBriefingVisible,
     required this.isCompletionModalVisible,
     required this.isHudCollapsed,
+    this.walletBalance = 0,
+    this.completedMissions = 0,
+    this.totalMissions = 1,
+    this.isReplayAttempt = false,
+    this.lastCompletionCoinsGranted = 0,
+    this.unlockedNextMissionTitle,
   });
 
   final MissionConfig config;
@@ -22,10 +45,16 @@ class MissionUiState {
   final bool isBriefingVisible;
   final bool isCompletionModalVisible;
   final bool isHudCollapsed;
+  final int walletBalance;
+  final int completedMissions;
+  final int totalMissions;
+  final bool isReplayAttempt;
+  final int lastCompletionCoinsGranted;
+  final String? unlockedNextMissionTitle;
 
   MissionState get state => progress.state;
   MissionCompletionStatus get completionStatus => progress.completionStatus;
-  int get totalCoins => progress.coinsAwarded;
+  int get totalCoins => walletBalance > 0 ? walletBalance : progress.coinsAwarded;
   int get overallPercent => progress.overallProgressPercent(config);
   double get overallProgress => progress.overallProgress(config);
 
@@ -46,7 +75,13 @@ class MissionUiState {
         other.progress.coinsAwarded == progress.coinsAwarded &&
         other.isBriefingVisible == isBriefingVisible &&
         other.isCompletionModalVisible == isCompletionModalVisible &&
-        other.isHudCollapsed == isHudCollapsed;
+        other.isHudCollapsed == isHudCollapsed &&
+        other.walletBalance == walletBalance &&
+        other.completedMissions == completedMissions &&
+        other.totalMissions == totalMissions &&
+        other.isReplayAttempt == isReplayAttempt &&
+        other.lastCompletionCoinsGranted == lastCompletionCoinsGranted &&
+        other.unlockedNextMissionTitle == unlockedNextMissionTitle;
   }
 
   @override
@@ -62,32 +97,40 @@ class MissionUiState {
         isBriefingVisible,
         isCompletionModalVisible,
         isHudCollapsed,
+        walletBalance,
+        completedMissions,
+        totalMissions,
+        isReplayAttempt,
+        lastCompletionCoinsGranted,
+        unlockedNextMissionTitle,
       );
 }
 
-/// Coordinates active [ExcavationMission], atomic [MissionArchiveBackend],
-/// UI panel visibility, and reactive [uiNotifier] updates for Flame overlays.
+/// Coordinates the active [ExcavationMission], atomic [MissionArchiveBackend],
+/// optional campaign progression delegate, and reactive [uiNotifier] updates.
 class MissionManager {
   MissionManager({
     MissionConfig? config,
     MissionArchiveBackend? archiveBackend,
-  })  : config = config ?? MissionConfig.mission01Foundation(),
-        _archiveBackend = archiveBackend ?? MemoryMissionArchive(),
+  })  : _archiveBackend = archiveBackend ?? MemoryMissionArchive(),
         _mission = ExcavationMission(
           config: config ?? MissionConfig.mission01Foundation(),
         ) {
     uiNotifier = ValueNotifier<MissionUiState>(_buildUiState());
   }
 
-  final MissionConfig config;
   MissionArchiveBackend _archiveBackend;
-  final ExcavationMission _mission;
+  ExcavationMission _mission;
+  MissionCampaignDelegate? _campaignDelegate;
 
   late final ValueNotifier<MissionUiState> uiNotifier;
   bool _isBriefingVisible = true;
   bool _isCompletionModalDismissed = false;
   bool _isHudCollapsed = false;
+  int _lastCompletionCoinsGranted = 0;
+  String? _unlockedNextMissionTitle;
 
+  MissionConfig get config => _mission.config;
   MissionArchiveBackend get archiveBackend => _archiveBackend;
   ExcavationMission get mission => _mission;
   MissionProgress get progress => _mission.progress;
@@ -102,13 +145,30 @@ class MissionManager {
     _archiveBackend = backend;
   }
 
-  MissionUiState _buildUiState() => MissionUiState(
-        config: config,
-        progress: _mission.progress,
-        isBriefingVisible: _isBriefingVisible,
-        isCompletionModalVisible: isCompletionModalVisible,
-        isHudCollapsed: _isHudCollapsed,
-      );
+  void attachCampaignDelegate(MissionCampaignDelegate delegate) {
+    _campaignDelegate = delegate;
+    _publishUi(force: true);
+  }
+
+  MissionUiState _buildUiState() {
+    final campaign = _campaignDelegate;
+    final currentCfg = _mission.config;
+    return MissionUiState(
+      config: currentCfg,
+      progress: _mission.progress,
+      isBriefingVisible: _isBriefingVisible,
+      isCompletionModalVisible: isCompletionModalVisible,
+      isHudCollapsed: _isHudCollapsed,
+      walletBalance: campaign?.walletBalance ?? _mission.progress.coinsAwarded,
+      completedMissions: campaign?.completedMissionCount ??
+          (_mission.progress.state == MissionState.completed ? 1 : 0),
+      totalMissions: campaign?.totalMissionCount ?? 1,
+      isReplayAttempt: campaign?.isMissionAlreadyCompleted(currentCfg.missionId) ??
+          false,
+      lastCompletionCoinsGranted: _lastCompletionCoinsGranted,
+      unlockedNextMissionTitle: _unlockedNextMissionTitle,
+    );
+  }
 
   void _publishUi({bool force = false}) {
     final next = _buildUiState();
@@ -117,28 +177,78 @@ class MissionManager {
     }
   }
 
-  /// Hydrates mission progress from [archiveBackend] matching [activeGeneration].
-  void restoreFromArchive({
+  /// Refreshes HUD/briefing UI manually (e.g. after wallet or campaign changes).
+  void notifyUiChanged() {
+    _publishUi(force: true);
+  }
+
+  /// Switches the active mission instance to [targetConfig] while starting a clean
+  /// attempt at [worldGeneration].
+  void loadMissionForAttempt(
+    MissionConfig targetConfig, {
+    required int worldGeneration,
+    double currentBucketSoilVolume = 0.0,
+    bool openBriefingPanel = true,
+  }) {
+    _mission = ExcavationMission(
+      config: targetConfig,
+      worldGeneration: worldGeneration,
+    );
+    _mission.resetForGeneration(
+      worldGeneration,
+      bucketSoilVolume: currentBucketSoilVolume,
+    );
+    _isBriefingVisible = openBriefingPanel;
+    _isCompletionModalDismissed = false;
+    _lastCompletionCoinsGranted = 0;
+    _unlockedNextMissionTitle = null;
+    _publishUi(force: true);
+  }
+
+  /// Restores an already-configured [targetConfig] attempt from persisted [snapshot].
+  bool restoreAttemptSnapshot(
+    MissionConfig targetConfig,
+    MissionSnapshot? snapshot, {
     required int activeGeneration,
     double currentBucketSoilVolume = 0.0,
   }) {
-    _archiveBackend.setAcceptedGeneration(activeGeneration);
+    _mission = ExcavationMission(
+      config: targetConfig,
+      worldGeneration: activeGeneration,
+    );
     final restored = _mission.restoreFromSnapshot(
-      _archiveBackend.loadedSnapshot,
+      snapshot,
       activeGeneration: activeGeneration,
       currentBucketSoilVolume: currentBucketSoilVolume,
     );
     if (restored) {
       _isBriefingVisible = _mission.progress.state == MissionState.briefing &&
           !_mission.progress.missionStarted;
-      // Do not pop up an intrusive modal automatically on cold restart for an already-completed mission
       _isCompletionModalDismissed =
           _mission.progress.state == MissionState.completed;
+      _lastCompletionCoinsGranted = _mission.progress.coinsAwarded;
     } else {
       _isBriefingVisible = true;
       _isCompletionModalDismissed = false;
+      _lastCompletionCoinsGranted = 0;
     }
+    _unlockedNextMissionTitle = null;
     _publishUi(force: true);
+    return restored;
+  }
+
+  /// Hydrates mission progress from [archiveBackend] matching [activeGeneration].
+  void restoreFromArchive({
+    required int activeGeneration,
+    double currentBucketSoilVolume = 0.0,
+  }) {
+    _archiveBackend.setAcceptedGeneration(activeGeneration);
+    restoreAttemptSnapshot(
+      _mission.config,
+      _archiveBackend.loadedSnapshot,
+      activeGeneration: activeGeneration,
+      currentBucketSoilVolume: currentBucketSoilVolume,
+    );
   }
 
   /// Opens/revisits the mission briefing without altering active progress.
@@ -153,11 +263,17 @@ class MissionManager {
     _publishUi(force: true);
   }
 
-  /// Transitions Mission 01 from briefing to active, closes briefing, and checkpoints immediately.
+  /// Transitions the active mission from briefing to active if unlocked, closes
+  /// briefing, notifies campaign attempt counters, and checkpoints immediately.
   bool startMission() {
+    if (_campaignDelegate != null &&
+        !_campaignDelegate!.canStartMission(_mission.config.missionId)) {
+      return false;
+    }
     final transitioned = _mission.startMission();
     _isBriefingVisible = false;
     if (transitioned) {
+      _campaignDelegate?.onMissionStarted(_mission.config);
       queueCheckpoint(force: true);
     }
     _publishUi(force: true);
@@ -201,6 +317,35 @@ class MissionManager {
     _publishUi();
   }
 
+  void _handleCompletionTransitionIfNeeded(MissionState prevState) {
+    if (_mission.progress.state != MissionState.completed ||
+        prevState == MissionState.completed) {
+      return;
+    }
+    _isCompletionModalDismissed = false;
+    final campaign = _campaignDelegate;
+    if (campaign != null) {
+      final outcome = campaign.onMissionCompleted(
+        _mission.config,
+        _mission.progress,
+      );
+      _lastCompletionCoinsGranted = outcome.coinsGranted;
+      _unlockedNextMissionTitle = outcome.unlockedNextTitle;
+      if (outcome.coinsGranted == 0 && _mission.progress.coinsAwarded > 0) {
+        // Replay does not grant a second reward in attempt summary either.
+        _mission.restoreFromSnapshot(
+          _mission.toSnapshot(),
+          activeGeneration: _mission.progress.worldGeneration,
+          currentBucketSoilVolume: _mission.progress.bucketSoilVolume,
+        );
+      }
+    } else {
+      _lastCompletionCoinsGranted = _mission.progress.coinsAwarded;
+      _unlockedNextMissionTitle = null;
+    }
+    queueCheckpoint(force: true);
+  }
+
   double recordDig(
     TerrainDigResult digResult, {
     double? collectedVolume,
@@ -212,12 +357,9 @@ class MissionManager {
       collectedVolume: collectedVolume,
       bucketCurrentVolumeAfterCollect: bucketCurrentVolumeAfterCollect,
     );
-    if (_mission.progress.state == MissionState.completed &&
-        prevState != MissionState.completed) {
-      _isCompletionModalDismissed = false;
-      queueCheckpoint(force: true);
-    }
+    _handleCompletionTransitionIfNeeded(prevState);
     if (credited > 0.0 || _mission.isDirty) {
+      _campaignDelegate?.onActiveProgressUpdated();
       _publishUi();
     }
     return credited;
@@ -234,33 +376,45 @@ class MissionManager {
       dischargeWorldX: dischargeWorldX,
       bucketVolumeBeforeDump: bucketVolumeBeforeDump,
     );
-    if (_mission.progress.state == MissionState.completed &&
-        prevState != MissionState.completed) {
-      _isCompletionModalDismissed = false;
-      queueCheckpoint(force: true);
-    }
+    _handleCompletionTransitionIfNeeded(prevState);
     if (_mission.isDirty) {
+      _campaignDelegate?.onActiveProgressUpdated();
       _publishUi();
     }
     return creditedDisposed;
   }
 
   bool queueCheckpoint({bool force = false}) {
-    if (!force && !_mission.isDirty) return false;
-    final saved = _archiveBackend.queueSave(_mission.toSnapshot());
-    if (saved) {
+    final shouldSave = force || _mission.isDirty;
+    if (!shouldSave) return false;
+    final savedMission = _archiveBackend.queueSave(_mission.toSnapshot());
+    final savedCampaign =
+        _campaignDelegate?.queueCampaignCheckpoint(force: true) ?? true;
+    if (savedMission && savedCampaign) {
       _mission.clearDirtyFlag();
     }
-    return saved;
+    return savedMission && savedCampaign;
   }
 
   Future<void> flushPending() => _archiveBackend.flushPending();
 
   /// Resets live mission counters, completion, reward state, and reopens briefing cleanly.
-  void resetForWorldReset(int nextGeneration) {
+  void resetForWorldReset(
+    int nextGeneration, {
+    MissionConfig? initialConfig,
+  }) {
+    if (initialConfig != null &&
+        initialConfig.missionId != _mission.config.missionId) {
+      _mission = ExcavationMission(
+        config: initialConfig,
+        worldGeneration: nextGeneration,
+      );
+    }
     _mission.resetForGeneration(nextGeneration);
     _isBriefingVisible = true;
     _isCompletionModalDismissed = false;
+    _lastCompletionCoinsGranted = 0;
+    _unlockedNextMissionTitle = null;
     _publishUi(force: true);
   }
 

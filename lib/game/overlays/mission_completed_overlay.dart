@@ -129,9 +129,11 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'REWARD',
-                                style: TextStyle(
+                              Text(
+                                ui.lastCompletionCoinsGranted > 0
+                                    ? 'REWARD'
+                                    : 'REPLAY',
+                                style: const TextStyle(
                                   color: Colors.amberAccent,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -141,13 +143,15 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  '+${cfg.rewardCoins} COINS (TOTAL ${ui.totalCoins})',
+                                  ui.lastCompletionCoinsGranted > 0
+                                      ? '+${ui.lastCompletionCoinsGranted} COINS (TOTAL ${ui.totalCoins})'
+                                      : 'NO DUPLICATE REWARD (TOTAL ${ui.totalCoins})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.right,
                                   style: const TextStyle(
                                     color: Colors.amberAccent,
-                                    fontSize: 10.5,
+                                    fontSize: 10.0,
                                     fontWeight: FontWeight.bold,
                                     fontFamily: 'monospace',
                                   ),
@@ -156,32 +160,92 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: ElevatedButton(
-                            key: const ValueKey('mission_btn_continue'),
-                            onPressed:
-                                game.missionManager.dismissCompletionModal,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.lightGreenAccent,
-                              foregroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 7,
-                              ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        if (ui.unlockedNextMissionTitle != null) ...[
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                            child: const Text(
-                              'CONTINUE',
-                              style: TextStyle(
-                                fontSize: 10.5,
+                            decoration: BoxDecoration(
+                              color: Colors.lightGreenAccent.withAlpha(22),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: Colors.lightGreenAccent.withAlpha(120),
+                              ),
+                            ),
+                            child: Text(
+                              'UNLOCKED: ${ui.unlockedNextMissionTitle}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.lightGreenAccent,
+                                fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                                 fontFamily: 'monospace',
                               ),
                             ),
                           ),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton.icon(
+                              key: const ValueKey(
+                                'mission_btn_completed_select',
+                              ),
+                              onPressed: () {
+                                game.missionManager.dismissCompletionModal();
+                                game.campaignManager.openSelection();
+                              },
+                              icon: const Icon(
+                                Icons.map_rounded,
+                                size: 14,
+                                color: Colors.amberAccent,
+                              ),
+                              label: const Text(
+                                'MISSIONS',
+                                style: TextStyle(
+                                  color: Colors.amberAccent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 6,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            ),
+                            ElevatedButton(
+                              key: const ValueKey('mission_btn_continue'),
+                              onPressed:
+                                  game.missionManager.dismissCompletionModal,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.lightGreenAccent,
+                                foregroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 7,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text(
+                                'CONTINUE',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
