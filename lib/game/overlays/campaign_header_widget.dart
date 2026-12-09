@@ -76,9 +76,12 @@ class CampaignHeaderWidget extends StatelessWidget {
         InkWell(
           key: const ValueKey('campaign_btn_close_selection'),
           onTap: onClose,
-          child: const Padding(
-            padding: EdgeInsets.all(3),
-            child: Icon(Icons.close, size: 17, color: Colors.white70),
+          borderRadius: BorderRadius.circular(6),
+          // 36x36 keeps the header compact while staying comfortably tappable.
+          child: const SizedBox(
+            width: 36,
+            height: 32,
+            child: Icon(Icons.close, size: 18, color: Colors.white70),
           ),
         ),
       ],

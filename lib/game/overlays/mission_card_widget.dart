@@ -89,12 +89,14 @@ class MissionCardWidget extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  cfg.title,
+                  // Compact campaign title keeps the full name readable at the
+                  // narrow card widths used on phone landscape screens.
+                  cfg.shortTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: isLocked ? Colors.white54 : Colors.white,
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
                   ),
@@ -196,15 +198,17 @@ class MissionCardWidget extends StatelessWidget {
                   color: Colors.lightGreenAccent.withAlpha(65),
                 ),
               ),
+              // Two compact lines keep depth, volume, AND replay count visible
+              // inside the narrow phone-landscape card instead of ellipsizing.
               child: Text(
-                'BEST RESULT: ${best.maxDepthPx.toStringAsFixed(0)}px | '
-                '${best.disposedVolume.toStringAsFixed(0)} vol | '
+                'BEST ${best.maxDepthPx.toStringAsFixed(0)}px  |  '
+                '${best.disposedVolume.toStringAsFixed(0)} vol\n'
                 'Replays: ${entry.replayCount}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
                 style: const TextStyle(
                   color: Colors.lightGreenAccent,
-                  fontSize: 8.0,
+                  fontSize: 8.5,
+                  height: 1.2,
                   fontFamily: 'monospace',
                 ),
               ),
@@ -218,12 +222,12 @@ class MissionCardWidget extends StatelessWidget {
               isLocked
                   ? Icons.lock
                   : (isCompleted ? Icons.replay : Icons.arrow_forward),
-              size: 13,
+              size: 16,
             ),
             label: Text(
               actionLabel,
               style: const TextStyle(
-                fontSize: 9.5,
+                fontSize: 11.5,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
               ),
@@ -233,8 +237,9 @@ class MissionCardWidget extends StatelessWidget {
               foregroundColor: Colors.black,
               disabledBackgroundColor: Colors.white12,
               disabledForegroundColor: Colors.white38,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              // Comfortable thumb target on a phone held in landscape.
+              minimumSize: const Size(0, 44),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),

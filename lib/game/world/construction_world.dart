@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flame/components.dart';
 import '../../core/constants/game_constants.dart';
@@ -44,8 +45,7 @@ class SoilAccountingSnapshot {
   final double totalCollectedDuringSession;
   final double totalDumpedDuringSession;
 
-  double get accountedOutputVolume =>
-      bucketStoredVolume + totalDepositedVolume;
+  double get accountedOutputVolume => bucketStoredVolume + totalDepositedVolume;
 
   double get discrepancy =>
       (totalExcavatedFromTerrain - accountedOutputVolume).abs();
@@ -77,20 +77,19 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     CampaignArchiveBackend? campaignArchiveBackend,
     MissionConfig? missionConfig,
     CampaignConfig? campaignConfig,
-  })  : _terrainConfig = terrainConfig,
-        _hasCustomArchiveBackend = terrainArchiveBackend != null,
-        _hasCustomSoilArchiveBackend = soilStateArchiveBackend != null,
-        _hasCustomWorldArchiveBackend = worldStateArchiveBackend != null,
-        _hasCustomMissionArchiveBackend = missionArchiveBackend != null,
-        _hasCustomCampaignArchiveBackend = campaignArchiveBackend != null,
-        _soilStateArchiveBackend =
-            soilStateArchiveBackend ?? MemorySoilStateArchive(),
-        _worldStateArchiveBackend =
-            worldStateArchiveBackend ?? MemoryWorldStateArchive(),
-        _missionArchiveBackend =
-            missionArchiveBackend ?? MemoryMissionArchive(),
-        _campaignArchiveBackend =
-            campaignArchiveBackend ?? MemoryCampaignArchive() {
+  }) : _terrainConfig = terrainConfig,
+       _hasCustomArchiveBackend = terrainArchiveBackend != null,
+       _hasCustomSoilArchiveBackend = soilStateArchiveBackend != null,
+       _hasCustomWorldArchiveBackend = worldStateArchiveBackend != null,
+       _hasCustomMissionArchiveBackend = missionArchiveBackend != null,
+       _hasCustomCampaignArchiveBackend = campaignArchiveBackend != null,
+       _soilStateArchiveBackend =
+           soilStateArchiveBackend ?? MemorySoilStateArchive(),
+       _worldStateArchiveBackend =
+           worldStateArchiveBackend ?? MemoryWorldStateArchive(),
+       _missionArchiveBackend = missionArchiveBackend ?? MemoryMissionArchive(),
+       _campaignArchiveBackend =
+           campaignArchiveBackend ?? MemoryCampaignArchive() {
     _deformationStore = TerrainDeformationStore(
       sampleSpacing: terrainConfig.sampleSpacing,
       maxDigDepth: terrainConfig.maxDigDepth,
@@ -242,9 +241,15 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   bool _initialized = false;
+  final Completer<void> _readyCompleter = Completer<void>();
   ExcavatorComponentsManifest? _manifest;
 
   bool get isReady => _initialized;
+
+  /// Completes once [onLoad] has hydrated every archive (terrain, soil, world,
+  /// mission, campaign) and mounted the world components. Tests await this
+  /// deterministic signal instead of guessing a fixed pump/iteration budget.
+  Future<void> get readyFuture => _readyCompleter.future;
 
   @override
   Future<void> onLoad() async {
@@ -302,14 +307,19 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final restoredWorld = _worldStateArchiveBackend.loadedSnapshot;
     final initialX = restoredWorld != null
         ? restoredWorld.excavatorWorldX
-            .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
-            .toDouble()
+              .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+              .toDouble()
         : GameConstants.defaultExcavatorX;
     final initialCamX = restoredWorld != null
         ? (game.config.cameraFollowEnabled
-            ? initialX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX)
-            : restoredWorld.cameraX
-                .clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX))
+              ? initialX.clamp(
+                  GameConstants.cameraMinX,
+                  GameConstants.cameraMaxX,
+                )
+              : restoredWorld.cameraX.clamp(
+                  GameConstants.cameraMinX,
+                  GameConstants.cameraMaxX,
+                ))
         : 0.0;
     game.camera.viewfinder.position = Vector2(
       initialCamX,
@@ -379,7 +389,10 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showDebug: game.config.showSoilDebug,
       priority: 3,
     );
-    soilDeposits.updateCameraSpan(initialCamX, game.currentLogicalViewportWidth);
+    soilDeposits.updateCameraSpan(
+      initialCamX,
+      game.currentLogicalViewportWidth,
+    );
     await add(soilDeposits);
 
     _campaignManager.restoreFromArchives(
@@ -402,6 +415,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     _lastSavedCameraX = initialCamX;
     _worldStateDirty = false;
     _initialized = true;
+    if (!_readyCompleter.isCompleted) {
+      _readyCompleter.complete();
+    }
   }
 
   @override
@@ -413,8 +429,10 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (safeDt <= 0.0) return;
 
     final targetCamX = game.config.cameraFollowEnabled
-        ? excavator.position.x
-            .clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX)
+        ? excavator.position.x.clamp(
+            GameConstants.cameraMinX,
+            GameConstants.cameraMaxX,
+          )
         : 0.0;
     final currentCam = game.camera.viewfinder.position;
     final currentCamX = currentCam.x;
@@ -455,7 +473,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       final remainingCap = excavator.bucketSoil.remainingCapacity;
       final digResult = terrain.digWithBucket(
         bucketTipWorld: curBucketTip,
-        bucketCollisionBoundsWorld: excavator.computeBucketCollisionBoundsWorld(),
+        bucketCollisionBoundsWorld: excavator
+            .computeBucketCollisionBoundsWorld(),
         dt: safeDt,
         maxVolumeToRemove: remainingCap,
         previousBucketTipWorld: _prevBucketTipWorld,
@@ -501,8 +520,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     excavator.setActiveDumping(lastDepositedVolumePerUpdate > 0.0);
 
     // Sync live mission HUD observations (current depth inside zone & carried soil).
-    final tipDepthInTerrain =
-        _deformationStore.getDepthDeltaAtWorldX(curBucketTip.x);
+    final tipDepthInTerrain = _deformationStore.getDepthDeltaAtWorldX(
+      curBucketTip.x,
+    );
     _missionManager.updateLiveObservations(
       bucketSoilVolume: excavator.bucketSoil.currentVolume,
       bucketTipWorldX: curBucketTip.x,
@@ -512,11 +532,15 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     // Keep excavator tracks supported along continuous road grade and pass
     // longitudinal grade across track footprint for subtle damped chassis suspension.
     final terrainY = terrain.getTrackSupportHeightAt(excavator.position.x);
-    final rearSupportY =
-        terrain.getTrackSupportHeightAt(excavator.position.x - 48.0);
-    final frontSupportY =
-        terrain.getTrackSupportHeightAt(excavator.position.x + 48.0);
-    excavator.setTerrainGradeAngle(math.atan2(frontSupportY - rearSupportY, 96.0));
+    final rearSupportY = terrain.getTrackSupportHeightAt(
+      excavator.position.x - 48.0,
+    );
+    final frontSupportY = terrain.getTrackSupportHeightAt(
+      excavator.position.x + 48.0,
+    );
+    excavator.setTerrainGradeAngle(
+      math.atan2(frontSupportY - rearSupportY, 96.0),
+    );
     if (excavator.groundY != terrainY) {
       excavator.groundY = terrainY;
       excavator.position.y = terrainY;
@@ -602,7 +626,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
   /// Captures a consistent serialized snapshot of bucket soil, mounds, and accounting.
   SoilStateSnapshot buildSoilStateSnapshot() {
-    final bucket = _bucketSoil ??
+    final bucket =
+        _bucketSoil ??
         ExcavatorBucketSoil(maxCapacity: game.config.bucketCapacity);
     return SoilStateSnapshot(
       worldGeneration: _worldStateArchiveBackend.activeGeneration,
@@ -610,8 +635,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       bucketCapacity: bucket.maxCapacity,
       bucketCategory: bucket.category,
       deposits: _soilDepositStore.toPersistedDeposits(
-        evaluateReferenceSurfaceY:
-            _initialized ? terrain.generator.evaluateSurfaceY : null,
+        evaluateReferenceSurfaceY: _initialized
+            ? terrain.generator.evaluateSurfaceY
+            : null,
       ),
       nextDepositSeq: _soilDepositStore.nextDepositSeq,
       cumulativeAddedVolume: _soilDepositStore.cumulativeAddedVolume,
@@ -761,8 +787,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         _deformationStore.clear();
 
         // Phase 3: Commit clean generation at ready phase
-        final committed =
-            await _worldStateArchiveBackend.commitResetTransaction();
+        final committed = await _worldStateArchiveBackend
+            .commitResetTransaction();
 
         // Phase 4: Reinitialize live world components & clean campaign state at spawn X = 0
         _bucketSoil?.clear();
@@ -835,8 +861,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       return 0.0;
     }
 
-    final terrainSurfaceAtDischarge =
-        terrain.getGroundHeightAt(dischargeWorld.x);
+    final terrainSurfaceAtDischarge = terrain.getGroundHeightAt(
+      dischargeWorld.x,
+    );
     final tipWorld = excavator.computeBucketTipWorld();
     final terrainSurfaceAtTip = terrain.getGroundHeightAt(tipWorld.x);
 
@@ -858,7 +885,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final deposit = _soilDepositStore.addDeposit(
       worldX: dischargeWorld.x,
       baseGroundY: terrainSurfaceAtDischarge,
-      groundRelativeOffset: terrainSurfaceAtDischarge -
+      groundRelativeOffset:
+          terrainSurfaceAtDischarge -
           terrain.generator.evaluateSurfaceY(dischargeWorld.x),
       volume: removed,
       category: excavator.bucketSoil.category,
@@ -875,7 +903,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   ({Sprite? backdropSprite, ExcavatorSpriteSet spriteSet})
-      _resolveCachedSprites() {
+  _resolveCachedSprites() {
     final repo = game.assetRepository;
     final images = game.images;
 
@@ -907,7 +935,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       moveSpeed: game.config.moveSpeed,
       acceleration: game.config.acceleration,
       deceleration: game.config.deceleration,
-      useModularPartsOnly: game.config.forceModularView &&
+      useModularPartsOnly:
+          game.config.forceModularView &&
           !scene.spriteSet.hasCoreArticulatedParts,
       useCompleteFallback: game.config.useCompleteFallback,
       showGroundContactLine: game.config.showGroundContact,
