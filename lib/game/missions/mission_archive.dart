@@ -289,7 +289,7 @@ class LocalFileMissionArchive implements MissionArchiveBackend {
   String? _lastError;
   bool _initialized = false;
   int _diskWriteCount = 0;
-  Future<void> _serialOp = Future<void>.value();
+  Future<void>? _serialOp;
 
   Directory get directory => _directory;
   File get stateFile =>
@@ -369,9 +369,14 @@ class LocalFileMissionArchive implements MissionArchiveBackend {
   }
 
   Future<T> _enqueueOp<T>(Future<T> Function() action) {
-    final next = Zone.root.run(() => _serialOp.then((_) => action()));
-    _serialOp = next.then((_) {}, onError: (_) {});
-    return next;
+    return Zone.root.run(() {
+      final previous = _serialOp;
+      final next = previous == null
+          ? Future<T>.sync(action)
+          : previous.then((_) => action());
+      _serialOp = next.then((_) {}, onError: (_) {});
+      return next;
+    });
   }
 
   Future<void> _flushSingle() async {

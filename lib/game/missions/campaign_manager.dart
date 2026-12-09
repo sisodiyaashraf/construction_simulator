@@ -140,9 +140,12 @@ class CampaignManager implements MissionCampaignDelegate {
 
   bool isMissionUnlocked(String missionId) => entryFor(missionId).unlocked;
 
+  bool isMissionCompleted(String missionId) =>
+      entryFor(missionId).completed;
+
   @override
   bool isMissionAlreadyCompleted(String missionId) =>
-      entryFor(missionId).completed;
+      isMissionCompleted(missionId);
 
   @override
   bool canStartMission(String missionId) =>

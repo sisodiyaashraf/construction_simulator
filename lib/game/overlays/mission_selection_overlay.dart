@@ -33,8 +33,17 @@ class MissionSelectionOverlayWidget extends StatelessWidget {
               return ValueListenableBuilder<CampaignUiState>(
                 valueListenable: game.campaignUiNotifier,
                 builder: (context, ui, _) {
+                  final cardCount = ui.cards.length;
+                  const cardGap = 8.0;
+                  const innerPadding = 24.0;
+                  final availableInner = maxW - innerPadding;
+                  final cardWidth = cardCount == 0
+                      ? 242.0
+                      : ((availableInner - cardGap * (cardCount - 1)) / cardCount)
+                          .clamp(180.0, 242.0);
                   return ConstrainedBox(
                     constraints: BoxConstraints(
+                      minWidth: maxW,
                       maxWidth: maxW,
                       maxHeight: maxH,
                     ),
@@ -71,9 +80,11 @@ class MissionSelectionOverlayWidget extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       for (int i = 0; i < ui.cards.length; i++) ...[
-                                        if (i > 0) const SizedBox(width: 8),
+                                        if (i > 0)
+                                          const SizedBox(width: cardGap),
                                         MissionCardWidget(
                                           data: ui.cards[i],
+                                          width: cardWidth,
                                           onSelect: () => game.campaignManager
                                               .selectMission(
                                             ui.cards[i].config.missionId,

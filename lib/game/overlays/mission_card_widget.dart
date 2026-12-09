@@ -9,11 +9,15 @@ class MissionCardWidget extends StatelessWidget {
   const MissionCardWidget({
     required this.data,
     required this.onSelect,
+    this.width = 242.0,
     super.key,
   });
 
   final MissionSelectionCardData data;
   final VoidCallback? onSelect;
+
+  /// Card width, shrunk on narrow landscape screens so all missions fit.
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,7 @@ class MissionCardWidget extends StatelessWidget {
     final best = entry.bestResult;
 
     return Container(
-      width: 242,
+      width: width,
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
         color: isLocked ? const Color(0xCC11161E) : const Color(0xEB18222E),
