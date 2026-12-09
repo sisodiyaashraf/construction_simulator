@@ -5,6 +5,9 @@ import '../../core/constants/game_constants.dart';
 import '../../data/models/excavator_component_metadata.dart';
 import '../../data/repositories/game_asset_repository.dart';
 import '../components/environment/construction_backdrop.dart';
+import '../components/environment/environment_decoration_component.dart';
+import '../environment/construction_environment_config.dart';
+import '../environment/environment_decoration.dart';
 import '../components/environment/ground_component.dart';
 import '../components/excavator/excavator_bucket_soil.dart';
 import '../components/excavator/excavator_component.dart';
@@ -213,8 +216,61 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   late TerrainComponent terrain;
   late SoilDepositComponent soilDeposits;
   late MissionZonesComponent missionZones;
+  late EnvironmentDecorationComponent envSiteProps;
+  late EnvironmentDecorationComponent envForeground;
   late SoilPourParticleSystem soilParticles;
   late ExcavatorComponent excavator;
+
+  /// Active Stage 16.0 environment, driven entirely by mission config.
+  ConstructionEnvironmentConfig get activeEnvironmentConfig =>
+      _missionManager.config.environment;
+  ConstructionEnvironmentType get activeEnvironmentType =>
+      _missionManager.config.environmentType;
+
+  int get renderedDecorationCount =>
+      (_envSitePropsReady ? envSiteProps.renderedDecorationCount : 0) +
+      (_envForegroundReady ? envForeground.renderedDecorationCount : 0);
+  int get decorationCullRefreshCount =>
+      (_envSitePropsReady ? envSiteProps.cullRefreshCount : 0) +
+      (_envForegroundReady ? envForeground.cullRefreshCount : 0);
+
+  List<({double minX, double maxX})> _environmentClearSpans() {
+    final cfg = _missionManager.config;
+    return [
+      (minX: cfg.excavationZone.minX, maxX: cfg.excavationZone.maxX),
+      (minX: cfg.disposalZone.minX, maxX: cfg.disposalZone.maxX),
+    ];
+  }
+
+  void _syncDecorationSpans(double camCenterX, double viewW) {
+    final left = camCenterX - viewW / 2;
+    final right = camCenterX + viewW / 2;
+    if (_envSitePropsReady) envSiteProps.updateCameraSpan(left, right);
+    if (_envForegroundReady) envForeground.updateCameraSpan(left, right);
+  }
+
+  /// Applies a mission's environment profile to backdrop palette, terrain
+  /// skin, and decoration layers. Visual only — terrain heights, deformation,
+  /// soil accounting, zones, and archives are untouched.
+  void _applyEnvironmentProfile(ConstructionEnvironmentConfig env) {
+    backdrop.environment = env;
+    if (terrainActive_) terrain.reskinAllSegments();
+    if (_envSitePropsReady) {
+      envSiteProps
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
+    if (_envForegroundReady) {
+      envForeground
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
+  }
+
+  bool _envSitePropsReady = false;
+  bool _envForegroundReady = false;
+
+  bool terrainActive_ = false;
 
   double lastRemovedVolumePerUpdate = 0.0;
   double lastDepositedVolumePerUpdate = 0.0;
@@ -341,7 +397,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       deformationStore: _deformationStore,
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
+      surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
     );
+
     terrain.updateTerrainForViewport(
       cameraCenterX: initialCamX,
       viewportWidth: game.currentLogicalViewportWidth,
@@ -349,6 +407,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       force: true,
     );
     await add(terrain);
+    terrainActive_ = true;
 
     // Preserve GroundComponent as lightweight ground-line overlay above terrain strata
     ground = GroundComponent(
@@ -400,6 +459,28 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       legacyMissionSnapshot: _missionArchiveBackend.loadedSnapshot,
       currentBucketSoilVolume: _bucketSoil!.currentVolume,
     );
+    // Stage 16.0 environment layers, selected by restored mission config:
+    // site props (priority 3, before deposits/zones/excavator) and low
+    // foreground detail (priority 7). Decorations never affect gameplay.
+    final env = activeEnvironmentConfig;
+    backdrop.environment = env;
+    terrain.reskinAllSegments();
+    envSiteProps = EnvironmentDecorationComponent(
+      environment: env,
+      layout: EnvironmentDecorationLayout(env),
+      priority: 3,
+    )..clearSpans = _environmentClearSpans();
+    _envSitePropsReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(envSiteProps);
+    envForeground = EnvironmentDecorationComponent(
+      environment: env,
+      layout: EnvironmentDecorationLayout(env),
+      priority: 7,
+    )..clearSpans = _environmentClearSpans();
+    _envForegroundReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(envForeground);
     missionZones = MissionZonesComponent(
       missionManager: _missionManager,
       priority: 4,
@@ -456,7 +537,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       excavatorX: excavator.position.x,
     );
     soilDeposits.updateCameraSpan(resolvedCamX, viewW);
-
+    _syncDecorationSpans(resolvedCamX, viewW);
     lastRemovedVolumePerUpdate = 0.0;
     lastDepositedVolumePerUpdate = 0.0;
 
@@ -565,6 +646,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       force: true,
     );
     soilDeposits.updateCameraSpan(camX, viewW);
+    _syncDecorationSpans(camX, viewW);
   }
 
   /// Updates excavator visual display mode, rig pose, and debug flags dynamically
@@ -582,6 +664,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       deformationStore: _deformationStore,
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
+      surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
     );
     updatedTerrain.updateTerrainForViewport(
       cameraCenterX: game.camera.viewfinder.position.x,
@@ -710,6 +793,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       force: true,
     );
     soilDeposits.updateCameraSpan(camX, viewW);
+    _applyEnvironmentProfile(nextConfig.environment);
+    _syncDecorationSpans(camX, viewW);
     _worldStateDirty = true;
     queueWorldStateCheckpoint(force: true);
   }
@@ -819,6 +904,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
           deformationStore: _deformationStore,
           showSegmentDebug: game.config.showTerrainDebug,
           showDiggingDebug: game.config.showDiggingDebug,
+          surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
         );
         freshTerrain.updateTerrainForViewport(
           cameraCenterX: 0.0,
@@ -830,6 +916,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         add(terrain);
 
         soilDeposits.updateCameraSpan(0.0, game.currentLogicalViewportWidth);
+        _applyEnvironmentProfile(activeEnvironmentConfig);
+        _syncDecorationSpans(0.0, game.currentLogicalViewportWidth);
 
         final spawnGroundY = terrain.getTrackSupportHeightAt(spawnX);
         excavator.stopMovementAndClearInput();

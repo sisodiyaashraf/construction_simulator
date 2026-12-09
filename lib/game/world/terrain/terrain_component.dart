@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/game_constants.dart';
+import '../../environment/terrain_surface_profile.dart';
 import 'terrain_config.dart';
 import 'terrain_deformation_store.dart';
 import 'terrain_generator.dart';
@@ -110,15 +111,20 @@ class TerrainComponent extends PositionComponent {
     TerrainDeformationStore? deformationStore,
     this.showSegmentDebug = false,
     this.showDiggingDebug = false,
+    TerrainSurfaceProfileProvider? surfaceProfileProvider,
     super.priority = 1,
-  })  : generator = TerrainGenerator(config: config),
-        deformationStore = deformationStore ??
-            TerrainDeformationStore(
-              sampleSpacing: config.sampleSpacing,
-              maxDigDepth: config.maxDigDepth,
-              maxStoredSamples: config.maxStoredDeformationSamples,
-            ),
-        super(position: Vector2.zero());
+  }) : generator = TerrainGenerator(
+         config: config,
+         surfaceProfileProvider: surfaceProfileProvider,
+       ),
+       deformationStore =
+           deformationStore ??
+           TerrainDeformationStore(
+             sampleSpacing: config.sampleSpacing,
+             maxDigDepth: config.maxDigDepth,
+             maxStoredSamples: config.maxStoredDeformationSamples,
+           ),
+       super(position: Vector2.zero());
 
   final TerrainConfig config;
   final TerrainGenerator generator;
@@ -152,6 +158,18 @@ class TerrainComponent extends PositionComponent {
   double get retainedMaxX {
     if (_segments.isEmpty) return 0.0;
     return _segments.values.map((s) => s.endX).reduce(math.max);
+  }
+
+  /// Visual skin of currently retained segments (Stage 16.0; heights unaffected).
+  TerrainSurfaceProfile get activeSurfaceProfile => generator.surfaceProfile;
+
+  /// Invalidates cached segment pictures so a mission/environment switch
+  /// re-records segment art with the new profile skin. Segment heights,
+  /// sample coordinates, and deformation-store contents are untouched.
+  void reskinAllSegments() {
+    for (final seg in _segments.values) {
+      seg.invalidateGeometryCache();
+    }
   }
 
   /// Synchronizes retained segments with current camera viewport & excavator X.
@@ -235,7 +253,8 @@ class TerrainComponent extends PositionComponent {
       return const TerrainDigResult();
     }
 
-    final radius = customDeformationRadius ??
+    final radius =
+        customDeformationRadius ??
         math.min(
           config.deformationRadius,
           math.max(24.0, bucketCollisionBoundsWorld.width * 1.2),
@@ -250,8 +269,10 @@ class TerrainComponent extends PositionComponent {
 
     final centerX = curX;
     final surfaceAtTip = getGroundHeightAt(centerX);
-    final penetrationBottomY =
-        math.max(bucketTipWorld.y, bucketCollisionBoundsWorld.bottom);
+    final penetrationBottomY = math.max(
+      bucketTipWorld.y,
+      bucketCollisionBoundsWorld.bottom,
+    );
 
     // Bucket strictly above soil cannot excavate.
     if (penetrationBottomY < surfaceAtTip - 2.0) {
@@ -263,8 +284,9 @@ class TerrainComponent extends PositionComponent {
     int maxIdx = ((sweepMaxX + radius) / step).ceil();
 
     // Hard cap samples scanned/mutated per update step centered on the active stroke.
-    final strokeCenterIdx =
-        deformationStore.worldXToSampleIndex(0.5 * (sweepMinX + sweepMaxX));
+    final strokeCenterIdx = deformationStore.worldXToSampleIndex(
+      0.5 * (sweepMinX + sweepMaxX),
+    );
     if (maxIdx - minIdx + 1 > config.maxSamplesPerUpdate) {
       final halfSpan = config.maxSamplesPerUpdate ~/ 2;
       minIdx = strokeCenterIdx - halfSpan;
@@ -289,7 +311,10 @@ class TerrainComponent extends PositionComponent {
 
     // Pass 1a: Pre-plan rounded bucket cuts without mutating terrain so capacity budget
     // scales the entire curved scoop cleanly instead of discarding excess soil later.
-    final plannedCuts = <({int sampleIdx, double baseY, double prevDelta, double desiredAdd})>[];
+    final plannedCuts =
+        <
+          ({int sampleIdx, double baseY, double prevDelta, double desiredAdd})
+        >[];
     double plannedVolume = 0.0;
 
     for (int sampleIdx = minIdx; sampleIdx <= maxIdx; sampleIdx++) {
@@ -346,10 +371,14 @@ class TerrainComponent extends PositionComponent {
     // Concentrate core sample(s) if uniform scaling falls below depth threshold (1e-4).
     final centerIdx = deformationStore.worldXToSampleIndex(centerX);
     final concentrateBudget =
-        budgetCap.isFinite && plannedVolume > budgetCap && (plannedCuts.first.desiredAdd * scale) < 1e-4;
+        budgetCap.isFinite &&
+        plannedVolume > budgetCap &&
+        (plannedCuts.first.desiredAdd * scale) < 1e-4;
     if (concentrateBudget) {
       plannedCuts.sort(
-        (a, b) => (a.sampleIdx - centerIdx).abs().compareTo((b.sampleIdx - centerIdx).abs()),
+        (a, b) => (a.sampleIdx - centerIdx).abs().compareTo(
+          (b.sampleIdx - centerIdx).abs(),
+        ),
       );
     }
 
@@ -365,7 +394,9 @@ class TerrainComponent extends PositionComponent {
           : double.infinity;
       if (remainingBudget <= 1e-6) break;
 
-      final rawAdd = concentrateBudget ? cut.desiredAdd : cut.desiredAdd * scale;
+      final rawAdd = concentrateBudget
+          ? cut.desiredAdd
+          : cut.desiredAdd * scale;
       final cappedAdd = remainingBudget.isFinite
           ? math.min(rawAdd, remainingBudget / step)
           : rawAdd;
@@ -380,8 +411,10 @@ class TerrainComponent extends PositionComponent {
           _modifiedSampleScratch.add(cut.sampleIdx);
         }
         final newY = cut.baseY + newDelta;
-        invalidatedCount +=
-            _applySampleHeightToActiveSegments(cut.sampleIdx, newY);
+        invalidatedCount += _applySampleHeightToActiveSegments(
+          cut.sampleIdx,
+          newY,
+        );
       }
     }
 
@@ -403,8 +436,10 @@ class TerrainComponent extends PositionComponent {
         final prevD = deformationStore.getDepthDeltaAtIndex(sampleIdx);
         final avgNeighbor = 0.5 * (leftD + rightD);
         if (avgNeighbor - prevD > maxStepDeltaY) {
-          final desiredTarget =
-              math.min(config.maxDigDepth, avgNeighbor - maxStepDeltaY);
+          final desiredTarget = math.min(
+            config.maxDigDepth,
+            avgNeighbor - maxStepDeltaY,
+          );
           final neededGain = desiredTarget - prevD;
           if (neededGain <= 1e-4) continue;
           final allowedGain = remainingBudget.isFinite
@@ -412,7 +447,10 @@ class TerrainComponent extends PositionComponent {
               : neededGain;
           if (allowedGain <= 1e-4) continue;
 
-          if (deformationStore.setDepthAtIndex(sampleIdx, prevD + allowedGain)) {
+          if (deformationStore.setDepthAtIndex(
+            sampleIdx,
+            prevD + allowedGain,
+          )) {
             final newD = deformationStore.getDepthDeltaAtIndex(sampleIdx);
             final deltaGain = math.max(0.0, newD - prevD);
             if (deltaGain > 0.0) {
@@ -422,8 +460,10 @@ class TerrainComponent extends PositionComponent {
             }
             final wx = deformationStore.sampleIndexToWorldX(sampleIdx);
             final newY = generator.evaluateSurfaceY(wx) + newD;
-            invalidatedCount +=
-                _applySampleHeightToActiveSegments(sampleIdx, newY);
+            invalidatedCount += _applySampleHeightToActiveSegments(
+              sampleIdx,
+              newY,
+            );
           }
         }
       }
@@ -434,7 +474,8 @@ class TerrainComponent extends PositionComponent {
         TerrainSampleDelta(
           worldX: deformationStore.sampleIndexToWorldX(sampleIdx),
           stepWidth: step,
-          removedVolume: math.max(
+          removedVolume:
+              math.max(
                 0.0,
                 deformationStore.getDepthDeltaAtIndex(sampleIdx) -
                     (initialPrevDeltas[sampleIdx] ?? 0.0),

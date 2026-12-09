@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/game_constants.dart';
+import '../../environment/construction_environment_config.dart';
 
 /// Seamless continuous side-view sky, distant hills, and construction horizon backdrop.
 ///
@@ -11,20 +12,33 @@ class ConstructionBackdrop extends PositionComponent {
   ConstructionBackdrop({
     this.backdropSprite,
     this.isFullPanoramicScene = true,
+    ConstructionEnvironmentConfig? environment,
     super.priority = -10,
-  }) : super(
-          position: Vector2(
-            -GameConstants.logicalWidth / 2,
-            -GameConstants.logicalHeight / 2,
-          ),
-          size: Vector2(
-            GameConstants.logicalWidth,
-            GameConstants.logicalHeight / 2 + GameConstants.groundSurfaceY,
-          ),
-        );
+  }) : environment =
+           environment ??
+           ConstructionEnvironmentConfig.forType(
+             ConstructionEnvironmentType.foundationSite,
+           ),
+       super(
+         position: Vector2(
+           -GameConstants.logicalWidth / 2,
+           -GameConstants.logicalHeight / 2,
+         ),
+         size: Vector2(
+           GameConstants.logicalWidth,
+           GameConstants.logicalHeight / 2 + GameConstants.groundSurfaceY,
+         ),
+       );
 
   final Sprite? backdropSprite;
   final bool isFullPanoramicScene;
+
+  /// Active Stage 16.0 environment profile (sky/hills/skyline palette).
+  ///
+  /// Mutable so a mission switch can swap the palette in place without
+  /// remounting the component; the default foundation profile reproduces the
+  /// Stage 15 palette exactly.
+  ConstructionEnvironmentConfig environment;
 
   double _cameraCenterX = 0.0;
   double _viewportWidth = GameConstants.logicalWidth;
@@ -54,13 +68,13 @@ class ConstructionBackdrop extends PositionComponent {
       groundLocalY + 16.0,
     );
     final skyPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF7CB9E8),
-          Color(0xFFAED7F4),
-          Color(0xFFDDF0FB),
+          environment.skyTopColor,
+          environment.skyMidColor,
+          environment.skyBottomColor,
         ],
       ).createShader(skyRect);
     canvas.drawRect(skyRect, skyPaint);
@@ -70,7 +84,7 @@ class ConstructionBackdrop extends PositionComponent {
     canvas.drawCircle(
       Offset(sunLocalX, 110.0),
       52.0,
-      Paint()..color = const Color(0xFFFFF8D6).withAlpha(110),
+      Paint()..color = environment.sunColor.withAlpha(110),
     );
 
     // 2. Far mountain silhouette (0.30x parallax, seamless trigonometric spline)
@@ -86,7 +100,7 @@ class ConstructionBackdrop extends PositionComponent {
       freq1: 0.0022,
       amp2: 18.0,
       freq2: 0.0053,
-      color: const Color(0xFF93AFC4).withAlpha(165),
+      color: environment.farHillColor.withAlpha(165),
     );
 
     // 3. Mid distant rolling hills (0.50x parallax)
@@ -102,10 +116,20 @@ class ConstructionBackdrop extends PositionComponent {
       freq1: 0.0036,
       amp2: 11.0,
       freq2: 0.0085,
-      color: const Color(0xFF7D9BB1).withAlpha(185),
+      color: environment.midHillColor.withAlpha(185),
     );
 
-    // 4. Subtle distant treeline & utility poles along horizon
+    // 4. Distant skyline (0.62x parallax): cranes/frames, town buildings,
+    // or broken structures per environment profile.
+    _drawSkyline(
+      canvas: canvas,
+      worldLeft: worldLeft,
+      worldRight: worldRight,
+      worldOffsetX: worldOffsetX,
+      groundLocalY: groundLocalY,
+    );
+
+    // 5. Subtle distant treeline & utility poles along horizon
     _drawHorizonSilhouettes(
       canvas: canvas,
       worldLeft: worldLeft,
@@ -133,7 +157,8 @@ class ConstructionBackdrop extends PositionComponent {
     const step = 28.0;
     for (double wx = worldLeft; wx <= worldRight + step; wx += step) {
       final sampledX = wx - _cameraCenterX * (1.0 - parallax);
-      final h = baseElevation +
+      final h =
+          baseElevation +
           math.sin(sampledX * freq1) * amp1 +
           math.cos(sampledX * freq2 + 0.8) * amp2;
       path.lineTo(wx + worldOffsetX, groundLocalY - h);
@@ -142,6 +167,147 @@ class ConstructionBackdrop extends PositionComponent {
       ..lineTo(worldRight + step + worldOffsetX, groundLocalY + 12.0)
       ..close();
     canvas.drawPath(path, Paint()..color = color);
+  }
+
+  /// Distant skyline band drawn between the mid hills and the ground line.
+  ///
+  /// Foundation: tower cranes + concrete frame blocks. Roadside: town
+  /// buildings + streetlights. Clearance: broken blocks + tilted crane.
+  /// All silhouettes are low-alpha so the excavator always dominates.
+  void _drawSkyline({
+    required Canvas canvas,
+    required double worldLeft,
+    required double worldRight,
+    required double worldOffsetX,
+    required double groundLocalY,
+  }) {
+    final paint = Paint()..color = environment.skylineColor.withAlpha(120);
+    final darkPaint = Paint()..color = environment.skylineColor.withAlpha(165);
+    final windowPaint = Paint()
+      ..color = environment.skylineWindowColor.withAlpha(150);
+    final strokePaint = Paint()
+      ..color = environment.skylineColor.withAlpha(150)
+      ..strokeWidth = 2.0;
+
+    const spacing = 300.0;
+    final firstIdx = (worldLeft / spacing).floor() - 1;
+    final lastIdx = (worldRight / spacing).ceil() + 1;
+    for (int i = firstIdx; i <= lastIdx; i++) {
+      // 0.62x parallax: sample skyline phase in parallax space.
+      final sampledX = i * spacing - _cameraCenterX * 0.38;
+      final wx = i * spacing + (sampledX % 140.0);
+      final lx = wx + worldOffsetX;
+      final hVar = 34.0 + ((i * 37) % 5) * 9.0;
+      final wVar = 52.0 + ((i * 53) % 4) * 14.0;
+      switch (environment.type) {
+        case ConstructionEnvironmentType.foundationSite:
+          if (i.isEven) {
+            // Tower crane silhouette.
+            canvas.drawLine(
+              Offset(lx, groundLocalY),
+              Offset(lx, groundLocalY - hVar - 46),
+              strokePaint,
+            );
+            canvas.drawLine(
+              Offset(lx, groundLocalY - hVar - 46),
+              Offset(lx + 74, groundLocalY - hVar - 36),
+              strokePaint,
+            );
+            canvas.drawLine(
+              Offset(lx - 16, groundLocalY - hVar - 40),
+              Offset(lx, groundLocalY - hVar - 46),
+              strokePaint,
+            );
+            canvas.drawLine(
+              Offset(lx + 58, groundLocalY - hVar - 38),
+              Offset(lx + 58, groundLocalY - hVar - 16),
+              strokePaint,
+            );
+          } else {
+            // Concrete frame block (columns + slab lines).
+            canvas.drawRect(
+              Rect.fromLTWH(lx - wVar / 2, groundLocalY - hVar, wVar, hVar),
+              paint,
+            );
+            canvas.drawLine(
+              Offset(lx - wVar / 2, groundLocalY - hVar * 0.6),
+              Offset(lx + wVar / 2, groundLocalY - hVar * 0.6),
+              darkPaint,
+            );
+            canvas.drawLine(
+              Offset(lx, groundLocalY - hVar),
+              Offset(lx, groundLocalY),
+              darkPaint,
+            );
+          }
+        case ConstructionEnvironmentType.roadside:
+          // Town building with sparse lit windows; streetlight on odd cells.
+          canvas.drawRect(
+            Rect.fromLTWH(
+              lx - wVar / 2,
+              groundLocalY - hVar - 18,
+              wVar,
+              hVar + 18,
+            ),
+            paint,
+          );
+          for (int wy = 0; wy < 3; wy++) {
+            if (((i + wy) % 3) == 0) {
+              canvas.drawRect(
+                Rect.fromLTWH(
+                  lx - wVar / 2 + 8,
+                  groundLocalY - hVar - 8 + wy * 16.0,
+                  8,
+                  10,
+                ),
+                windowPaint,
+              );
+            }
+          }
+          if (i.isOdd) {
+            canvas.drawLine(
+              Offset(lx + wVar / 2 + 24, groundLocalY),
+              Offset(lx + wVar / 2 + 24, groundLocalY - 52),
+              strokePaint,
+            );
+            canvas.drawLine(
+              Offset(lx + wVar / 2 + 24, groundLocalY - 52),
+              Offset(lx + wVar / 2 + 38, groundLocalY - 50),
+              strokePaint,
+            );
+          }
+        case ConstructionEnvironmentType.clearanceSite:
+          if (i % 3 == 0) {
+            // Tilted broken crane mast.
+            canvas.drawLine(
+              Offset(lx, groundLocalY),
+              Offset(lx + 18, groundLocalY - hVar - 30),
+              strokePaint,
+            );
+            canvas.drawLine(
+              Offset(lx + 18, groundLocalY - hVar - 30),
+              Offset(lx + 62, groundLocalY - hVar - 18),
+              strokePaint,
+            );
+          } else {
+            // Broken concrete block with a notch.
+            canvas.drawRect(
+              Rect.fromLTWH(
+                lx - wVar / 2,
+                groundLocalY - hVar * 0.7,
+                wVar,
+                hVar * 0.7,
+              ),
+              paint,
+            );
+            canvas.drawLine(
+              Offset(lx - wVar / 4, groundLocalY - hVar * 0.7),
+              Offset(lx, groundLocalY - hVar * 0.38),
+              darkPaint,
+            );
+          }
+      }
+    }
   }
 
   void _drawHorizonSilhouettes({

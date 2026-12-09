@@ -1,4 +1,5 @@
 import '../../core/constants/game_constants.dart';
+import '../environment/construction_environment_config.dart';
 
 /// World-space horizontal & vertical target region for terrain excavation.
 class ExcavationZoneConfig {
@@ -55,6 +56,7 @@ class MissionConfig {
     required this.requiredVolume,
     required this.rewardCoins,
     this.startingExcavatorX = GameConstants.defaultExcavatorX,
+    this.environmentType = ConstructionEnvironmentType.foundationSite,
   })  : assert(missionNumber >= 1),
         assert(requiredVolume > 0.0),
         assert(rewardCoins >= 0);
@@ -83,6 +85,7 @@ class MissionConfig {
         requiredVolume: 7000.0,
         rewardCoins: 500,
         startingExcavatorX: 0.0,
+        environmentType: ConstructionEnvironmentType.foundationSite,
       );
 
   /// Stage 15.5 second mission: longer roadside utility trench farther east.
@@ -108,6 +111,7 @@ class MissionConfig {
         requiredVolume: 10000.0,
         rewardCoins: 750,
         startingExcavatorX: 1780.0,
+        environmentType: ConstructionEnvironmentType.roadside,
       );
 
   /// Stage 15.5 third mission calibrated cleanly inside real verified bucket depth reach (`80.72 px`).
@@ -133,6 +137,7 @@ class MissionConfig {
         requiredVolume: 15000.0,
         rewardCoins: 1200,
         startingExcavatorX: 3620.0,
+        environmentType: ConstructionEnvironmentType.clearanceSite,
       );
 
   final String missionId;
@@ -145,6 +150,18 @@ class MissionConfig {
   final double requiredVolume;
   final int rewardCoins;
   final double startingExcavatorX;
+
+  /// Stage 16.0 construction environment profile for this mission.
+  ///
+  /// Selection is driven entirely by mission configuration; rendering
+  /// components only consume the resolved profile and never branch on
+  /// mission IDs. Defaults to the foundation site so legacy/custom mission
+  /// configs (including compact test configs) behave exactly as before.
+  final ConstructionEnvironmentType environmentType;
+
+  /// Resolved Stage 16.0 environment profile for scenery/terrain skin.
+  ConstructionEnvironmentConfig get environment =>
+      ConstructionEnvironmentConfig.forType(environmentType);
 
   double get requiredDepthPx => excavationZone.targetDepthPx;
 }

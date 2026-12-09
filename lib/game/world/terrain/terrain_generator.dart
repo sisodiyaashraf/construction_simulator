@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'terrain_config.dart';
 import 'terrain_deformation_store.dart';
 import 'terrain_segment.dart';
+import '../../environment/terrain_surface_profile.dart';
 
 /// Result returned when updating visible terrain segments around the camera.
 class TerrainUpdateResult {
@@ -17,19 +18,29 @@ class TerrainUpdateResult {
   bool get changed => addedIndices.isNotEmpty || removedIndices.isNotEmpty;
 }
 
-/// Deterministic generator and lifecycle manager for continuous side-view terrain chunks.
+typedef TerrainSurfaceProfileProvider = TerrainSurfaceProfile Function();
+
 ///
 /// Guarantees adjacent segments share identical boundary heights via pure world-coordinate
 /// sampling functions parameterized by [TerrainConfig.seed].
 class TerrainGenerator {
   const TerrainGenerator({
     this.config = const TerrainConfig(),
+    this.surfaceProfileProvider,
   });
 
   final TerrainConfig config;
 
-  int segmentIndexForX(double worldX) =>
-      (worldX / config.segmentWidth).floor();
+  /// Visual skin provider (Stage 16.0). When supplied, newly created segments
+  /// are skinned with the active environment profile; surface heights,
+  /// strata curves, sample coordinates, and deformation application are
+  /// completely independent of the provider.
+  final TerrainSurfaceProfileProvider? surfaceProfileProvider;
+
+  TerrainSurfaceProfile get surfaceProfile =>
+      surfaceProfileProvider?.call() ?? TerrainSurfaceProfile.foundation;
+
+  int segmentIndexForX(double worldX) => (worldX / config.segmentWidth).floor();
 
   /// Continuous ground surface evaluation at [worldX].
   ///
@@ -78,17 +89,13 @@ class TerrainGenerator {
     final step = config.segmentWidth / count;
     final baseSampleIndex = index * count;
 
-    final surfaceHeights = List<double>.generate(
-      count + 1,
-      (i) {
-        final wx = i == count ? endX : startX + i * step;
-        final baseY = evaluateSurfaceY(wx);
-        final delta =
-            deformationStore?.getDepthDeltaAtIndex(baseSampleIndex + i) ?? 0.0;
-        return baseY + delta;
-      },
-      growable: false,
-    );
+    final surfaceHeights = List<double>.generate(count + 1, (i) {
+      final wx = i == count ? endX : startX + i * step;
+      final baseY = evaluateSurfaceY(wx);
+      final delta =
+          deformationStore?.getDepthDeltaAtIndex(baseSampleIndex + i) ?? 0.0;
+      return baseY + delta;
+    }, growable: false);
     final topsoilHeights = List<double>.generate(
       count + 1,
       (i) => evaluateTopsoilStrataY(i == count ? endX : startX + i * step),
@@ -112,6 +119,7 @@ class TerrainGenerator {
       topsoilStrataHeights: topsoilHeights,
       subsoilStrataHeights: subsoilHeights,
       details: details,
+      surfaceProfile: surfaceProfile,
     );
   }
 
@@ -121,7 +129,10 @@ class TerrainGenerator {
     double endX,
   ) {
     // Deterministic hash seed unique to (config.seed, index), safe for negative indices.
-    final mixedSeed = (config.seed ^ (index * 73856093)) & 0x7fffffff;
+    // detailSalt is a visual-only profile knob (0 preserves Stage 15.1 details exactly).
+    final salt = surfaceProfile.detailSalt;
+    final mixedSeed =
+        ((config.seed ^ (index * 73856093)) + salt * 2654435761) & 0x7fffffff;
     final rng = math.Random(mixedSeed);
     final items = <TerrainVisualDetail>[];
 
@@ -141,13 +152,18 @@ class TerrainGenerator {
       final wx = startX + pad + rng.nextDouble() * span;
       final isDeep = i >= 14;
       final wy = isDeep
-          ? config.baseGroundY + 110.0 + rng.nextDouble() * math.max(12.0, config.soilDepth - 130.0)
-          : config.baseGroundY + 30.0 + rng.nextDouble() * math.max(20.0, config.soilDepth - 55.0);
+          ? config.baseGroundY +
+                110.0 +
+                rng.nextDouble() * math.max(12.0, config.soilDepth - 130.0)
+          : config.baseGroundY +
+                30.0 +
+                rng.nextDouble() * math.max(20.0, config.soilDepth - 55.0);
       items.add(
         TerrainVisualDetail(
           worldX: wx,
           worldY: wy,
-          radiusX: (isDeep ? 4.5 : 3.2) + rng.nextDouble() * (isDeep ? 9.5 : 6.5),
+          radiusX:
+              (isDeep ? 4.5 : 3.2) + rng.nextDouble() * (isDeep ? 9.5 : 6.5),
           radiusY: (isDeep ? 2.8 : 2.1) + rng.nextDouble() * 4.5,
           color: stoneColors[i % stoneColors.length],
           kind: 0,
@@ -172,19 +188,22 @@ class TerrainGenerator {
       );
     }
 
-    // Grass tufts strictly along shoulder line
-    for (int i = 0; i < 12; i++) {
-      final wx = startX + pad + rng.nextDouble() * span;
-      items.add(
-        TerrainVisualDetail(
-          worldX: wx,
-          worldY: config.baseGroundY,
-          radiusX: 2.8 + rng.nextDouble() * 2.6,
-          radiusY: 3.0 + rng.nextDouble() * 4.8,
-          color: i.isEven ? const Color(0xFF558B2F) : const Color(0xFF689F38),
-          kind: 2,
-        ),
-      );
+    // Grass tufts strictly along shoulder line (foundation profile only;
+    // roadside/clearance profiles skip them without affecting heights).
+    if (surfaceProfile.showGrassTufts) {
+      for (int i = 0; i < 12; i++) {
+        final wx = startX + pad + rng.nextDouble() * span;
+        items.add(
+          TerrainVisualDetail(
+            worldX: wx,
+            worldY: config.baseGroundY,
+            radiusX: 2.8 + rng.nextDouble() * 2.6,
+            radiusY: 3.0 + rng.nextDouble() * 4.8,
+            color: i.isEven ? const Color(0xFF558B2F) : const Color(0xFF689F38),
+            kind: 2,
+          ),
+        );
+      }
     }
 
     // Uneven surface roadbed gravel specks along undisturbed ground grade
@@ -241,8 +260,12 @@ class TerrainGenerator {
       }
     }
 
-    final keepMinIdx = segmentIndexForX(cameraLeftX - config.retainBehindMargin);
-    final keepMaxIdx = segmentIndexForX(cameraRightX + config.retainBehindMargin);
+    final keepMinIdx = segmentIndexForX(
+      cameraLeftX - config.retainBehindMargin,
+    );
+    final keepMaxIdx = segmentIndexForX(
+      cameraRightX + config.retainBehindMargin,
+    );
 
     bool isProtected(int idx) {
       final inRetainRange = idx >= keepMinIdx && idx <= keepMaxIdx;
@@ -251,7 +274,9 @@ class TerrainGenerator {
     }
 
     final removed = <int>[];
-    final toRemove = activeSegments.keys.where((idx) => !isProtected(idx)).toList();
+    final toRemove = activeSegments.keys
+        .where((idx) => !isProtected(idx))
+        .toList();
     for (final idx in toRemove) {
       activeSegments.remove(idx)?.dispose();
       removed.add(idx);
@@ -260,16 +285,19 @@ class TerrainGenerator {
     // Hard memory cap fallback: prune farthest non-visible/non-excavator segments
     if (activeSegments.length > config.maxRetainedSegments) {
       final camCenter = (cameraLeftX + cameraRightX) * 0.5;
-      final candidates = activeSegments.keys
-          .where((idx) =>
-              (idx < minRequiredIdx || idx > maxRequiredIdx) &&
-              (idx - excavatorIdx).abs() > 1)
-          .toList()
-        ..sort((a, b) {
-          final da = ((a + 0.5) * config.segmentWidth - camCenter).abs();
-          final db = ((b + 0.5) * config.segmentWidth - camCenter).abs();
-          return db.compareTo(da);
-        });
+      final candidates =
+          activeSegments.keys
+              .where(
+                (idx) =>
+                    (idx < minRequiredIdx || idx > maxRequiredIdx) &&
+                    (idx - excavatorIdx).abs() > 1,
+              )
+              .toList()
+            ..sort((a, b) {
+              final da = ((a + 0.5) * config.segmentWidth - camCenter).abs();
+              final db = ((b + 0.5) * config.segmentWidth - camCenter).abs();
+              return db.compareTo(da);
+            });
 
       while (activeSegments.length > config.maxRetainedSegments &&
           candidates.isNotEmpty) {

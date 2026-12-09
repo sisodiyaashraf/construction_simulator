@@ -49,6 +49,9 @@ class ExcavatorTelemetry {
     this.totalDepositedSoil = 0.0,
     this.activeSoilPileCount = 0,
     this.pose = const ExcavatorRigPose.defaultPose(),
+    this.environmentType = 'foundationSite',
+    this.renderedDecorations = 0,
+    this.decorationCullRefreshes = 0,
   });
 
   final double worldX;
@@ -76,6 +79,9 @@ class ExcavatorTelemetry {
   final double totalDepositedSoil;
   final int activeSoilPileCount;
   final ExcavatorRigPose pose;
+  final String environmentType;
+  final int renderedDecorations;
+  final int decorationCullRefreshes;
 }
 
 /// Main game engine controller for Construction Simulator.
@@ -555,6 +561,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       totalDepositedSoil: world.soilDepositStore.totalDepositedVolume,
       activeSoilPileCount: world.soilDepositStore.activePileCount,
       pose: ex.rigPose,
+      environmentType: world.activeEnvironmentType.name,
+      renderedDecorations: world.renderedDecorationCount,
+      decorationCullRefreshes: world.decorationCullRefreshCount,
     );
   }
 
