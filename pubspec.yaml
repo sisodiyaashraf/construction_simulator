@@ -21,12 +21,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/README.md
-    - assets/images/
     - assets/images/excavator/
     - assets/images/excavator/components/
-    - assets/images/environment/
-    - assets/images/vehicles/
-    - assets/images/objects/
+    - assets/images/environment/construction_site_panoramic_background_15.png
+    - assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png
+    - assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png
     - assets/spritesheets/
     - assets/atlases/
     - assets/metadata/
