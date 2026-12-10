@@ -180,6 +180,7 @@ class MissionHudOverlayWidget extends StatelessWidget {
                               label: obj.isMandatory ? obj.title : '${obj.title} [OPT]',
                               value: obj.formattedStatus,
                               done: obj.isCompleted,
+                              isLocked: obj.isLocked,
                             ),
                             const SizedBox(height: 2),
                           ],
@@ -252,52 +253,64 @@ class _MetricRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.done,
+    this.isLocked = false,
   });
 
   final String label;
   final String value;
   final bool done;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 8.5,
-            fontFamily: 'monospace',
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isLocked ? Colors.white38 : Colors.white70,
+              fontSize: 8.5,
+              fontFamily: 'monospace',
+            ),
           ),
         ),
-        Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: done ? Colors.lightGreenAccent : Colors.white,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'monospace',
-                  ),
-                ),
+        const SizedBox(width: 4),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: isLocked
+                    ? Colors.white38
+                    : (done ? Colors.lightGreenAccent : Colors.white),
+                fontSize: 8.5,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'monospace',
               ),
-              if (done) ...[
-                const SizedBox(width: 3),
-                const Icon(
-                  Icons.check_circle,
-                  size: 10,
-                  color: Colors.lightGreenAccent,
-                ),
-              ],
+            ),
+            if (done) ...[
+              const SizedBox(width: 3),
+              const Icon(
+                Icons.check_circle,
+                size: 10,
+                color: Colors.lightGreenAccent,
+              ),
+            ] else if (isLocked) ...[
+              const SizedBox(width: 3),
+              const Icon(
+                Icons.lock_outline,
+                size: 10,
+                color: Colors.white38,
+              ),
             ],
-          ),
+          ],
         ),
       ],
     );

@@ -17,6 +17,7 @@ class ConstructionObjectiveDefinition {
     this.targetDepthPx,
     this.targetObjectId,
     this.targetObjectType,
+    this.prerequisiteObjectiveIds = const <String>[],
   })  : assert(id.length > 0),
         assert(targetValue > 0.0);
 
@@ -61,6 +62,11 @@ class ConstructionObjectiveDefinition {
 
   /// Target object type identifier.
   final String? targetObjectType;
+
+  /// Prerequisite objective IDs that must be completed before this objective unlocks.
+  final List<String> prerequisiteObjectiveIds;
+
+  bool get hasPrerequisites => prerequisiteObjectiveIds.isNotEmpty;
 
   /// Whether world coordinate X falls within primary zone [minX, maxX].
   bool containsPrimaryX(double worldX) {

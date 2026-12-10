@@ -9,10 +9,12 @@ class ConstructionObjectiveProgress {
   const ConstructionObjectiveProgress({
     required this.definition,
     required this.state,
+    this.isLocked = false,
   });
 
   final ConstructionObjectiveDefinition definition;
   final ConstructionObjectiveState state;
+  final bool isLocked;
 
   String get objectiveId => definition.id;
   String get title => definition.title;
@@ -31,6 +33,9 @@ class ConstructionObjectiveProgress {
 
   /// Formatted progress string for HUD display (e.g. "7000/7000 vol", "2/3 items", "65%").
   String get formattedStatus {
+    if (isLocked) {
+      return '[LOCKED]';
+    }
     if (unit == '%') {
       return '$progressPercent%';
     }

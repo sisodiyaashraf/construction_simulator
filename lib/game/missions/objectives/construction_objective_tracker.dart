@@ -6,8 +6,8 @@ import 'construction_objective_progress.dart';
 import 'construction_objective_state.dart';
 import 'construction_objective_type.dart';
 
-/// Domain controller managing objective evaluation, duplicate event prevention,
-/// and live progress tracking across multiple construction task objectives.
+/// Domain controller managing objective evaluation, prerequisite dependency enforcement,
+/// duplicate event prevention, and live progress tracking across multiple construction task objectives.
 class ConstructionObjectiveTracker {
   ConstructionObjectiveTracker({
     List<ConstructionObjectiveDefinition>? definitions,
@@ -26,10 +26,24 @@ class ConstructionObjectiveTracker {
   bool get isEmpty => definitions.isEmpty;
   bool get isNotEmpty => definitions.isNotEmpty;
 
+  /// Checks if all prerequisite objectives for [def] are completed.
+  bool isObjectiveUnlocked(ConstructionObjectiveDefinition def) {
+    if (def.prerequisiteObjectiveIds.isEmpty) return true;
+    for (final prereqId in def.prerequisiteObjectiveIds) {
+      final state = _states[prereqId];
+      final prereqDef = definitions.firstWhere((d) => d.id == prereqId, orElse: () => def);
+      final isDone = state != null &&
+          (state.isCompleted || state.currentValue >= prereqDef.targetValue - 1e-3);
+      if (!isDone) return false;
+    }
+    return true;
+  }
+
   List<ConstructionObjectiveProgress> get progressList => definitions
       .map((def) => ConstructionObjectiveProgress(
             definition: def,
             state: _states[def.id] ?? ConstructionObjectiveState.initial(def.id),
+            isLocked: !isObjectiveUnlocked(def),
           ))
       .toList();
 
@@ -60,13 +74,16 @@ class ConstructionObjectiveTracker {
     return (totalRatio / targets.length).clamp(0.0, 1.0);
   }
 
-  /// Processes a gameplay event and updates affected objectives.
+  /// Processes a gameplay event and updates affected unlocked objectives.
   /// Returns `true` if any objective progress was mutated.
   bool processEvent(ConstructionObjectiveEvent event) {
     bool mutated = false;
 
     for (final def in definitions) {
       if (def.type != event.targetType) continue;
+
+      // Enforce prerequisite dependency unlock check
+      if (!isObjectiveUnlocked(def)) continue;
 
       final currentState = _states[def.id] ?? ConstructionObjectiveState.initial(def.id);
       if (currentState.isCompleted) continue;
