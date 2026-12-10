@@ -116,6 +116,14 @@ class GameAssetRepository {
   static const String idCylinderBarrel = 'excavator_cylinder_barrel';
   static const String idPistonRod = 'excavator_piston_rod';
 
+  static const String idDumpTruckChassis = 'dumptruck_chassis';
+  static const String idDumpTruckCab = 'dumptruck_cab';
+  static const String idDumpTruckBed = 'dumptruck_bed';
+  static const String idDumpTruckFrontWheel = 'dumptruck_front_wheel';
+  static const String idDumpTruckRearWheel = 'dumptruck_rear_wheel';
+  static const String idDumpTruckHydraulicCylinder = 'dumptruck_hydraulic_cylinder';
+  static const String idDumpTruckPistonRod = 'dumptruck_piston_rod';
+
   final Map<String, GameAssetDefinition> _activeManifest;
   ExcavatorComponentsManifest? _cachedComponentManifest;
 
@@ -245,6 +253,83 @@ class GameAssetRepository {
         'sha256':
             '0b61f3a038ce523cc5ee1a13dbde025fd361915b51d67b7fe3b0c7ce354408da',
       },
+    ),
+    idDumpTruckChassis: const GameAssetDefinition(
+      id: idDumpTruckChassis,
+      sourceFilename: 'dumptruck_chassis.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_chassis.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 620,
+      height: 160,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckCab: const GameAssetDefinition(
+      id: idDumpTruckCab,
+      sourceFilename: 'dumptruck_cab.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_cab.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 240,
+      height: 260,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckBed: const GameAssetDefinition(
+      id: idDumpTruckBed,
+      sourceFilename: 'dumptruck_bed.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_bed.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 440,
+      height: 240,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckFrontWheel: const GameAssetDefinition(
+      id: idDumpTruckFrontWheel,
+      sourceFilename: 'dumptruck_front_wheel.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_front_wheel.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 110,
+      height: 110,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckRearWheel: const GameAssetDefinition(
+      id: idDumpTruckRearWheel,
+      sourceFilename: 'dumptruck_rear_wheel.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_rear_wheel.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 110,
+      height: 110,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckHydraulicCylinder: const GameAssetDefinition(
+      id: idDumpTruckHydraulicCylinder,
+      sourceFilename: 'dumptruck_hydraulic_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_hydraulic_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 160,
+      height: 40,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idDumpTruckPistonRod: const GameAssetDefinition(
+      id: idDumpTruckPistonRod,
+      sourceFilename: 'dumptruck_piston_rod.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/components/dumptruck_piston_rod.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 140,
+      height: 24,
+      hasAlpha: true,
+      qaTier: 'clean',
     ),
     'excavator_full_illustration': const GameAssetDefinition(
       id: 'excavator_full_illustration',

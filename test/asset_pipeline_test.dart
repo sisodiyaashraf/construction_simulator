@@ -111,7 +111,7 @@ void main() {
       final repo = GameAssetRepository();
       final allDefs = repo.getAllDefinitions();
 
-      expect(allDefs.length, 10);
+      expect(allDefs.length, 17);
 
       final componentIds = [
         GameAssetRepository.idUndercarriage,
@@ -177,7 +177,7 @@ void main() {
       final repo = GameAssetRepository();
       final images = Images();
       final firstLoad = await repo.preloadAssets(images);
-      expect(firstLoad.length, 10);
+      expect(firstLoad.length, 17);
 
       final spriteSet = repo.getComponentSprites(images);
       expect(spriteSet.hasAllEightComponents, isTrue);
@@ -366,6 +366,7 @@ void main() {
           allDiskPngs.where((p) => !groupAPaths.contains(p)).toList();
       final outsideManifestAndComponents = outsideMainManifest
           .where((p) => !groupBPaths.contains(p))
+          .where((p) => !p.startsWith('assets/images/vehicles/dump_truck/components/'))
           .toList();
 
       expect(outsideManifestAndComponents, [

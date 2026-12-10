@@ -19,6 +19,9 @@ import '../components/excavator/attachments/excavator_attachment_type.dart';
 import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
 import '../components/excavator/excavator_rig_pose.dart';
+import '../components/vehicles/dump_truck/dump_truck_component.dart';
+import '../components/vehicles/vehicle_manager.dart';
+import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/campaign_archive.dart';
 import '../missions/campaign_config.dart';
@@ -37,11 +40,12 @@ import 'terrain/terrain_deformation_store.dart';
 import 'terrain/terrain_region_archive.dart';
 import 'terrain/world_state_archive.dart';
 
-/// Immutable mass-conservation snapshot across terrain, bucket, and soil deposits.
+/// Immutable mass-conservation snapshot across terrain, bucket, truck, and soil deposits.
 class SoilAccountingSnapshot {
   const SoilAccountingSnapshot({
     required this.totalExcavatedFromTerrain,
     required this.bucketStoredVolume,
+    this.truckCargoVolume = 0.0,
     required this.bucketRemainingCapacity,
     required this.totalDepositedVolume,
     required this.totalCollectedDuringSession,
@@ -50,12 +54,14 @@ class SoilAccountingSnapshot {
 
   final double totalExcavatedFromTerrain;
   final double bucketStoredVolume;
+  final double truckCargoVolume;
   final double bucketRemainingCapacity;
   final double totalDepositedVolume;
   final double totalCollectedDuringSession;
   final double totalDumpedDuringSession;
 
-  double get accountedOutputVolume => bucketStoredVolume + totalDepositedVolume;
+  double get accountedOutputVolume =>
+      bucketStoredVolume + truckCargoVolume + totalDepositedVolume;
 
   double get discrepancy =>
       (totalExcavatedFromTerrain - accountedOutputVolume).abs();
@@ -230,6 +236,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   late ConstructionObjectComponent constructionObjects;
   late final ConstructionObjectPhysicsManager physicsManager =
       ConstructionObjectPhysicsManager(missionManager: _missionManager);
+
+  late DumpTruckComponent dumpTruck;
+  late VehicleManager vehicleManager;
 
 
   /// Active Stage 16.0 environment, driven entirely by mission config.
@@ -421,13 +430,33 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     return false;
   }
 
-  /// Returns complete cross-system soil conservation metrics across terrain, bucket, and deposits.
+  /// Transfers soil cleanly from Excavator bucket to Dump Truck cargo bed without soil loss.
+  bool transferSoilFromBucketToTruck() {
+    if (_bucketSoil == null || _bucketSoil!.isEmpty) return false;
+    final bucketTip = excavator.computeBucketTipWorld();
+    final truckCenter = dumpTruck.position;
+    final dist = (bucketTip - Vector2(truckCenter.x, truckCenter.y - 60)).length;
+    if (dist > 220.0) return false;
+
+    final toTransfer = _bucketSoil!.currentVolume;
+    final accepted = dumpTruck.loadCargo(toTransfer, materialType: _bucketSoil!.category.name);
+    if (accepted > 0) {
+      _bucketSoil!.remove(accepted);
+      _soilStateDirty = true;
+      return true;
+    }
+    return false;
+  }
+
+  /// Returns complete cross-system soil conservation metrics across terrain, bucket, truck, and deposits.
   SoilAccountingSnapshot getSoilAccounting() {
     final stored = _bucketSoil?.currentVolume ?? 0.0;
     final remaining = _bucketSoil?.remainingCapacity ?? 0.0;
+    final truckCargo = dumpTruck.cargoVolume;
     return SoilAccountingSnapshot(
       totalExcavatedFromTerrain: _deformationStore.totalExcavatedVolume,
       bucketStoredVolume: stored,
+      truckCargoVolume: truckCargo,
       bucketRemainingCapacity: remaining,
       totalDepositedVolume: _soilDepositStore.totalDepositedVolume,
       totalCollectedDuringSession: _totalCollectedDuringSession,
@@ -656,6 +685,30 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
     excavator = _buildExcavator(scene, initialX: initialX);
     await add(excavator);
+
+    final dumpTruckSprites = _resolveDumpTruckSprites();
+    dumpTruck = DumpTruckComponent(
+      position: Vector2(initialX + 350.0, GameConstants.groundSurfaceY),
+      componentSprites: dumpTruckSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(dumpTruck);
+
+    vehicleManager = VehicleManager(
+      excavator: excavator,
+      dumpTruck: dumpTruck,
+    );
+
+    if (restoredSoil != null &&
+        restoredSoil.worldGeneration ==
+            _worldStateArchiveBackend.activeGeneration) {
+      dumpTruck.setCargoState(restoredSoil.truckCargoVolume);
+      dumpTruck.setBedAngle(restoredSoil.truckBedAngleRad);
+      if (restoredSoil.activeVehicleType == 'dumpTruck') {
+        vehicleManager.selectVehicle(VehicleType.dumpTruck);
+      }
+    }
+
     _lastSavedWorldX = initialX;
     _lastSavedCameraX = initialCamX;
     _worldStateDirty = false;
@@ -663,6 +716,37 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (!_readyCompleter.isCompleted) {
       _readyCompleter.complete();
     }
+  }
+
+  Map<String, Sprite>? _resolveDumpTruckSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idDumpTruckChassis)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final ch = s(GameAssetRepository.idDumpTruckChassis);
+    final cab = s(GameAssetRepository.idDumpTruckCab);
+    final bed = s(GameAssetRepository.idDumpTruckBed);
+    final fw = s(GameAssetRepository.idDumpTruckFrontWheel);
+    final rw = s(GameAssetRepository.idDumpTruckRearWheel);
+    final cyl = s(GameAssetRepository.idDumpTruckHydraulicCylinder);
+    final rod = s(GameAssetRepository.idDumpTruckPistonRod);
+
+    if (ch == null || cab == null || bed == null || fw == null || rw == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'dumptruck_chassis': ch,
+      'dumptruck_cab': cab,
+      'dumptruck_bed': bed,
+      'dumptruck_front_wheel': fw,
+      'dumptruck_rear_wheel': rw,
+    };
+    if (cyl != null) map['dumptruck_hydraulic_cylinder'] = cyl;
+    if (rod != null) map['dumptruck_piston_rod'] = rod;
+    return map;
   }
 
   @override
@@ -673,8 +757,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final safeDt = dt.clamp(0.0, 0.1);
     if (safeDt <= 0.0) return;
 
+    final activeX = vehicleManager.activeVehicleWorldX;
     final targetCamX = game.config.cameraFollowEnabled
-        ? excavator.position.x.clamp(
+        ? activeX.clamp(
             GameConstants.cameraMinX,
             GameConstants.cameraMaxX,
           )
@@ -698,7 +783,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     terrain.updateTerrainForViewport(
       cameraCenterX: resolvedCamX,
       viewportWidth: viewW,
-      excavatorX: excavator.position.x,
+      excavatorX: activeX,
     );
     soilDeposits.updateCameraSpan(resolvedCamX, viewW);
     _syncDecorationSpans(resolvedCamX, viewW);
@@ -891,6 +976,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       totalCollectedTracked: _totalCollectedDuringSession,
       totalDumpedTracked: _totalDumpedDuringSession,
       inTransferVolume: 0.0,
+      truckCargoVolume: dumpTruck.cargoVolume,
+      truckBedAngleRad: dumpTruck.bedAngleRad,
+      activeVehicleType: vehicleManager.activeVehicleType.name,
     );
   }
 
@@ -1044,6 +1132,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         excavator.bucketSoil.clear();
         excavator.attachmentManager.resetToDefault();
         excavator.setActiveDumping(false);
+        dumpTruck.clearCargo();
+        dumpTruck.setBedAngle(0.0);
+        vehicleManager.selectVehicle(VehicleType.excavator);
         _soilDepositStore.clear();
         soilParticles.clear();
         _campaignManager.resetForWorldReset(

@@ -70,67 +70,86 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   }
 
   Widget _buildTopModeBar(BuildContext context, GameConfig config) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        _ActionPillButton(
-          key: const ValueKey('op_btn_pause_menu'),
-          icon: Icons.settings,
-          label: 'MENU',
-          isActive: false,
-          onTap: () => _openPauseSettingsMenu(context),
-        ),
-        const SizedBox(width: 10),
-        _ActionPillButton(
-          key: const ValueKey('op_btn_reset_pose'),
-          icon: Icons.restart_alt,
-          label: 'RESET',
-          isActive: false,
-          onTap: game.resetRigPose,
-        ),
-        const SizedBox(width: 6),
-        _ActionPillButton(
-          key: const ValueKey('op_btn_cam_follow'),
-          icon: config.cameraFollowEnabled
-              ? Icons.videocam
-              : Icons.videocam_off,
-          label: config.cameraFollowEnabled ? 'CAM FOLLOW' : 'CAM FIXED',
-          isActive: config.cameraFollowEnabled,
-          onTap: () => game.updateConfig(
-            config.copyWith(
-              cameraFollowEnabled: !config.cameraFollowEnabled,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          _ActionPillButton(
+            key: const ValueKey('op_btn_pause_menu'),
+            icon: Icons.settings,
+            label: 'MENU',
+            isActive: false,
+            onTap: () => _openPauseSettingsMenu(context),
+          ),
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_reset_pose'),
+            icon: Icons.restart_alt,
+            label: 'RESET',
+            isActive: false,
+            onTap: game.resetRigPose,
+          ),
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_cam_follow'),
+            icon: config.cameraFollowEnabled
+                ? Icons.videocam
+                : Icons.videocam_off,
+            label: config.cameraFollowEnabled ? 'CAM FOLLOW' : 'CAM FIXED',
+            isActive: config.cameraFollowEnabled,
+            onTap: () => game.updateConfig(
+              config.copyWith(
+                cameraFollowEnabled: !config.cameraFollowEnabled,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 6),
-        _ActionPillButton(
-          key: const ValueKey('op_btn_equip'),
-          icon: Icons.extension_rounded,
-          label: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive
-              ? game.world.excavator.attachmentManager.activeDefinition.name.toUpperCase()
-              : 'EQUIP',
-          isActive: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive,
-          onTap: () => _openAttachmentSelectionDialog(context),
-        ),
-        const SizedBox(width: 6),
-        _ActionPillButton(
-          key: const ValueKey('op_btn_interact'),
-          icon: _interactionButtonIcon(),
-          label: _interactionButtonLabel(),
-          isActive: game.world.isReady && game.world.isInteractionAvailable,
-          onTap: game.performContextualInteraction,
-        ),
-        const SizedBox(width: 6),
-        _ActionPillButton(
-          key: const ValueKey('op_btn_mode_toggle'),
-          icon: config.developerDebugMode
-              ? Icons.bug_report
-              : Icons.construction,
-          label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
-          isActive: config.developerDebugMode,
-          onTap: game.toggleDeveloperMode,
-        ),
-      ],
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_vehicle_switch'),
+            icon: game.world.isReady && game.world.vehicleManager.isDumpTruckActive
+                ? Icons.local_shipping
+                : Icons.precision_manufacturing,
+            label: game.world.isReady && game.world.vehicleManager.isDumpTruckActive
+                ? 'TRUCK'
+                : 'EXCAVATOR',
+            isActive: game.world.isReady && game.world.vehicleManager.isDumpTruckActive,
+            onTap: () {
+              if (game.world.isReady) {
+                game.world.vehicleManager.toggleVehicle();
+              }
+            },
+          ),
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_equip'),
+            icon: Icons.extension_rounded,
+            label: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive
+                ? game.world.excavator.attachmentManager.activeDefinition.name.toUpperCase()
+                : 'EQUIP',
+            isActive: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive,
+            onTap: () => _openAttachmentSelectionDialog(context),
+          ),
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_interact'),
+            icon: _interactionButtonIcon(),
+            label: _interactionButtonLabel(),
+            isActive: game.world.isReady && game.world.isInteractionAvailable,
+            onTap: game.performContextualInteraction,
+          ),
+          const SizedBox(width: 4),
+          _ActionPillButton(
+            key: const ValueKey('op_btn_mode_toggle'),
+            icon: config.developerDebugMode
+                ? Icons.bug_report
+                : Icons.construction,
+            label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
+            isActive: config.developerDebugMode,
+            onTap: game.toggleDeveloperMode,
+          ),
+        ],
+      ),
     );
   }
 
@@ -333,6 +352,111 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   }
 
   Widget _buildBottomControlPads() {
+    if (game.world.isReady && game.world.vehicleManager.isDumpTruckActive) {
+      return _buildDumpTruckControlPads();
+    }
+    return _buildExcavatorControlPads();
+  }
+
+  Widget _buildDumpTruckControlPads() {
+    final dt = game.world.dumpTruck;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.black.withAlpha(115),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.amberAccent.withAlpha(150)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HoldControlButton(
+                key: const ValueKey('dt_btn_reverse'),
+                icon: Icons.arrow_back,
+                label: 'REV',
+                width: 58,
+                height: 48,
+                onHoldChanged: (pressed) => dt.isDrivingReverse = pressed,
+              ),
+              const SizedBox(width: 6),
+              _HoldControlButton(
+                key: const ValueKey('dt_btn_forward'),
+                icon: Icons.arrow_forward,
+                label: 'FWD',
+                width: 58,
+                height: 48,
+                onHoldChanged: (pressed) => dt.isDrivingForward = pressed,
+              ),
+              const SizedBox(width: 6),
+              _HoldControlButton(
+                key: const ValueKey('dt_btn_brake'),
+                icon: Icons.stop_circle,
+                label: 'BRAKE',
+                width: 58,
+                height: 48,
+                onHoldChanged: (pressed) => dt.isBraking = pressed,
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.black.withAlpha(115),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.amberAccent.withAlpha(150)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HoldControlButton(
+                key: const ValueKey('dt_btn_bed_up'),
+                icon: Icons.navigation,
+                label: 'BED UP',
+                width: 62,
+                height: 48,
+                onHoldChanged: (pressed) => dt.isRaisingBed = pressed,
+              ),
+              const SizedBox(width: 6),
+              _HoldControlButton(
+                key: const ValueKey('dt_btn_bed_dn'),
+                icon: Icons.south,
+                label: 'BED DN',
+                width: 62,
+                height: 48,
+                onHoldChanged: (pressed) => dt.isLoweringBed = pressed,
+              ),
+              const SizedBox(width: 6),
+              _ActionPillButton(
+                key: const ValueKey('dt_btn_unload'),
+                icon: Icons.unarchive,
+                label: dt.cargoVolume > 0 ? 'UNLOAD' : 'EMPTY',
+                isActive: dt.cargoVolume > 0,
+                onTap: () {
+                  if (dt.isReadyToUnload) {
+                    final uncollected = dt.unloadCargo(2500.0);
+                    if (uncollected > 0) {
+                      game.world.missionManager.recordDelivery(
+                        objectId: 'soil_dump_01',
+                        objectType: 'soil',
+                        worldX: dt.position.x,
+                      );
+                    }
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExcavatorControlPads() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,

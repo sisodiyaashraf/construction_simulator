@@ -103,6 +103,9 @@ class SoilStateSnapshot {
     required this.totalCollectedTracked,
     required this.totalDumpedTracked,
     this.inTransferVolume = 0.0,
+    this.truckCargoVolume = 0.0,
+    this.truckBedAngleRad = 0.0,
+    this.activeVehicleType = 'excavator',
   });
 
   static const int currentSchemaVersion = 2;
@@ -119,6 +122,9 @@ class SoilStateSnapshot {
   final double totalCollectedTracked;
   final double totalDumpedTracked;
   final double inTransferVolume;
+  final double truckCargoVolume;
+  final double truckBedAngleRad;
+  final String activeVehicleType;
 
   double get totalDepositedVolume {
     double sum = 0.0;
@@ -129,7 +135,7 @@ class SoilStateSnapshot {
   }
 
   double get totalAccountedSoil =>
-      bucketVolume + totalDepositedVolume + inTransferVolume;
+      bucketVolume + truckCargoVolume + totalDepositedVolume + inTransferVolume;
 
   Map<String, dynamic> _corePayloadMap() => {
         'schema_version': currentSchemaVersion,
@@ -146,9 +152,13 @@ class SoilStateSnapshot {
           'total_collected_tracked': totalCollectedTracked,
           'total_dumped_tracked': totalDumpedTracked,
           'in_transfer_volume': inTransferVolume,
+          'truck_cargo_volume': truckCargoVolume,
+          'truck_bed_angle_rad': truckBedAngleRad,
+          'active_vehicle_type': activeVehicleType,
         },
         'accounting': {
           'bucket_volume': bucketVolume,
+          'truck_cargo_volume': truckCargoVolume,
           'deposited_volume': totalDepositedVolume,
           'in_transfer_volume': inTransferVolume,
           'total_soil_volume': totalAccountedSoil,
@@ -296,6 +306,9 @@ class SoilStateSnapshot {
     }
 
     final worldGen = (decoded['world_generation'] as num?)?.toInt() ?? 1;
+    final truckCargo = (meta['truck_cargo_volume'] as num?)?.toDouble() ?? 0.0;
+    final truckBedAngle = (meta['truck_bed_angle_rad'] as num?)?.toDouble() ?? 0.0;
+    final activeVeh = (meta['active_vehicle_type'] as String?) ?? 'excavator';
 
     return SoilStateSnapshot(
       schemaVersion: rawVersion,
@@ -309,6 +322,9 @@ class SoilStateSnapshot {
       totalCollectedTracked: collectedTracked,
       totalDumpedTracked: dumpedTracked,
       inTransferVolume: inTransfer,
+      truckCargoVolume: truckCargo,
+      truckBedAngleRad: truckBedAngle,
+      activeVehicleType: activeVeh,
     );
   }
 }

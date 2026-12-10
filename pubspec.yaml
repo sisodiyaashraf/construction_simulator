@@ -23,6 +23,7 @@ flutter:
     - assets/README.md
     - assets/images/excavator/
     - assets/images/excavator/components/
+    - assets/images/vehicles/dump_truck/components/
     - assets/images/environment/construction_site_panoramic_background_15.png
     - assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png
     - assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png
@@ -30,5 +31,6 @@ flutter:
     - assets/atlases/
     - assets/metadata/
     - assets/metadata/excavator_components/
+    - assets/metadata/vehicles/dump_truck/
     - assets/audio/
     - assets/fonts/
