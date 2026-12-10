@@ -174,26 +174,37 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       ),
                       if (!ui.isHudCollapsed) ...[
                         const SizedBox(height: 5),
-                        _MetricRow(
-                          label: 'Depth',
-                          value:
-                              '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toStringAsFixed(0)} px',
-                          done: p.isDepthMet(cfg),
-                        ),
-                        const SizedBox(height: 2),
-                        _MetricRow(
-                          label: 'Soil Removed',
-                          value:
-                              '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
-                          done: p.isExcavationVolumeMet(cfg),
-                        ),
-                        const SizedBox(height: 2),
-                        _MetricRow(
-                          label: 'Soil Disposed',
-                          value:
-                              '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
-                          done: p.isDisposalVolumeMet(cfg),
-                        ),
+                        if (cfg.customObjectives != null && cfg.customObjectives!.isNotEmpty) ...[
+                          for (final obj in game.missionManager.mission.objectiveTracker.progressList) ...[
+                            _MetricRow(
+                              label: obj.isMandatory ? obj.title : '${obj.title} [OPT]',
+                              value: obj.formattedStatus,
+                              done: obj.isCompleted,
+                            ),
+                            const SizedBox(height: 2),
+                          ],
+                        ] else ...[
+                          _MetricRow(
+                            label: 'Depth',
+                            value:
+                                '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toStringAsFixed(0)} px',
+                            done: p.isDepthMet(cfg),
+                          ),
+                          const SizedBox(height: 2),
+                          _MetricRow(
+                            label: 'Soil Removed',
+                            value:
+                                '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
+                            done: p.isExcavationVolumeMet(cfg),
+                          ),
+                          const SizedBox(height: 2),
+                          _MetricRow(
+                            label: 'Soil Disposed',
+                            value:
+                                '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
+                            done: p.isDisposalVolumeMet(cfg),
+                          ),
+                        ],
                         const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

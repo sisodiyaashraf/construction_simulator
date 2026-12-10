@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../world/terrain/soil_state_archive.dart';
 import 'mission_state.dart';
+import 'objectives/construction_objective_state.dart';
 
 /// Versioned atomic snapshot for mission progress, completion, and single reward state.
 class MissionSnapshot {
@@ -21,6 +22,7 @@ class MissionSnapshot {
     required this.disposedVolume,
     required this.rewardClaimed,
     required this.coinsAwarded,
+    this.objectiveStates = const <String, ConstructionObjectiveState>{},
   });
 
   static const int currentSchemaVersion = 1;
@@ -36,6 +38,7 @@ class MissionSnapshot {
   final double disposedVolume;
   final bool rewardClaimed;
   final int coinsAwarded;
+  final Map<String, ConstructionObjectiveState> objectiveStates;
 
   Map<String, dynamic> _corePayloadMap() => {
         'schema_version': currentSchemaVersion,
@@ -49,6 +52,9 @@ class MissionSnapshot {
         'disposed_volume': disposedVolume,
         'reward_claimed': rewardClaimed,
         'coins_awarded': coinsAwarded,
+        if (objectiveStates.isNotEmpty)
+          'objective_states':
+              objectiveStates.values.map((s) => s.toJson()).toList(),
       };
 
   /// Serializes snapshot with a canonical FNV-1a integrity digest.
@@ -134,6 +140,17 @@ class MissionSnapshot {
     final creditedBucket = parseNonNeg('credited_bucket_soil_volume');
     final disposedVol = parseNonNeg('disposed_volume');
 
+    final rawObjStates = decoded['objective_states'];
+    final Map<String, ConstructionObjectiveState> parsedObjStates = {};
+    if (rawObjStates is List) {
+      for (final item in rawObjStates) {
+        if (item is Map<String, dynamic>) {
+          final s = ConstructionObjectiveState.fromJson(item);
+          parsedObjStates[s.objectiveId] = s;
+        }
+      }
+    }
+
     return MissionSnapshot(
       schemaVersion: version,
       worldGeneration: gen,
@@ -146,6 +163,7 @@ class MissionSnapshot {
       disposedVolume: disposedVol,
       rewardClaimed: rewardClaimed,
       coinsAwarded: rawCoins,
+      objectiveStates: parsedObjStates,
     );
   }
 }

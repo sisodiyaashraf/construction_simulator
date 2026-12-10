@@ -20,6 +20,11 @@ class MissionRegistry {
         MissionConfig.mission03ConstructionClearance(),
       ];
 
+  static List<MissionConfig> multiObjectiveCampaignMissions() => [
+        ...defaultCampaignMissions(),
+        MissionConfig.mission04MultiObjectiveSite(),
+      ];
+
   final List<MissionConfig> _missions;
 
   List<MissionConfig> get missions => _missions;

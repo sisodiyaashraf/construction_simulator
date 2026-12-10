@@ -5,6 +5,7 @@ import '../../../core/constants/game_constants.dart';
 import '../../../data/models/excavator_component_metadata.dart';
 import '../../../data/repositories/game_asset_repository.dart';
 import '../../../systems/input/excavator_operator_input.dart';
+import 'attachments/excavator_attachment_manager.dart';
 import 'excavator_bucket_soil.dart';
 import 'excavator_parts.dart';
 import 'excavator_pivot_config.dart';
@@ -103,6 +104,9 @@ class ExcavatorComponent extends PositionComponent {
   /// Optional callback invoked when operator controls alter [rigPose].
   void Function(ExcavatorRigPose pose)? onPoseChanged;
 
+  /// Currently carried construction material payload on excavator chassis deck.
+  String? carriedMaterialType;
+
   /// Forces procedural modular scaffolding mode when component sprites are omitted.
   final bool useModularPartsOnly;
 
@@ -129,6 +133,8 @@ class ExcavatorComponent extends PositionComponent {
   late final ExcavatorBucketLinkage bucketLinkage;
   late final ExcavatorStick stick;
   late final ExcavatorBucket bucket;
+  late final ExcavatorAttachmentManager attachmentManager =
+      ExcavatorAttachmentManager(excavator: this);
 
   bool _childrenInitialized = false;
   double _naturalBoomAngleRad = -0.3997;
@@ -1225,6 +1231,37 @@ class ExcavatorComponent extends PositionComponent {
     if (showRiggingDebugInfo) {
       _renderRiggingDebugBadge(canvas);
     }
+    if (carriedMaterialType != null) {
+      _renderCarriedPayload(canvas);
+    }
+  }
+
+  void _renderCarriedPayload(Canvas canvas) {
+    final fillPaint = Paint()..color = const Color(0xFF78909C);
+    final borderPaint = Paint()
+      ..color = Colors.amberAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    final textPaint = TextPainter(
+      text: TextSpan(
+        text: 'CARGO: ${carriedMaterialType!.toUpperCase()}',
+        style: const TextStyle(
+          color: Colors.amberAccent,
+          fontSize: 8,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'monospace',
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final payloadRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(size.x * 0.15, size.y * 0.45, 90, 28),
+      const Radius.circular(5),
+    );
+    canvas.drawRRect(payloadRect, fillPaint);
+    canvas.drawRRect(payloadRect, borderPaint);
+    textPaint.paint(canvas, Offset(size.x * 0.15 + 6, size.y * 0.45 + 8));
   }
 
   void _renderRealVehicleSprite(Canvas canvas) {

@@ -4,12 +4,18 @@ import 'package:flame/components.dart';
 import '../../core/constants/game_constants.dart';
 import '../../data/models/excavator_component_metadata.dart';
 import '../../data/repositories/game_asset_repository.dart';
+import '../components/construction_object/construction_object_component.dart';
+import '../components/construction_object/construction_object_layout.dart';
+import '../components/construction_object/physics/construction_object_physical_state.dart';
+import '../components/construction_object/physics/construction_object_physics_manager.dart';
 import '../components/environment/construction_backdrop.dart';
 import '../components/environment/environment_decoration_component.dart';
 import '../environment/construction_environment_config.dart';
 import '../environment/environment_decoration.dart';
 import '../components/environment/ground_component.dart';
 import '../components/excavator/excavator_bucket_soil.dart';
+import '../components/excavator/attachments/attachment_interaction_controller.dart';
+import '../components/excavator/attachments/excavator_attachment_type.dart';
 import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
 import '../components/excavator/excavator_rig_pose.dart';
@@ -21,6 +27,7 @@ import '../missions/mission_archive.dart';
 import '../missions/mission_config.dart';
 import '../missions/mission_manager.dart';
 import '../missions/mission_registry.dart';
+import '../missions/objectives/construction_objective_type.dart';
 import '../missions/mission_zones_component.dart';
 import 'terrain/soil_deposit.dart';
 import 'terrain/soil_state_archive.dart';
@@ -220,6 +227,10 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   late EnvironmentDecorationComponent envForeground;
   late SoilPourParticleSystem soilParticles;
   late ExcavatorComponent excavator;
+  late ConstructionObjectComponent constructionObjects;
+  late final ConstructionObjectPhysicsManager physicsManager =
+      ConstructionObjectPhysicsManager(missionManager: _missionManager);
+
 
   /// Active Stage 16.0 environment, driven entirely by mission config.
   ConstructionEnvironmentConfig get activeEnvironmentConfig =>
@@ -247,6 +258,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final right = camCenterX + viewW / 2;
     if (_envSitePropsReady) envSiteProps.updateCameraSpan(left, right);
     if (_envForegroundReady) envForeground.updateCameraSpan(left, right);
+    if (_constructionObjectsReady) constructionObjects.updateCameraSpan(left, right);
   }
 
   /// Applies a mission's environment profile to backdrop palette, terrain
@@ -265,10 +277,16 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         ..setEnvironment(env)
         ..clearSpans = _environmentClearSpans();
     }
+    if (_constructionObjectsReady) {
+      constructionObjects
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
   }
 
   bool _envSitePropsReady = false;
   bool _envForegroundReady = false;
+  bool _constructionObjectsReady = false;
 
   bool terrainActive_ = false;
 
@@ -281,6 +299,127 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
   double get totalCollectedDuringSession => _totalCollectedDuringSession;
   double get totalDumpedDuringSession => _totalDumpedDuringSession;
+
+  late final AttachmentInteractionController attachmentController =
+      AttachmentInteractionController(
+    excavator: excavator,
+    attachmentManager: excavator.attachmentManager,
+    missionManager: _missionManager,
+  );
+
+  bool equipAttachment(ExcavatorAttachmentType targetType) {
+    return excavator.attachmentManager.equipAttachment(targetType);
+  }
+
+  bool performBreakerAction() {
+    final success = attachmentController.performBreakerAction(
+      worldX: excavator.position.x,
+      reachRadius: 80.0,
+    );
+    if (success) {
+      game.triggerCameraImpactJitter();
+    }
+    return success;
+  }
+
+  bool performGrappleAction() {
+    return attachmentController.performGrappleAction(
+      worldX: excavator.position.x,
+    );
+  }
+
+  bool get isInteractionAvailable {
+    final worldX = excavator.position.x;
+    for (final obj in _missionManager.config.objectives) {
+      if (obj.containsPrimaryX(worldX) || obj.containsSecondaryX(worldX)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool performContextualInteraction() {
+    if (excavator.attachmentManager.isBreakerActive) {
+      return performBreakerAction();
+    }
+    if (excavator.attachmentManager.isGrappleActive) {
+      return performGrappleAction();
+    }
+
+    final worldX = excavator.position.x;
+
+    for (final obj in _missionManager.config.objectives) {
+      switch (obj.type) {
+        case ConstructionObjectiveType.materialTransport:
+          if (excavator.carriedMaterialType == null && obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'pipe_01';
+            excavator.carriedMaterialType = obj.targetObjectType ?? 'concretePipe';
+            _missionManager.recordPickup(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'concretePipe',
+              worldX: worldX,
+            );
+            return true;
+          } else if (excavator.carriedMaterialType != null && obj.containsSecondaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'pipe_01';
+            final deliveredType = excavator.carriedMaterialType!;
+            excavator.carriedMaterialType = null;
+            _missionManager.recordDelivery(
+              objectId: objId,
+              objectType: deliveredType,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.obstacleClearing:
+          if (obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rubble_01';
+            _missionManager.recordDebrisClear(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'concreteRubble',
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.roadbedPreparation:
+          if (obj.containsPrimaryX(worldX)) {
+            _missionManager.recordRoadbedPrep(
+              effortAmount: 25.0,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.precisionPlacement:
+          if (excavator.carriedMaterialType == null && obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rebar_grid_01';
+            excavator.carriedMaterialType = obj.targetObjectType ?? 'rebarBundle';
+            _missionManager.recordPickup(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'rebarBundle',
+              worldX: worldX,
+            );
+            return true;
+          } else if (excavator.carriedMaterialType != null && obj.containsSecondaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rebar_grid_01';
+            final placedType = excavator.carriedMaterialType!;
+            excavator.carriedMaterialType = null;
+            _missionManager.recordPrecisionPlace(
+              objectId: objId,
+              objectType: placedType,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.excavation:
+          break;
+      }
+    }
+    return false;
+  }
 
   /// Returns complete cross-system soil conservation metrics across terrain, bucket, and deposits.
   SoilAccountingSnapshot getSoilAccounting() {
@@ -481,6 +620,31 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     _envForegroundReady = true;
     _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
     await add(envForeground);
+    constructionObjects = ConstructionObjectComponent(
+      environment: env,
+      layout: ConstructionObjectLayout(env),
+      priority: 5,
+    )..clearSpans = _environmentClearSpans();
+    constructionObjects.physicsManager = physicsManager;
+    _constructionObjectsReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(constructionObjects);
+
+    for (final obj in _missionManager.config.objectives) {
+      if (obj.targetObjectId != null) {
+        physicsManager.registerObject(ConstructionObjectPhysicalState(
+          id: obj.targetObjectId!,
+          type: obj.targetObjectType ?? 'concreteRubble',
+          worldX: ((obj.minX ?? 0.0) + (obj.maxX ?? 0.0)) * 0.5,
+          groundY: GameConstants.groundSurfaceY,
+          width: 40.0,
+          height: 40.0,
+          isBreakable: obj.type == ConstructionObjectiveType.obstacleClearing,
+          isGrippable: obj.type == ConstructionObjectiveType.materialTransport ||
+              obj.type == ConstructionObjectiveType.precisionPlacement,
+        ));
+      }
+    }
     missionZones = MissionZonesComponent(
       missionManager: _missionManager,
       priority: 4,
@@ -878,6 +1042,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         // Phase 4: Reinitialize live world components & clean campaign state at spawn X = 0
         _bucketSoil?.clear();
         excavator.bucketSoil.clear();
+        excavator.attachmentManager.resetToDefault();
         excavator.setActiveDumping(false);
         _soilDepositStore.clear();
         soilParticles.clear();

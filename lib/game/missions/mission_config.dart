@@ -1,5 +1,7 @@
 import '../../core/constants/game_constants.dart';
 import '../environment/construction_environment_config.dart';
+import 'objectives/construction_objective_definition.dart';
+import 'objectives/construction_objective_type.dart';
 
 /// World-space horizontal & vertical target region for terrain excavation.
 class ExcavationZoneConfig {
@@ -57,6 +59,7 @@ class MissionConfig {
     required this.rewardCoins,
     this.startingExcavatorX = GameConstants.defaultExcavatorX,
     this.environmentType = ConstructionEnvironmentType.foundationSite,
+    this.customObjectives,
   })  : assert(missionNumber >= 1),
         assert(requiredVolume > 0.0),
         assert(rewardCoins >= 0);
@@ -140,6 +143,99 @@ class MissionConfig {
         environmentType: ConstructionEnvironmentType.clearanceSite,
       );
 
+  /// Stage 16.2 multi-objective site work scenario showcasing all 5 objective types.
+  factory MissionConfig.mission04MultiObjectiveSite() => const MissionConfig(
+        missionId: 'multi_objective_site_04',
+        missionNumber: 4,
+        title: 'MISSION 04 — MULTI-OBJECTIVE SITE WORK',
+        shortTitle: 'MISSION 04 — MULTI-TASK',
+        objectiveSummary:
+            'Perform multi-task construction operations: excavate foundation pit, transport concrete pipe, clear rubble debris, and grade roadbed subgrade.',
+        excavationZone: ExcavationZoneConfig(
+          minX: 200.0,
+          maxX: 800.0,
+          targetDepthPx: 50.0,
+          baseGroundY: GameConstants.groundSurfaceY,
+        ),
+        disposalZone: DisposalZoneConfig(
+          minX: 1000.0,
+          maxX: 1400.0,
+          baseGroundY: GameConstants.groundSurfaceY,
+          label: 'SOIL DISPOSAL',
+        ),
+        requiredVolume: 4000.0,
+        rewardCoins: 1500,
+        startingExcavatorX: 0.0,
+        environmentType: ConstructionEnvironmentType.clearanceSite,
+        customObjectives: [
+          ConstructionObjectiveDefinition(
+            id: 'm4_obj_excavation',
+            title: 'Excavate Foundation Pit',
+            description: 'Excavate soil in target zone and haul to disposal pad.',
+            type: ConstructionObjectiveType.excavation,
+            isMandatory: true,
+            targetValue: 4000.0,
+            unit: 'vol',
+            minX: 200.0,
+            maxX: 800.0,
+            secondaryMinX: 1000.0,
+            secondaryMaxX: 1400.0,
+            targetDepthPx: 50.0,
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm4_obj_transport_pipe',
+            title: 'Transport Utility Pipe',
+            description: 'Pick up concrete pipe from depot and deliver to trench.',
+            type: ConstructionObjectiveType.materialTransport,
+            isMandatory: true,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 1500.0,
+            maxX: 1700.0,
+            secondaryMinX: 2000.0,
+            secondaryMaxX: 2400.0,
+            targetObjectId: 'pipe_01',
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm4_obj_clear_rubble',
+            title: 'Clear Debris Pile',
+            description: 'Clear obstacle rubble pile blocking site access.',
+            type: ConstructionObjectiveType.obstacleClearing,
+            isMandatory: true,
+            targetValue: 2.0,
+            unit: 'pcs',
+            minX: 2500.0,
+            maxX: 3000.0,
+            targetObjectType: 'concreteRubble',
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm4_obj_prep_roadbed',
+            title: 'Prepare Roadbed Subgrade',
+            description: 'Grade and compact subgrade across preparation zone.',
+            type: ConstructionObjectiveType.roadbedPreparation,
+            isMandatory: true,
+            targetValue: 100.0,
+            unit: '%',
+            minX: 3100.0,
+            maxX: 3700.0,
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm4_obj_precision_place',
+            title: 'Precision Place Rebar',
+            description: 'Place rebar grid precisely within target foundation slot.',
+            type: ConstructionObjectiveType.precisionPlacement,
+            isMandatory: false,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 3800.0,
+            maxX: 4000.0,
+            secondaryMinX: 4200.0,
+            secondaryMaxX: 4400.0,
+            targetObjectId: 'rebar_grid_01',
+          ),
+        ],
+      );
+
   final String missionId;
   final int missionNumber;
   final String title;
@@ -150,6 +246,30 @@ class MissionConfig {
   final double requiredVolume;
   final int rewardCoins;
   final double startingExcavatorX;
+  final List<ConstructionObjectiveDefinition>? customObjectives;
+
+  /// Resolved list of data-driven objectives for this mission.
+  List<ConstructionObjectiveDefinition> get objectives {
+    if (customObjectives != null && customObjectives!.isNotEmpty) {
+      return customObjectives!;
+    }
+    return [
+      ConstructionObjectiveDefinition(
+        id: '${missionId}_excavation_obj',
+        title: 'Excavate & Dispose Soil',
+        description: objectiveSummary,
+        type: ConstructionObjectiveType.excavation,
+        isMandatory: true,
+        targetValue: requiredVolume,
+        unit: 'vol',
+        minX: excavationZone.minX,
+        maxX: excavationZone.maxX,
+        secondaryMinX: disposalZone.minX,
+        secondaryMaxX: disposalZone.maxX,
+        targetDepthPx: requiredDepthPx,
+      ),
+    ];
+  }
 
   /// Stage 16.0 construction environment profile for this mission.
   ///

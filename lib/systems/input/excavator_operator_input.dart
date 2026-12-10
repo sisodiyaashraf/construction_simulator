@@ -12,6 +12,8 @@ enum OperatorControlAction {
   bucketOpen,
   dig,
   dump,
+  breakAction,
+  interactAction,
 }
 
 /// Zero-allocation held-input state for continuous excavator locomotion and joint controls.
@@ -30,6 +32,8 @@ class ExcavatorOperatorInput {
   bool bucketOpen = false;
   bool dig = false;
   bool dump = false;
+  bool breakAction = false;
+  bool interactAction = false;
 
   /// Horizontal locomotion axis: +1 forward, -1 reverse, 0 neutral.
   double get driveAxis {
@@ -76,7 +80,9 @@ class ExcavatorOperatorInput {
       bucketCurl ||
       bucketOpen ||
       dig ||
-      dump;
+      dump ||
+      breakAction ||
+      interactAction;
 
   void setAction(OperatorControlAction action, bool pressed) {
     switch (action) {
@@ -104,6 +110,10 @@ class ExcavatorOperatorInput {
         dig = pressed;
       case OperatorControlAction.dump:
         dump = pressed;
+      case OperatorControlAction.breakAction:
+        breakAction = pressed;
+      case OperatorControlAction.interactAction:
+        interactAction = pressed;
     }
   }
 
@@ -120,5 +130,7 @@ class ExcavatorOperatorInput {
     bucketOpen = false;
     dig = false;
     dump = false;
+    breakAction = false;
+    interactAction = false;
   }
 }

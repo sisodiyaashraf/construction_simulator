@@ -384,6 +384,99 @@ class MissionManager {
     return creditedDisposed;
   }
 
+  bool recordPickup({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    final prevState = _mission.progress.state;
+    final mutated = _mission.recordPickup(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    );
+    _handleCompletionTransitionIfNeeded(prevState);
+    if (mutated) {
+      _campaignDelegate?.onActiveProgressUpdated();
+      _publishUi();
+    }
+    return mutated;
+  }
+
+  bool recordDelivery({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    final prevState = _mission.progress.state;
+    final mutated = _mission.recordDelivery(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    );
+    _handleCompletionTransitionIfNeeded(prevState);
+    if (mutated) {
+      _campaignDelegate?.onActiveProgressUpdated();
+      _publishUi();
+    }
+    return mutated;
+  }
+
+  bool recordDebrisClear({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    final prevState = _mission.progress.state;
+    final mutated = _mission.recordDebrisClear(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    );
+    _handleCompletionTransitionIfNeeded(prevState);
+    if (mutated) {
+      _campaignDelegate?.onActiveProgressUpdated();
+      _publishUi();
+    }
+    return mutated;
+  }
+
+  bool recordRoadbedPrep({
+    required double effortAmount,
+    required double worldX,
+  }) {
+    final prevState = _mission.progress.state;
+    final mutated = _mission.recordRoadbedPrep(
+      effortAmount: effortAmount,
+      worldX: worldX,
+    );
+    _handleCompletionTransitionIfNeeded(prevState);
+    if (mutated) {
+      _campaignDelegate?.onActiveProgressUpdated();
+      _publishUi();
+    }
+    return mutated;
+  }
+
+  bool recordPrecisionPlace({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    final prevState = _mission.progress.state;
+    final mutated = _mission.recordPrecisionPlace(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    );
+    _handleCompletionTransitionIfNeeded(prevState);
+    if (mutated) {
+      _campaignDelegate?.onActiveProgressUpdated();
+      _publishUi();
+    }
+    return mutated;
+  }
+
   bool queueCheckpoint({bool force = false}) {
     final shouldSave = force || _mission.isDirty;
     if (!shouldSave) return false;

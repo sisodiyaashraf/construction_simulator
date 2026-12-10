@@ -5,13 +5,11 @@ import 'mission_archive.dart';
 import 'mission_config.dart';
 import 'mission_progress.dart';
 import 'mission_state.dart';
+import 'objectives/construction_objective_event.dart';
+import 'objectives/construction_objective_tracker.dart';
 
-/// Domain controller for a single excavation-and-disposal construction mission.
-///
-/// Tracks real terrain removal inside [MissionConfig.excavationZone], carries
-/// only genuinely excavated mission soil toward [MissionConfig.disposalZone],
-/// and transitions to [MissionState.completed] with a single reward grant once
-/// every objective is satisfied.
+/// Domain controller for a construction mission supporting both legacy excavation
+/// and the Stage 16.2 multi-objective framework.
 class ExcavationMission {
   ExcavationMission({
     MissionConfig? config,
@@ -20,21 +18,25 @@ class ExcavationMission {
         _progress = MissionProgress.initial(
           missionId: (config ?? MissionConfig.mission01Foundation()).missionId,
           worldGeneration: worldGeneration,
+        ),
+        _objectiveTracker = ConstructionObjectiveTracker(
+          definitions: (config ?? MissionConfig.mission01Foundation()).objectives,
         );
 
   final MissionConfig config;
   MissionProgress _progress;
+  final ConstructionObjectiveTracker _objectiveTracker;
   bool _dirty = false;
 
   MissionProgress get progress => _progress;
+  ConstructionObjectiveTracker get objectiveTracker => _objectiveTracker;
   bool get isDirty => _dirty;
 
   void clearDirtyFlag() {
     _dirty = false;
   }
 
-  /// Starts the mission from the briefing state so genuine terrain/disposal
-  /// actions begin counting. Safe no-op once already active or completed.
+  /// Starts the mission from the briefing state so actions begin counting.
   bool startMission() {
     if (_progress.state != MissionState.briefing) {
       return false;
@@ -47,8 +49,7 @@ class ExcavationMission {
     return true;
   }
 
-  /// Updates live HUD telemetry observations (current bucket soil & live depth
-  /// at bucket inside the zone) without mutating persisted objectives.
+  /// Updates live HUD telemetry observations without mutating persisted objectives.
   void updateLiveObservations({
     required double bucketSoilVolume,
     required double? bucketTipWorldX,
@@ -72,11 +73,7 @@ class ExcavationMission {
     );
   }
 
-  /// Records a genuine terrain deformation step returned by [TerrainComponent.digWithBucket].
-  ///
-  /// Only soil removed inside [MissionConfig.excavationZone] counts toward the
-  /// mission, including exact fractional slices when a dig straddles a boundary.
-  /// Returns the in-zone volume credited by this dig step.
+  /// Records a genuine terrain deformation step.
   double recordDig(
     TerrainDigResult digResult, {
     double? collectedVolume,
@@ -117,6 +114,12 @@ class ExcavationMission {
       creditedBucketSoilVolume: math.max(0.0, nextCredited),
     );
 
+    _objectiveTracker.processEvent(ExcavationDigEvent(
+      removedVolume: inZoneRemoved,
+      maxDepthPx: inZoneMaxDepth,
+      worldX: (zone.minX + zone.maxX) * 0.5,
+    ));
+
     if (meaningfulChange) {
       _dirty = true;
       _evaluateCompletion();
@@ -124,11 +127,7 @@ class ExcavationMission {
     return inZoneRemoved;
   }
 
-  /// Records an actual soil discharge returned by [ConstructionWorld._tryDumpBucketSoil].
-  ///
-  /// Drains carried mission-origin soil proportionally from the bucket across any
-  /// dump, and credits [MissionProgress.disposedVolume] only when discharged inside
-  /// [MissionConfig.disposalZone]. Returns credited volume added to disposal.
+  /// Records an actual soil discharge into disposal zone.
   double recordDump({
     required double dischargedVolume,
     required double dischargeWorldX,
@@ -164,17 +163,118 @@ class ExcavationMission {
       disposedVolume: _progress.disposedVolume + creditedDisposed,
     );
 
+    _objectiveTracker.processEvent(ExcavationDumpEvent(
+      dischargedVolume: creditedDisposed,
+      worldX: dischargeWorldX,
+    ));
+
     _dirty = true;
     _evaluateCompletion();
     return creditedDisposed;
   }
 
-  /// Transitions to [MissionState.completed] and awards coins once when all objectives pass.
+  /// Records material pickup event.
+  bool recordPickup({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
+    final mutated = _objectiveTracker.processEvent(MaterialPickupEvent(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    ));
+    if (mutated) {
+      _dirty = true;
+      _evaluateCompletion();
+    }
+    return mutated;
+  }
+
+  /// Records material delivery event.
+  bool recordDelivery({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
+    final mutated = _objectiveTracker.processEvent(MaterialDeliveryEvent(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    ));
+    if (mutated) {
+      _dirty = true;
+      _evaluateCompletion();
+    }
+    return mutated;
+  }
+
+  /// Records obstacle clearing event.
+  bool recordDebrisClear({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
+    final mutated = _objectiveTracker.processEvent(DebrisClearEvent(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    ));
+    if (mutated) {
+      _dirty = true;
+      _evaluateCompletion();
+    }
+    return mutated;
+  }
+
+  /// Records roadbed preparation event.
+  bool recordRoadbedPrep({
+    required double effortAmount,
+    required double worldX,
+  }) {
+    if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
+    final mutated = _objectiveTracker.processEvent(RoadbedPrepEvent(
+      effortAmount: effortAmount,
+      worldX: worldX,
+    ));
+    if (mutated) {
+      _dirty = true;
+      _evaluateCompletion();
+    }
+    return mutated;
+  }
+
+  /// Records precision placement event.
+  bool recordPrecisionPlace({
+    required String objectId,
+    required String objectType,
+    required double worldX,
+  }) {
+    if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
+    final mutated = _objectiveTracker.processEvent(PrecisionPlaceEvent(
+      objectId: objectId,
+      objectType: objectType,
+      worldX: worldX,
+    ));
+    if (mutated) {
+      _dirty = true;
+      _evaluateCompletion();
+    }
+    return mutated;
+  }
+
+  /// Transitions to [MissionState.completed] and awards coins once when all mandatory objectives pass.
   bool _evaluateCompletion() {
     if (_progress.state != MissionState.active || !_progress.missionStarted) {
       return false;
     }
-    if (!_progress.allObjectivesMet(config)) {
+    final excavationMet = _progress.allObjectivesMet(config);
+    final trackerMet = _objectiveTracker.allMandatoryCompleted;
+
+    if (!excavationMet || !trackerMet) {
       return false;
     }
 
@@ -201,10 +301,10 @@ class ExcavationMission {
         disposedVolume: _progress.disposedVolume,
         rewardClaimed: _progress.rewardClaimed,
         coinsAwarded: _progress.coinsAwarded,
+        objectiveStates: _objectiveTracker.exportStates(),
       );
 
   /// Restores persisted state strictly for matching [activeGeneration] and [config.missionId].
-  /// Returns true if state was restored, false if discarded/reset cleanly.
   bool restoreFromSnapshot(
     MissionSnapshot? snapshot, {
     required int activeGeneration,
@@ -242,6 +342,8 @@ class ExcavationMission {
       rewardClaimed: rewardClaimed,
       coinsAwarded: coins,
     );
+
+    _objectiveTracker.restoreStates(snapshot.objectiveStates);
     _dirty = false;
     return true;
   }
@@ -255,6 +357,7 @@ class ExcavationMission {
       missionId: config.missionId,
       worldGeneration: nextGeneration,
     ).copyWith(bucketSoilVolume: math.max(0.0, bucketSoilVolume));
+    _objectiveTracker.resetAll();
     _dirty = false;
   }
 }

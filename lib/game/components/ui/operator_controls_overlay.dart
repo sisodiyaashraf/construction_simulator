@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/config/game_config.dart';
 import '../../../systems/input/excavator_operator_input.dart';
 import '../../construction_game.dart';
+import 'attachment_selection_dialog.dart';
 
 /// Responsive landscape touchscreen operator interface kept fixed on screen.
 ///
@@ -15,6 +16,28 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   });
 
   final ConstructionGame game;
+
+  String _interactionButtonLabel() {
+    if (!game.world.isReady) return 'INTERACT';
+    if (game.world.excavator.attachmentManager.isBreakerActive) {
+      return 'BREAK';
+    }
+    if (game.world.excavator.attachmentManager.isGrappleActive) {
+      return game.world.excavator.carriedMaterialType != null ? 'RELEASE' : 'GRAB';
+    }
+    return game.world.excavator.carriedMaterialType != null ? 'RELEASE' : 'INTERACT';
+  }
+
+  IconData _interactionButtonIcon() {
+    if (!game.world.isReady) return Icons.touch_app;
+    if (game.world.excavator.attachmentManager.isBreakerActive) {
+      return Icons.gavel;
+    }
+    if (game.world.excavator.attachmentManager.isGrappleActive) {
+      return Icons.pan_tool;
+    }
+    return Icons.touch_app;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +104,24 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         _ActionPillButton(
+          key: const ValueKey('op_btn_equip'),
+          icon: Icons.extension_rounded,
+          label: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive
+              ? game.world.excavator.attachmentManager.activeDefinition.name.toUpperCase()
+              : 'EQUIP',
+          isActive: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive,
+          onTap: () => _openAttachmentSelectionDialog(context),
+        ),
+        const SizedBox(width: 6),
+        _ActionPillButton(
+          key: const ValueKey('op_btn_interact'),
+          icon: _interactionButtonIcon(),
+          label: _interactionButtonLabel(),
+          isActive: game.world.isReady && game.world.isInteractionAvailable,
+          onTap: game.performContextualInteraction,
+        ),
+        const SizedBox(width: 6),
+        _ActionPillButton(
           key: const ValueKey('op_btn_mode_toggle'),
           icon: config.developerDebugMode
               ? Icons.bug_report
@@ -90,6 +131,22 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
           onTap: game.toggleDeveloperMode,
         ),
       ],
+    );
+  }
+
+  Future<void> _openAttachmentSelectionDialog(BuildContext context) async {
+    game.releaseAllInputs();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AttachmentSelectionDialog(
+          activeType: game.world.excavator.attachmentManager.activeType,
+          preservedBucketSoil: game.world.excavator.attachmentManager.preservedBucketSoilVolume,
+          onSelectAttachment: (type) {
+            game.world.equipAttachment(type);
+          },
+        );
+      },
     );
   }
 

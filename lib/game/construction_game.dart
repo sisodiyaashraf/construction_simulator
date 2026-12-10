@@ -441,6 +441,19 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     _publishTelemetry();
   }
 
+  /// Performs a contextual interaction (pickup material, deliver material, clear debris, prepare roadbed, place precision item).
+  bool performContextualInteraction() {
+    if (!world.isReady || world.isWorldResetInProgress) return false;
+    final success = world.performContextualInteraction();
+    if (success) {
+      if (world.missionManager.isDirty) {
+        world.queueMissionStateCheckpoint();
+      }
+      _publishTelemetry();
+    }
+    return success;
+  }
+
   /// Executes the safe generational RESET WORLD transaction across position, camera,
   /// terrain archive, bucket inventory, and deposited soil piles.
   Future<bool> resetWorldSafely() async {
@@ -453,9 +466,22 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     return ok;
   }
 
+  double _cameraJitterTimer = 0.0;
+
+  void triggerCameraImpactJitter() {
+    _cameraJitterTimer = 0.15;
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
+
+    if (_cameraJitterTimer > 0.0) {
+      _cameraJitterTimer = math.max(0.0, _cameraJitterTimer - dt);
+      final jitterX = math.sin(_cameraJitterTimer * 50.0) * 1.8;
+      final jitterY = math.cos(_cameraJitterTimer * 50.0) * 1.2;
+      camera.viewfinder.position += Vector2(jitterX, jitterY);
+    }
 
     // Compute FPS metrics periodically (every 0.25s) to avoid UI thrashing
     _frameCount++;
