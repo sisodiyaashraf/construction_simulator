@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0.0",
+  "vehicle_name": "Dump Truck",
+  "vehicle_id": "dump_truck_hauler",
+  "vehicle_orientation": "right",
+  "component_count": 7,
+  "source_reference": {
+    "source_image": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+    "source_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+    "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77"
+  },
+  "components": {
+    "dumptruck_chassis": {
+      "semantic_id": "dumptruck_chassis",
+      "derived_filename": "dumptruck_chassis.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_chassis.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 620,
+        "height": 160
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.35,
+        "normalized_y": 0.75,
+        "pixel_x": 217.0,
+        "pixel_y": 120.0
+      },
+      "hierarchy": {
+        "parent_id": null,
+        "attachment_point": "ground_frame"
+      },
+      "checksums": {
+        "sha256": "e1dde0b672ca10e163f607b1f9d45c331a7de10009c36e47514afcabbb68e8ae",
+        "md5": "30a38c3fd6fe07d7943f6ade7ab256f8"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_cab": {
+      "semantic_id": "dumptruck_cab",
+      "derived_filename": "dumptruck_cab.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_cab.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 240,
+        "height": 260
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.75,
+        "normalized_y": 0.85,
+        "pixel_x": 180.0,
+        "pixel_y": 221.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_chassis",
+        "attachment_point": "front_mount"
+      },
+      "checksums": {
+        "sha256": "11832b1d4483b328ae58d2b27988d38bdc9e69d69940bf60495533803d2abfdc",
+        "md5": "73b43f8b951a8296434f612d3475e409"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_bed": {
+      "semantic_id": "dumptruck_bed",
+      "derived_filename": "dumptruck_bed.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_bed.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 440,
+        "height": 240
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.15,
+        "normalized_y": 0.85,
+        "pixel_x": 66.0,
+        "pixel_y": 204.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_chassis",
+        "attachment_point": "rear_hinge"
+      },
+      "checksums": {
+        "sha256": "fc7a98e5e852be6e3925ceffd6638425b4f17f9c578d572f025b09f9712f0f47",
+        "md5": "122356d5fa3a6e3681d34cf6b576544e"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_front_wheel": {
+      "semantic_id": "dumptruck_front_wheel",
+      "derived_filename": "dumptruck_front_wheel.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_front_wheel.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 110,
+        "height": 110
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.5,
+        "normalized_y": 0.5,
+        "pixel_x": 55.0,
+        "pixel_y": 55.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_chassis",
+        "attachment_point": "front_axle"
+      },
+      "checksums": {
+        "sha256": "94c8ad8e5b72d05eaa63edb30fa74460635c2b21a5a04de06f62353bdaf1cf03",
+        "md5": "46f47ef37978ca69a12dd7f4021c1684"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_rear_wheel": {
+      "semantic_id": "dumptruck_rear_wheel",
+      "derived_filename": "dumptruck_rear_wheel.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_rear_wheel.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 110,
+        "height": 110
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.5,
+        "normalized_y": 0.5,
+        "pixel_x": 55.0,
+        "pixel_y": 55.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_chassis",
+        "attachment_point": "rear_axle"
+      },
+      "checksums": {
+        "sha256": "94c8ad8e5b72d05eaa63edb30fa74460635c2b21a5a04de06f62353bdaf1cf03",
+        "md5": "46f47ef37978ca69a12dd7f4021c1684"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_hydraulic_cylinder": {
+      "semantic_id": "dumptruck_hydraulic_cylinder",
+      "derived_filename": "dumptruck_hydraulic_cylinder.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_hydraulic_cylinder.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 160,
+        "height": 40
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.2,
+        "normalized_y": 0.5,
+        "pixel_x": 32.0,
+        "pixel_y": 20.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_chassis",
+        "attachment_point": "mid_chassis_pin"
+      },
+      "checksums": {
+        "sha256": "0555299d083875e01abed6aede5dbbde491c8818598f98a86e9f58029e078b45",
+        "md5": "ecda0b9a34936d99328c2cb60bb7eaee"
+      },
+      "qa_status": "approved"
+    },
+    "dumptruck_piston_rod": {
+      "semantic_id": "dumptruck_piston_rod",
+      "derived_filename": "dumptruck_piston_rod.png",
+      "derived_relative_path": "output/prepared_sprites/dump_truck/components/dumptruck_piston_rod.png",
+      "source_provenance": {
+        "source_filename": "Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_relative_path": "assets/images/objects/Gemini_Generated_Image_bp9f73bp9f73bp9f_item_02_trimmed_07.png",
+        "source_sha256": "c6421948819b967dfa86b97ff521cdf367a9d980d4f31662aeadc6a770607f77",
+        "source_md5": "8ebf0e81150102fc1e35d710366e0e9c",
+        "extraction_method": "vector_component_isolation_and_alpha_masking"
+      },
+      "dimensions": {
+        "width": 140,
+        "height": 24
+      },
+      "pivot_metadata": {
+        "normalized_x": 0.1,
+        "normalized_y": 0.5,
+        "pixel_x": 14.0,
+        "pixel_y": 12.0
+      },
+      "hierarchy": {
+        "parent_id": "dumptruck_hydraulic_cylinder",
+        "attachment_point": "bed_underbody_pin"
+      },
+      "checksums": {
+        "sha256": "849a9a73d47e5aa0ac9ec58975a0a92be174093a75f5f868b5f2018073d7c31d",
+        "md5": "ebc6471ac6dde84010174961783633c2"
+      },
+      "qa_status": "approved"
+    }
+  }
+}
