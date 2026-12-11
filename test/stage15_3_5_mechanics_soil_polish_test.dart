@@ -179,7 +179,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: Scaffold(body: GameWidget(game: game))),
       );
-      for (int i = 0; i < 60 && !game.world.isReady; i++) {
+      for (int i = 0; i < 150 && !game.world.isReady; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );

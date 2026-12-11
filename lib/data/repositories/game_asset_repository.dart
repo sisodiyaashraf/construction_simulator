@@ -124,6 +124,15 @@ class GameAssetRepository {
   static const String idDumpTruckHydraulicCylinder = 'dumptruck_hydraulic_cylinder';
   static const String idDumpTruckPistonRod = 'dumptruck_piston_rod';
 
+  static const String idTelehandlerChassis = 'telehandler_chassis';
+  static const String idTelehandlerCab = 'telehandler_cab';
+  static const String idTelehandlerBoomBase = 'telehandler_boom_base';
+  static const String idTelehandlerBoomInner = 'telehandler_boom_inner';
+  static const String idTelehandlerForkCarriage = 'telehandler_fork_carriage';
+  static const String idTelehandlerFrontWheel = 'telehandler_front_wheel';
+  static const String idTelehandlerRearWheel = 'telehandler_rear_wheel';
+  static const String idTelehandlerOutrigger = 'telehandler_outrigger';
+
   final Map<String, GameAssetDefinition> _activeManifest;
   ExcavatorComponentsManifest? _cachedComponentManifest;
 
@@ -328,6 +337,94 @@ class GameAssetRepository {
       assetType: GameAssetType.excavatorComponent,
       width: 140,
       height: 24,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerChassis: const GameAssetDefinition(
+      id: idTelehandlerChassis,
+      sourceFilename: 'telehandler_steering_system_axles_differential_transmission_and_wheel_steering_animation_cutout_09.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_steering_system_axles_differential_transmission_and_wheel_steering_animation_cutout_09.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 450,
+      height: 122,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerCab: const GameAssetDefinition(
+      id: idTelehandlerCab,
+      sourceFilename: 'telehandler_engine_exhaust_cooling_fan_air_intake_and_engine_startidle_animation_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_engine_exhaust_cooling_fan_air_intake_and_engine_startidle_animation_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 256,
+      height: 256,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerBoomBase: const GameAssetDefinition(
+      id: idTelehandlerBoomBase,
+      sourceFilename: 'telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_30.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_30.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 512,
+      height: 75,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerBoomInner: const GameAssetDefinition(
+      id: idTelehandlerBoomInner,
+      sourceFilename: 'telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_35.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_35.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 251,
+      height: 52,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerForkCarriage: const GameAssetDefinition(
+      id: idTelehandlerForkCarriage,
+      sourceFilename: 'telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_19.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_19.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 138,
+      height: 140,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerFrontWheel: const GameAssetDefinition(
+      id: idTelehandlerFrontWheel,
+      sourceFilename: 'telehandler_wheel_movement_cutout_05.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_05.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 118,
+      height: 118,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerRearWheel: const GameAssetDefinition(
+      id: idTelehandlerRearWheel,
+      sourceFilename: 'telehandler_wheel_movement_cutout_05.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_05.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 118,
+      height: 118,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idTelehandlerOutrigger: const GameAssetDefinition(
+      id: idTelehandlerOutrigger,
+      sourceFilename: 'telehandler_outriggers_animation_cutout_09.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/components/telehandler_outriggers_animation_cutout_09.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 75,
+      height: 143,
       hasAlpha: true,
       qaTier: 'clean',
     ),

@@ -21,6 +21,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/README.md
+    - assets/images/vehicles/telehandler/
+    - assets/images/vehicles/telehandler/masters/
+    - assets/images/vehicles/telehandler/components/
+    - assets/metadata/vehicles/telehandler/
     - assets/images/excavator/
     - assets/images/excavator/components/
     - assets/images/vehicles/dump_truck/components/

@@ -2,4 +2,5 @@
 enum VehicleType {
   excavator,
   dumpTruck,
+  telehandler,
 }

@@ -20,6 +20,7 @@ import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
 import '../components/excavator/excavator_rig_pose.dart';
 import '../components/vehicles/dump_truck/dump_truck_component.dart';
+import '../components/vehicles/telehandler/telehandler_component.dart';
 import '../components/vehicles/vehicle_manager.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
@@ -238,6 +239,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       ConstructionObjectPhysicsManager(missionManager: _missionManager);
 
   late DumpTruckComponent dumpTruck;
+  late TelehandlerComponent telehandler;
   late VehicleManager vehicleManager;
 
 
@@ -694,9 +696,18 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     await add(dumpTruck);
 
+    final telehandlerSprites = _resolveTelehandlerSprites();
+    telehandler = TelehandlerComponent(
+      position: Vector2(initialX + 700.0, GameConstants.groundSurfaceY),
+      componentSprites: telehandlerSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(telehandler);
+
     vehicleManager = VehicleManager(
       excavator: excavator,
       dumpTruck: dumpTruck,
+      telehandler: telehandler,
     );
 
     if (restoredSoil != null &&
@@ -706,6 +717,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       dumpTruck.setBedAngle(restoredSoil.truckBedAngleRad);
       if (restoredSoil.activeVehicleType == 'dumpTruck') {
         vehicleManager.selectVehicle(VehicleType.dumpTruck);
+      } else if (restoredSoil.activeVehicleType == 'telehandler') {
+        vehicleManager.selectVehicle(VehicleType.telehandler);
       }
     }
 
@@ -746,6 +759,39 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     };
     if (cyl != null) map['dumptruck_hydraulic_cylinder'] = cyl;
     if (rod != null) map['dumptruck_piston_rod'] = rod;
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveTelehandlerSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idTelehandlerChassis)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final ch = s(GameAssetRepository.idTelehandlerChassis);
+    final cab = s(GameAssetRepository.idTelehandlerCab);
+    final bb = s(GameAssetRepository.idTelehandlerBoomBase);
+    final bi = s(GameAssetRepository.idTelehandlerBoomInner);
+    final fk = s(GameAssetRepository.idTelehandlerForkCarriage);
+    final fw = s(GameAssetRepository.idTelehandlerFrontWheel);
+    final rw = s(GameAssetRepository.idTelehandlerRearWheel);
+    final out = s(GameAssetRepository.idTelehandlerOutrigger);
+
+    if (ch == null || cab == null || bb == null || bi == null || fk == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'telehandler_chassis': ch,
+      'telehandler_cab': cab,
+      'telehandler_boom_base': bb,
+      'telehandler_boom_inner': bi,
+      'telehandler_fork_carriage': fk,
+    };
+    if (fw != null) map['telehandler_front_wheel'] = fw;
+    if (rw != null) map['telehandler_rear_wheel'] = rw;
+    if (out != null) map['telehandler_outrigger'] = out;
     return map;
   }
 
@@ -1134,6 +1180,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         excavator.setActiveDumping(false);
         dumpTruck.clearCargo();
         dumpTruck.setBedAngle(0.0);
+        telehandler.releaseInputs();
+        telehandler.restoreKinematicState();
+        telehandler.carriedPayload = null;
         vehicleManager.selectVehicle(VehicleType.excavator);
         _soilDepositStore.clear();
         soilParticles.clear();
