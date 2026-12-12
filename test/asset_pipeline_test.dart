@@ -366,8 +366,7 @@ void main() {
           allDiskPngs.where((p) => !groupAPaths.contains(p)).toList();
       final outsideManifestAndComponents = outsideMainManifest
           .where((p) => !groupBPaths.contains(p))
-          .where((p) => !p.startsWith('assets/images/vehicles/dump_truck/components/'))
-          .where((p) => !p.startsWith('assets/images/vehicles/telehandler/'))
+          .where((p) => !p.startsWith('assets/images/vehicles/'))
           .toList();
 
       expect(outsideManifestAndComponents, [

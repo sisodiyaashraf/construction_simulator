@@ -9,6 +9,12 @@ class CampaignConfig {
     MissionRegistry? registry,
   }) : registry = registry ?? MissionRegistry();
 
+  factory CampaignConfig.eightLevels() => CampaignConfig(
+        registry: MissionRegistry(
+          missions: MissionRegistry.eightLevelCampaignMissions(),
+        ),
+      );
+
   final String campaignId;
   final String title;
   final MissionRegistry registry;

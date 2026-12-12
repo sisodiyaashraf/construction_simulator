@@ -119,15 +119,18 @@ class DumpTruckComponent extends PositionComponent {
   void update(double dt) {
     super.update(dt);
 
-    // 1. Locomotion & Acceleration Physics
+    // 1. Locomotion & Acceleration Physics (Safety lock: vehicle drive is restricted when dump body is raised)
     double targetVel = 0.0;
-    if (isDrivingForward && !isBraking) {
+    if (_bedAngleRad > 0.30) {
+      // Unsafe operating state -> lock drive locomotion while body is raised
+      targetVel = 0.0;
+    } else if (isDrivingForward && !isBraking) {
       targetVel = maxSpeed;
     } else if (isDrivingReverse && !isBraking) {
       targetVel = -maxSpeed;
     }
 
-    if (isBraking) {
+    if (isBraking || _bedAngleRad > 0.30) {
       targetVel = 0.0;
       if (_linearVelocity > 0) {
         _linearVelocity = math.max(0.0, _linearVelocity - deceleration * dt);
@@ -224,7 +227,7 @@ class DumpTruckComponent extends PositionComponent {
       );
       canvas.restore();
 
-      // 5. Tilting Cargo Bed
+      // 5. Tilting Cargo Bed & Hinged Tailgate
       if (bedSprite != null) {
         canvas.save();
         // Rear hinge pivot at x = -130*scale, y = -50*scale
@@ -236,6 +239,21 @@ class DumpTruckComponent extends PositionComponent {
           position: Vector2(-20 * scale, -110 * scale),
           size: Vector2(220 * scale, 120 * scale),
         );
+
+        // Hinged Tailgate Flap (Opens outward as bed tips)
+        final tailgateAngle = math.sin(_bedAngleRad * 1.8) * 0.45;
+        canvas.save();
+        canvas.translate(-20 * scale, -110 * scale);
+        canvas.rotate(-tailgateAngle);
+        final tgPaint = Paint()..color = const Color(0xFF3E424A);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-6 * scale, 0, 10 * scale, 110 * scale),
+            const Radius.circular(3),
+          ),
+          tgPaint,
+        );
+        canvas.restore();
 
         // Render carried soil fill inside bed
         if (_cargoVolume > 0) {

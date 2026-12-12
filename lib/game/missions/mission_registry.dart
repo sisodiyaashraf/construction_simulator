@@ -20,13 +20,19 @@ class MissionRegistry {
         MissionConfig.mission03ConstructionClearance(),
       ];
 
+  static List<MissionConfig> eightLevelCampaignMissions() => [
+        MissionConfig.mission01Foundation(),            // Level 1: Excavator Foundation
+        MissionConfig.mission02RoadsideTrench(),          // Level 2: Excavator Roadside Trench
+        MissionConfig.mission03ConstructionClearance(),  // Level 3: Excavator Site Clearance
+        MissionConfig.mission04DumpTruckSite(),          // Level 4: DUMP TRUCK (Dedicated Level 4)
+        MissionConfig.mission05TelehandlerSite(),        // Level 5: TELEHANDLER (Dedicated Level 5)
+        MissionConfig.mission06BackhoeLoaderSite(),      // Level 6: BACKHOE LOADER (Dedicated Level 6)
+        MissionConfig.mission07HeavyHaulLowboySite(),    // Level 7: HEAVY HAUL TRUCK + LOWBOY TRAILER
+        MissionConfig.mission08MobileCraneSite(),        // Level 8: MOBILE CRANE (Dedicated Level 8)
+      ];
+
   static List<MissionConfig> multiObjectiveCampaignMissions() => [
-        MissionConfig.mission01Foundation(),
-        MissionConfig.mission02RoadsideTrench(),
-        MissionConfig.mission03ConstructionClearance(),
-        MissionConfig.mission04MultiObjectiveSite(),
-        MissionConfig.mission05MultiStepSite(),
-        MissionConfig.mission06TelehandlerSite(),
+        ...eightLevelCampaignMissions(),
       ];
 
   final List<MissionConfig> _missions;
