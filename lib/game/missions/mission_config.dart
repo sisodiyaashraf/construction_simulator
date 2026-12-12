@@ -334,6 +334,91 @@ class MissionConfig {
         ],
       );
 
+  /// Stage 17.2 dedicated Telehandler level showcasing high-reach pallet placement & material handling.
+  factory MissionConfig.mission06TelehandlerSite() => const MissionConfig(
+        missionId: 'telehandler_site_06',
+        missionNumber: 6,
+        title: 'MISSION 06 — TELEHANDLER HIGH-REACH PALLET & SCAFFOLDING PLACEMENT',
+        shortTitle: 'MISSION 06 — TELEHANDLER',
+        objectiveSummary:
+            'Operate Telehandler telescopic boom to pick up brick pallets, elevate payload over scaffolding, precision place rebar grid, and stabilize outriggers.',
+        excavationZone: ExcavationZoneConfig(
+          minX: 3000.0,
+          maxX: 3600.0,
+          targetDepthPx: 50.0,
+          baseGroundY: GameConstants.groundSurfaceY,
+        ),
+        disposalZone: DisposalZoneConfig(
+          minX: 3800.0,
+          maxX: 4200.0,
+          baseGroundY: GameConstants.groundSurfaceY,
+          label: 'SOIL DISPOSAL',
+        ),
+        requiredVolume: 4000.0,
+        rewardCoins: 2500,
+        startingExcavatorX: 0.0,
+        environmentType: ConstructionEnvironmentType.clearanceSite,
+        customObjectives: [
+          ConstructionObjectiveDefinition(
+            id: 'm6_obj_1_pickup_pallet',
+            title: '1. Pick Up Brick Pallet',
+            description: 'Align Telehandler fork tines and pick up brick pallet from depot.',
+            type: ConstructionObjectiveType.precisionPlacement,
+            isMandatory: true,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 800.0,
+            maxX: 1200.0,
+            targetObjectId: 'brick_pallet_01',
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm6_obj_2_place_scaffold',
+            title: '2. Place Pallet on Scaffolding',
+            description: 'Elevate telescopic boom and precision place brick pallet on high scaffolding platform.',
+            type: ConstructionObjectiveType.precisionPlacement,
+            isMandatory: true,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 1800.0,
+            maxX: 2200.0,
+            secondaryMinX: 1800.0,
+            secondaryMaxX: 2200.0,
+            targetObjectId: 'brick_pallet_01',
+            prerequisiteObjectiveIds: ['m6_obj_1_pickup_pallet'],
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm6_obj_3_transport_rebar',
+            title: '3. Transport Rebar Grid',
+            description: 'Pick up heavy structural rebar grid and transport to foundation slot.',
+            type: ConstructionObjectiveType.materialTransport,
+            isMandatory: true,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 2400.0,
+            maxX: 2700.0,
+            secondaryMinX: 3000.0,
+            secondaryMaxX: 3400.0,
+            targetObjectId: 'rebar_grid_01',
+            prerequisiteObjectiveIds: ['m6_obj_2_place_scaffold'],
+          ),
+          ConstructionObjectiveDefinition(
+            id: 'm6_obj_4_place_rebar',
+            title: '4. Precision Place Rebar',
+            description: 'Precision place rebar grid into foundation slot.',
+            type: ConstructionObjectiveType.precisionPlacement,
+            isMandatory: true,
+            targetValue: 1.0,
+            unit: 'pcs',
+            minX: 3000.0,
+            maxX: 3400.0,
+            secondaryMinX: 3000.0,
+            secondaryMaxX: 3400.0,
+            targetObjectId: 'rebar_grid_01',
+            prerequisiteObjectiveIds: ['m6_obj_3_transport_rebar'],
+          ),
+        ],
+      );
+
   final String missionId;
   final int missionNumber;
   final String title;

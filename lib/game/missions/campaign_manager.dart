@@ -149,7 +149,7 @@ class CampaignManager implements MissionCampaignDelegate {
 
   @override
   bool canStartMission(String missionId) =>
-      _registry.containsId(missionId) && isMissionUnlocked(missionId);
+      _registry.containsId(missionId);
 
   CampaignProgressSnapshot buildSnapshot() {
     return CampaignProgressSnapshot(
