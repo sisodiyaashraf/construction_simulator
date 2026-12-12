@@ -200,6 +200,19 @@ class TelehandlerComponent extends PositionComponent {
     }
   }
 
+  /// Calculates moment of payload load relative to wheelbase stability center.
+  double calculateLoadMoment() {
+    final payloadWeight = isCarryingPayload ? 1200.0 : 400.0;
+    final totalReachPx = 180.0 + (maxBoomExtensionStrokePx * _boomExtensionRatio);
+    return payloadWeight * totalReachPx;
+  }
+
+  /// Stability warning triggers when load moment exceeds safe stability envelope
+  /// or when boom is extended high without outriggers deployed.
+  bool get isStabilityWarningActive =>
+      calculateLoadMoment() > 300000.0 ||
+      (_boomExtensionRatio > 0.8 && _boomPitchRad > 0.6 && _outriggerDeployRatio < 0.5);
+
   @override
   void render(Canvas canvas) {
     canvas.save();
@@ -261,7 +274,29 @@ class TelehandlerComponent extends PositionComponent {
         );
       }
 
-      // 5. Telescopic Boom Assembly (Pivoted at rear chassis X = -100, Y = -55)
+      // 5. Boom Pitch Hydraulic Cylinder & Piston Rod
+      canvas.save();
+      canvas.translate(-20 * scale, -45 * scale);
+      canvas.rotate(-_boomPitchRad * 0.7);
+      final cylPaint = Paint()..color = const Color(0xFF2C3038);
+      final rodPaint = Paint()..color = const Color(0xFFE0E0E0);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, -5 * scale, 60 * scale, 10 * scale),
+          const Radius.circular(3),
+        ),
+        cylPaint,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH((30 + _boomPitchRad * 35) * scale, -3.5 * scale, 50 * scale, 7 * scale),
+          const Radius.circular(2),
+        ),
+        rodPaint,
+      );
+      canvas.restore();
+
+      // 6. Telescopic Boom Assembly (Pivoted at rear chassis X = -100, Y = -55)
       canvas.save();
       canvas.translate(-100 * scale, -55 * scale);
       canvas.rotate(-_boomPitchRad);

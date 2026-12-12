@@ -133,6 +133,25 @@ class GameAssetRepository {
   static const String idTelehandlerRearWheel = 'telehandler_rear_wheel';
   static const String idTelehandlerOutrigger = 'telehandler_outrigger';
 
+  static const String idBackhoeChassis = 'backhoe_chassis';
+  static const String idBackhoeCab = 'backhoe_cab';
+  static const String idBackhoeFrontArm = 'backhoe_front_arm';
+  static const String idBackhoeFrontBucket = 'backhoe_front_bucket';
+  static const String idBackhoeRearBoom = 'backhoe_rear_boom';
+  static const String idBackhoeRearDipper = 'backhoe_rear_dipper';
+  static const String idBackhoeRearBucket = 'backhoe_rear_bucket';
+  static const String idBackhoeFrontWheel = 'backhoe_front_wheel';
+  static const String idBackhoeRearWheel = 'backhoe_rear_wheel';
+  static const String idBackhoeStabilizer = 'backhoe_stabilizer';
+
+  static const String idHeavyHaulChassis = 'heavyhaul_chassis';
+  static const String idHeavyHaulCab = 'heavyhaul_cab';
+  static const String idHeavyHaulWheel = 'heavyhaul_wheel';
+  static const String idLowboyDeck = 'lowboy_deck';
+  static const String idLowboyGooseneck = 'lowboy_gooseneck';
+  static const String idLowboyRamp = 'lowboy_ramp';
+  static const String idLowboyWheel = 'lowboy_wheel';
+
   final Map<String, GameAssetDefinition> _activeManifest;
   ExcavatorComponentsManifest? _cachedComponentManifest;
 
@@ -425,6 +444,193 @@ class GameAssetRepository {
       assetType: GameAssetType.excavatorComponent,
       width: 75,
       height: 143,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeChassis: const GameAssetDefinition(
+      id: idBackhoeChassis,
+      sourceFilename: 'backhoe_loader_backhoe_loader_steering_and_drivetrain_system_1_cutout_06.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_steering_and_drivetrain_system_1_cutout_06.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 512,
+      height: 168,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeCab: const GameAssetDefinition(
+      id: idBackhoeCab,
+      sourceFilename: 'backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_animation_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_animation_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 256,
+      height: 256,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeFrontArm: const GameAssetDefinition(
+      id: idBackhoeFrontArm,
+      sourceFilename: 'backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 320,
+      height: 120,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeFrontBucket: const GameAssetDefinition(
+      id: idBackhoeFrontBucket,
+      sourceFilename: 'backhoe_loader_backhoe_loader_front_loader_quick_coupler_and_interchangeable_front_attachments_1_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_quick_coupler_and_interchangeable_front_attachments_1_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 180,
+      height: 140,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeRearBoom: const GameAssetDefinition(
+      id: idBackhoeRearBoom,
+      sourceFilename: 'backhoe_loader_backhoe_loader_rear_excavator_assembly_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 320,
+      height: 150,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeRearDipper: const GameAssetDefinition(
+      id: idBackhoeRearDipper,
+      sourceFilename: 'backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 240,
+      height: 100,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeRearBucket: const GameAssetDefinition(
+      id: idBackhoeRearBucket,
+      sourceFilename: 'backhoe_loader_backhoe_loader_rear_excavator_interchangeable_attachment_system_1_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_interchangeable_attachment_system_1_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 120,
+      height: 120,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeFrontWheel: const GameAssetDefinition(
+      id: idBackhoeFrontWheel,
+      sourceFilename: 'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 110,
+      height: 110,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeRearWheel: const GameAssetDefinition(
+      id: idBackhoeRearWheel,
+      sourceFilename: 'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_02.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_02.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 140,
+      height: 140,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idBackhoeStabilizer: const GameAssetDefinition(
+      id: idBackhoeStabilizer,
+      sourceFilename: 'backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 80,
+      height: 150,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idHeavyHaulChassis: const GameAssetDefinition(
+      id: idHeavyHaulChassis,
+      sourceFilename: 'lowboy_trailer_heavy_haul_truck_chassis_and_structural_frame_system_cutout_04.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_truck_chassis_and_structural_frame_system_cutout_04.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 512,
+      height: 64,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idHeavyHaulCab: const GameAssetDefinition(
+      id: idHeavyHaulCab,
+      sourceFilename: 'lowboy_trailer_heavy_haul_truck_cabin_and_driver_system_1_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_truck_cabin_and_driver_system_1_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 256,
+      height: 256,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idHeavyHaulWheel: const GameAssetDefinition(
+      id: idHeavyHaulWheel,
+      sourceFilename: 'lowboy_trailer_heavy_haul_tractor_truck_wheel_brake_suspension_axle_differential_steering_linkage_and_fifth_wheel_components_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_tractor_truck_wheel_brake_suspension_axle_differential_steering_linkage_and_fifth_wheel_components_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 110,
+      height: 110,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idLowboyDeck: const GameAssetDefinition(
+      id: idLowboyDeck,
+      sourceFilename: 'lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 512,
+      height: 120,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idLowboyGooseneck: const GameAssetDefinition(
+      id: idLowboyGooseneck,
+      sourceFilename: 'lowboy_trailer_heavy_duty_lowboy_trailer_detachable_gooseneck_hydraulic_coupling_system_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_detachable_gooseneck_hydraulic_coupling_system_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 200,
+      height: 100,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idLowboyRamp: const GameAssetDefinition(
+      id: idLowboyRamp,
+      sourceFilename: 'lowboy_trailer_heavy_duty_lowboy_trailer_hydraulic_loading_ramp_system_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_hydraulic_loading_ramp_system_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 140,
+      height: 80,
+      hasAlpha: true,
+      qaTier: 'clean',
+    ),
+    idLowboyWheel: const GameAssetDefinition(
+      id: idLowboyWheel,
+      sourceFilename: 'lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_1_cutout_01.png',
+      targetAssetPath:
+          'assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_1_cutout_01.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 90,
+      height: 90,
       hasAlpha: true,
       qaTier: 'clean',
     ),
