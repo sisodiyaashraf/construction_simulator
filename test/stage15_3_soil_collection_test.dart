@@ -567,7 +567,6 @@ void main() {
     testWidgets(
         'DUMP & DIG buttons stay independent, cancel cleanly, respect compact layout, and Dev Debug shows/hides soil telemetry',
         (WidgetTester tester) async {
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -651,7 +650,6 @@ void main() {
       tester.view.physicalSize = const Size(800, 400);
       await tester.pump();
       expect(tester.takeException(), isNull);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       tester.view.physicalSize = const Size(1280, 720);
       await tester.pump();
 
@@ -678,7 +676,6 @@ void main() {
 
     testWidgets('App lifecycle pause clears held DUMP input',
         (WidgetTester tester) async {
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -717,7 +714,6 @@ void main() {
     testWidgets(
         'Renders 1280x720 Stage 15.3 screenshots: empty, partial, full bucket, soil dumping, and dev debug',
         (WidgetTester tester) async {
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -727,6 +723,7 @@ void main() {
 
       final boundaryKey = GlobalKey();
       final game = ConstructionGame(
+        deferSecondaryVehiclePreload: true,
         config: const GameConfig(
           showDebugOverlay: false,
           developerDebugMode: false,
@@ -741,11 +738,6 @@ void main() {
             bucketAngleDeg: 75.0,
           ),
         ),
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      await tester.runAsync(
-        () => game.assetRepository.preloadAssets(game.images),
       );
 
       await tester.pumpWidget(
