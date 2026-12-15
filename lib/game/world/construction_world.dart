@@ -1205,6 +1205,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         worldX: targetComp.position.x,
         groundY: supportY,
       );
+      unawaited(ensureVehicleAssetsReady(expected));
       _soilStateDirty = true;
       _worldStateDirty = true;
     }
@@ -1233,6 +1234,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (!_initialized) return;
     if (developerDebugMode) {
       vehicleManager.toggleVehicle();
+      unawaited(ensureVehicleAssetsReady(vehicleManager.activeVehicleType));
       return;
     }
     if (_missionManager.config.missionNumber == 4) {
@@ -1245,11 +1247,26 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         worldX: comp.position.x,
         groundY: terrain.getTrackSupportHeightAt(comp.position.x),
       );
+      unawaited(ensureVehicleAssetsReady(next));
       _soilStateDirty = true;
       _worldStateDirty = true;
       return;
     }
     syncVehicleForActiveMission();
+  }
+
+  /// Ensures deferred high-resolution sprites for [type] are decoded into Flame's cache.
+  Future<void> ensureVehicleAssetsReady(VehicleType type) async {
+    if (!game.autoPreload || type != VehicleType.dumpTruck) return;
+    if (dumpTruck.activeSprites != null) return;
+    await game.assetRepository.preloadAssets(
+      game.images,
+      includeAssetIds: GameAssetRepository.dumpTruckAssetIds,
+    );
+    final resolved = _resolveDumpTruckSprites();
+    if (resolved != null) {
+      dumpTruck.applyResolvedSprites(resolved);
+    }
   }
 
   Map<String, Sprite>? _resolveDumpTruckSprites() {
@@ -1266,9 +1283,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final fw = s(GameAssetRepository.idDumpTruckFrontWheel);
     final rw = s(GameAssetRepository.idDumpTruckRearWheel);
     final cyl = s(GameAssetRepository.idDumpTruckHydraulicCylinder);
-    final rod = s(GameAssetRepository.idDumpTruckPistonRod);
-    final hinge = s(GameAssetRepository.idDumpTruckBedHinge);
     final tg = s(GameAssetRepository.idDumpTruckTailgate);
+    final fMud = s(GameAssetRepository.idDumpTruckFrontMudguard);
+    final rMud = s(GameAssetRepository.idDumpTruckRearMudguard);
+    final fuel = s(GameAssetRepository.idDumpTruckFuelTank);
+    final exh = s(GameAssetRepository.idDumpTruckExhaustStack);
 
     if (ch == null || cab == null || bed == null || fw == null || rw == null) {
       return null;
@@ -1281,9 +1300,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       'dumptruck_rear_wheel': rw,
     };
     if (cyl != null) map['dumptruck_hydraulic_cylinder'] = cyl;
-    if (rod != null) map['dumptruck_piston_rod'] = rod;
-    if (hinge != null) map['dumptruck_bed_hinge'] = hinge;
     if (tg != null) map['dumptruck_tailgate'] = tg;
+    if (fMud != null) map['dumptruck_front_mudguard'] = fMud;
+    if (rMud != null) map['dumptruck_rear_mudguard'] = rMud;
+    if (fuel != null) map['dumptruck_fuel_tank'] = fuel;
+    if (exh != null) map['dumptruck_exhaust_stack'] = exh;
     return map;
   }
 
@@ -2173,6 +2194,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       worldX: targetX,
       groundY: supportY,
     );
+    unawaited(ensureVehicleAssetsReady(targetVehicle));
     if (nextConfig.missionNumber == 4) {
       excavator.position.x = 950.0;
       excavator.groundY = terrain.getTrackSupportHeightAt(950.0);

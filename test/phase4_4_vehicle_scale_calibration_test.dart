@@ -30,11 +30,11 @@ void main() {
     });
 
     test('Adjacent wheels on every calibrated vehicle have positive air separation and zero overlap', () {
-      // Dump Truck tandem rear tyres: 77.76 px spacing vs 63.36 px tyre diameter (+14.40 px clear gap)
+      // Dump Truck tandem rear tyres: 68.46 px spacing vs 61.36 px tyre diameter (+7.09 px clear gap)
       const dtCfg = VehicleScaleConfig.dumpTruck;
       expect(dtCfg.axleOffsetsX.length, 3);
       final dtRearSpacing = (dtCfg.axleOffsetsX[1] - dtCfg.axleOffsetsX[0]).abs();
-      expect(dtRearSpacing, greaterThan(dtCfg.rearWheelDiameterPx + 10.0));
+      expect(dtRearSpacing, greaterThan(dtCfg.rearWheelDiameterPx + 5.0));
       expect(
         (dtCfg.axleOffsetsX[2] - dtCfg.axleOffsetsX[1]).abs(),
         greaterThan(dtCfg.frontWheelRadiusPx + dtCfg.rearWheelRadiusPx + 20.0),

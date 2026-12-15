@@ -60,17 +60,19 @@ class VehicleScaleConfig {
     primaryPivotDesignOffset: [0.0, -76.0],
   );
 
-  /// Dump Truck calibrated to ~377 px frame, ~150 px cab height, separated 63.4 px tandem tyres.
+  /// Dump Truck calibrated from Phase 12 2720x1530 master layout (M = 0.172 world px/master px):
+  /// ~401 px overall length, ~336 px chassis, ~166 px cab roof height, 61.36 px tyres
+  /// with +7.09 px clear tandem separation (`[-127.11, -58.65, +125.73]`).
   static const VehicleScaleConfig dumpTruck = VehicleScaleConfig(
     vehicleId: 'dump_truck',
-    renderScale: 0.72,
+    renderScale: 0.172,
     componentWidth: 420.0,
-    componentHeight: 220.0,
-    frontWheelRadiusPx: 31.68, // 44.0 * 0.72 -> 63.36 px diameter
-    rearWheelRadiusPx: 31.68,
-    // Rear tandem centers at -139.68 and -61.92 -> 77.76 px spacing (> 63.36 px dia = +14.4 px gap)
-    axleOffsetsX: [-139.68, -61.92, 120.96],
-    primaryPivotDesignOffset: [-205.0, -70.0], // Rear bed hinge
+    componentHeight: 200.0,
+    frontWheelRadiusPx: 30.681216, // 1982 * 0.18 * 0.172 / 2 -> 61.362 px diameter
+    rearWheelRadiusPx: 30.681216,
+    // Master axles (601, 999, 2071) centered around master X = 1340.0
+    axleOffsetsX: [-127.108, -58.652, 125.732],
+    primaryPivotDesignOffset: [-898.4, -408.3], // Rear bed hinge in master delta px
   );
 
   /// Telehandler calibrated to ~256 px body, ~140 px cab height, 72 px all-terrain tyres.

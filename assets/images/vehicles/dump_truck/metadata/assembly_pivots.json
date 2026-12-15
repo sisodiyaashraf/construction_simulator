@@ -1,0 +1,112 @@
+{
+  "master_reference_size": [
+    2720,
+    1530
+  ],
+  "visual_verification_notes": [
+    "Front tyre, dual rear tandem tyres, chassis rail, cabin, dump bed, tailgate, rear tandem mudguard, exhaust stack, and fuel tank align closely with Master Reference.",
+    "Front wheel arch difference noted: Master Reference integrates a dark-grey wheel arch under the cabin, whereas isolated dump_truck_front_mudguard.png is a yellow bolt-on fender arch with side marker. Kept cleanly approved in body/ as an authentic 2D side-view part.",
+    "Hydraulic hoist cylinder upper lug sits beneath the resting dump bed belly in neutral view; verified kinematic extension from lower chassis mount to lifted bed belly in articulated preview.",
+    "Rear bumper (needs_review/dump_truck_rear_bumper.png) remains in needs_review/ because Master Reference does not show that separate swinging underride bar."
+  ],
+  "measured_reference_anchors_2720x1530": {
+    "chassis": {
+      "x": 306,
+      "y": 838,
+      "scale": 0.89,
+      "w": 1951,
+      "h": 377
+    },
+    "cabin": {
+      "x": 1944,
+      "y": 300,
+      "scale": 0.44,
+      "w": 565,
+      "h": 766
+    },
+    "dump_bed": {
+      "x": 175,
+      "y": 321,
+      "scale": 0.68,
+      "w": 1666,
+      "h": 611,
+      "hinge_norm": [
+        0.16,
+        0.88
+      ]
+    },
+    "tailgate": {
+      "x": 112,
+      "y": 333,
+      "scale": 0.3808,
+      "w": 287,
+      "h": 599,
+      "hinge_norm": [
+        0.68,
+        0.1
+      ]
+    },
+    "front_tyre": {
+      "center_px": [
+        2071,
+        1110
+      ],
+      "scale": 0.18,
+      "pivot_norm": [
+        0.5,
+        0.5
+      ]
+    },
+    "rear_tyre_1_forward": {
+      "center_px": [
+        999,
+        1110
+      ],
+      "scale": 0.18,
+      "pivot_norm": [
+        0.5,
+        0.5
+      ]
+    },
+    "rear_tyre_2_aft": {
+      "center_px": [
+        601,
+        1110
+      ],
+      "scale": 0.18,
+      "pivot_norm": [
+        0.5,
+        0.5
+      ]
+    },
+    "front_mudguard": {
+      "x": 1918,
+      "y": 897,
+      "scale": 0.22
+    },
+    "rear_mudguard": {
+      "x": 409,
+      "y": 885,
+      "scale": 0.4
+    },
+    "fuel_tank": {
+      "x": 1344,
+      "y": 1057,
+      "scale": 0.14
+    },
+    "exhaust_stack": {
+      "x": 1847,
+      "y": 252,
+      "scale": 0.34
+    },
+    "hoist_cylinder": {
+      "x": 1705,
+      "y": 588,
+      "scale": 0.24,
+      "lower_pivot_norm": [
+        0.5,
+        0.92
+      ]
+    }
+  }
+}

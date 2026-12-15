@@ -140,6 +140,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     CampaignConfig? campaignConfig,
     this.usePersistentArchive = true,
     this.autoPreload = true,
+    this.deferSecondaryVehiclePreload = false,
   })  : config = config ?? const GameConfig(),
         assetRepository = assetRepository ?? GameAssetRepository(),
         operatorInput = operatorInput ?? ExcavatorOperatorInput(),
@@ -181,6 +182,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   }
 
   final bool autoPreload;
+  final bool deferSecondaryVehiclePreload;
   final bool usePersistentArchive;
   GameConfig config;
   final GameAssetRepository assetRepository;
@@ -314,7 +316,22 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
     // Preload curated active game assets once before world initialisation
     if (autoPreload) {
-      await assetRepository.preloadAssets(images);
+      final savedMissionId =
+          world.missionArchiveBackend.loadedSnapshot?.missionId ??
+              world.missionManager.config.missionId;
+      final savedVehicle =
+          world.soilStateArchiveBackend.loadedSnapshot?.activeVehicleType;
+      final needsDumpTruckAtStart = !deferSecondaryVehiclePreload ||
+          savedMissionId.contains('04') ||
+          savedMissionId.contains('dump_truck') ||
+          savedVehicle == 'dumpTruck' ||
+          world.missionManager.config.missionNumber == 4;
+      await assetRepository.preloadAssets(
+        images,
+        excludeAssetIds: needsDumpTruckAtStart
+            ? null
+            : GameAssetRepository.dumpTruckAssetIds,
+      );
     }
 
     await super.onLoad();

@@ -48,6 +48,11 @@ flutter:
     - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_01.png
     - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_06.png
     - assets/images/vehicles/dump_truck/other_components/
+    - assets/images/vehicles/dump_truck/body/
+    - assets/images/vehicles/dump_truck/wheels/
+    - assets/images/vehicles/dump_truck/attachments/
+    - assets/images/vehicles/dump_truck/details/
+    - assets/images/vehicles/dump_truck/metadata/
     - assets/images/vehicles/telehandler/components/telehandler_engine_exhaust_cooling_fan_air_intake_and_engine_startidle_animation_cutout_01.png
     - assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_12.png
     - assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_19.png

@@ -66,18 +66,18 @@ void main() {
       }
     });
 
-    test('Dump Truck components use verified isolated cab, chassis rail, bed, and flat circular 231x231 wheels', () {
+    test('Dump Truck components use Phase 12 approved lateral cabin, chassis, bed, and circular 1982x1982 wheels', () {
       final repo = GameAssetRepository();
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckChassis)!.width, 512);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckChassis)!.height, 50);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckCab)!.width, 510);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckCab)!.height, 512);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckBed)!.width, 512);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckBed)!.height, 247);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckFrontWheel)!.width, 231);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckFrontWheel)!.height, 231);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckRearWheel)!.width, 231);
-      expect(repo.getAsset(GameAssetRepository.idDumpTruckRearWheel)!.height, 231);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckChassis)!.width, 2192);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckChassis)!.height, 424);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckCab)!.width, 1284);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckCab)!.height, 1742);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckBed)!.width, 2450);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckBed)!.height, 899);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckFrontWheel)!.width, 1982);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckFrontWheel)!.height, 1982);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckRearWheel)!.width, 1982);
+      expect(repo.getAsset(GameAssetRepository.idDumpTruckRearWheel)!.height, 1982);
     });
 
     test('unresolved isolated sprites are explicitly flagged instead of mis-mapped', () {

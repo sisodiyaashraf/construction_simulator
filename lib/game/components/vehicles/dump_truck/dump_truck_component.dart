@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/game_constants.dart';
 import '../../../construction_game.dart';
 import '../vehicle_scale_config.dart';
+import 'dump_truck_parts.dart';
 
-/// Modular Dump Truck vehicle component supporting forward/reverse driving,
-/// wheel rotation kinetics, cargo bed tipping, hydraulic cylinder expansion,
-/// soil cargo volume accounting, and material delivery transactions.
-class DumpTruckComponent extends PositionComponent with HasGameReference<ConstructionGame> {
+/// Modular Dump Truck vehicle component assembled from the 11 Phase 12 approved
+/// lateral sprites, supporting forward/reverse driving, independent wheel
+/// rotation kinetics, rear-hinged cargo bed tipping, telescopic hydraulic hoist
+/// articulation, gravity-synchronized tailgate swing, soil cargo conservation,
+/// and optional dev-only calibration diagnostics.
+class DumpTruckComponent extends PositionComponent
+    with HasGameReference<ConstructionGame> {
   DumpTruckComponent({
     Vector2? position,
     super.priority = 4,
@@ -22,10 +26,14 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     this.groundY = GameConstants.groundSurfaceY,
     this.maxCargoCapacity = 10000.0,
     this.showDebugOverlay = false,
+    this.showCalibrationOverlay = false,
+    this.showExteriorFrontMudguard = false,
   })  : _cargoVolume = 0.0,
         _bedAngleRad = 0.0,
         _linearVelocity = 0.0,
-        _wheelAngleRad = 0.0,
+        _frontWheelAngleRad = 0.0,
+        _rearFrontWheelAngleRad = 0.0,
+        _rearBackWheelAngleRad = 0.0,
         super(
           position: position ?? Vector2(600.0, GameConstants.groundSurfaceY),
           size: Vector2(
@@ -33,12 +41,17 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
             VehicleScaleConfig.dumpTruck.componentHeight,
           ),
           anchor: Anchor.bottomCenter,
-        );
+        ) {
+    if (componentSprites != null) {
+      _rebuildModularRig();
+    }
+  }
 
-  /// Preloaded vehicle component sprites.
+  /// Preloaded vehicle component sprites injected by [ConstructionWorld].
   final Map<String, Sprite>? componentSprites;
   Map<String, Sprite>? _resolvedSprites;
   bool _isResolvingSprites = false;
+  bool _rigBuilt = false;
 
   Map<String, Sprite>? get activeSprites {
     if (componentSprites != null) return componentSprites;
@@ -55,31 +68,48 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     try {
       final images = game.images;
 
-      final chImg = await images.load('vehicles/dump_truck/components/chassis.png');
-      final cabImg = await images.load('vehicles/dump_truck/components/cabin.png');
-      final bedImg = await images.load('vehicles/dump_truck/components/dump_bed.png');
-      final fwImg = await images.load('vehicles/dump_truck/components/wheel_front.png');
-      final rwImg = await images.load('vehicles/dump_truck/components/wheel_rear.png');
-      final cylImg = await images.load('vehicles/dump_truck/components/hydraulic_cylinder.png');
-      final rodImg = await images.load('vehicles/dump_truck/components/piston_rod.png');
-      final hingeImg = await images.load('vehicles/dump_truck/components/bed_hinge.png');
-      final tgImg = await images.load('vehicles/dump_truck/components/tailgate.png');
+      final chImg = await images.load('vehicles/dump_truck/body/dump_truck_chassis.png');
+      final cabImg = await images.load('vehicles/dump_truck/body/dump_truck_cabin.png');
+      final bedImg = await images.load('vehicles/dump_truck/body/dump_truck_dump_bed.png');
+      final fMudImg = await images.load('vehicles/dump_truck/body/dump_truck_front_mudguard.png');
+      final rMudImg = await images.load('vehicles/dump_truck/body/dump_truck_rear_mudguard.png');
+      final fwImg = await images.load('vehicles/dump_truck/wheels/dump_truck_front_tyre.png');
+      final rwImg = await images.load('vehicles/dump_truck/wheels/dump_truck_rear_tyre.png');
+      final cylImg = await images.load('vehicles/dump_truck/attachments/dump_truck_hoist_cylinder.png');
+      final tgImg = await images.load('vehicles/dump_truck/attachments/dump_truck_tailgate.png');
+      final fuelImg = await images.load('vehicles/dump_truck/details/dump_truck_fuel_tank.png');
+      final exhImg = await images.load('vehicles/dump_truck/details/dump_truck_exhaust_stack.png');
 
       _resolvedSprites = {
         'dumptruck_chassis': Sprite(chImg),
         'dumptruck_cab': Sprite(cabImg),
         'dumptruck_bed': Sprite(bedImg),
+        'dumptruck_front_mudguard': Sprite(fMudImg),
+        'dumptruck_rear_mudguard': Sprite(rMudImg),
         'dumptruck_front_wheel': Sprite(fwImg),
         'dumptruck_rear_wheel': Sprite(rwImg),
         'dumptruck_hydraulic_cylinder': Sprite(cylImg),
-        'dumptruck_piston_rod': Sprite(rodImg),
-        'dumptruck_bed_hinge': Sprite(hingeImg),
         'dumptruck_tailgate': Sprite(tgImg),
+        'dumptruck_fuel_tank': Sprite(fuelImg),
+        'dumptruck_exhaust_stack': Sprite(exhImg),
       };
+      if (isMounted && !_rigBuilt) {
+        _rebuildModularRig();
+      }
     } catch (e) {
       debugPrint('DumpTruckComponent sprite loading error: $e');
     } finally {
       _isResolvingSprites = false;
+    }
+  }
+
+  /// Applies externally preloaded modular sprites (used when Dump Truck
+  /// decoding is deferred on non-Dump-Truck startup missions).
+  void applyResolvedSprites(Map<String, Sprite> sprites) {
+    if (sprites.isEmpty) return;
+    _resolvedSprites = sprites;
+    if (isMounted && !_rigBuilt) {
+      _rebuildModularRig();
     }
   }
 
@@ -91,6 +121,13 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
   final double groundY;
   final double maxCargoCapacity;
   bool showDebugOverlay;
+  bool showCalibrationOverlay;
+
+  /// Cabin sprite already includes the integrated dark-grey front wheel arch
+  /// seen in Master Reference; exterior yellow front mudguard stays hidden by
+  /// default to prevent double arches and boarding-step occlusion.
+  bool showExteriorFrontMudguard;
+
   bool isVisible = true;
 
   @override
@@ -99,14 +136,32 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     super.renderTree(canvas);
   }
 
-  // Runtime State
+  // Modular Flame Child Sub-Assembly
+  DumpTruckAssemblyRoot? assemblyRoot;
+  DumpTruckChassisComponent? chassisPart;
+  DumpTruckRearMudguardComponent? rearMudguardPart;
+  DumpTruckFrontMudguardComponent? frontMudguardPart;
+  DumpTruckHoistComponent? hoistPart;
+  DumpTruckDetailsComponent? detailsPart;
+  DumpTruckCabinComponent? cabinPart;
+  DumpTruckDumpBedComponent? dumpBedPart;
+  DumpTruckFrontWheelComponent? frontWheelPart;
+  DumpTruckRearWheelFrontPositionComponent? rearFrontWheelPart;
+  DumpTruckRearWheelBackPositionComponent? rearBackWheelPart;
+  DumpTruckCalibrationOverlayComponent? calibrationOverlayPart;
+
+  DumpTruckTailgateComponent? get tailgatePart => dumpBedPart?.tailgate;
+
+  // Runtime Kinematic State
   double _linearVelocity;
-  double _wheelAngleRad;
+  double _frontWheelAngleRad;
+  double _rearFrontWheelAngleRad;
+  double _rearBackWheelAngleRad;
   double _bedAngleRad; // 0.0 (horizontal) to 0.75 rad (~43 degrees raised)
   double _cargoVolume;
   String _cargoMaterialType = 'soil';
 
-  // Input States
+  // Held Input States
   bool isDrivingForward = false;
   bool isDrivingReverse = false;
   bool isBraking = false;
@@ -121,7 +176,10 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
   static const double bedUnloadRatePerSec = 2500.0;
 
   double get linearVelocity => _linearVelocity;
-  double get wheelAngleRad => _wheelAngleRad;
+  double get frontWheelAngleRad => _frontWheelAngleRad;
+  double get rearFrontWheelAngleRad => _rearFrontWheelAngleRad;
+  double get rearBackWheelAngleRad => _rearBackWheelAngleRad;
+  double get wheelAngleRad => _frontWheelAngleRad;
   double get bedAngleRad => _bedAngleRad;
   double get bedAngleDegrees => (_bedAngleRad * 180.0 / math.pi);
   double get cargoVolume => _cargoVolume;
@@ -131,6 +189,7 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
   bool get isBedFullyRaised => _bedAngleRad >= maxBedAngleRad - 1e-3;
   bool get isBedFullyLowered => _bedAngleRad <= 1e-3;
   bool get isReadyToUnload => _bedAngleRad > 0.35 && _cargoVolume > 0.0;
+  bool get hasModularRig => _rigBuilt;
 
   /// Approximate world coordinates where tipped cargo pours behind the bed.
   Vector2 computeRearDischargeWorld() =>
@@ -153,6 +212,7 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     _bedAngleRad = 0.0;
     _cargoVolume = 0.0;
     _cargoMaterialType = 'soil';
+    _syncModularRigPose();
   }
 
   /// Loads cargo into truck bed up to max capacity.
@@ -162,6 +222,7 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     final spaceLeft = maxCargoCapacity - _cargoVolume;
     final accepted = math.min(spaceLeft, amount);
     _cargoVolume += accepted;
+    _syncModularRigPose();
     return accepted;
   }
 
@@ -170,33 +231,161 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     if (amount <= 0 || _cargoVolume <= 0) return 0.0;
     final discharged = math.min(_cargoVolume, amount);
     _cargoVolume -= discharged;
+    _syncModularRigPose();
     return discharged;
   }
 
   /// Resets cargo inventory.
   void clearCargo() {
     _cargoVolume = 0.0;
+    _syncModularRigPose();
   }
 
   /// Sets bed angle directly (used for persistence restore).
   void setBedAngle(double angleRad) {
     _bedAngleRad = angleRad.clamp(0.0, maxBedAngleRad);
+    _syncModularRigPose();
   }
 
   /// Sets cargo volume directly (used for persistence restore).
   void setCargoState(double volume, {String materialType = 'soil'}) {
     _cargoVolume = volume.clamp(0.0, maxCargoCapacity);
     _cargoMaterialType = materialType;
+    _syncModularRigPose();
+  }
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    _rebuildModularRig();
+  }
+
+  void _rebuildModularRig() {
+    final sprites = componentSprites ?? _resolvedSprites;
+    final chSprite = sprites?['dumptruck_chassis'];
+    final cabSprite = sprites?['dumptruck_cab'];
+    final bedSprite = sprites?['dumptruck_bed'];
+    final fwSprite = sprites?['dumptruck_front_wheel'];
+    final rwSprite = sprites?['dumptruck_rear_wheel'];
+
+    if (chSprite == null ||
+        cabSprite == null ||
+        bedSprite == null ||
+        fwSprite == null ||
+        rwSprite == null) {
+      return;
+    }
+
+    assemblyRoot?.removeFromParent();
+
+    final root = DumpTruckAssemblyRoot(
+      position: Vector2(size.x * 0.5, size.y),
+    );
+    assemblyRoot = root;
+
+    // Deliberate Z-order calibrated against 2720x1530 Master Reference:
+    // 1 Chassis -> 2 Rear Mudguard -> 3 Hoist -> 4 Fuel/Exhaust -> 5 Cabin -> 6 Bed (& 7 Tailgate) -> 8 Wheels -> 9 Optional Front Arch -> 10 Calibration
+    chassisPart = DumpTruckChassisComponent(sprite: chSprite, priority: 1);
+    root.add(chassisPart!);
+
+    final rMudSprite = sprites?['dumptruck_rear_mudguard'];
+    if (rMudSprite != null) {
+      rearMudguardPart = DumpTruckRearMudguardComponent(
+        sprite: rMudSprite,
+        priority: 2,
+      );
+      root.add(rearMudguardPart!);
+    }
+
+    final cylSprite = sprites?['dumptruck_hydraulic_cylinder'];
+    if (cylSprite != null) {
+      hoistPart = DumpTruckHoistComponent(
+        cylinderImage: cylSprite.image,
+        priority: 3,
+      );
+      root.add(hoistPart!);
+    }
+
+    detailsPart = DumpTruckDetailsComponent(
+      fuelTankSprite: sprites?['dumptruck_fuel_tank'],
+      exhaustStackSprite: sprites?['dumptruck_exhaust_stack'],
+      priority: 4,
+    );
+    root.add(detailsPart!);
+
+    cabinPart = DumpTruckCabinComponent(sprite: cabSprite, priority: 5);
+    root.add(cabinPart!);
+
+    dumpBedPart = DumpTruckDumpBedComponent(
+      bedSprite: bedSprite,
+      tailgateSprite: sprites?['dumptruck_tailgate'],
+      priority: 6,
+    );
+    root.add(dumpBedPart!);
+
+    rearBackWheelPart = DumpTruckRearWheelBackPositionComponent(
+      sprite: rwSprite,
+      priority: 8,
+    );
+    rearFrontWheelPart = DumpTruckRearWheelFrontPositionComponent(
+      sprite: rwSprite,
+      priority: 8,
+    );
+    frontWheelPart = DumpTruckFrontWheelComponent(
+      sprite: fwSprite,
+      priority: 8,
+    );
+    root.add(rearBackWheelPart!);
+    root.add(rearFrontWheelPart!);
+    root.add(frontWheelPart!);
+
+    final fMudSprite = sprites?['dumptruck_front_mudguard'];
+    if (fMudSprite != null) {
+      frontMudguardPart = DumpTruckFrontMudguardComponent(
+        sprite: fMudSprite,
+        isEnabled: showExteriorFrontMudguard,
+        priority: 9,
+      );
+      root.add(frontMudguardPart!);
+    }
+
+    calibrationOverlayPart = DumpTruckCalibrationOverlayComponent(priority: 10);
+    root.add(calibrationOverlayPart!);
+
+    add(root);
+    _rigBuilt = true;
+    _syncModularRigPose();
+  }
+
+  void _syncModularRigPose() {
+    frontWheelPart?.setWheelRotation(_frontWheelAngleRad);
+    rearFrontWheelPart?.setWheelRotation(_rearFrontWheelAngleRad);
+    rearBackWheelPart?.setWheelRotation(_rearBackWheelAngleRad);
+
+    dumpBedPart?.setDumpPose(
+      bedAngleRad: _bedAngleRad,
+      fillRatio: cargoFillRatio,
+      materialType: _cargoMaterialType,
+    );
+
+    hoistPart?.updateAttachmentTarget(_bedAngleRad);
+    frontMudguardPart?.isEnabled = showExteriorFrontMudguard;
+
+    if (calibrationOverlayPart != null) {
+      calibrationOverlayPart!.enabled = showCalibrationOverlay || showDebugOverlay;
+      if (hoistPart != null) {
+        calibrationOverlayPart!.hoistUpperLocal = hoistPart!.upperTargetLocal;
+      }
+    }
   }
 
   @override
   void update(double dt) {
     super.update(dt);
 
-    // 1. Locomotion & Acceleration Physics (Safety lock: vehicle drive is restricted when dump body is raised)
+    // 1. Locomotion & Braking Physics (Safety lock while body is raised > 0.30 rad)
     double targetVel = 0.0;
     if (_bedAngleRad > 0.30) {
-      // Unsafe operating state -> lock drive locomotion while body is raised
       targetVel = 0.0;
     } else if (isDrivingForward && !isBraking) {
       targetVel = maxSpeed;
@@ -219,13 +408,16 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
       }
     }
 
-    // Update X position & enforce world bounds
+    // Update world X & enforce strict ground contact at y = groundY
     position.x = (position.x + _linearVelocity * dt).clamp(minWorldX, maxWorldX);
     position.y = groundY;
 
-    // Update wheel rotation angle proportional to linear movement
+    // Independent rotation angle state for front, forward rear, and aft rear axles
     if (_linearVelocity.abs() > 0.1) {
-      _wheelAngleRad += (_linearVelocity / wheelRadiusPx) * dt;
+      final deltaAngle = (_linearVelocity / wheelRadiusPx) * dt;
+      _frontWheelAngleRad += deltaAngle;
+      _rearFrontWheelAngleRad += deltaAngle;
+      _rearBackWheelAngleRad += deltaAngle;
     }
 
     // 2. Cargo Bed Tipping Physics
@@ -234,261 +426,43 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
     } else if (isLoweringBed) {
       _bedAngleRad = math.max(0.0, _bedAngleRad - bedRaiseSpeedRadPerSec * dt);
     }
+
+    if (!_rigBuilt && activeSprites != null) {
+      _rebuildModularRig();
+    }
+    _syncModularRigPose();
   }
 
   @override
   void render(Canvas canvas) {
-    canvas.save();
-
-    // Align canvas origin (0, 0) to the bottom-center of the vehicle at ground level (y = 0).
-    // Flame PositionComponent with anchor = Anchor.bottomCenter places canvas top-left at (-size.x / 2, -size.y).
-    // Translating canvas by (size.x / 2, size.y) sets (0, 0) to the exact ground contact point!
-    canvas.translate(size.x / 2.0, size.y);
-
+    // Ensure sprites trigger loading if component was created without ConstructionWorld
     final sprites = activeSprites;
-    final chassisSprite = sprites?['dumptruck_chassis'];
-    final cabSprite = sprites?['dumptruck_cab'];
-    final bedSprite = sprites?['dumptruck_bed'];
-    final fWheelSprite = sprites?['dumptruck_front_wheel'];
-    final rWheelSprite = sprites?['dumptruck_rear_wheel'];
-    final cylSprite = sprites?['dumptruck_hydraulic_cylinder'];
-    final rodSprite = sprites?['dumptruck_piston_rod'];
-    final hingeSprite = sprites?['dumptruck_bed_hinge'];
-    final tailgateSprite = sprites?['dumptruck_tailgate'];
 
-    if (chassisSprite != null) {
-      const cfg = VehicleScaleConfig.dumpTruck;
-      final scale = cfg.renderScale; // 0.72 world-calibrated heavy truck scale
-      final wRadius = cfg.frontWheelRadiusPx; // 31.68 px -> 63.36 px diameter
-      final wDiameter = cfg.frontWheelDiameterPx;
-
-      // Bottom of wheel touches y = 0.0 (ground level line)
-      final wheelCenterY = -wRadius;
-
-      void renderWheel(Sprite sprite, double cx) {
+    if (!_rigBuilt) {
+      if (sprites != null && isMounted) {
+        _rebuildModularRig();
+      } else if (sprites == null) {
+        // Minimal headless / unmounted scaffolding fallback
         canvas.save();
-        canvas.translate(cx, wheelCenterY);
-        canvas.rotate(_wheelAngleRad);
-        sprite.render(
-          canvas,
-          position: Vector2(-wRadius, -wRadius),
-          size: Vector2(wDiameter, wDiameter),
+        canvas.translate(size.x * 0.5, size.y);
+        canvas.drawRect(
+          const Rect.fromLTWH(-120, -60, 240, 50),
+          Paint()..color = Colors.amber,
         );
+        final wheelPaint = Paint()..color = Colors.black87;
+        canvas.drawCircle(const Offset(-70, -10), 20, wheelPaint);
+        canvas.drawCircle(const Offset(70, -10), 20, wheelPaint);
         canvas.restore();
       }
-
-      // 1. Main Chassis Frame Rail + Dark Steel Undercarriage Details
-      final chW = 524.0 * scale; // ~377.3 px longitudinal heavy chassis frame
-      final chH = 44.0 * scale; // ~31.7 px
-      final chY = -wRadius - 36.0 * scale;
-
-      // Subframe, rear tandem suspension bolster & fuel tank between axles
-      final subFramePaint = Paint()..color = const Color(0xFF282F38);
-      final tankPaint = Paint()..color = const Color(0xFF7B8794);
-      final rimDarkPaint = Paint()..color = const Color(0xFF1D2229);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(-220.0 * scale, chY + 20.0 * scale, 440.0 * scale, 22.0 * scale),
-          const Radius.circular(3.0),
-        ),
-        subFramePaint,
-      );
-      // Rear tandem walking-beam suspension bracket spanning -194*s .. -86*s
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-            cfg.axleOffsetsX[0] - 10.0 * scale,
-            wheelCenterY - 8.0 * scale,
-            (cfg.axleOffsetsX[1] - cfg.axleOffsetsX[0]) + 20.0 * scale,
-            14.0 * scale,
-          ),
-          const Radius.circular(4.0),
-        ),
-        rimDarkPaint,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(-8.0 * scale, chY + 24.0 * scale, 70.0 * scale, 32.0 * scale),
-          const Radius.circular(6.0),
-        ),
-        tankPaint,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(24.0 * scale, chY + 24.0 * scale, 6.0 * scale, 32.0 * scale),
-        rimDarkPaint,
-      );
-
-      chassisSprite.render(
-        canvas,
-        position: Vector2(-chW / 2.0, chY),
-        size: Vector2(chW, chH),
-      );
-
-      // 2. Driver Cabin Exterior (510x512 -> 1:1 ratio, wheel arch over front axle)
-      if (cabSprite != null) {
-        final cabSize = 186.0 * scale; // ~133.9 px tall construction cab
-        final cabLeft = 64.0 * scale;
-        final cabTop = chY - cabSize + 58.0 * scale;
-        cabSprite.render(
-          canvas,
-          position: Vector2(cabLeft, cabTop),
-          size: Vector2(cabSize, cabSize),
-        );
-      }
-
-      // 3. Rear Bed Hinge Pivot Coordinate
-      final hingeX = cfg.primaryPivotDesignOffset[0] * scale;
-      final hingeY = chY + 8.0 * scale;
-
-      // 4. Hydraulic Hoist Barrel (160x540 portrait) & Piston Rod (89x401 portrait)
-      // Connect exact chassis hoist pin to moving bed underbody pin.
-      final chassisPin = Offset(-20.0 * scale, chY + 26.0 * scale);
-      final localBedPinX = 165.0 * scale;
-      final localBedPinY = -22.0 * scale;
-      final cosB = math.cos(-_bedAngleRad);
-      final sinB = math.sin(-_bedAngleRad);
-      final bedPin = Offset(
-        hingeX + localBedPinX * cosB - localBedPinY * sinB,
-        hingeY + localBedPinX * sinB + localBedPinY * cosB,
-      );
-      final hoistDx = bedPin.dx - chassisPin.dx;
-      final hoistDy = bedPin.dy - chassisPin.dy;
-      final hoistLen = math.max(
-        24.0 * scale,
-        math.sqrt(hoistDx * hoistDx + hoistDy * hoistDy),
-      );
-      final hoistAngle = math.atan2(hoistDy, hoistDx);
-
-      canvas.save();
-      canvas.translate(chassisPin.dx, chassisPin.dy);
-      canvas.rotate(hoistAngle + math.pi / 2.0);
-      final barrelH = hoistLen * 0.62;
-      final rodH = hoistLen * 0.62;
-      if (cylSprite != null) {
-        cylSprite.render(
-          canvas,
-          position: Vector2(-12.0 * scale, -barrelH),
-          size: Vector2(24.0 * scale, barrelH),
-        );
-      }
-      if (rodSprite != null) {
-        rodSprite.render(
-          canvas,
-          position: Vector2(-7.0 * scale, -hoistLen),
-          size: Vector2(14.0 * scale, rodH),
-        );
-      }
-      canvas.restore();
-
-      // 5. Rear Bed Hinge Bracket
-      if (hingeSprite != null) {
-        hingeSprite.render(
-          canvas,
-          position: Vector2(hingeX - 15.0 * scale, hingeY - 15.0 * scale),
-          size: Vector2(30.0 * scale, 30.0 * scale),
-        );
-      } else {
-        canvas.drawCircle(
-          Offset(hingeX, hingeY),
-          6.0 * scale,
-          Paint()..color = const Color(0xFF424A54),
-        );
-      }
-
-      // 6. Steel Dump Body / Tipping Bed (512x247, aspect 2.07:1)
-      if (bedSprite != null) {
-        final bedW = 334.0 * scale;
-        final bedH = 161.0 * scale;
-
-        canvas.save();
-        canvas.translate(hingeX, hingeY);
-        canvas.rotate(-_bedAngleRad); // Tip bed upward around rear hinge pin
-
-        // Render carried soil/gravel inside the bed cavity before body panel overlay
-        if (_cargoVolume > 0) {
-          final fillH = (bedH * 0.42) * cargoFillRatio;
-          final soilColor = _cargoMaterialType == 'soil'
-              ? const Color(0xFF8D6E63)
-              : const Color(0xFF78909C);
-          final fillPaint = Paint()..color = soilColor;
-          final path = Path()
-            ..moveTo(-10.0 * scale, -bedH * 0.62)
-            ..lineTo(bedW * 0.66, -bedH * 0.62)
-            ..lineTo(bedW * 0.56, -bedH * 0.62 - fillH)
-            ..lineTo(10.0 * scale, -bedH * 0.62 - fillH)
-            ..close();
-          canvas.drawPath(path, fillPaint);
-        }
-
-        // Clip tiny stray fragment in bottom-right corner (x > 475/512, y > 178/247)
-        final bedLeft = -50.0 * scale;
-        final bedTop = -bedH + 10.0 * scale;
-        final clipPath = Path()
-          ..addRect(Rect.fromLTWH(bedLeft, bedTop, bedW, bedH * (178.0 / 247.0)))
-          ..addRect(
-            Rect.fromLTWH(
-              bedLeft,
-              bedTop + bedH * (178.0 / 247.0),
-              bedW * (475.0 / 512.0),
-              bedH * (69.0 / 247.0) + 1.0,
-            ),
-          );
-        canvas.save();
-        canvas.clipPath(clipPath);
-        bedSprite.render(
-          canvas,
-          position: Vector2(bedLeft, bedTop),
-          size: Vector2(bedW, bedH),
-        );
-        canvas.restore();
-
-        // Hinged Tailgate Flap Accent (opens outward as bed tips)
-        final tailgateAngle = math.sin(_bedAngleRad * 1.6) * 0.45;
-        if (tailgateAngle.abs() > 0.02) {
-          canvas.save();
-          canvas.translate(bedLeft + 18.0 * scale, bedTop + 26.0 * scale);
-          canvas.rotate(tailgateAngle);
-          if (tailgateSprite != null) {
-            tailgateSprite.render(
-              canvas,
-              position: Vector2(-8.0 * scale, 0),
-              size: Vector2(16.0 * scale, bedH * 0.68),
-            );
-          } else {
-            canvas.drawRRect(
-              RRect.fromRectAndRadius(
-                Rect.fromLTWH(-4.0 * scale, 0, 8.0 * scale, bedH * 0.68),
-                const Radius.circular(2.0),
-              ),
-              Paint()..color = const Color(0xFFD9931E),
-            );
-          }
-          canvas.restore();
-        }
-
-        canvas.restore();
-      }
-
-      // 7. Render Clearly Separated Rear Tandem Wheels & Front Steering Wheel (touching y = 0)
-      final rearWheelSprite = rWheelSprite ?? fWheelSprite!;
-      renderWheel(rearWheelSprite, cfg.axleOffsetsX[0]);
-      renderWheel(rearWheelSprite, cfg.axleOffsetsX[1]);
-      renderWheel(fWheelSprite ?? rearWheelSprite, cfg.axleOffsetsX[2]);
-    } else {
-      // Procedural Scaffolding Fallback
-      final paint = Paint()..color = Colors.amber;
-      canvas.drawRect(Rect.fromLTWH(-120, -60, 240, 50), paint);
-
-      final wheelPaint = Paint()..color = Colors.black87;
-      canvas.drawCircle(Offset(-70, -10), 20, wheelPaint);
-      canvas.drawCircle(Offset(70, -10), 20, wheelPaint);
     }
 
-    // 7. Debug Overlay
     if (showDebugOverlay) {
+      canvas.save();
+      canvas.translate(size.x * 0.5, size.y);
       final textPainter = TextPainter(
         text: TextSpan(
-          text: 'DUMP TRUCK | Vel: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
+          text:
+              'DUMP TRUCK | Vel: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
               'Bed: ${bedAngleDegrees.toStringAsFixed(1)}° | Cargo: ${_cargoVolume.toStringAsFixed(0)}/${maxCargoCapacity.toStringAsFixed(0)} vol ($_cargoMaterialType)\n'
               'State: ${isReadyToUnload ? "READY TO UNLOAD" : (isBedFullyRaised ? "BED RAISED" : "DRIVING")}',
           style: const TextStyle(
@@ -500,9 +474,8 @@ class DumpTruckComponent extends PositionComponent with HasGameReference<Constru
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(-150, -220));
+      textPainter.paint(canvas, const Offset(-150, -210));
+      canvas.restore();
     }
-
-    canvas.restore();
   }
 }

@@ -91,6 +91,7 @@ class ConstructionSimulatorApp extends StatefulWidget {
 class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     with WidgetsBindingObserver {
   late final ConstructionGame _game = ConstructionGame(
+    deferSecondaryVehiclePreload: true,
     terrainArchiveBackend: widget.terrainArchiveBackend,
     soilStateArchiveBackend: widget.soilStateArchiveBackend,
     worldStateArchiveBackend: widget.worldStateArchiveBackend,

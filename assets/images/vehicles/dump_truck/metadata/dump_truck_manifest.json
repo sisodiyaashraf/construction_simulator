@@ -1,0 +1,1107 @@
+{
+  "package_name": "dump_truck_approved_sprites",
+  "generated_at": "2026-12-15T15:16:29",
+  "source_directory": "C:\\Users\\sk\\Downloads\\construction vehicle\\new dump truck assets parts",
+  "total_source_images": 20,
+  "approved_count": 11,
+  "needs_review_count": 1,
+  "rejected_count": 10,
+  "sprites": [
+    {
+      "filename": "dump_truck_chassis.png",
+      "out_name": "dump_truck_chassis.png",
+      "src_name": "Isolated Main Chassis Frame.png",
+      "original_source_filename": "Isolated Main Chassis Frame.png",
+      "source_sha256": "32ae76236e509ba815a851b0f2e5dfa345143c6a7b7212fb01d002ecffa6e08d",
+      "export_sha256": "23a4289888544ab140af5b480c3d485d617233e651468e7becd9329f272cf919",
+      "component_category": "chassis",
+      "flutter_destination_subdir": "body",
+      "status": "approved",
+      "reason": "Clean pure 2D lateral right-facing main chassis frame matching Master Reference.",
+      "width": 2192,
+      "height": 424,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        2176,
+        408
+      ],
+      "source_fg_bbox": [
+        280,
+        638,
+        2440,
+        1030
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          280,
+          638,
+          2440,
+          1030
+        ],
+        "source_fg_size": [
+          2160,
+          392
+        ],
+        "padded_size": [
+          2192,
+          424
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 2793,
+        "removed_pixels": 5299,
+        "br_sparkle_removed_px": 1039
+      },
+      "cleanup": {
+        "decontaminated_pixels": 12444,
+        "white_halo_pct_before": 0.01,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 2192,
+        "height": 424,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 54.2,
+        "opaque_pct": 44.17,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          2176,
+          408
+        ],
+        "br_low_alpha_px": 203,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_chassis.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_chassis.png",
+      "export_package_relpath": "body/dump_truck_chassis.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_cabin.png",
+      "out_name": "dump_truck_cabin.png",
+      "src_name": "Isolated Driver Cabin (Complete Exterior Side-View Sprite).png",
+      "original_source_filename": "Isolated Driver Cabin (Complete Exterior Side-View Sprite).png",
+      "source_sha256": "fae341c7299902a2a06a31072f7c552aa0042330a495575c9bc47b6973d3377c",
+      "export_sha256": "8a542bed9afdc2886f8c3ffe59c6f922c44c748122b95373ac98987ab77df44e",
+      "component_category": "cabin",
+      "flutter_destination_subdir": "body",
+      "status": "approved",
+      "reason": "Clean pure 2D right-facing cabin with integrated roof beacon, mirror, steps, grille, headlight, and bumper.",
+      "width": 1284,
+      "height": 1742,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        1268,
+        1726
+      ],
+      "source_fg_bbox": [
+        415,
+        185,
+        1667,
+        1895
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          415,
+          185,
+          1667,
+          1895
+        ],
+        "source_fg_size": [
+          1252,
+          1710
+        ],
+        "padded_size": [
+          1284,
+          1742
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 5758,
+        "removed_pixels": 10089,
+        "br_sparkle_removed_px": 997
+      },
+      "cleanup": {
+        "decontaminated_pixels": 8818,
+        "white_halo_pct_before": 0.07,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1284,
+        "height": 1742,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 30.62,
+        "opaque_pct": 68.91,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          1268,
+          1726
+        ],
+        "br_low_alpha_px": 191,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_cabin.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_cabin.png",
+      "export_package_relpath": "body/dump_truck_cabin.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_dump_bed.png",
+      "out_name": "dump_truck_dump_bed.png",
+      "src_name": "Isolated Dump Bed ,Cargo Body.png",
+      "original_source_filename": "Isolated Dump Bed ,Cargo Body.png",
+      "source_sha256": "6c98f5cceb4134596e8556d668ba50f9445b90a51f4cb174723d15c766b55b9e",
+      "export_sha256": "5581b5cb51a5aa3378591b1c6c2ad78a81131cf00ffc5c74e1095a6b32c2e996",
+      "component_category": "dump_bed",
+      "flutter_destination_subdir": "body",
+      "status": "approved",
+      "reason": "Clean pure 2D lateral side-view cargo dump bed matching Master Reference.",
+      "width": 2450,
+      "height": 899,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        2434,
+        883
+      ],
+      "source_fg_bbox": [
+        149,
+        336,
+        2567,
+        1203
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          149,
+          336,
+          2567,
+          1203
+        ],
+        "source_fg_size": [
+          2418,
+          867
+        ],
+        "padded_size": [
+          2450,
+          899
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 8316,
+        "removed_pixels": 13029,
+        "br_sparkle_removed_px": 1527
+      },
+      "cleanup": {
+        "decontaminated_pixels": 11412,
+        "white_halo_pct_before": 0.09,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 2450,
+        "height": 899,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 35.95,
+        "opaque_pct": 63.51,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          2434,
+          883
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_dump_bed.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_dump_bed.png",
+      "export_package_relpath": "body/dump_truck_dump_bed.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_tailgate.png",
+      "out_name": "dump_truck_tailgate.png",
+      "src_name": "dump_truck_tailgate.png",
+      "original_source_filename": "dump_truck_tailgate.png",
+      "source_sha256": "50db3289a6e67417f402d2fa2ceab94830e22de3b9a9bf6375ccc201c96ddbe0",
+      "export_sha256": "ca03f868cf4953da077cc9cf0b9075132b992a7799887afc9ff5c56e6e63d25e",
+      "component_category": "tailgate",
+      "flutter_destination_subdir": "attachments",
+      "status": "approved",
+      "reason": "Pure 2D side-view rear tailgate gate + pivot arm matching bed slope.",
+      "width": 753,
+      "height": 1572,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        737,
+        1556
+      ],
+      "source_fg_bbox": [
+        654,
+        254,
+        1375,
+        1794
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          654,
+          254,
+          1375,
+          1794
+        ],
+        "source_fg_size": [
+          721,
+          1540
+        ],
+        "padded_size": [
+          753,
+          1572
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 3297,
+        "removed_pixels": 5362,
+        "br_sparkle_removed_px": 1103
+      },
+      "cleanup": {
+        "decontaminated_pixels": 5729,
+        "white_halo_pct_before": 5.06,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 753,
+        "height": 1572,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 57.48,
+        "opaque_pct": 41.95,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          737,
+          1556
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_tailgate.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_tailgate.png",
+      "export_package_relpath": "attachments/dump_truck_tailgate.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_front_mudguard.png",
+      "out_name": "dump_truck_front_mudguard.png",
+      "src_name": "dump_truck_front_mudguard.png",
+      "original_source_filename": "dump_truck_front_mudguard.png",
+      "source_sha256": "e00586967273ebab293f1f5ec8cb813ef3d0056981edc9dffdcc7832742d96cc",
+      "export_sha256": "1fa18c6d30e96bf92e669c51d57dfeec7af2f2585b4577f39bd85f36255997ba",
+      "component_category": "front_mudguard",
+      "flutter_destination_subdir": "body",
+      "status": "approved",
+      "reason": "Pure 2D side-view yellow front wheel arch mudguard with amber marker.",
+      "width": 1487,
+      "height": 1150,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        1471,
+        1134
+      ],
+      "source_fg_bbox": [
+        297,
+        465,
+        1752,
+        1583
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          297,
+          465,
+          1752,
+          1583
+        ],
+        "source_fg_size": [
+          1455,
+          1118
+        ],
+        "padded_size": [
+          1487,
+          1150
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 10704,
+        "removed_pixels": 20630,
+        "br_sparkle_removed_px": 8393
+      },
+      "cleanup": {
+        "decontaminated_pixels": 7792,
+        "white_halo_pct_before": 0.0,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1487,
+        "height": 1150,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 72.68,
+        "opaque_pct": 26.78,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          1471,
+          1134
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_front_mudguard.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_front_mudguard.png",
+      "export_package_relpath": "body/dump_truck_front_mudguard.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_rear_mudguard.png",
+      "out_name": "dump_truck_rear_mudguard.png",
+      "src_name": "dump_truck_rear_tandem_mudguard.png",
+      "original_source_filename": "dump_truck_rear_tandem_mudguard.png",
+      "source_sha256": "bac120a146a4e8148b218ae27a00224bbd46026617d73b110d44f9dc503c7f6b",
+      "export_sha256": "04d0bdae2b4bda2a6e7b0cd3d71f466dc7e072e0f55acd6d488b086dc24a832c",
+      "component_category": "rear_mudguard",
+      "flutter_destination_subdir": "body",
+      "status": "approved",
+      "reason": "Pure 2D side-view yellow rear tandem wheel arch mudguard.",
+      "width": 1957,
+      "height": 833,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        1941,
+        817
+      ],
+      "source_fg_bbox": [
+        397,
+        370,
+        2322,
+        1171
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          397,
+          370,
+          2322,
+          1171
+        ],
+        "source_fg_size": [
+          1925,
+          801
+        ],
+        "padded_size": [
+          1957,
+          833
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 4084,
+        "removed_pixels": 6001,
+        "br_sparkle_removed_px": 1816
+      },
+      "cleanup": {
+        "decontaminated_pixels": 8670,
+        "white_halo_pct_before": 0.0,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1957,
+        "height": 833,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 70.84,
+        "opaque_pct": 28.54,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          1941,
+          817
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_rear_mudguard.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_rear_mudguard.png",
+      "export_package_relpath": "body/dump_truck_rear_mudguard.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_front_tyre.png",
+      "out_name": "dump_truck_front_tyre.png",
+      "src_name": "dump_truck_front_tyre.png",
+      "original_source_filename": "dump_truck_front_tyre.png",
+      "source_sha256": "bf039e3ce963b8577cc9bd6353853aa908230043132477118bf14e5557430edf",
+      "export_sha256": "0d93aa259b44c0217526eac2b51473d2d0d7233bf1fef393c629ab92f0d00c1b",
+      "component_category": "front_tyre",
+      "flutter_destination_subdir": "wheels",
+      "status": "approved",
+      "reason": "Circular pure 2D side-view front tyre; hub-centered on square rotation canvas.",
+      "width": 1982,
+      "height": 1982,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        18,
+        17,
+        1964,
+        1967
+      ],
+      "source_fg_bbox": [
+        51,
+        52,
+        1997,
+        2002
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          51,
+          52,
+          1997,
+          2002
+        ],
+        "source_fg_size": [
+          1946,
+          1950
+        ],
+        "padded_size": [
+          1982,
+          1982
+        ],
+        "padding_px": 16,
+        "wheel_centered": true,
+        "wheel_center_norm": [
+          0.49975,
+          0.50025
+        ],
+        "circularity_ratio": 0.9979
+      },
+      "sparkle_cleanup": {
+        "removed_components": 8184,
+        "removed_pixels": 14664,
+        "br_sparkle_removed_px": 4016
+      },
+      "cleanup": {
+        "decontaminated_pixels": 9477,
+        "white_halo_pct_before": 0.08,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1982,
+        "height": 1982,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 24.4,
+        "opaque_pct": 75.32,
+        "fg_bbox_in_sprite": [
+          18,
+          17,
+          1964,
+          1967
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_front_tyre.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_front_tyre.png",
+      "export_package_relpath": "wheels/dump_truck_front_tyre.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_rear_tyre.png",
+      "out_name": "dump_truck_rear_tyre.png",
+      "src_name": "dump_truck_rear_tandem_tyre.png",
+      "original_source_filename": "dump_truck_rear_tandem_tyre.png",
+      "source_sha256": "3bf3c84efe28fbd385b93e2db21d40ba3aad71a79c5ddb01ce15199b3c51c279",
+      "export_sha256": "a30f985b4c0b873170a343734be431eff87ce603b28f1d3e177472f0e8383bdd",
+      "component_category": "rear_tyre",
+      "flutter_destination_subdir": "wheels",
+      "status": "approved",
+      "reason": "Circular pure 2D side-view deep-dish rear tandem tyre; hub-centered on square rotation canvas.",
+      "width": 1982,
+      "height": 1982,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        18,
+        17,
+        1964,
+        1967
+      ],
+      "source_fg_bbox": [
+        51,
+        52,
+        1997,
+        2002
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          51,
+          52,
+          1997,
+          2002
+        ],
+        "source_fg_size": [
+          1946,
+          1950
+        ],
+        "padded_size": [
+          1982,
+          1982
+        ],
+        "padding_px": 16,
+        "wheel_centered": true,
+        "wheel_center_norm": [
+          0.49975,
+          0.50025
+        ],
+        "circularity_ratio": 0.9979
+      },
+      "sparkle_cleanup": {
+        "removed_components": 971,
+        "removed_pixels": 2093,
+        "br_sparkle_removed_px": 1243
+      },
+      "cleanup": {
+        "decontaminated_pixels": 9578,
+        "white_halo_pct_before": 1.06,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1982,
+        "height": 1982,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 24.41,
+        "opaque_pct": 75.31,
+        "fg_bbox_in_sprite": [
+          18,
+          17,
+          1964,
+          1967
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_rear_tyre.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_rear_tyre.png",
+      "export_package_relpath": "wheels/dump_truck_rear_tyre.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_hoist_cylinder.png",
+      "out_name": "dump_truck_hoist_cylinder.png",
+      "src_name": "dump_truck_hydraulic_hoist.png",
+      "original_source_filename": "dump_truck_hydraulic_hoist.png",
+      "source_sha256": "3d5c912c283e5ebabac3832ea7bf7f6ef4c34eb21464cce2c78dfac5e38b8130",
+      "export_sha256": "bbfc1852380eb4502a8aef6d744bab5553f2fc9dea758efaf59307e523636eb4",
+      "component_category": "hoist_cylinder",
+      "flutter_destination_subdir": "attachments",
+      "status": "approved",
+      "reason": "Pure 2D side-view multistage hydraulic hoist cylinder.",
+      "width": 417,
+      "height": 1796,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        401,
+        1780
+      ],
+      "source_fg_bbox": [
+        831,
+        146,
+        1216,
+        1910
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          831,
+          146,
+          1216,
+          1910
+        ],
+        "source_fg_size": [
+          385,
+          1764
+        ],
+        "padded_size": [
+          417,
+          1796
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 3187,
+        "removed_pixels": 6273,
+        "br_sparkle_removed_px": 1477
+      },
+      "cleanup": {
+        "decontaminated_pixels": 7329,
+        "white_halo_pct_before": 0.0,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 417,
+        "height": 1796,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 46.07,
+        "opaque_pct": 52.83,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          401,
+          1780
+        ],
+        "br_low_alpha_px": 201,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_hoist_cylinder.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_hoist_cylinder.png",
+      "export_package_relpath": "attachments/dump_truck_hoist_cylinder.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_fuel_tank.png",
+      "out_name": "dump_truck_fuel_tank.png",
+      "src_name": "dump_truck_fuel_tank.png",
+      "original_source_filename": "dump_truck_fuel_tank.png",
+      "source_sha256": "eb8d79b80bb495d929af330096c44690b8af81c1d4e8bdc2c4d831bde1b10500",
+      "export_sha256": "0754c543da215a590e731a595427eb5d68a8a510c2c64f01dd6663645d1c2b2e",
+      "component_category": "fuel_tank",
+      "flutter_destination_subdir": "details",
+      "status": "approved",
+      "reason": "Pure 2D side-view cylindrical fuel tank with straps and filler cap.",
+      "width": 1646,
+      "height": 940,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        1630,
+        924
+      ],
+      "source_fg_bbox": [
+        553,
+        311,
+        2167,
+        1219
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          553,
+          311,
+          2167,
+          1219
+        ],
+        "source_fg_size": [
+          1614,
+          908
+        ],
+        "padded_size": [
+          1646,
+          940
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 3665,
+        "removed_pixels": 6016,
+        "br_sparkle_removed_px": 1212
+      },
+      "cleanup": {
+        "decontaminated_pixels": 9664,
+        "white_halo_pct_before": 0.01,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 1646,
+        "height": 940,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 23.43,
+        "opaque_pct": 75.81,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          1630,
+          924
+        ],
+        "br_low_alpha_px": 155,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_fuel_tank.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_fuel_tank.png",
+      "export_package_relpath": "details/dump_truck_fuel_tank.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    },
+    {
+      "filename": "dump_truck_exhaust_stack.png",
+      "out_name": "dump_truck_exhaust_stack.png",
+      "src_name": "dump_truck_exteriar exhaust stack.png",
+      "original_source_filename": "dump_truck_exteriar exhaust stack.png",
+      "source_sha256": "3bdbf0479443ec66b55b9a8fa40ad211358aa4315ee18e0d4d972ed9d2bf879d",
+      "export_sha256": "a4dbe063608785a9f065a1c37b0ff7e6563ca97cf49756314a4f191e8faf85ef",
+      "component_category": "exhaust_stack",
+      "flutter_destination_subdir": "details",
+      "status": "approved",
+      "reason": "Pure 2D side-view vertical perforated exhaust stack.",
+      "width": 440,
+      "height": 1750,
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "bounding_box": [
+        16,
+        16,
+        424,
+        1734
+      ],
+      "source_fg_bbox": [
+        773,
+        170,
+        1181,
+        1888
+      ],
+      "crop_info": {
+        "source_fg_bbox": [
+          773,
+          170,
+          1181,
+          1888
+        ],
+        "source_fg_size": [
+          408,
+          1718
+        ],
+        "padded_size": [
+          440,
+          1750
+        ],
+        "padding_px": 16,
+        "wheel_centered": false
+      },
+      "sparkle_cleanup": {
+        "removed_components": 4820,
+        "removed_pixels": 6897,
+        "br_sparkle_removed_px": 1771
+      },
+      "cleanup": {
+        "decontaminated_pixels": 6872,
+        "white_halo_pct_before": 0.02,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 440,
+        "height": 1750,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 66.79,
+        "opaque_pct": 32.14,
+        "fg_bbox_in_sprite": [
+          16,
+          16,
+          424,
+          1734
+        ],
+        "br_low_alpha_px": 0,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\dump_truck_exhaust_stack.png",
+      "approved_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\approved\\dump_truck_exhaust_stack.png",
+      "export_package_relpath": "details/dump_truck_exhaust_stack.png",
+      "manual_review_notes": "",
+      "pivot_guidance": "Pending Phase 9 visual assembly verification against Master Reference."
+    }
+  ],
+  "needs_review_items": [
+    {
+      "filename": "dump_truck_rear_bumper.png",
+      "original_source_filename": "dump_truck_front_light_detail, dump_truck_rear_light_detail, dump_truck_rear_bumper.png",
+      "source_sha256": "83b74fd629a4d06aff2b4d56c577c90fe337d0a06b08ab74b6f33b7b8a5ee809",
+      "source_part_bbox": [
+        1555,
+        553,
+        2460,
+        975
+      ],
+      "component_category": "rear_bumper",
+      "flutter_subdir": "details",
+      "status": "needs_review",
+      "reason": "Cleanly isolated pure 2D rear underride bumper from 3-part sheet; held for manual review pending exact mounting verification against Master Reference.",
+      "cleaned_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\cleaned\\rear_bumper_2d.png",
+      "routed_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\dump_truck\\needs_review\\dump_truck_rear_bumper.png",
+      "sparkle_cleanup": {
+        "removed_components": 1652,
+        "removed_pixels": 3022,
+        "br_sparkle_removed_px": 991
+      },
+      "cleanup": {
+        "decontaminated_pixels": 4031,
+        "white_halo_pct_before": 0.0,
+        "white_halo_pct_after": 0.0,
+        "opaque_pixels_changed": 0
+      },
+      "validation": {
+        "passed": true,
+        "width": 937,
+        "height": 454,
+        "mode": "RGBA",
+        "has_alpha_0": true,
+        "has_alpha_255": true,
+        "transparent_pct": 64.71,
+        "opaque_pct": 34.08,
+        "fg_bbox_in_sprite": [
+          16,
+          17,
+          921,
+          438
+        ],
+        "br_low_alpha_px": 39,
+        "wheel_square_ok": true,
+        "stage13_status": "Manual Review Required",
+        "white_halo_pct": 0.0
+      },
+      "out_name": "dump_truck_rear_bumper.png",
+      "src_name": "dump_truck_front_light_detail, dump_truck_rear_light_detail, dump_truck_rear_bumper.png"
+    }
+  ],
+  "rejected_items": [
+    {
+      "original_source_filename": "dump_truck_front_light_detail, dump_truck_rear_light_detail, dump_truck_rear_bumper.png [front_light_detail_3quarter]",
+      "rejected_filename": "rejected_front_light_detail_3quarter.png",
+      "source_sha256": "83b74fd629a4d06aff2b4d56c577c90fe337d0a06b08ab74b6f33b7b8a5ee809",
+      "source_part_bbox": [
+        260,
+        493,
+        573,
+        1037
+      ],
+      "status": "rejected",
+      "reason": "3/4 angled component detail extracted from 3-part sheet (fails strict 2D side-view requirement)."
+    },
+    {
+      "original_source_filename": "dump_truck_front_light_detail, dump_truck_rear_light_detail, dump_truck_rear_bumper.png [rear_light_detail_3quarter]",
+      "rejected_filename": "rejected_rear_light_detail_3quarter.png",
+      "source_sha256": "83b74fd629a4d06aff2b4d56c577c90fe337d0a06b08ab74b6f33b7b8a5ee809",
+      "source_part_bbox": [
+        960,
+        495,
+        1269,
+        1036
+      ],
+      "status": "rejected",
+      "reason": "3/4 angled component detail extracted from 3-part sheet (fails strict 2D side-view requirement)."
+    },
+    {
+      "original_source_filename": "Complete Assembled Vehicle Master Reference.png",
+      "rejected_filename": "rejected_master_reference.png",
+      "source_sha256": "aedb7bab5a075bc90bbc90b11dc62480037b89f6e2de7889a2a78607092b063a",
+      "component_category": "master_reference",
+      "status": "rejected",
+      "reason": "Complete assembled vehicle reference (used only for Phase 9 assembly verification, not an extractable component).",
+      "sparkle_cleanup": {
+        "removed_components": 2640,
+        "removed_pixels": 4339,
+        "br_sparkle_removed_px": 1183
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_cabin roof warning beacon.png",
+      "rejected_filename": "rejected_cabin_roof_warning_beacon.png",
+      "source_sha256": "a534155aba0dfcd4182e3f34563bcdba1f5599fbf79b24da4af408a1c940fad6",
+      "component_category": "warning_beacon",
+      "status": "rejected",
+      "reason": "Slight 3D oval perspective on base and redundant duplicate (already integrated on cabin roof).",
+      "sparkle_cleanup": {
+        "removed_components": 10471,
+        "removed_pixels": 20947,
+        "br_sparkle_removed_px": 10831
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_cabin_side_steps.png",
+      "rejected_filename": "rejected_cabin_side_steps.png",
+      "source_sha256": "6e2d3837ee033dddc94c091112d37b7baf5c929d587a829672903acf052c42e8",
+      "component_category": "side_steps",
+      "status": "rejected",
+      "reason": "3/4 overhead tread perspective (non-orthographic) and redundant duplicate (already integrated on cabin).",
+      "sparkle_cleanup": {
+        "removed_components": 8926,
+        "removed_pixels": 14524,
+        "br_sparkle_removed_px": 6137
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_exterior fuel filler cap.png",
+      "rejected_filename": "rejected_exterior_fuel_filler_cap.png",
+      "source_sha256": "8aa497f4b06adf93f874a81a67bbeeb18049b69b9edd8094693859d102668958",
+      "component_category": "fuel_filler_cap",
+      "status": "rejected",
+      "reason": "Tilted ~45 deg diagonal pipe cropped open at ends and redundant (filler cap already integrated on fuel tank).",
+      "sparkle_cleanup": {
+        "removed_components": 10924,
+        "removed_pixels": 24293,
+        "br_sparkle_removed_px": 7048
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_front_bumper.png",
+      "rejected_filename": "rejected_front_bumper.png",
+      "source_sha256": "d9bb39c236c7d798a1526d89dd2ebaf6cce2b1d05dd29ec03b962f6f09e7368d",
+      "component_category": "front_bumper",
+      "status": "rejected",
+      "reason": "3/4 angled winch-style bumper incompatible with Master Reference and integrated cabin nose bumper.",
+      "sparkle_cleanup": {
+        "removed_components": 11236,
+        "removed_pixels": 18393,
+        "br_sparkle_removed_px": 7416
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_front_grille.png",
+      "rejected_filename": "rejected_front_grille.png",
+      "source_sha256": "94b41fec0a4666ee95d2b443d55cb6dc6ddbb215989f381078c6210ea43bb1c1",
+      "component_category": "front_grille",
+      "status": "rejected",
+      "reason": "3/4 front-angled grille (non-side view) and redundant duplicate (grille integrated on cabin).",
+      "sparkle_cleanup": {
+        "removed_components": 7456,
+        "removed_pixels": 10324,
+        "br_sparkle_removed_px": 1296
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_rear wheel mud flaps.png",
+      "rejected_filename": "rejected_rear_wheel_mud_flaps.png",
+      "source_sha256": "c0fdb5b5a436a6357433d25b4e9455cf588e0a193f43467a5d705b7884d6dc55",
+      "component_category": "mud_flaps",
+      "status": "rejected",
+      "reason": "Rear-facing 90 deg flat view rather than 2D lateral side view.",
+      "sparkle_cleanup": {
+        "removed_components": 4698,
+        "removed_pixels": 7173,
+        "br_sparkle_removed_px": 2332
+      }
+    },
+    {
+      "original_source_filename": "dump_truck_side_mirror.png",
+      "rejected_filename": "rejected_side_mirror.png",
+      "source_sha256": "1cc86da5157d7c5295e6bc1b8d1187fed9088f741a42c17eddd0b2e8ef65c6b5",
+      "component_category": "side_mirror",
+      "status": "rejected",
+      "reason": "Redundant duplicate of cabin-integrated mirror with slight 3/4 housing angle.",
+      "sparkle_cleanup": {
+        "removed_components": 2418,
+        "removed_pixels": 3827,
+        "br_sparkle_removed_px": 1523
+      }
+    }
+  ]
+}

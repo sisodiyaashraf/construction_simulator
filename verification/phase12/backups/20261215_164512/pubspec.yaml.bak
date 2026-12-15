@@ -1,0 +1,120 @@
+name: construction_simulator
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ^1.35.1
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/README.md
+    - assets/images/excavator/
+    - assets/images/excavator/components/
+    - assets/images/objects/
+    - assets/images/vehicles/dump_truck/
+    - assets/images/vehicles/dump_truck/components/
+    - assets/images/vehicles/dump_truck/components/chassis.png
+    - assets/images/vehicles/dump_truck/components/cabin.png
+    - assets/images/vehicles/dump_truck/components/dump_bed.png
+    - assets/images/vehicles/dump_truck/components/wheel_front.png
+    - assets/images/vehicles/dump_truck/components/wheel_rear.png
+    - assets/images/vehicles/dump_truck/components/hydraulic_cylinder.png
+    - assets/images/vehicles/dump_truck/components/piston_rod.png
+    - assets/images/vehicles/dump_truck/components/bed_hinge.png
+    - assets/images/vehicles/dump_truck/components/tailgate.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_bed.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_cab.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_chassis.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_front_wheel.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_hydraulic_cylinder.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_piston_rod.png
+    - assets/images/vehicles/dump_truck/components/dumptruck_rear_wheel.png
+    - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_main_chassis_frame_longitudinal_frame_rails_crossmembers_reinforcement_plates_front_and_rear_bumpers_and_structural_mounting_system_2_cutout_04.png
+    - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_driver_cabin_exterior_body_doors_windows_mirrors_and_interior_controls_1_cutout_01.png
+    - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_steel_dump_body_tipping_bed_side_panels_tailgate_and_structural_hinges_1_cutout_01.png
+    - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_01.png
+    - assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_06.png
+    - assets/images/vehicles/dump_truck/other_components/
+    - assets/images/vehicles/dump_truck/body/
+    - assets/images/vehicles/dump_truck/wheels/
+    - assets/images/vehicles/dump_truck/attachments/
+    - assets/images/vehicles/dump_truck/details/
+    - assets/images/vehicles/dump_truck/metadata/
+    - assets/images/vehicles/telehandler/components/telehandler_engine_exhaust_cooling_fan_air_intake_and_engine_startidle_animation_cutout_01.png
+    - assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_12.png
+    - assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_19.png
+    - assets/images/vehicles/telehandler/components/telehandler_ground_contact_animation_cutout_04.png
+    - assets/images/vehicles/telehandler/components/telehandler_ground_contact_animation_cutout_16.png
+    - assets/images/vehicles/telehandler/components/telehandler_outriggers_animation_cutout_04.png
+    - assets/images/vehicles/telehandler/components/telehandler_outriggers_animation_cutout_09.png
+    - assets/images/vehicles/telehandler/components/telehandler_steering_system_axles_differential_transmission_and_wheel_steering_animation_cutout_09.png
+    - assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_01.png
+    - assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_03.png
+    - assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_30.png
+    - assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_35.png
+    - assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_02.png
+    - assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_05.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_engine_system_1_cutout_05.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_14.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_quick_coupler_and_interchangeable_front_attachments_1_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_animation_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_02.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_03.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_interchangeable_attachment_system_1_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_parts_cutout_02.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_steering_and_drivetrain_system_1_cutout_06.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_02.png
+    - assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_1_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_1_cutout_09.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_detachable_gooseneck_hydraulic_coupling_system_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_hydraulic_loading_ramp_system_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_hydraulic_loading_ramp_system_cutout_12.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_cutout_10.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_cutout_13.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_tractor_truck_wheel_brake_suspension_axle_differential_steering_linkage_and_fifth_wheel_components_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_truck_cabin_and_driver_system_1_cutout_01.png
+    - assets/images/vehicles/lowboy_trailer/components/lowboy_trailer_heavy_haul_truck_chassis_and_structural_frame_system_cutout_04.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_focused_exclusively_on_the_crane_superstructure_revolving_upper_carriage_slewing_ring_rotation_drive_turntable_bearings_and_crane_house_rotation_system_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_main_hoist_winch_system_wire_rope_cable_drum_boom_tip_pulleys_hook_block_and_lifting_animations_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_main_hoist_winch_system_wire_rope_cable_drum_boom_tip_pulleys_hook_block_and_lifting_animations_1_cutout_15.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_operator_cabin_operator_character_control_consoles_joysticks_seating_windows_mirrors_and_cabin_interaction_animations_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_road_driving_vehicle_suspension_tyre_contact_crane_deployment_outrigger_setup_boom_movement_working_effects_and_complete_gameplay_animation_states_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_mobile_crane_truck_wheels_tyres_axles_suspension_steering_and_driving_system_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_yellow_mobile_crane_truck_outrigger_stabilization_system_telescopic_support_beams_hydraulic_stabilizer_legs_and_ground_pads_1_cutout_01.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_yellow_mobile_crane_truck_telescopic_boom_extension_sections_boom_pivot_and_hydraulic_elevation_system_1_cutout_05.png
+    - assets/images/vehicles/mobile_crane/components/mobile_crane_yellow_mobile_crane_truck_telescopic_boom_extension_sections_boom_pivot_and_hydraulic_elevation_system_1_cutout_12.png
+    - assets/images/environment/construction_site_panoramic_background_15.png
+    - assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png
+    - assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png
+    - assets/spritesheets/
+    - assets/atlases/
+    - assets/metadata/
+    - assets/metadata/excavator_components/
+    - assets/metadata/vehicles/dump_truck/
+    - assets/metadata/vehicles/telehandler/
+    - assets/metadata/vehicles/backhoe_loader/
+    - assets/metadata/vehicles/lowboy_trailer/
+    - assets/metadata/vehicles/mobile_crane/
+    - assets/audio/
+    - assets/fonts/

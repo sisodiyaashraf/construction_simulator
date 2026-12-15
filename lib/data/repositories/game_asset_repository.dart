@@ -125,6 +125,10 @@ class GameAssetRepository {
   static const String idDumpTruckPistonRod = 'dumptruck_piston_rod';
   static const String idDumpTruckBedHinge = 'dumptruck_bed_hinge';
   static const String idDumpTruckTailgate = 'dumptruck_tailgate';
+  static const String idDumpTruckFrontMudguard = 'dumptruck_front_mudguard';
+  static const String idDumpTruckRearMudguard = 'dumptruck_rear_mudguard';
+  static const String idDumpTruckFuelTank = 'dumptruck_fuel_tank';
+  static const String idDumpTruckExhaustStack = 'dumptruck_exhaust_stack';
 
   static const String idTelehandlerChassis = 'telehandler_chassis';
   static const String idTelehandlerCab = 'telehandler_cab';
@@ -162,6 +166,23 @@ class GameAssetRepository {
   static const String idCraneHookBlock = 'crane_hook_block';
   static const String idCraneWheel = 'crane_wheel';
   static const String idCraneOutrigger = 'crane_outrigger';
+
+  /// Asset IDs belonging to the Phase 12 Dump Truck (used to defer decoding
+  /// its high-resolution lateral sprites when booting directly into Excavator missions).
+  static const Set<String> dumpTruckAssetIds = {
+    idDumpTruckChassis,
+    idDumpTruckCab,
+    idDumpTruckBed,
+    idDumpTruckFrontMudguard,
+    idDumpTruckRearMudguard,
+    idDumpTruckFrontWheel,
+    idDumpTruckRearWheel,
+    idDumpTruckHydraulicCylinder,
+    idDumpTruckTailgate,
+    idDumpTruckFuelTank,
+    idDumpTruckExhaustStack,
+    idDumpTruckPistonRod,
+  };
 
   final Map<String, GameAssetDefinition> _activeManifest;
   ExcavatorComponentsManifest? _cachedComponentManifest;
@@ -295,81 +316,137 @@ class GameAssetRepository {
     ),
     idDumpTruckChassis: const GameAssetDefinition(
       id: idDumpTruckChassis,
-      sourceFilename:
-          'dump_truck_heavy_duty_construction_dump_truck_main_chassis_frame_longitudinal_frame_rails_crossmembers_reinforcement_plates_front_and_rear_bumpers_and_structural_mounting_system_2_cutout_04.png',
+      sourceFilename: 'dump_truck_chassis.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_main_chassis_frame_longitudinal_frame_rails_crossmembers_reinforcement_plates_front_and_rear_bumpers_and_structural_mounting_system_2_cutout_04.png',
+          'assets/images/vehicles/dump_truck/body/dump_truck_chassis.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 50,
+      width: 2192,
+      height: 424,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
     idDumpTruckCab: const GameAssetDefinition(
       id: idDumpTruckCab,
-      sourceFilename:
-          'dump_truck_heavy_duty_construction_dump_truck_driver_cabin_exterior_body_doors_windows_mirrors_and_interior_controls_1_cutout_01.png',
+      sourceFilename: 'dump_truck_cabin.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_driver_cabin_exterior_body_doors_windows_mirrors_and_interior_controls_1_cutout_01.png',
+          'assets/images/vehicles/dump_truck/body/dump_truck_cabin.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 510,
-      height: 512,
+      width: 1284,
+      height: 1742,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
     idDumpTruckBed: const GameAssetDefinition(
       id: idDumpTruckBed,
-      sourceFilename:
-          'dump_truck_heavy_duty_construction_dump_truck_steel_dump_body_tipping_bed_side_panels_tailgate_and_structural_hinges_1_cutout_01.png',
+      sourceFilename: 'dump_truck_dump_bed.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_steel_dump_body_tipping_bed_side_panels_tailgate_and_structural_hinges_1_cutout_01.png',
+          'assets/images/vehicles/dump_truck/body/dump_truck_dump_bed.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 247,
+      width: 2450,
+      height: 899,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
     idDumpTruckFrontWheel: const GameAssetDefinition(
       id: idDumpTruckFrontWheel,
-      sourceFilename:
-          'dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_01.png',
+      sourceFilename: 'dump_truck_front_tyre.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_01.png',
+          'assets/images/vehicles/dump_truck/wheels/dump_truck_front_tyre.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 231,
-      height: 231,
+      width: 1982,
+      height: 1982,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
     idDumpTruckRearWheel: const GameAssetDefinition(
       id: idDumpTruckRearWheel,
-      sourceFilename:
-          'dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_06.png',
+      sourceFilename: 'dump_truck_rear_tyre.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_cutout_06.png',
+          'assets/images/vehicles/dump_truck/wheels/dump_truck_rear_tyre.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 231,
-      height: 231,
+      width: 1982,
+      height: 1982,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
     idDumpTruckHydraulicCylinder: const GameAssetDefinition(
       id: idDumpTruckHydraulicCylinder,
-      sourceFilename: 'dumptruck_hydraulic_cylinder.png',
+      sourceFilename: 'dump_truck_hoist_cylinder.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/components/dumptruck_hydraulic_cylinder.png',
+          'assets/images/vehicles/dump_truck/attachments/dump_truck_hoist_cylinder.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 160,
-      height: 540,
+      width: 417,
+      height: 1796,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
     ),
+    idDumpTruckTailgate: const GameAssetDefinition(
+      id: idDumpTruckTailgate,
+      sourceFilename: 'dump_truck_tailgate.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/attachments/dump_truck_tailgate.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 753,
+      height: 1572,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+    ),
+    idDumpTruckFrontMudguard: const GameAssetDefinition(
+      id: idDumpTruckFrontMudguard,
+      sourceFilename: 'dump_truck_front_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/body/dump_truck_front_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1487,
+      height: 1150,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+    ),
+    idDumpTruckRearMudguard: const GameAssetDefinition(
+      id: idDumpTruckRearMudguard,
+      sourceFilename: 'dump_truck_rear_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/body/dump_truck_rear_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1957,
+      height: 833,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+    ),
+    idDumpTruckFuelTank: const GameAssetDefinition(
+      id: idDumpTruckFuelTank,
+      sourceFilename: 'dump_truck_fuel_tank.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/details/dump_truck_fuel_tank.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1646,
+      height: 940,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+    ),
+    idDumpTruckExhaustStack: const GameAssetDefinition(
+      id: idDumpTruckExhaustStack,
+      sourceFilename: 'dump_truck_exhaust_stack.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/details/dump_truck_exhaust_stack.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 440,
+      height: 1750,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+    ),
+    // Legacy compatibility record only — NOT used in active Phase 12 Dump Truck assembly.
     idDumpTruckPistonRod: const GameAssetDefinition(
       id: idDumpTruckPistonRod,
       sourceFilename: 'dumptruck_piston_rod.png',
@@ -380,7 +457,7 @@ class GameAssetRepository {
       height: 401,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'legacy_superseded_by_hoist_cylinder'},
     ),
     idTelehandlerChassis: const GameAssetDefinition(
       id: idTelehandlerChassis,
@@ -940,18 +1017,31 @@ class GameAssetRepository {
     return GameAssetType.excavatorComponent;
   }
 
-  /// Asynchronously preloads all active manifest assets into Flame's image cache.
-  ///
-  /// Never reloads on each frame. Gracefully skips missing optional assets.
-  Future<Map<String, ui.Image>> preloadAssets(Images images) async {
+  /// Asynchronously preloads all active manifest assets into Flame's image cache
+  /// using bounded parallel batches. Never reloads on each frame and gracefully
+  /// skips missing optional assets.
+  Future<Map<String, ui.Image>> preloadAssets(
+    Images images, {
+    Set<String>? includeAssetIds,
+    Set<String>? excludeAssetIds,
+  }) async {
     final loadedImages = <String, ui.Image>{};
+    final defs = _activeManifest.values.where((def) {
+      if (includeAssetIds != null && !includeAssetIds.contains(def.id)) {
+        return false;
+      }
+      if (excludeAssetIds != null && excludeAssetIds.contains(def.id)) {
+        return false;
+      }
+      return true;
+    }).toList(growable: false);
 
-    for (final def in _activeManifest.values) {
+    Future<void> loadOne(GameAssetDefinition def) async {
       final key = AssetPathResolver.resolveFlameImageKey(def.targetAssetPath);
       if (images.containsKey(key)) {
         try {
           loadedImages[def.id] = images.fromCache(key);
-          continue;
+          return;
         } catch (_) {
           // If fromCache throws assertion in test, fall back
         }
@@ -965,6 +1055,10 @@ class GameAssetRepository {
           'Warning: Game asset "${def.id}" ($key) failed to preload: $e',
         );
       }
+    }
+
+    for (final def in defs) {
+      await loadOne(def);
     }
 
     return loadedImages;
