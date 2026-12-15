@@ -10,10 +10,7 @@ import 'attachment_selection_dialog.dart';
 /// Right side: press-and-hold Cabin, Boom, Stick, and Bucket controls.
 /// Top-right: Reset Pose, Camera Follow toggle, and Operator / Dev Debug mode switch.
 class OperatorControlsOverlayWidget extends StatelessWidget {
-  const OperatorControlsOverlayWidget({
-    required this.game,
-    super.key,
-  });
+  const OperatorControlsOverlayWidget({required this.game, super.key});
 
   final ConstructionGame game;
 
@@ -23,9 +20,13 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
       return 'BREAK';
     }
     if (game.world.excavator.attachmentManager.isGrappleActive) {
-      return game.world.excavator.carriedMaterialType != null ? 'RELEASE' : 'GRAB';
+      return game.world.excavator.carriedMaterialType != null
+          ? 'RELEASE'
+          : 'GRAB';
     }
-    return game.world.excavator.carriedMaterialType != null ? 'RELEASE' : 'INTERACT';
+    return game.world.excavator.carriedMaterialType != null
+        ? 'RELEASE'
+        : 'INTERACT';
   }
 
   IconData _interactionButtonIcon() {
@@ -37,6 +38,28 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
       return Icons.pan_tool;
     }
     return Icons.touch_app;
+  }
+
+  String _activeVehicleLabel() {
+    if (!game.world.isReady) return 'EXCAVATOR';
+    final vm = game.world.vehicleManager;
+    if (vm.isDumpTruckActive) return 'TRUCK';
+    if (vm.isTelehandlerActive) return 'TELEHANDLER';
+    if (vm.isBackhoeLoaderActive) return 'BACKHOE';
+    if (vm.isHeavyHaulActive) return 'HEAVY HAUL';
+    if (vm.isMobileCraneActive) return 'CRANE';
+    return 'EXCAVATOR';
+  }
+
+  IconData _activeVehicleIcon() {
+    if (!game.world.isReady) return Icons.precision_manufacturing;
+    final vm = game.world.vehicleManager;
+    if (vm.isDumpTruckActive) return Icons.local_shipping;
+    if (vm.isTelehandlerActive) return Icons.hardware;
+    if (vm.isBackhoeLoaderActive) return Icons.agriculture;
+    if (vm.isHeavyHaulActive) return Icons.departure_board;
+    if (vm.isMobileCraneActive) return Icons.architecture;
+    return Icons.precision_manufacturing;
   }
 
   @override
@@ -53,6 +76,21 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               child: ValueListenableBuilder<GameConfig>(
                 valueListenable: game.configNotifier,
                 builder: (context, config, _) {
+                  if (game.world.isReady) {
+                    return ValueListenableBuilder(
+                      valueListenable:
+                          game.world.vehicleManager.activeVehicleNotifier,
+                      builder: (context, activeVehicle, _) {
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildTopModeBar(context, config),
+                            _buildBottomControlPads(),
+                          ],
+                        );
+                      },
+                    );
+                  }
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -70,85 +108,98 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   }
 
   Widget _buildTopModeBar(BuildContext context, GameConfig config) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          _ActionPillButton(
-            key: const ValueKey('op_btn_pause_menu'),
-            icon: Icons.settings,
-            label: 'MENU',
-            isActive: false,
-            onTap: () => _openPauseSettingsMenu(context),
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_reset_pose'),
-            icon: Icons.restart_alt,
-            label: 'RESET',
-            isActive: false,
-            onTap: game.resetRigPose,
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_cam_follow'),
-            icon: config.cameraFollowEnabled
-                ? Icons.videocam
-                : Icons.videocam_off,
-            label: config.cameraFollowEnabled ? 'CAM FOLLOW' : 'CAM FIXED',
-            isActive: config.cameraFollowEnabled,
-            onTap: () => game.updateConfig(
-              config.copyWith(
-                cameraFollowEnabled: !config.cameraFollowEnabled,
+    final showEquip =
+        !game.world.isReady || game.world.vehicleManager.isExcavatorActive;
+    return Align(
+      alignment: Alignment.topRight,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            _ActionPillButton(
+              key: const ValueKey('op_btn_pause_menu'),
+              icon: Icons.settings,
+              label: 'MENU',
+              isActive: false,
+              onTap: () => _openPauseSettingsMenu(context),
+            ),
+            const SizedBox(width: 4),
+            _ActionPillButton(
+              key: const ValueKey('op_btn_reset_pose'),
+              icon: Icons.restart_alt,
+              label: 'RESET',
+              isActive: false,
+              onTap: game.resetRigPose,
+            ),
+            const SizedBox(width: 4),
+            _ActionPillButton(
+              key: const ValueKey('op_btn_cam_follow'),
+              icon: config.cameraFollowEnabled
+                  ? Icons.videocam
+                  : Icons.videocam_off,
+              label: config.cameraFollowEnabled ? 'CAM FOLLOW' : 'CAM FIXED',
+              isActive: config.cameraFollowEnabled,
+              onTap: () => game.updateConfig(
+                config.copyWith(
+                  cameraFollowEnabled: !config.cameraFollowEnabled,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_vehicle_switch'),
-            icon: game.world.isReady && game.world.vehicleManager.isDumpTruckActive
-                ? Icons.local_shipping
-                : Icons.precision_manufacturing,
-            label: game.world.isReady && game.world.vehicleManager.isDumpTruckActive
-                ? 'TRUCK'
-                : 'EXCAVATOR',
-            isActive: game.world.isReady && game.world.vehicleManager.isDumpTruckActive,
-            onTap: () {
-              if (game.world.isReady) {
-                game.world.vehicleManager.toggleVehicle();
-              }
-            },
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_equip'),
-            icon: Icons.extension_rounded,
-            label: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive
-                ? game.world.excavator.attachmentManager.activeDefinition.name.toUpperCase()
-                : 'EQUIP',
-            isActive: game.world.isReady && !game.world.excavator.attachmentManager.isBucketActive,
-            onTap: () => _openAttachmentSelectionDialog(context),
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_interact'),
-            icon: _interactionButtonIcon(),
-            label: _interactionButtonLabel(),
-            isActive: game.world.isReady && game.world.isInteractionAvailable,
-            onTap: game.performContextualInteraction,
-          ),
-          const SizedBox(width: 4),
-          _ActionPillButton(
-            key: const ValueKey('op_btn_mode_toggle'),
-            icon: config.developerDebugMode
-                ? Icons.bug_report
-                : Icons.construction,
-            label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
-            isActive: config.developerDebugMode,
-            onTap: game.toggleDeveloperMode,
-          ),
-        ],
+            const SizedBox(width: 4),
+            _ActionPillButton(
+              key: const ValueKey('op_btn_vehicle_switch'),
+              icon: _activeVehicleIcon(),
+              label: _activeVehicleLabel(),
+              isActive:
+                  game.world.isReady &&
+                  !game.world.vehicleManager.isExcavatorActive,
+              onTap: () {
+                if (game.world.isReady) {
+                  game.world.handleTopBarVehicleAction(
+                    developerDebugMode: config.developerDebugMode,
+                  );
+                }
+              },
+            ),
+            if (showEquip) ...[
+              const SizedBox(width: 4),
+              _ActionPillButton(
+                key: const ValueKey('op_btn_equip'),
+                icon: Icons.extension_rounded,
+                label:
+                    game.world.isReady &&
+                        !game.world.excavator.attachmentManager.isBucketActive
+                    ? game.world.excavator.attachmentManager.activeDefinition
+                          .name
+                          .toUpperCase()
+                    : 'EQUIP',
+                isActive:
+                    game.world.isReady &&
+                    !game.world.excavator.attachmentManager.isBucketActive,
+                onTap: () => _openAttachmentSelectionDialog(context),
+              ),
+            ],
+            const SizedBox(width: 4),
+            _ActionPillButton(
+              key: const ValueKey('op_btn_interact'),
+              icon: _interactionButtonIcon(),
+              label: _interactionButtonLabel(),
+              isActive: game.world.isReady && game.world.isInteractionAvailable,
+              onTap: game.performContextualInteraction,
+            ),
+            const SizedBox(width: 4),
+            _ActionPillButton(
+              key: const ValueKey('op_btn_mode_toggle'),
+              icon: config.developerDebugMode
+                  ? Icons.bug_report
+                  : Icons.construction,
+              label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
+              isActive: config.developerDebugMode,
+              onTap: game.toggleDeveloperMode,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -160,7 +211,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
       builder: (dialogContext) {
         return AttachmentSelectionDialog(
           activeType: game.world.excavator.attachmentManager.activeType,
-          preservedBucketSoil: game.world.excavator.attachmentManager.preservedBucketSoilVolume,
+          preservedBucketSoil:
+              game.world.excavator.attachmentManager.preservedBucketSoilVolume,
           onSelectAttachment: (type) {
             game.world.equipAttachment(type);
           },
@@ -220,8 +272,9 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                   OutlinedButton.icon(
                     key: const ValueKey('menu_btn_reset_world'),
                     onPressed: () async {
-                      final confirmed =
-                          await _showResetWorldConfirmation(menuContext);
+                      final confirmed = await _showResetWorldConfirmation(
+                        menuContext,
+                      );
                       if (confirmed == true) {
                         await game.resetWorldSafely();
                         if (menuContext.mounted) {
@@ -358,231 +411,818 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
     if (game.world.isReady && game.world.vehicleManager.isTelehandlerActive) {
       return _buildTelehandlerControlPads();
     }
+    if (game.world.isReady && game.world.vehicleManager.isBackhoeLoaderActive) {
+      return _buildBackhoeLoaderControlPads();
+    }
+    if (game.world.isReady && game.world.vehicleManager.isHeavyHaulActive) {
+      return _buildHeavyHaulControlPads();
+    }
+    if (game.world.isReady && game.world.vehicleManager.isMobileCraneActive) {
+      return _buildMobileCraneControlPads();
+    }
     return _buildExcavatorControlPads();
   }
 
   Widget _buildDumpTruckControlPads() {
     final dt = game.world.dumpTruck;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(115),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.amberAccent.withAlpha(150)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HoldControlButton(
-                key: const ValueKey('dt_btn_reverse'),
-                icon: Icons.arrow_back,
-                label: 'REV',
-                width: 58,
-                height: 48,
-                onHoldChanged: (pressed) => dt.isDrivingReverse = pressed,
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.amberAccent.withAlpha(150)),
               ),
-              const SizedBox(width: 6),
-              _HoldControlButton(
-                key: const ValueKey('dt_btn_forward'),
-                icon: Icons.arrow_forward,
-                label: 'FWD',
-                width: 58,
-                height: 48,
-                onHoldChanged: (pressed) => dt.isDrivingForward = pressed,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 54,
+                    height: 46,
+                    onHoldChanged: (pressed) => dt.isDrivingReverse = pressed,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 54,
+                    height: 46,
+                    onHoldChanged: (pressed) => dt.isDrivingForward = pressed,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_brake'),
+                    icon: Icons.stop_circle,
+                    label: 'BRAKE',
+                    width: 54,
+                    height: 46,
+                    onHoldChanged: (pressed) => dt.isBraking = pressed,
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              _HoldControlButton(
-                key: const ValueKey('dt_btn_brake'),
-                icon: Icons.stop_circle,
-                label: 'BRAKE',
-                width: 58,
-                height: 48,
-                onHoldChanged: (pressed) => dt.isBraking = pressed,
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.amberAccent.withAlpha(150)),
               ),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(115),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.amberAccent.withAlpha(150)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HoldControlButton(
-                key: const ValueKey('dt_btn_bed_up'),
-                icon: Icons.navigation,
-                label: 'BED UP',
-                width: 62,
-                height: 48,
-                onHoldChanged: (pressed) => dt.isRaisingBed = pressed,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ActionPillButton(
+                    key: const ValueKey('dt_btn_load'),
+                    icon: Icons.move_to_inbox,
+                    label: 'LOAD',
+                    isActive:
+                        game.world.isReady &&
+                        game.world.excavator.bucketSoil.hasSoil,
+                    onTap: () {
+                      game.world.transferSoilFromBucketToTruck();
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_bed_up'),
+                    icon: Icons.navigation,
+                    label: 'BED UP',
+                    width: 56,
+                    height: 46,
+                    onHoldChanged: (pressed) => dt.isRaisingBed = pressed,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_bed_dn'),
+                    icon: Icons.south,
+                    label: 'BED DN',
+                    width: 56,
+                    height: 46,
+                    onHoldChanged: (pressed) => dt.isLoweringBed = pressed,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldControlButton(
+                    key: const ValueKey('dt_btn_unload'),
+                    icon: Icons.unarchive,
+                    label: dt.cargoVolume > 0 ? 'UNLOAD' : 'EMPTY',
+                    width: 58,
+                    height: 46,
+                    activeColor: Colors.lightGreenAccent,
+                    accentColor: dt.isReadyToUnload
+                        ? Colors.lightGreenAccent
+                        : Colors.white54,
+                    onHoldChanged: (pressed) => dt.isUnloadingCargo = pressed,
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              _HoldControlButton(
-                key: const ValueKey('dt_btn_bed_dn'),
-                icon: Icons.south,
-                label: 'BED DN',
-                width: 62,
-                height: 48,
-                onHoldChanged: (pressed) => dt.isLoweringBed = pressed,
-              ),
-              const SizedBox(width: 6),
-              _ActionPillButton(
-                key: const ValueKey('dt_btn_unload'),
-                icon: Icons.unarchive,
-                label: dt.cargoVolume > 0 ? 'UNLOAD' : 'EMPTY',
-                isActive: dt.cargoVolume > 0,
-                onTap: () {
-                  if (dt.isReadyToUnload) {
-                    final uncollected = dt.unloadCargo(2500.0);
-                    if (uncollected > 0) {
-                      game.world.missionManager.recordDelivery(
-                        objectId: 'soil_dump_01',
-                        objectType: 'soil',
-                        worldX: dt.position.x,
-                      );
-                    }
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 
   Widget _buildTelehandlerControlPads() {
     final th = game.world.telehandler;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(115),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.cyanAccent.withAlpha(150)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HoldControlButton(
-                key: const ValueKey('th_btn_reverse'),
-                icon: Icons.arrow_back,
-                label: 'REV',
-                width: 54,
-                height: 48,
-                onHoldChanged: (pressed) => th.isDrivingReverse = pressed,
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.cyanAccent.withAlpha(150)),
               ),
-              const SizedBox(width: 4),
-              _HoldControlButton(
-                key: const ValueKey('th_btn_forward'),
-                icon: Icons.arrow_forward,
-                label: 'FWD',
-                width: 54,
-                height: 48,
-                onHoldChanged: (pressed) => th.isDrivingForward = pressed,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldControlButton(
+                    key: const ValueKey('th_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 50,
+                    height: 46,
+                    onHoldChanged: (pressed) => th.isDrivingReverse = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('th_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 50,
+                    height: 46,
+                    onHoldChanged: (pressed) => th.isDrivingForward = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('th_btn_outrigger'),
+                    icon: Icons.vertical_align_bottom,
+                    label: th.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
+                    width: 58,
+                    height: 46,
+                    onHoldChanged: (pressed) {
+                      if (pressed) {
+                        th.isDeployingOutriggers = !th.isOutriggerDeployed;
+                        th.isRetractingOutriggers = !th.isDeployingOutriggers;
+                      }
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              _HoldControlButton(
-                key: const ValueKey('th_btn_outrigger'),
-                icon: Icons.vertical_align_bottom,
-                label: th.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
-                width: 62,
-                height: 48,
-                onHoldChanged: (pressed) {
-                  if (pressed) {
-                    th.isDeployingOutriggers = !th.isOutriggerDeployed;
-                    th.isRetractingOutriggers = !th.isDeployingOutriggers;
-                  }
-                },
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.cyanAccent.withAlpha(150)),
               ),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(115),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.cyanAccent.withAlpha(150)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HoldControlButton(
-                key: const ValueKey('th_btn_boom_up'),
-                icon: Icons.arrow_upward,
-                label: 'BM UP',
-                width: 54,
-                height: 48,
-                onHoldChanged: (pressed) => th.isRaisingBoom = pressed,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_boom_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'BM UP',
+                        width: 48,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) => th.isRaisingBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_boom_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'BM DN',
+                        width: 48,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) => th.isLoweringBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_boom_ext'),
+                        icon: Icons.east,
+                        label: 'EXT',
+                        width: 44,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            th.isExtendingBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_boom_ret'),
+                        icon: Icons.west,
+                        label: 'RET',
+                        width: 44,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            th.isRetractingBoom = pressed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_fork_up'),
+                        icon: Icons.rotate_left,
+                        label: 'FK UP',
+                        width: 50,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            th.isTiltingForkUp = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_fork_dn'),
+                        icon: Icons.rotate_right,
+                        label: 'FK DN',
+                        width: 50,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            th.isTiltingForkDown = pressed,
+                      ),
+                      const SizedBox(width: 5),
+                      _ActionPillButton(
+                        key: const ValueKey('th_btn_interact'),
+                        icon: Icons.pan_tool_alt,
+                        label: th.isCarryingPayload ? 'PLACE' : 'PICKUP',
+                        isActive: th.isCarryingPayload,
+                        onTap: game.world.performTelehandlerInteract,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              _HoldControlButton(
-                key: const ValueKey('th_btn_boom_dn'),
-                icon: Icons.arrow_downward,
-                label: 'BM DN',
-                width: 54,
-                height: 48,
-                onHoldChanged: (pressed) => th.isLoweringBoom = pressed,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildBackhoeLoaderControlPads() {
+    final bh = game.world.backhoeLoader;
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.yellowAccent.withAlpha(150)),
               ),
-              const SizedBox(width: 4),
-              _HoldControlButton(
-                key: const ValueKey('th_btn_boom_ext'),
-                icon: Icons.east,
-                label: 'EXT',
-                width: 50,
-                height: 48,
-                onHoldChanged: (pressed) => th.isExtendingBoom = pressed,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldControlButton(
+                    key: const ValueKey('bh_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 48,
+                    height: 46,
+                    onHoldChanged: (pressed) => bh.input.moveReverse = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('bh_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 48,
+                    height: 46,
+                    onHoldChanged: (pressed) => bh.input.moveForward = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('bh_btn_stab'),
+                    icon: Icons.vertical_align_bottom,
+                    label: bh.isStabilizerDeployed ? 'STAB ON' : 'STAB OFF',
+                    width: 58,
+                    height: 46,
+                    onHoldChanged: (pressed) {
+                      if (pressed) {
+                        bh.input.deployStabilizers = !bh.isStabilizerDeployed;
+                        bh.input.retractStabilizers =
+                            !bh.input.deployStabilizers;
+                      }
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              _HoldControlButton(
-                key: const ValueKey('th_btn_boom_ret'),
-                icon: Icons.west,
-                label: 'RET',
-                width: 50,
-                height: 48,
-                onHoldChanged: (pressed) => th.isRetractingBoom = pressed,
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.yellowAccent.withAlpha(150)),
               ),
-              const SizedBox(width: 4),
-              _ActionPillButton(
-                key: const ValueKey('th_btn_interact'),
-                icon: Icons.pan_tool_alt,
-                label: th.isCarryingPayload ? 'PLACE' : 'PICKUP',
-                isActive: true,
-                onTap: () {
-                  final worldX = th.position.x;
-                  if (th.isCarryingPayload) {
-                    final item = th.carriedPayload!;
-                    th.carriedPayload = null;
-                    game.world.missionManager.recordPrecisionPlace(
-                      objectId: item.id,
-                      objectType: item.type,
-                      worldX: worldX,
-                    );
-                  } else {
-                    game.world.missionManager.recordPickup(
-                      objectId: 'rebar_grid_01',
-                      objectType: 'rebarBundle',
-                      worldX: worldX,
-                    );
-                  }
-                },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_farm_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'F-UP',
+                        width: 46,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            bh.input.frontArmUp = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_farm_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'F-DN',
+                        width: 46,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            bh.input.frontArmDown = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_fbkt_crl'),
+                        icon: Icons.close_fullscreen,
+                        label: 'F-CRL',
+                        width: 48,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            bh.input.frontBucketCurl = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_fbkt_dump'),
+                        icon: Icons.unarchive,
+                        label: 'F-DUMP',
+                        width: 52,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            bh.input.frontBucketDump = pressed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rboom_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'R-UP',
+                        width: 42,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearBoomUp = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rboom_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'R-DN',
+                        width: 42,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearBoomDown = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rdip_ext'),
+                        icon: Icons.unfold_more,
+                        label: 'R-EXT',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearDipperExtend = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rdip_ret'),
+                        icon: Icons.unfold_less,
+                        label: 'R-RET',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearDipperRetract = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rbkt_crl'),
+                        icon: Icons.hardware,
+                        label: 'R-DIG',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearBucketCurl = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('bh_btn_rbkt_dmp'),
+                        icon: Icons.south,
+                        label: 'R-DMP',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            bh.input.rearBucketDump = pressed,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHeavyHaulControlPads() {
+    final hh = game.world.heavyHaul;
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.limeAccent.withAlpha(150)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldControlButton(
+                    key: const ValueKey('hh_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 48,
+                    height: 46,
+                    onHoldChanged: (pressed) => hh.input.moveReverse = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('hh_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 48,
+                    height: 46,
+                    onHoldChanged: (pressed) => hh.input.moveForward = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('hh_btn_steer_l'),
+                    icon: Icons.rotate_left,
+                    label: 'L',
+                    width: 40,
+                    height: 46,
+                    onHoldChanged: (pressed) => hh.input.steerLeft = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  _HoldControlButton(
+                    key: const ValueKey('hh_btn_steer_r'),
+                    icon: Icons.rotate_right,
+                    label: 'R',
+                    width: 40,
+                    height: 46,
+                    onHoldChanged: (pressed) => hh.input.steerRight = pressed,
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.limeAccent.withAlpha(150)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('hh_btn_ramp_dn'),
+                        icon: Icons.south,
+                        label: 'RAMP DN',
+                        width: 58,
+                        height: 38,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            hh.input.deployRamps = pressed,
+                      ),
+                      const SizedBox(width: 4),
+                      _HoldControlButton(
+                        key: const ValueKey('hh_btn_ramp_up'),
+                        icon: Icons.north,
+                        label: 'RAMP UP',
+                        width: 58,
+                        height: 38,
+                        iconSize: 13,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) =>
+                            hh.input.retractRamps = pressed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ActionPillButton(
+                        key: const ValueKey('hh_btn_load'),
+                        icon: Icons.add_box,
+                        label: 'LOAD EQ',
+                        isActive: hh.isRampFullyDeployed && !hh.isCargoLoaded,
+                        onTap: game.world.performHeavyHaulLoadEquipment,
+                      ),
+                      const SizedBox(width: 4),
+                      _ActionPillButton(
+                        key: const ValueKey('hh_btn_secure'),
+                        icon: Icons.lock,
+                        label: hh.isCargoSecured ? 'SECURED' : 'SECURE',
+                        isActive: hh.isCargoSecured,
+                        onTap: () {
+                          hh.toggleCargoSecuring(!hh.isCargoSecured);
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      _ActionPillButton(
+                        key: const ValueKey('hh_btn_unload'),
+                        icon: Icons.unarchive,
+                        label: 'UNLOAD',
+                        isActive:
+                            hh.isCargoLoaded &&
+                            !hh.isCargoSecured &&
+                            hh.isRampFullyDeployed,
+                        onTap: game.world.performHeavyHaulUnloadEquipment,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildMobileCraneControlPads() {
+    final mc = game.world.mobileCrane;
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Colors.lightGreenAccent.withAlpha(150),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldControlButton(
+                    key: const ValueKey('mc_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 46,
+                    height: 46,
+                    onHoldChanged: (pressed) => mc.input.moveReverse = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  _HoldControlButton(
+                    key: const ValueKey('mc_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 46,
+                    height: 46,
+                    onHoldChanged: (pressed) => mc.input.moveForward = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  _HoldControlButton(
+                    key: const ValueKey('mc_btn_stab'),
+                    icon: Icons.vertical_align_bottom,
+                    label: mc.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
+                    width: 56,
+                    height: 46,
+                    onHoldChanged: (pressed) {
+                      if (pressed) {
+                        mc.input.deployOutriggers = !mc.isOutriggerDeployed;
+                        mc.input.retractOutriggers = !mc.input.deployOutriggers;
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(115),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Colors.lightGreenAccent.withAlpha(150),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_rot_l'),
+                        icon: Icons.rotate_left,
+                        label: 'ROT L',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.rotateLeft = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_rot_r'),
+                        icon: Icons.rotate_right,
+                        label: 'ROT R',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.rotateRight = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_boom_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'BM UP',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.raiseBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_boom_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'BM DN',
+                        width: 44,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.lowerBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_boom_ext'),
+                        icon: Icons.east,
+                        label: 'EXT',
+                        width: 40,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.extendBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_boom_ret'),
+                        icon: Icons.west,
+                        label: 'RET',
+                        width: 40,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.retractBoom = pressed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_hook_dn'),
+                        icon: Icons.south,
+                        label: 'HOOK DN',
+                        width: 52,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.lowerHook = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      _HoldControlButton(
+                        key: const ValueKey('mc_btn_hook_up'),
+                        icon: Icons.north,
+                        label: 'HOOK UP',
+                        width: 52,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8,
+                        onHoldChanged: (pressed) =>
+                            mc.input.raiseHook = pressed,
+                      ),
+                      const SizedBox(width: 5),
+                      _ActionPillButton(
+                        key: const ValueKey('mc_btn_hook_cargo'),
+                        icon: mc.isCarryingCargo
+                            ? Icons.lock_open
+                            : Icons.anchor,
+                        label: mc.isCarryingCargo ? 'RELEASE' : 'ATTACH',
+                        isActive: mc.isCarryingCargo,
+                        onTap: game.world.performMobileCraneHookAction,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -602,8 +1242,10 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 final isDriving = telemetry.velocityX.abs() > 1.0;
                 return Container(
                   margin: const EdgeInsets.only(bottom: 3),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withAlpha(135),
                     borderRadius: BorderRadius.circular(4),
@@ -621,14 +1263,18 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         height: 6,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isDriving ? Colors.amberAccent : Colors.white38,
+                          color: isDriving
+                              ? Colors.amberAccent
+                              : Colors.white38,
                         ),
                       ),
                       const SizedBox(width: 5),
                       Text(
                         'TRACK ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
                         style: TextStyle(
-                          color: isDriving ? Colors.amberAccent : Colors.white70,
+                          color: isDriving
+                              ? Colors.amberAccent
+                              : Colors.white70,
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'monospace',
@@ -689,25 +1335,30 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 ValueListenableBuilder<ExcavatorTelemetry>(
                   valueListenable: game.telemetryNotifier,
                   builder: (context, telemetry, _) {
-                    final pct =
-                        telemetry.bucketFillPercentage.clamp(0.0, 100.0);
+                    final pct = telemetry.bucketFillPercentage.clamp(
+                      0.0,
+                      100.0,
+                    );
                     final isDig = telemetry.isDiggingActive;
                     final isDump = telemetry.isDumpingActive;
-                    final needTilt = isDump &&
+                    final needTilt =
+                        isDump &&
                         telemetry.bucketSoilVolume > 0.0 &&
                         !telemetry.isBucketDumpOriented;
                     final Color statusColor = isDig
                         ? Colors.deepOrangeAccent
                         : (needTilt
-                            ? Colors.amberAccent
-                            : (isDump ? Colors.lightGreenAccent : Colors.white70));
+                              ? Colors.amberAccent
+                              : (isDump
+                                    ? Colors.lightGreenAccent
+                                    : Colors.white70));
                     final String statusLabel = isDig
                         ? 'DIG'
                         : (needTilt
-                            ? 'TILT'
-                            : (isDump
-                                ? 'POUR'
-                                : '${pct.toStringAsFixed(0)}%'));
+                              ? 'TILT'
+                              : (isDump
+                                    ? 'POUR'
+                                    : '${pct.toStringAsFixed(0)}%'));
 
                     return Container(
                       width: 60,
@@ -1062,24 +1713,35 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
                     ]
                   : null,
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  widget.icon,
-                  size: widget.iconSize,
-                  color: held ? Colors.black : widget.accentColor,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 2.0,
+                  vertical: 1.0,
                 ),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    color: held ? Colors.black : Colors.white,
-                    fontSize: widget.fontSize,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'monospace',
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      widget.icon,
+                      size: widget.iconSize,
+                      color: held ? Colors.black : widget.accentColor,
+                    ),
+                    Text(
+                      widget.label,
+                      style: TextStyle(
+                        color: held ? Colors.black : Colors.white,
+                        fontSize: widget.fontSize,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

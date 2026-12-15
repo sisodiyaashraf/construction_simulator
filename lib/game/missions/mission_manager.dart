@@ -32,6 +32,7 @@ class MissionUiState {
     required this.isBriefingVisible,
     required this.isCompletionModalVisible,
     required this.isHudCollapsed,
+    this.customObjectiveRatio,
     this.walletBalance = 0,
     this.completedMissions = 0,
     this.totalMissions = 1,
@@ -45,6 +46,7 @@ class MissionUiState {
   final bool isBriefingVisible;
   final bool isCompletionModalVisible;
   final bool isHudCollapsed;
+  final double? customObjectiveRatio;
   final int walletBalance;
   final int completedMissions;
   final int totalMissions;
@@ -55,8 +57,14 @@ class MissionUiState {
   MissionState get state => progress.state;
   MissionCompletionStatus get completionStatus => progress.completionStatus;
   int get totalCoins => walletBalance > 0 ? walletBalance : progress.coinsAwarded;
-  int get overallPercent => progress.overallProgressPercent(config);
-  double get overallProgress => progress.overallProgress(config);
+  int get overallPercent => progress.overallProgressPercent(
+        config,
+        customObjectiveRatio: customObjectiveRatio,
+      );
+  double get overallProgress => progress.overallProgress(
+        config,
+        customObjectiveRatio: customObjectiveRatio,
+      );
 
   @override
   bool operator ==(Object other) {
@@ -76,6 +84,9 @@ class MissionUiState {
         other.isBriefingVisible == isBriefingVisible &&
         other.isCompletionModalVisible == isCompletionModalVisible &&
         other.isHudCollapsed == isHudCollapsed &&
+        ((other.customObjectiveRatio ?? -1.0) - (customObjectiveRatio ?? -1.0))
+                .abs() <
+            0.002 &&
         other.walletBalance == walletBalance &&
         other.completedMissions == completedMissions &&
         other.totalMissions == totalMissions &&
@@ -159,6 +170,10 @@ class MissionManager {
       isBriefingVisible: _isBriefingVisible,
       isCompletionModalVisible: isCompletionModalVisible,
       isHudCollapsed: _isHudCollapsed,
+      customObjectiveRatio: (currentCfg.customObjectives != null &&
+              currentCfg.customObjectives!.isNotEmpty)
+          ? _mission.objectiveTracker.overallProgressRatio
+          : null,
       walletBalance: campaign?.walletBalance ?? _mission.progress.coinsAwarded,
       completedMissions: campaign?.completedMissionCount ??
           (_mission.progress.state == MissionState.completed ? 1 : 0),
@@ -388,12 +403,16 @@ class MissionManager {
     required String objectId,
     required String objectType,
     required double worldX,
+    double amount = 1.0,
+    String? targetObjectiveId,
   }) {
     final prevState = _mission.progress.state;
     final mutated = _mission.recordPickup(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      amount: amount,
+      targetObjectiveId: targetObjectiveId,
     );
     _handleCompletionTransitionIfNeeded(prevState);
     if (mutated) {
@@ -407,12 +426,16 @@ class MissionManager {
     required String objectId,
     required String objectType,
     required double worldX,
+    double amount = 1.0,
+    String? targetObjectiveId,
   }) {
     final prevState = _mission.progress.state;
     final mutated = _mission.recordDelivery(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      amount: amount,
+      targetObjectiveId: targetObjectiveId,
     );
     _handleCompletionTransitionIfNeeded(prevState);
     if (mutated) {
@@ -426,12 +449,14 @@ class MissionManager {
     required String objectId,
     required String objectType,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     final prevState = _mission.progress.state;
     final mutated = _mission.recordDebrisClear(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     );
     _handleCompletionTransitionIfNeeded(prevState);
     if (mutated) {
@@ -444,11 +469,13 @@ class MissionManager {
   bool recordRoadbedPrep({
     required double effortAmount,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     final prevState = _mission.progress.state;
     final mutated = _mission.recordRoadbedPrep(
       effortAmount: effortAmount,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     );
     _handleCompletionTransitionIfNeeded(prevState);
     if (mutated) {
@@ -462,12 +489,14 @@ class MissionManager {
     required String objectId,
     required String objectType,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     final prevState = _mission.progress.state;
     final mutated = _mission.recordPrecisionPlace(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     );
     _handleCompletionTransitionIfNeeded(prevState);
     if (mutated) {

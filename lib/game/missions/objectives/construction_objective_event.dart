@@ -5,10 +5,12 @@ abstract class ConstructionObjectiveEvent {
   const ConstructionObjectiveEvent({
     required this.targetType,
     required this.worldX,
+    this.targetObjectiveId,
   });
 
   final ConstructionObjectiveType targetType;
   final double worldX;
+  final String? targetObjectiveId;
 }
 
 /// Dig event emitted during terrain excavation.
@@ -17,6 +19,7 @@ class ExcavationDigEvent extends ConstructionObjectiveEvent {
     required this.removedVolume,
     required this.maxDepthPx,
     required super.worldX,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.excavation,
         );
@@ -30,6 +33,7 @@ class ExcavationDumpEvent extends ConstructionObjectiveEvent {
   const ExcavationDumpEvent({
     required this.dischargedVolume,
     required super.worldX,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.excavation,
         );
@@ -43,12 +47,15 @@ class MaterialPickupEvent extends ConstructionObjectiveEvent {
     required this.objectId,
     required this.objectType,
     required super.worldX,
+    this.amount = 1.0,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.materialTransport,
         );
 
   final String objectId;
   final String objectType;
+  final double amount;
 }
 
 /// Material delivery event.
@@ -57,12 +64,15 @@ class MaterialDeliveryEvent extends ConstructionObjectiveEvent {
     required this.objectId,
     required this.objectType,
     required super.worldX,
+    this.amount = 1.0,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.materialTransport,
         );
 
   final String objectId;
   final String objectType;
+  final double amount;
 }
 
 /// Debris clear event.
@@ -71,6 +81,7 @@ class DebrisClearEvent extends ConstructionObjectiveEvent {
     required this.objectId,
     required this.objectType,
     required super.worldX,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.obstacleClearing,
         );
@@ -84,6 +95,7 @@ class RoadbedPrepEvent extends ConstructionObjectiveEvent {
   const RoadbedPrepEvent({
     required this.effortAmount,
     required super.worldX,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.roadbedPreparation,
         );
@@ -97,6 +109,7 @@ class PrecisionPlaceEvent extends ConstructionObjectiveEvent {
     required this.objectId,
     required this.objectType,
     required super.worldX,
+    super.targetObjectiveId,
   }) : super(
           targetType: ConstructionObjectiveType.precisionPlacement,
         );

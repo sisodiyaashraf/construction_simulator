@@ -1,0 +1,173 @@
+{
+  "key": "backhoe_loader",
+  "title": "Backhoe Loader",
+  "processed_masters": 23,
+  "watermarks_removed": 0,
+  "total_cutouts": 466,
+  "original_bytes": 89182010,
+  "processed_bytes": 14674600,
+  "masters": [
+    {
+      "filename": "Backhoe Loader Complete Lighting and Electrical System_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_complete_lighting_and_electrical_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 47
+    },
+    {
+      "filename": "Backhoe Loader Complete Lighting and Electrical System_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_complete_lighting_and_electrical_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 20
+    },
+    {
+      "filename": "Backhoe Loader Engine System_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_engine_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 14
+    },
+    {
+      "filename": "Backhoe Loader Engine System_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_engine_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 11
+    },
+    {
+      "filename": "Backhoe Loader Front Loader Assembly_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_front_loader_assembly_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "Backhoe Loader Front Loader Assembly_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_front_loader_assembly_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 8
+    },
+    {
+      "filename": "Backhoe Loader Front Loader Quick Coupler and Interchangeable Front Attachments_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_front_loader_quick_coupler_and_interchangeable_front_attachments_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 17
+    },
+    {
+      "filename": "Backhoe Loader Front Loader Quick Coupler and Interchangeable Front Attachments_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_front_loader_quick_coupler_and_interchangeable_front_attachments_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 15
+    },
+    {
+      "filename": "Backhoe Loader Hydraulic Power and Control System_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_hydraulic_power_and_control_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "Backhoe Loader Hydraulic Power and Control System_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_hydraulic_power_and_control_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Backhoe Loader Operator Cabin, Interior, and Operator Animation.png",
+      "master_filename": "backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_animation_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 11
+    },
+    {
+      "filename": "Backhoe Loader Operator Cabin, Interior, and Operator.png",
+      "master_filename": "backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 18
+    },
+    {
+      "filename": "Backhoe Loader Rear Excavator Assembly parts.png",
+      "master_filename": "backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 30
+    },
+    {
+      "filename": "Backhoe Loader Rear Excavator Assembly.png",
+      "master_filename": "backhoe_loader_backhoe_loader_rear_excavator_assembly_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 9
+    },
+    {
+      "filename": "Backhoe Loader Rear Excavator Interchangeable Attachment System_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_rear_excavator_interchangeable_attachment_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 31
+    },
+    {
+      "filename": "Backhoe Loader Rear Excavator Interchangeable Attachment System_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_rear_excavator_interchangeable_attachment_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 21
+    },
+    {
+      "filename": "Backhoe Loader Stabilizer and Outrigger System parts.png",
+      "master_filename": "backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_parts_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 25
+    },
+    {
+      "filename": "Backhoe Loader Stabilizer and Outrigger System.png",
+      "master_filename": "backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 8
+    },
+    {
+      "filename": "Backhoe Loader Steering and Drivetrain System_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_steering_and_drivetrain_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 17
+    },
+    {
+      "filename": "Backhoe Loader Steering and Drivetrain System_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_steering_and_drivetrain_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 24
+    },
+    {
+      "filename": "Backhoe Loader Wheel, Tyre, and Driving Animation System.png",
+      "master_filename": "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 20
+    },
+    {
+      "filename": "BACKHOE LOADER, focusing exclusively on VEHICLE MOVEMENT, TYRE CONTACT, EXHAUST SMOKE, DUST AND ENVIRONMENTAL WORKING EFFECTS_1.png",
+      "master_filename": "backhoe_loader_backhoe_loader_focusing_exclusively_on_vehicle_movement_tyre_contact_exhaust_smoke_dust_and_environmental_working_effects_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 26
+    },
+    {
+      "filename": "BACKHOE LOADER, focusing exclusively on VEHICLE MOVEMENT, TYRE CONTACT, EXHAUST SMOKE, DUST AND ENVIRONMENTAL WORKING EFFECTS_2.png",
+      "master_filename": "backhoe_loader_backhoe_loader_focusing_exclusively_on_vehicle_movement_tyre_contact_exhaust_smoke_dust_and_environmental_working_effects_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    }
+  ],
+  "elapsed": 0.06
+}

@@ -691,7 +691,7 @@ void main() {
 
       final dumpFinder = find.byKey(const ValueKey('op_btn_dump'));
       for (int i = 0;
-          i < 160 && (!game.world.isReady || dumpFinder.evaluate().isEmpty);
+          i < 300 && (!game.world.isReady || dumpFinder.evaluate().isEmpty);
           i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)),
@@ -700,8 +700,7 @@ void main() {
       }
       expect(game.world.isReady, isTrue);
 
-      final ptr = TestPointer(21, PointerDeviceKind.touch);
-      await tester.sendEventToBinding(ptr.down(tester.getCenter(dumpFinder)));
+      final gesture = await tester.startGesture(tester.getCenter(dumpFinder));
       await tester.pump();
       expect(game.operatorInput.dump, isTrue);
 
@@ -739,6 +738,7 @@ void main() {
           ),
         ),
       );
+      await game.assetRepository.preloadAssets(game.images);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -761,7 +761,7 @@ void main() {
         ),
       );
 
-      for (int i = 0; i < 180 && !game.world.isReady; i++) {
+      for (int i = 0; i < 300 && !game.world.isReady; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)),
         );

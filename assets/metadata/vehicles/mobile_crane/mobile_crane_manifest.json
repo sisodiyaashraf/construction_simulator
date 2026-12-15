@@ -1,0 +1,180 @@
+{
+  "key": "mobile_crane",
+  "title": "Mobile Crane",
+  "processed_masters": 24,
+  "watermarks_removed": 0,
+  "total_cutouts": 510,
+  "original_bytes": 87649419,
+  "processed_bytes": 13830241,
+  "masters": [
+    {
+      "filename": "Mobile Crane Truck Auxiliary Jib, Boom-Head Extension, Fly Jib, Luffing Jib Connections, and Multi-Sheave Cable Reeving System_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_auxiliary_jib_boom_head_extension_fly_jib_luffing_jib_connections_and_multi_sheave_cable_reeving_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 13
+    },
+    {
+      "filename": "Mobile Crane Truck Auxiliary Jib, Boom-Head Extension, Fly Jib, Luffing Jib Connections, and Multi-Sheave Cable Reeving System_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_auxiliary_jib_boom_head_extension_fly_jib_luffing_jib_connections_and_multi_sheave_cable_reeving_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 32
+    },
+    {
+      "filename": "Mobile Crane Truck Lifting Attachments, Hook Accessories, Slings, Shackles, Lifting Chains, and Spreader Beams_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_lifting_attachments_hook_accessories_slings_shackles_lifting_chains_and_spreader_beams_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 25
+    },
+    {
+      "filename": "Mobile Crane Truck Lifting Attachments, Hook Accessories, Slings, Shackles, Lifting Chains, and Spreader Beams_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_lifting_attachments_hook_accessories_slings_shackles_lifting_chains_and_spreader_beams_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 21
+    },
+    {
+      "filename": "Mobile Crane Truck Luffing Hydraulic Cylinders, Boom Elevation Control, Cylinder Mountings, Hydraulic Linkages, and Boom Support System_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_luffing_hydraulic_cylinders_boom_elevation_control_cylinder_mountings_hydraulic_linkages_and_boom_support_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Mobile Crane Truck Luffing Hydraulic Cylinders, Boom Elevation Control, Cylinder Mountings, Hydraulic Linkages, and Boom Support System_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_luffing_hydraulic_cylinders_boom_elevation_control_cylinder_mountings_hydraulic_linkages_and_boom_support_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    },
+    {
+      "filename": "Mobile Crane Truck Main Hoist Winch System, Wire Rope, Cable Drum, Boom-Tip Pulleys, Hook Block, and Lifting Animations_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_main_hoist_winch_system_wire_rope_cable_drum_boom_tip_pulleys_hook_block_and_lifting_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 22
+    },
+    {
+      "filename": "Mobile Crane Truck Main Hoist Winch System, Wire Rope, Cable Drum, Boom-Tip Pulleys, Hook Block, and Lifting Animations_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_main_hoist_winch_system_wire_rope_cable_drum_boom_tip_pulleys_hook_block_and_lifting_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 23
+    },
+    {
+      "filename": "Mobile Crane Truck Operator Cabin, Operator Character, Control Consoles, Joysticks, Seating, Windows, Mirrors, and Cabin Interaction Animations_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_operator_cabin_operator_character_control_consoles_joysticks_seating_windows_mirrors_and_cabin_interaction_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 34
+    },
+    {
+      "filename": "Mobile Crane Truck Operator Cabin, Operator Character, Control Consoles, Joysticks, Seating, Windows, Mirrors, and Cabin Interaction Animations_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_operator_cabin_operator_character_control_consoles_joysticks_seating_windows_mirrors_and_cabin_interaction_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Mobile Crane Truck Rear Counterweight System, Ballast Blocks, Support Frame, Mounting Hardware, and Installation Animations_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_rear_counterweight_system_ballast_blocks_support_frame_mounting_hardware_and_installation_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 11
+    },
+    {
+      "filename": "Mobile Crane Truck Rear Counterweight System, Ballast Blocks, Support Frame, Mounting Hardware, and Installation Animations_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_rear_counterweight_system_ballast_blocks_support_frame_mounting_hardware_and_installation_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Mobile Crane Truck Road Driving, Vehicle Suspension, Tyre Contact, Crane Deployment, Outrigger Setup, Boom Movement, Working Effects, and Complete Gameplay Animation States_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_road_driving_vehicle_suspension_tyre_contact_crane_deployment_outrigger_setup_boom_movement_working_effects_and_complete_gameplay_animation_states_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 27
+    },
+    {
+      "filename": "Mobile Crane Truck Road Driving, Vehicle Suspension, Tyre Contact, Crane Deployment, Outrigger Setup, Boom Movement, Working Effects, and Complete Gameplay Animation States_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_road_driving_vehicle_suspension_tyre_contact_crane_deployment_outrigger_setup_boom_movement_working_effects_and_complete_gameplay_animation_states_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 13
+    },
+    {
+      "filename": "Mobile Crane Truck Wheels, Tyres, Axles, Suspension, Steering, and Driving System_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_wheels_tyres_axles_suspension_steering_and_driving_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 26
+    },
+    {
+      "filename": "Mobile Crane Truck Wheels, Tyres, Axles, Suspension, Steering, and Driving System_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_wheels_tyres_axles_suspension_steering_and_driving_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 15
+    },
+    {
+      "filename": "MOBILE CRANE TRUCK, focused exclusively on the CRANE SUPERSTRUCTURE, REVOLVING UPPER CARRIAGE, SLEWING RING, ROTATION DRIVE, TURNTABLE BEARINGS AND CRANE HOUSE ROTATION SYSTEM_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_focused_exclusively_on_the_crane_superstructure_revolving_upper_carriage_slewing_ring_rotation_drive_turntable_bearings_and_crane_house_rotation_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "MOBILE CRANE TRUCK, focused exclusively on the CRANE SUPERSTRUCTURE, REVOLVING UPPER CARRIAGE, SLEWING RING, ROTATION DRIVE, TURNTABLE BEARINGS AND CRANE HOUSE ROTATION SYSTEM_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_focused_exclusively_on_the_crane_superstructure_revolving_upper_carriage_slewing_ring_rotation_drive_turntable_bearings_and_crane_house_rotation_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 12
+    },
+    {
+      "filename": "MOBILE CRANE TRUCK, focused exclusively on the LIGHTING SYSTEM, WORK LAMPS, HEADLIGHTS, REAR LIGHTS, INDICATORS, WARNING BEACONS, ELECTRICAL WIRING AND OPERATOR SAFETY SYSTEMS_1.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_focused_exclusively_on_the_lighting_system_work_lamps_headlights_rear_lights_indicators_warning_beacons_electrical_wiring_and_operator_safety_systems_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 56
+    },
+    {
+      "filename": "MOBILE CRANE TRUCK, focused exclusively on the LIGHTING SYSTEM, WORK LAMPS, HEADLIGHTS, REAR LIGHTS, INDICATORS, WARNING BEACONS, ELECTRICAL WIRING AND OPERATOR SAFETY SYSTEMS_2.png",
+      "master_filename": "mobile_crane_mobile_crane_truck_focused_exclusively_on_the_lighting_system_work_lamps_headlights_rear_lights_indicators_warning_beacons_electrical_wiring_and_operator_safety_systems_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 23
+    },
+    {
+      "filename": "Yellow Mobile Crane Truck Outrigger Stabilization System, Telescopic Support Beams, Hydraulic Stabilizer Legs, and Ground Pads_1.png",
+      "master_filename": "mobile_crane_yellow_mobile_crane_truck_outrigger_stabilization_system_telescopic_support_beams_hydraulic_stabilizer_legs_and_ground_pads_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Yellow Mobile Crane Truck Outrigger Stabilization System, Telescopic Support Beams, Hydraulic Stabilizer Legs, and Ground Pads_2.png",
+      "master_filename": "mobile_crane_yellow_mobile_crane_truck_outrigger_stabilization_system_telescopic_support_beams_hydraulic_stabilizer_legs_and_ground_pads_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 18
+    },
+    {
+      "filename": "Yellow Mobile Crane Truck Telescopic Boom, Extension Sections, Boom Pivot, and Hydraulic Elevation System_1.png",
+      "master_filename": "mobile_crane_yellow_mobile_crane_truck_telescopic_boom_extension_sections_boom_pivot_and_hydraulic_elevation_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 12
+    },
+    {
+      "filename": "Yellow Mobile Crane Truck Telescopic Boom, Extension Sections, Boom Pivot, and Hydraulic Elevation System_2.png",
+      "master_filename": "mobile_crane_yellow_mobile_crane_truck_telescopic_boom_extension_sections_boom_pivot_and_hydraulic_elevation_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    }
+  ],
+  "elapsed": 0.07
+}

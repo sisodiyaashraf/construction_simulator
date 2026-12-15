@@ -1177,8 +1177,11 @@ class ExcavatorComponent extends PositionComponent {
     return pts;
   }
 
+  bool isVisible = true;
+
   @override
   void renderTree(Canvas canvas) {
+    if (!isVisible) return;
     final bool useFlatFallback =
         isUsingRealVisual && !isUsingRealComponents && !useModularPartsOnly;
 

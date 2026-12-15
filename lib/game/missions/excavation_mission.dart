@@ -178,12 +178,16 @@ class ExcavationMission {
     required String objectId,
     required String objectType,
     required double worldX,
+    double amount = 1.0,
+    String? targetObjectiveId,
   }) {
     if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
     final mutated = _objectiveTracker.processEvent(MaterialPickupEvent(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      amount: amount,
+      targetObjectiveId: targetObjectiveId,
     ));
     if (mutated) {
       _dirty = true;
@@ -197,12 +201,16 @@ class ExcavationMission {
     required String objectId,
     required String objectType,
     required double worldX,
+    double amount = 1.0,
+    String? targetObjectiveId,
   }) {
     if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
     final mutated = _objectiveTracker.processEvent(MaterialDeliveryEvent(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      amount: amount,
+      targetObjectiveId: targetObjectiveId,
     ));
     if (mutated) {
       _dirty = true;
@@ -216,12 +224,14 @@ class ExcavationMission {
     required String objectId,
     required String objectType,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
     final mutated = _objectiveTracker.processEvent(DebrisClearEvent(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     ));
     if (mutated) {
       _dirty = true;
@@ -234,11 +244,13 @@ class ExcavationMission {
   bool recordRoadbedPrep({
     required double effortAmount,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
     final mutated = _objectiveTracker.processEvent(RoadbedPrepEvent(
       effortAmount: effortAmount,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     ));
     if (mutated) {
       _dirty = true;
@@ -252,12 +264,14 @@ class ExcavationMission {
     required String objectId,
     required String objectType,
     required double worldX,
+    String? targetObjectiveId,
   }) {
     if (_progress.state != MissionState.active || !_progress.missionStarted) return false;
     final mutated = _objectiveTracker.processEvent(PrecisionPlaceEvent(
       objectId: objectId,
       objectType: objectType,
       worldX: worldX,
+      targetObjectiveId: targetObjectiveId,
     ));
     if (mutated) {
       _dirty = true;
@@ -271,7 +285,10 @@ class ExcavationMission {
     if (_progress.state != MissionState.active || !_progress.missionStarted) {
       return false;
     }
-    final excavationMet = _progress.allObjectivesMet(config);
+    final hasCustomObjectives =
+        config.customObjectives != null && config.customObjectives!.isNotEmpty;
+    final excavationMet =
+        hasCustomObjectives ? true : _progress.allObjectivesMet(config);
     final trackerMet = _objectiveTracker.allMandatoryCompleted;
 
     if (!excavationMet || !trackerMet) {

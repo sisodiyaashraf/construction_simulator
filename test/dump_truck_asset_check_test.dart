@@ -10,13 +10,7 @@ void main() {
     final images = Images();
     final loaded = await repo.preloadAssets(images);
 
-    print('Preloaded count: ${loaded.length}');
-    print('isLoaded chassis: ${repo.isLoaded(images, GameAssetRepository.idDumpTruckChassis)}');
-    print('isLoaded cab: ${repo.isLoaded(images, GameAssetRepository.idDumpTruckCab)}');
-    print('isLoaded bed: ${repo.isLoaded(images, GameAssetRepository.idDumpTruckBed)}');
-    print('isLoaded front wheel: ${repo.isLoaded(images, GameAssetRepository.idDumpTruckFrontWheel)}');
-    print('isLoaded rear wheel: ${repo.isLoaded(images, GameAssetRepository.idDumpTruckRearWheel)}');
-
+    expect(loaded.length, greaterThan(0));
     expect(repo.isLoaded(images, GameAssetRepository.idDumpTruckChassis), isTrue);
     expect(repo.isLoaded(images, GameAssetRepository.idDumpTruckCab), isTrue);
     expect(repo.isLoaded(images, GameAssetRepository.idDumpTruckBed), isTrue);

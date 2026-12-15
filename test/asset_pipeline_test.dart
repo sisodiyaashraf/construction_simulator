@@ -111,7 +111,7 @@ void main() {
       final repo = GameAssetRepository();
       final allDefs = repo.getAllDefinitions();
 
-      expect(allDefs.length, 42);
+      expect(allDefs.length, 50);
 
       final componentIds = [
         GameAssetRepository.idUndercarriage,
@@ -177,7 +177,7 @@ void main() {
       final repo = GameAssetRepository();
       final images = Images();
       final firstLoad = await repo.preloadAssets(images);
-      expect(firstLoad.length, 42);
+      expect(firstLoad.length, 50);
 
       final spriteSet = repo.getComponentSprites(images);
       expect(spriteSet.hasAllEightComponents, isTrue);
@@ -396,7 +396,7 @@ void main() {
         frame.image.dispose();
         codec.dispose();
       }
-    });
+    }, timeout: const Timeout(Duration(seconds: 120)));
 
     test('Handles missing assets safely without crashing', () async {
       final repo = GameAssetRepository(

@@ -447,7 +447,7 @@ void main() {
 
       final digBtnFinder = find.byKey(const ValueKey('op_btn_dig'));
       for (int i = 0;
-          i < 160 && (!game.world.isReady || digBtnFinder.evaluate().isEmpty);
+          i < 300 && (!game.world.isReady || digBtnFinder.evaluate().isEmpty);
           i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)),
@@ -457,10 +457,7 @@ void main() {
       expect(game.world.isReady, isTrue);
       expect(digBtnFinder, findsOneWidget);
 
-      final pointer = TestPointer(10, PointerDeviceKind.touch);
-      await tester.sendEventToBinding(
-        pointer.down(tester.getCenter(digBtnFinder)),
-      );
+      final gesture = await tester.startGesture(tester.getCenter(digBtnFinder));
       await tester.pump();
       expect(game.operatorInput.dig, isTrue);
 

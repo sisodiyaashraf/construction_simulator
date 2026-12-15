@@ -4,21 +4,27 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
+import '../components/construction_object/physics/construction_object_physical_state.dart';
+import '../components/construction_object/physics/construction_object_physics_manager.dart';
+import 'mission_config.dart';
 import 'mission_manager.dart';
 import 'mission_state.dart';
+import 'objectives/construction_objective_type.dart';
 
-/// World-space renderer for the Excavation Target Zone and Soil Disposal Zone.
+/// World-space renderer for mission target zones and interactive mission cargo props.
 ///
 /// Anchored strictly to world coordinates so zones move accurately with the
-/// camera, display target depth relative to actual terrain, and render distinct
-/// boundary pylons & world labels without distorting physical terrain geometry.
+/// camera, adapting cleanly between excavation missions (Levels 1-3, 6) and
+/// hauling/lifting/handling missions (Levels 4, 5, 7, 8).
 class MissionZonesComponent extends PositionComponent {
   MissionZonesComponent({
     required this.missionManager,
+    this.physicsManager,
     super.priority = 4,
   }) : super(position: Vector2.zero());
 
   final MissionManager missionManager;
+  final ConstructionObjectPhysicsManager? physicsManager;
 
   static final Paint _excavFillActivePaint = Paint()
     ..color = const Color(0x22FFB300)
@@ -57,8 +63,114 @@ class MissionZonesComponent extends PositionComponent {
     final cfg = missionManager.config;
     final progress = missionManager.progress;
 
-    _renderExcavationZone(canvas, cfg, progress);
-    _renderDisposalZone(canvas, cfg, progress);
+    final hasExcavationTask = cfg.customObjectives == null ||
+        cfg.customObjectives!.isEmpty ||
+        cfg.customObjectives!
+            .any((o) => o.type == ConstructionObjectiveType.excavation);
+
+    if (hasExcavationTask) {
+      _renderExcavationZone(canvas, cfg, progress);
+      _renderDisposalZone(canvas, cfg, progress);
+    } else {
+      _renderCustomObjectiveZones(canvas, cfg);
+    }
+
+    _renderMissionProps(canvas);
+  }
+
+  void _renderCustomObjectiveZones(Canvas canvas, MissionConfig cfg) {
+    final baseY = cfg.disposalZone.baseGroundY;
+    final tracker = missionManager.mission.objectiveTracker;
+    for (final prog in tracker.progressList) {
+      final def = prog.definition;
+      if (def.minX != null && def.maxX != null && !prog.isLocked) {
+        _renderTargetPad(
+          canvas,
+          left: def.minX!,
+          right: def.maxX!,
+          baseY: baseY,
+          label: def.title,
+          done: prog.isCompleted,
+        );
+      }
+      if (def.secondaryMinX != null &&
+          def.secondaryMaxX != null &&
+          !prog.isLocked &&
+          (def.secondaryMinX != def.minX || def.secondaryMaxX != def.maxX)) {
+        _renderTargetPad(
+          canvas,
+          left: def.secondaryMinX!,
+          right: def.secondaryMaxX!,
+          baseY: baseY,
+          label: '${def.title} TARGET',
+          done: prog.isCompleted,
+        );
+      }
+    }
+  }
+
+  void _renderTargetPad(
+    Canvas canvas, {
+    required double left,
+    required double right,
+    required double baseY,
+    required String label,
+    required bool done,
+  }) {
+    canvas.drawRect(
+      Rect.fromLTRB(left, baseY - 10.0, right, baseY + 6.0),
+      done ? _excavFillDonePaint : _disposalFillPaint,
+    );
+    canvas.drawLine(
+      Offset(left, baseY + 1.0),
+      Offset(right, baseY + 1.0),
+      _disposalPadPaint,
+    );
+    _drawPylon(canvas, left, baseY, isGreen: done);
+    _drawPylon(canvas, right, baseY, isGreen: done);
+    _drawWorldTag(
+      canvas,
+      centerX: (left + right) * 0.5,
+      bottomY: baseY - 28.0,
+      text: label,
+      accentColor: done ? const Color(0xFF69F0AE) : const Color(0xFFFFCA28),
+      fontSize: 9.0,
+    );
+  }
+
+  void _renderMissionProps(Canvas canvas) {
+    final pm = physicsManager;
+    if (pm == null) return;
+    for (final ConstructionObjectPhysicalState obj in pm.objects.values) {
+      if (obj.isCarried) continue;
+      final cx = obj.worldX;
+      final gy = obj.groundY;
+      final w = obj.width;
+      final h = obj.height;
+      final Color color;
+      if (obj.id == 'brick_pallet_01') {
+        color = const Color(0xFFB5651D);
+      } else if (obj.id == 'rebar_grid_01' || obj.id == 'steel_beam_01') {
+        color = const Color(0xFF1565C0);
+      } else {
+        color = const Color(0xFFE65100);
+      }
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(cx - w * 0.5, gy - h, w, h),
+          const Radius.circular(3.0),
+        ),
+        Paint()..color = color,
+      );
+      _drawWorldTag(
+        canvas,
+        centerX: cx,
+        bottomY: gy - h - 8.0,
+        text: obj.id.toUpperCase(),
+        accentColor: Colors.amberAccent,
+        fontSize: 8.5,
+      );
+    }
   }
 
   void _renderExcavationZone(

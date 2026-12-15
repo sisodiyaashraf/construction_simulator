@@ -1,0 +1,180 @@
+{
+  "key": "dump_truck",
+  "title": "Dump Truck",
+  "processed_masters": 24,
+  "watermarks_removed": 0,
+  "total_cutouts": 459,
+  "original_bytes": 98435318,
+  "processed_bytes": 15805237,
+  "masters": [
+    {
+      "filename": "COMPLETE DUMP TRUCK GAMEPLAY ANIMATIONS, DRIVING, LOADING, UNLOADING, SUSPENSION, DUST & VEHICLE EFFECTS_1.png",
+      "master_filename": "dump_truck_complete_dump_truck_gameplay_animations_driving_loading_unloading_suspension_dust_vehicle_effects_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 15
+    },
+    {
+      "filename": "COMPLETE DUMP TRUCK GAMEPLAY ANIMATIONS, DRIVING, LOADING, UNLOADING, SUSPENSION, DUST & VEHICLE EFFECTS_2.png",
+      "master_filename": "dump_truck_complete_dump_truck_gameplay_animations_driving_loading_unloading_suspension_dust_vehicle_effects_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 18
+    },
+    {
+      "filename": "COMPLETE DUMP TRUCK GAMEPLAY ANIMATIONS, DRIVING, LOADING, UNLOADING, SUSPENSION, DUST & VEHICLE EFFECTS_3.png",
+      "master_filename": "dump_truck_complete_dump_truck_gameplay_animations_driving_loading_unloading_suspension_dust_vehicle_effects_3_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 21
+    },
+    {
+      "filename": "FUEL TANK, DEF TANK, BATTERY BOX, AIR TANKS, STEPS, HANDRAILS & PROTECTIVE GUARDS.png",
+      "master_filename": "dump_truck_fuel_tank_def_tank_battery_box_air_tanks_steps_handrails_protective_guards_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 13
+    },
+    {
+      "filename": "GRAVEL, SAND, SOIL, ROCKS, LOADING, CARGO MOVEMENT, TIPPING & FALLING MATERIAL EFFECTS_1.png",
+      "master_filename": "dump_truck_gravel_sand_soil_rocks_loading_cargo_movement_tipping_falling_material_effects_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "GRAVEL, SAND, SOIL, ROCKS, LOADING, CARGO MOVEMENT, TIPPING & FALLING MATERIAL EFFECTS_2.png",
+      "master_filename": "dump_truck_gravel_sand_soil_rocks_loading_cargo_movement_tipping_falling_material_effects_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Body Support Integration, Chassis Mounts, Safety Locks, and Hydraulic Hoist Assembly_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_body_support_integration_chassis_mounts_safety_locks_and_hydraulic_hoist_assembly_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 29
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Body Support Integration, Chassis Mounts, Safety Locks, and Hydraulic Hoist Assembly_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_body_support_integration_chassis_mounts_safety_locks_and_hydraulic_hoist_assembly_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 11
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Diesel Engine, Engine Block, Turbocharger, Radiator, Cooling Fan, Air Intake, Exhaust System, and Engine Running Animations_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_diesel_engine_engine_block_turbocharger_radiator_cooling_fan_air_intake_exhaust_system_and_engine_running_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 24
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Diesel Engine, Engine Block, Turbocharger, Radiator, Cooling Fan, Air Intake, Exhaust System, and Engine Running Animations_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_diesel_engine_engine_block_turbocharger_radiator_cooling_fan_air_intake_exhaust_system_and_engine_running_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 20
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Driver Cabin, Exterior Body, Doors, Windows, Mirrors, and Interior Controls_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_driver_cabin_exterior_body_doors_windows_mirrors_and_interior_controls_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 18
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Driver Cabin, Exterior Body, Doors, Windows, Mirrors, and Interior Controls_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_driver_cabin_exterior_body_doors_windows_mirrors_and_interior_controls_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Headlights, Indicators, Rear Lights, Reverse Lamps, Warning Beacons, Reflectors & Electrical Safety Systems.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_headlights_indicators_rear_lights_reverse_lamps_warning_beacons_reflectors_electrical_safety_systems_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 22
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Hydraulic Hoist System, Telescopic Lifting Cylinder, Hydraulic Pump, Valves, Hoses, and Lifting Animations_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_hydraulic_hoist_system_telescopic_lifting_cylinder_hydraulic_pump_valves_hoses_and_lifting_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 25
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Hydraulic Hoist System, Telescopic Lifting Cylinder, Hydraulic Pump, Valves, Hoses, and Lifting Animations_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_hydraulic_hoist_system_telescopic_lifting_cylinder_hydraulic_pump_valves_hoses_and_lifting_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 14
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Interior Liner, Wear Plates, Side Extensions, Reinforced Edges, and Cargo Protection.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_interior_liner_wear_plates_side_extensions_reinforced_edges_and_cargo_protection_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 12
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Main Chassis Frame, Longitudinal Frame Rails, Crossmembers, Reinforcement Plates, Front and Rear Bumpers, and Structural Mounting System_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_main_chassis_frame_longitudinal_frame_rails_crossmembers_reinforcement_plates_front_and_rear_bumpers_and_structural_mounting_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 23
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Main Chassis Frame, Longitudinal Frame Rails, Crossmembers, Reinforcement Plates, Front and Rear Bumpers, and Structural Mounting System_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_main_chassis_frame_longitudinal_frame_rails_crossmembers_reinforcement_plates_front_and_rear_bumpers_and_structural_mounting_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 8
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Steel Dump Body, Tipping Bed, Side Panels, Tailgate, and Structural Hinges_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_steel_dump_body_tipping_bed_side_panels_tailgate_and_structural_hinges_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 20
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Steel Dump Body, Tipping Bed, Side Panels, Tailgate, and Structural Hinges_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_steel_dump_body_tipping_bed_side_panels_tailgate_and_structural_hinges_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 14
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Transmission, Gearbox, Torque Converter, Propeller Shaft, Universal Joints, Differential, and Rear Axle Drivetrain System_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_transmission_gearbox_torque_converter_propeller_shaft_universal_joints_differential_and_rear_axle_drivetrain_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 17
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Transmission, Gearbox, Torque Converter, Propeller Shaft, Universal Joints, Differential, and Rear Axle Drivetrain System_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_transmission_gearbox_torque_converter_propeller_shaft_universal_joints_differential_and_rear_axle_drivetrain_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 24
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Wheels, Tyres, Axles, Hubs, Suspension, Steering System, and Road-Driving Animations_1.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 27
+    },
+    {
+      "filename": "Heavy-Duty Construction Dump Truck Wheels, Tyres, Axles, Hubs, Suspension, Steering System, and Road-Driving Animations_2.png",
+      "master_filename": "dump_truck_heavy_duty_construction_dump_truck_wheels_tyres_axles_hubs_suspension_steering_system_and_road_driving_animations_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 24
+    }
+  ],
+  "elapsed": 0.06
+}

@@ -3,6 +3,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/game_constants.dart';
+import '../vehicle_scale_config.dart';
 import 'backhoe_loader_operator_input.dart';
 
 /// Modular Backhoe Loader vehicle component featuring dual independent working equipment systems:
@@ -32,7 +33,10 @@ class BackhoeLoaderComponent extends PositionComponent {
         _rearSoilVolume = 0.0,
         super(
           position: position ?? Vector2(1000.0, GameConstants.groundSurfaceY),
-          size: Vector2(360.0, 160.0),
+          size: Vector2(
+            VehicleScaleConfig.backhoeLoader.componentWidth,
+            VehicleScaleConfig.backhoeLoader.componentHeight,
+          ),
           anchor: Anchor.bottomCenter,
         );
 
@@ -45,6 +49,13 @@ class BackhoeLoaderComponent extends PositionComponent {
   final double maxWorldX;
   final double groundY;
   bool showDebugOverlay;
+  bool isVisible = true;
+
+  @override
+  void renderTree(Canvas canvas) {
+    if (!isVisible) return;
+    super.renderTree(canvas);
+  }
 
   // Kinematic & Physical States
   double _linearVelocity;
@@ -69,7 +80,8 @@ class BackhoeLoaderComponent extends PositionComponent {
   // Input States
   BackhoeLoaderOperatorInput input = BackhoeLoaderOperatorInput();
 
-  static const double wheelRadiusPx = 24.0;
+  static double get wheelRadiusPx =>
+      VehicleScaleConfig.backhoeLoader.rearWheelRadiusPx;
   static const double frontArmSpeedRadPerSec = 0.50;
   static const double rearBoomSpeedRadPerSec = 0.50;
   static const double dipperSpeedRadPerSec = 0.60;
@@ -88,9 +100,73 @@ class BackhoeLoaderComponent extends PositionComponent {
   double get rearBucketAngleRad => _rearBucketAngleRad;
   double get rearSoilVolume => _rearSoilVolume;
   double get rearFillRatio => (_rearSoilVolume / maxRearSoilCapacity).clamp(0.0, 1.0);
+  double get frontRemainingCapacity => math.max(0.0, maxFrontSoilCapacity - _frontSoilVolume);
+  double get rearRemainingCapacity => math.max(0.0, maxRearSoilCapacity - _rearSoilVolume);
+  bool get isFrontBucketFull => frontRemainingCapacity <= 1e-6;
+  bool get isRearBucketFull => rearRemainingCapacity <= 1e-6;
 
   double get stabilizerDeployRatio => _stabilizerDeployRatio;
   bool get isStabilizerDeployed => _stabilizerDeployRatio > 0.8;
+
+  /// Computes exact world coordinates of the rear excavator bucket cutting edge
+  /// matching the rendered boom -> dipper -> bucket transform hierarchy.
+  Vector2 computeRearBucketTipWorld() {
+    const cfg = VehicleScaleConfig.backhoeLoader;
+    final s = cfg.renderScale;
+    final rWheelRadius = cfg.rearWheelRadiusPx;
+    final boomBaseX = position.x - 108.0 * s;
+    final boomBaseY = position.y - rWheelRadius - 10.0 * s;
+
+    final dipperJointX = boomBaseX - 120.0 * s * math.cos(-_rearBoomAngleRad);
+    final dipperJointY = boomBaseY - 120.0 * s * math.sin(-_rearBoomAngleRad);
+
+    final dipperWorldAngle = -(_rearBoomAngleRad + _rearDipperAngleRad);
+    final bucketJointX = dipperJointX - 95.0 * s * math.cos(dipperWorldAngle);
+    final bucketJointY = dipperJointY - 95.0 * s * math.sin(dipperWorldAngle);
+
+    final bucketWorldAngle = dipperWorldAngle + _rearBucketAngleRad;
+    final tipLocalX = -11.0 * (s / 0.55);
+    final tipLocalY = 16.5 * (s / 0.55);
+    final cosB = math.cos(bucketWorldAngle);
+    final sinB = math.sin(bucketWorldAngle);
+    return Vector2(
+      bucketJointX + tipLocalX * cosB - tipLocalY * sinB,
+      bucketJointY + tipLocalX * sinB + tipLocalY * cosB,
+    );
+  }
+
+  Rect computeRearBucketCollisionBoundsWorld() {
+    final tip = computeRearBucketTipWorld();
+    return Rect.fromCenter(center: Offset(tip.x, tip.y), width: 32.0, height: 32.0);
+  }
+
+  /// Computes exact world coordinates of the front loader bucket cutting lip.
+  Vector2 computeFrontBucketTipWorld() {
+    const cfg = VehicleScaleConfig.backhoeLoader;
+    final s = cfg.renderScale;
+    final armPivotX = position.x + 28.0 * s;
+    final armPivotY = position.y - 76.0 * s;
+
+    // Loader arm drops +42*s from tower pivot at rest (~0.353 rad)
+    final armAngle = -_frontArmAngleRad + 0.353;
+    final bucketJointX = armPivotX + 121.5 * s * math.cos(armAngle);
+    final bucketJointY = armPivotY + 121.5 * s * math.sin(armAngle);
+
+    final bucketAngle = -_frontArmAngleRad + _frontBucketAngleRad;
+    final tipLocalX = 48.0 * s;
+    final tipLocalY = 30.0 * s;
+    final cosB = math.cos(bucketAngle);
+    final sinB = math.sin(bucketAngle);
+    return Vector2(
+      bucketJointX + tipLocalX * cosB - tipLocalY * sinB,
+      bucketJointY + tipLocalX * sinB + tipLocalY * cosB,
+    );
+  }
+
+  Rect computeFrontBucketCollisionBoundsWorld() {
+    final tip = computeFrontBucketTipWorld();
+    return Rect.fromCenter(center: Offset(tip.x, tip.y), width: 36.0, height: 36.0);
+  }
 
   /// Loads soil into front loader bucket.
   double loadFrontSoil(double volume) {
@@ -139,6 +215,21 @@ class BackhoeLoaderComponent extends PositionComponent {
     _rearDipperAngleRad = rearDipperRad.clamp(0.20, 1.20);
     _rearBucketAngleRad = rearBucketRad.clamp(-0.60, 0.70);
     _stabilizerDeployRatio = stabilizerRatio.clamp(0.0, 1.0);
+  }
+
+  /// Restores front and rear bucket soil volumes safely from persistence.
+  void restoreSoilVolumes({double front = 0.0, double rear = 0.0}) {
+    _frontSoilVolume = front.clamp(0.0, maxFrontSoilCapacity);
+    _rearSoilVolume = rear.clamp(0.0, maxRearSoilCapacity);
+  }
+
+  /// Clears carried soil, stops motion, releases inputs, and restores default pose.
+  void resetForWorldReset() {
+    input.releaseAll();
+    _linearVelocity = 0.0;
+    _frontSoilVolume = 0.0;
+    _rearSoilVolume = 0.0;
+    restoreKinematicState();
   }
 
   @override
@@ -223,7 +314,11 @@ class BackhoeLoaderComponent extends PositionComponent {
   void render(Canvas canvas) {
     canvas.save();
 
-    final scale = 0.55;
+    // Align canvas origin (0, 0) to bottom-center of vehicle at ground level (y = 0)
+    canvas.translate(size.x / 2.0, size.y);
+
+    const cfg = VehicleScaleConfig.backhoeLoader;
+    final scale = cfg.renderScale; // 0.86 world-calibrated industrial backhoe scale
 
     final chassisSprite = componentSprites?['backhoe_chassis'];
     final cabSprite = componentSprites?['backhoe_cab'];
@@ -237,130 +332,203 @@ class BackhoeLoaderComponent extends PositionComponent {
     final stabSprite = componentSprites?['backhoe_stabilizer'];
 
     if (chassisSprite != null) {
-      // 1. Wheels (Rear Large Wheel & Front Wheel)
-      void renderWheel(Sprite s, double offsetX, double offsetY, double sizePx) {
+      final rDiameter = cfg.rearWheelDiameterPx;
+      final rRad = cfg.rearWheelRadiusPx; // Bottom of rear wheel at y = 0.0
+      final fDiameter = cfg.frontWheelDiameterPx;
+      final fRad = cfg.frontWheelRadiusPx; // Bottom of front wheel at y = 0.0
+
+      void renderWheel(Sprite s, double offsetX, double wheelCenterY, double diameter) {
+        final radius = diameter * 0.5;
         canvas.save();
-        canvas.translate(offsetX, offsetY);
+        canvas.translate(offsetX, wheelCenterY);
         canvas.rotate(_wheelAngleRad);
         s.render(
           canvas,
-          position: Vector2(-sizePx * 0.5 * scale, -sizePx * 0.5 * scale),
-          size: Vector2(sizePx * scale, sizePx * scale),
+          position: Vector2(-radius, -radius),
+          size: Vector2(diameter, diameter),
         );
         canvas.restore();
       }
 
-      renderWheel(rWheelSprite ?? fWheelSprite!, -60 * scale, -30 * scale, 75.0);
-      renderWheel(fWheelSprite!, 100 * scale, -20 * scale, 55.0);
-
-      // 2. Rear Hydraulic Stabilizer Legs
-      if (stabSprite != null) {
-        canvas.save();
-        final deployY = _stabilizerDeployRatio * 25.0 * scale;
-        canvas.translate(-120 * scale, -25 * scale + deployY);
-        stabSprite.render(
-          canvas,
-          position: Vector2(-15 * scale, 0),
-          size: Vector2(30 * scale, 60 * scale),
-        );
-        canvas.restore();
-      }
-
-      // 3. Chassis Frame
-      chassisSprite.render(
-        canvas,
-        position: Vector2(-150 * scale, -70 * scale),
-        size: Vector2(300 * scale, 80 * scale),
+      // 1. Dark Steel Main Tractor Frame Rail connecting Rear Mount, Cab & Front Axle
+      final framePaint = Paint()..color = const Color(0xFF2B313B);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(-122 * scale, -56 * scale, 240 * scale, 26 * scale),
+          const Radius.circular(5.0),
+        ),
+        framePaint,
       );
 
-      // 4. Operator Cabin
+      // 2. Rear Hydraulic Stabilizer Legs (connected at rear frame -112*scale)
+      if (stabSprite != null) {
+        canvas.save();
+        final deployY = _stabilizerDeployRatio * 24.0 * scale;
+        canvas.translate(-112 * scale, -56 * scale + deployY);
+        stabSprite.render(
+          canvas,
+          position: Vector2(-18 * scale, -18 * scale),
+          size: Vector2(36 * scale, 65 * scale),
+        );
+        canvas.restore();
+      }
+
+      // 3. Yellow Engine Hood / Cowling (`engine_system_1_cutout_05`, 512x384 -> 4:3)
+      chassisSprite.render(
+        canvas,
+        position: Vector2(20 * scale, -106 * scale),
+        size: Vector2(94 * scale, 70 * scale),
+      );
+
+      // 4. Enclosed Operator Cabin (`operator_cabin_..._cutout_01`, 510x512 -> 1:1)
       if (cabSprite != null) {
         cabSprite.render(
           canvas,
-          position: Vector2(-30 * scale, -130 * scale),
-          size: Vector2(100 * scale, 100 * scale),
+          position: Vector2(-84 * scale, -150 * scale),
+          size: Vector2(114 * scale, 114 * scale),
         );
       }
 
-      // 5. Front Loader Arm & Front Bucket Assembly
+      // 5. Front & Rear Wheels grounded at y = 0.0 (135.9 px wheelbase, +70.5 px clear gap)
+      if (rWheelSprite != null || fWheelSprite != null) {
+        renderWheel(rWheelSprite ?? fWheelSprite!, cfg.axleOffsetsX[0], -rRad, rDiameter);
+        renderWheel(fWheelSprite ?? rWheelSprite!, cfg.axleOffsetsX[1], -fRad, fDiameter);
+      }
+
+      // 6. Front Loader Arm (512x326) & Front Bucket (512x365) Assembly
       canvas.save();
-      canvas.translate(60 * scale, -45 * scale); // Front arm pivot
+      canvas.translate(28 * scale, -76 * scale); // Loader tower pivot
       canvas.rotate(-_frontArmAngleRad);
 
       if (fArmSprite != null) {
         fArmSprite.render(
           canvas,
-          position: Vector2(0, -20 * scale),
-          size: Vector2(140 * scale, 40 * scale),
+          position: Vector2(-10 * scale, -14 * scale),
+          size: Vector2(138 * scale, 88 * scale),
         );
       }
 
-      // Front Bucket at arm tip
+      // Front Bucket pinned at arm tip (+114*scale, +42*scale)
       canvas.save();
-      canvas.translate(130 * scale, 0);
+      canvas.translate(114 * scale, 42 * scale);
       canvas.rotate(_frontBucketAngleRad);
       if (fBucketSprite != null) {
         fBucketSprite.render(
           canvas,
-          position: Vector2(-10 * scale, -25 * scale),
-          size: Vector2(70 * scale, 60 * scale),
+          position: Vector2(-12 * scale, -26 * scale),
+          size: Vector2(72 * scale, 51 * scale),
         );
       }
 
-      // Render Front Bucket Soil Fill
       if (_frontSoilVolume > 0) {
         final fillPaint = Paint()..color = const Color(0xFF8D6E63);
-        final fillH = 30.0 * scale * frontFillRatio;
-        canvas.drawRect(Rect.fromLTWH(0, -15 * scale, 45 * scale, fillH), fillPaint);
+        final fillH = 22.0 * scale * frontFillRatio;
+        canvas.drawRect(Rect.fromLTWH(2 * scale, -6 * scale - fillH, 36 * scale, fillH), fillPaint);
       }
 
       canvas.restore(); // Restore Front Bucket
       canvas.restore(); // Restore Front Loader Arm
 
-      // 6. Rear Excavator Boom, Dipper & Bucket Assembly
+      // 7. Rear Excavator Boom (512x353), Dipper (298x512) & Bucket (372x411)
       canvas.save();
-      canvas.translate(-130 * scale, -55 * scale); // Rear boom pivot
-      canvas.rotate(-_rearBoomAngleRad);
+      canvas.translate(-108 * scale, -46 * scale); // Rear kingpost pivot on frame
+      canvas.rotate(_rearBoomAngleRad); // +angle swings left-extending boom up
 
+      final boomW = 132.0 * scale;
+      final boomH = 91.0 * scale;
+      // In original 512x353 PNG, wide kingpost base is bottom-left and narrow
+      // dipper tip is top-right; flip X around kingpost so boom extends LEFT.
+      const boomLocalLeft = -14.0;
+      const boomLocalTop = -76.0;
       if (rBoomSprite != null) {
+        final bLeft = boomLocalLeft * scale;
+        final bTop = boomLocalTop * scale;
+        // Clip stray right-bottom tip artifact (x > 452/512, y > 180/353) in sprite space
+        final boomClip = Path()
+          ..addRect(Rect.fromLTWH(bLeft, bTop, boomW, boomH * (180.0 / 353.0)))
+          ..addRect(
+            Rect.fromLTWH(
+              bLeft,
+              bTop + boomH * (180.0 / 353.0),
+              boomW * (452.0 / 512.0),
+              boomH * (173.0 / 353.0) + 1.0,
+            ),
+          );
+        canvas.save();
+        canvas.scale(-1.0, 1.0);
+        canvas.clipPath(boomClip);
         rBoomSprite.render(
           canvas,
-          position: Vector2(-130 * scale, -20 * scale),
-          size: Vector2(130 * scale, 45 * scale),
+          position: Vector2(bLeft, bTop),
+          size: Vector2(boomW, boomH),
         );
+        canvas.restore();
       }
 
-      // Dipper Arm
+      // Rear Dipper Arm pivoted at flipped boom outer tip (-109*scale, -68*scale)
       canvas.save();
-      canvas.translate(-120 * scale, 0);
-      canvas.rotate(-_rearDipperAngleRad);
+      canvas.translate(-109 * scale, -68 * scale);
+      canvas.rotate(-(_rearDipperAngleRad - 0.65));
 
+      final dipW = 74.0 * scale;
+      final dipH = 128.0 * scale;
+      // Dipper top pivot inside sprite is ~(240/298*dipW, 35/512*dipH)
+      final dipLeft = -dipW * (240.0 / 298.0);
+      final dipTop = -dipH * (35.0 / 512.0);
       if (rDipperSprite != null) {
+        // Clip stray top-left ear (x < 95/298, y < 180/512) and bottom-right teeth (x > 215/298, y > 380/512)
+        final dipClip = Path()
+          ..addRect(
+            Rect.fromLTWH(
+              dipLeft + dipW * (95.0 / 298.0),
+              dipTop,
+              dipW * (203.0 / 298.0),
+              dipH * (180.0 / 512.0),
+            ),
+          )
+          ..addRect(
+            Rect.fromLTWH(
+              dipLeft,
+              dipTop + dipH * (180.0 / 512.0),
+              dipW,
+              dipH * (200.0 / 512.0),
+            ),
+          )
+          ..addRect(
+            Rect.fromLTWH(
+              dipLeft,
+              dipTop + dipH * (380.0 / 512.0),
+              dipW * (215.0 / 298.0),
+              dipH * (132.0 / 512.0) + 1.0,
+            ),
+          );
+        canvas.save();
+        canvas.clipPath(dipClip);
         rDipperSprite.render(
           canvas,
-          position: Vector2(-100 * scale, -15 * scale),
-          size: Vector2(100 * scale, 35 * scale),
+          position: Vector2(dipLeft, dipTop),
+          size: Vector2(dipW, dipH),
         );
+        canvas.restore();
       }
 
-      // Rear Bucket
+      // Rear Bucket pivoted at dipper tip (~(115/298*dipW, 470/512*dipH) -> local offset)
       canvas.save();
-      canvas.translate(-95 * scale, 0);
+      canvas.translate(dipLeft + dipW * (115.0 / 298.0), dipTop + dipH * (470.0 / 512.0));
       canvas.rotate(_rearBucketAngleRad);
 
       if (rBucketSprite != null) {
         rBucketSprite.render(
           canvas,
-          position: Vector2(-20 * scale, -20 * scale),
-          size: Vector2(50 * scale, 50 * scale),
+          position: Vector2(-36 * scale, -14 * scale),
+          size: Vector2(48 * scale, 53 * scale),
         );
       }
 
-      // Render Rear Bucket Soil Fill
       if (_rearSoilVolume > 0) {
         final fillPaint = Paint()..color = const Color(0xFF78909C);
-        final fillH = 25.0 * scale * rearFillRatio;
-        canvas.drawRect(Rect.fromLTWH(-15 * scale, -10 * scale, 35 * scale, fillH), fillPaint);
+        final fillH = 20.0 * scale * rearFillRatio;
+        canvas.drawRect(Rect.fromLTWH(-28 * scale, -2 * scale, 26 * scale, fillH), fillPaint);
       }
 
       canvas.restore(); // Restore Rear Bucket

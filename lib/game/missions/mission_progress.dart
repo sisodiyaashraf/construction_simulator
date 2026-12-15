@@ -71,10 +71,14 @@ class MissionProgress {
   bool isDisposalVolumeMet(MissionConfig config) =>
       disposedVolume >= config.requiredVolume - 1e-3;
 
-  bool allObjectivesMet(MissionConfig config) =>
-      isDepthMet(config) &&
-      isExcavationVolumeMet(config) &&
-      isDisposalVolumeMet(config);
+  bool allObjectivesMet(MissionConfig config) {
+    if (config.customObjectives != null && config.customObjectives!.isNotEmpty) {
+      return state == MissionState.completed;
+    }
+    return isDepthMet(config) &&
+        isExcavationVolumeMet(config) &&
+        isDisposalVolumeMet(config);
+  }
 
   double depthRatio(MissionConfig config) =>
       (maxDepthAchievedPx / config.requiredDepthPx).clamp(0.0, 1.0);
@@ -85,8 +89,19 @@ class MissionProgress {
   double disposalRatio(MissionConfig config) =>
       (disposedVolume / config.requiredVolume).clamp(0.0, 1.0);
 
-  double overallProgress(MissionConfig config) {
+  double overallProgress(
+    MissionConfig config, {
+    double? customObjectiveRatio,
+  }) {
     if (state == MissionState.completed) return 1.0;
+    if (config.customObjectives != null &&
+        config.customObjectives!.isNotEmpty &&
+        customObjectiveRatio != null) {
+      if (customObjectiveRatio >= 1.0 - 1e-4 && missionStarted) {
+        return 1.0;
+      }
+      return math.min(0.99, customObjectiveRatio.clamp(0.0, 0.99));
+    }
     final raw = (depthRatio(config) +
             excavationRatio(config) +
             disposalRatio(config)) /
@@ -97,8 +112,14 @@ class MissionProgress {
     return math.min(0.99, raw.clamp(0.0, 0.99));
   }
 
-  int overallProgressPercent(MissionConfig config) =>
-      (overallProgress(config) * 100.0).round().clamp(0, 100);
+  int overallProgressPercent(
+    MissionConfig config, {
+    double? customObjectiveRatio,
+  }) =>
+      (overallProgress(config, customObjectiveRatio: customObjectiveRatio) *
+              100.0)
+          .round()
+          .clamp(0, 100);
 
   MissionProgress copyWith({
     String? missionId,

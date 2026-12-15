@@ -1,0 +1,292 @@
+{
+  "key": "lowboy_trailer",
+  "title": "Lowboy Trailer with Heavy Haul Truck",
+  "processed_masters": 40,
+  "watermarks_removed": 6,
+  "total_cutouts": 1197,
+  "original_bytes": 202661990,
+  "processed_bytes": 62282749,
+  "masters": [
+    {
+      "filename": "eavy-duty lowboy trailer landing leg and ground-stabilization system.png",
+      "master_filename": "lowboy_trailer_eavy_duty_lowboy_trailer_landing_leg_and_ground_stabilization_system_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 29
+    },
+    {
+      "filename": "Heavy Haul Tractor Truck wheel, brake, suspension, axle, differential, steering linkage, and fifth-wheel components.png",
+      "master_filename": "lowboy_trailer_heavy_haul_tractor_truck_wheel_brake_suspension_axle_differential_steering_linkage_and_fifth_wheel_components_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 21
+    },
+    {
+      "filename": "Heavy Haul Tractor Truck.png",
+      "master_filename": "lowboy_trailer_heavy_haul_tractor_truck_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 26
+    },
+    {
+      "filename": "Heavy Haul Truck Air Brake and Pneumatic Braking System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_air_brake_and_pneumatic_braking_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 33
+    },
+    {
+      "filename": "Heavy Haul Truck Air Brake and Pneumatic Braking System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_air_brake_and_pneumatic_braking_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 29
+    },
+    {
+      "filename": "Heavy Haul Truck Cabin and Driver System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_cabin_and_driver_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 45
+    },
+    {
+      "filename": "Heavy Haul Truck Cabin and Driver System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_cabin_and_driver_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 21
+    },
+    {
+      "filename": "Heavy Haul Truck Chassis and Structural Frame System.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_chassis_and_structural_frame_system_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 37
+    },
+    {
+      "filename": "Heavy Haul Truck Engine and Cooling System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_engine_and_cooling_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 39
+    },
+    {
+      "filename": "Heavy Haul Truck Engine and Cooling System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_engine_and_cooling_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "Heavy Haul Truck Environmental Effects.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_environmental_effects_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 33
+    },
+    {
+      "filename": "Heavy Haul Truck Exterior Bodywork and Protective Components_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_exterior_bodywork_and_protective_components_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 51
+    },
+    {
+      "filename": "Heavy Haul Truck Exterior Bodywork and Protective Components_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_exterior_bodywork_and_protective_components_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 13
+    },
+    {
+      "filename": "Heavy Haul Truck Fifth-Wheel Coupling and Lowboy Trailer Connection System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_fifth_wheel_coupling_and_lowboy_trailer_connection_system_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 33
+    },
+    {
+      "filename": "Heavy Haul Truck Fifth-Wheel Coupling and Lowboy Trailer Connection System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_fifth_wheel_coupling_and_lowboy_trailer_connection_system_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Heavy Haul Truck Fuel Storage, Air Reservoir, and Refueling System.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_fuel_storage_air_reservoir_and_refueling_system_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 22
+    },
+    {
+      "filename": "Heavy Haul Truck Hydraulic System and Trailer Power Connections_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_hydraulic_system_and_trailer_power_connections_1_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 30
+    },
+    {
+      "filename": "Heavy Haul Truck Hydraulic System and Trailer Power Connections_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_hydraulic_system_and_trailer_power_connections_2_master.png",
+      "composition_type": "Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Heavy Haul Truck Lighting and Electrical System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_lighting_and_electrical_system_1_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 51
+    },
+    {
+      "filename": "Heavy Haul Truck Lighting and Electrical System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_lighting_and_electrical_system_2_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 19
+    },
+    {
+      "filename": "Heavy Haul Truck Steering, Axle, and Drivetrain System_1.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_steering_axle_and_drivetrain_system_1_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 33
+    },
+    {
+      "filename": "Heavy Haul Truck Steering, Axle, and Drivetrain System_2.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_steering_axle_and_drivetrain_system_2_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 30
+    },
+    {
+      "filename": "Heavy Haul Truck Vehicle Movement Particles.png",
+      "master_filename": "lowboy_trailer_heavy_haul_truck_vehicle_movement_particles_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 1,
+      "cutouts_count": 22
+    },
+    {
+      "filename": "heavy-duty lowboy trailer air brake and pneumatic braking system.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_air_brake_and_pneumatic_braking_system_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 1,
+      "cutouts_count": 29
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Axle and Wheel System_1.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_1_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 32
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Axle and Wheel System_2.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_axle_and_wheel_system_2_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Cargo Load-Securing System.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_cargo_load_securing_system_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 23
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Cargo Tie-Down.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_cargo_tie_down_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 28
+    },
+    {
+      "filename": "heavy-duty lowboy trailer detachable gooseneck hydraulic coupling system.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_detachable_gooseneck_hydraulic_coupling_system_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 30
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Extendable Deck and Sliding Expansion System_1.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_extendable_deck_and_sliding_expansion_system_1_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 35
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Extendable Deck and Sliding Expansion System_2.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_extendable_deck_and_sliding_expansion_system_2_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 34
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Exterior Protection and Finishing System_1.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_exterior_protection_and_finishing_system_1_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 31
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Exterior Protection and Finishing System_2.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_exterior_protection_and_finishing_system_2_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    },
+    {
+      "filename": "heavy-duty lowboy trailer hydraulic loading ramp system.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_hydraulic_loading_ramp_system_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 1,
+      "cutouts_count": 37
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Lighting and Electrical System_1.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_lighting_and_electrical_system_1_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 46
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Lighting and Electrical System_2.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_lighting_and_electrical_system_2_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 16
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Road Movement and Driving Effects System_1.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_road_movement_and_driving_effects_system_1_master.png",
+      "composition_type": "Multiple Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 36
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Road Movement and Driving Effects System_2.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_road_movement_and_driving_effects_system_2_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 0,
+      "cutouts_count": 18
+    },
+    {
+      "filename": "Heavy-Duty Lowboy Trailer Structural Frame and Deck System.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_structural_frame_and_deck_system_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 1,
+      "cutouts_count": 43
+    },
+    {
+      "filename": "heavy-duty lowboy trailer suspension system.png",
+      "master_filename": "lowboy_trailer_heavy_duty_lowboy_trailer_suspension_system_master.png",
+      "composition_type": "Overlapping Object Collection",
+      "wm_removed": 2,
+      "cutouts_count": 32
+    }
+  ],
+  "elapsed": 132.18
+}

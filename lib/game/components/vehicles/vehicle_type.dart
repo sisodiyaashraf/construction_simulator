@@ -5,4 +5,5 @@ enum VehicleType {
   telehandler,
   backhoeLoader,
   heavyHaul,
+  mobileCrane,
 }

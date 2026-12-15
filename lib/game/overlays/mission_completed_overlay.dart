@@ -93,25 +93,43 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: Colors.white12),
                           ),
-                          child: Column(
-                            children: [
-                              _StatLine(
-                                label: 'Max Pit Depth',
-                                value:
-                                    '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toInt()} px',
-                              ),
-                              _StatLine(
-                                label: 'Soil Excavated',
-                                value:
-                                    '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
-                              ),
-                              _StatLine(
-                                label: 'Soil Disposed',
-                                value:
-                                    '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
-                              ),
-                            ],
-                          ),
+                          child: (cfg.customObjectives != null &&
+                                  cfg.customObjectives!.isNotEmpty)
+                              ? Column(
+                                  children: [
+                                    _StatLine(
+                                      label: 'Objectives Completed',
+                                      value:
+                                          '${game.missionManager.mission.objectiveTracker.progressList.where((o) => o.isCompleted).length} / ${cfg.customObjectives!.length}',
+                                    ),
+                                    for (final o in game.missionManager.mission
+                                        .objectiveTracker.progressList
+                                        .take(4))
+                                      _StatLine(
+                                        label: o.title,
+                                        value: o.formattedStatus,
+                                      ),
+                                  ],
+                                )
+                              : Column(
+                                  children: [
+                                    _StatLine(
+                                      label: 'Max Pit Depth',
+                                      value:
+                                          '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toInt()} px',
+                                    ),
+                                    _StatLine(
+                                      label: 'Soil Excavated',
+                                      value:
+                                          '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                                    ),
+                                    _StatLine(
+                                      label: 'Soil Disposed',
+                                      value:
+                                          '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                                    ),
+                                  ],
+                                ),
                         ),
                         const SizedBox(height: 8),
                         Container(

@@ -140,6 +140,16 @@ class CampaignManager implements MissionCampaignDelegate {
 
   bool isMissionUnlocked(String missionId) => entryFor(missionId).unlocked;
 
+  /// Dev helper: Unlocks all campaign missions for testing or dev mode.
+  void unlockAllMissions() {
+    for (final m in config.missions) {
+      final prev = entryFor(m.missionId);
+      _entries[m.missionId] = prev.copyWith(unlocked: true);
+    }
+    _dirty = true;
+    _publishUi();
+  }
+
   bool isMissionCompleted(String missionId) =>
       entryFor(missionId).completed;
 

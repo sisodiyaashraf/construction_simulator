@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/game_constants.dart';
 import '../../construction_object/physics/construction_object_physical_state.dart';
+import '../vehicle_scale_config.dart';
 
 /// Modular Telehandler vehicle component featuring 4-wheel drive locomotion,
 /// telescopic boom pitch lifting, linear boom extension/retraction, fork carriage tilting,
@@ -28,7 +29,10 @@ class TelehandlerComponent extends PositionComponent {
         _outriggerDeployRatio = 0.0,
         super(
           position: position ?? Vector2(950.0, GameConstants.groundSurfaceY),
-          size: Vector2(340.0, 150.0),
+          size: Vector2(
+            VehicleScaleConfig.telehandler.componentWidth,
+            VehicleScaleConfig.telehandler.componentHeight,
+          ),
           anchor: Anchor.bottomCenter,
         );
 
@@ -42,17 +46,31 @@ class TelehandlerComponent extends PositionComponent {
   final double maxWorldX;
   final double groundY;
   bool showDebugOverlay;
+  bool isVisible = true;
+
+  @override
+  void renderTree(Canvas canvas) {
+    if (!isVisible) return;
+    super.renderTree(canvas);
+  }
 
   // Kinematic & Physical States
   double _linearVelocity;
   double _wheelAngleRad;
   double _boomPitchRad; // 0.0 (horizontal) to 0.85 rad (~48.7° raised)
-  double _boomExtensionRatio; // 0.0 (retracted) to 1.0 (fully extended, +180px stroke)
+  double
+  _boomExtensionRatio; // 0.0 (retracted) to 1.0 (fully extended, +180px stroke)
   double _forkTiltRad; // -0.35 rad (down) to +0.35 rad (up)
   double _outriggerDeployRatio; // 0.0 (raised) to 1.0 (fully deployed down)
 
   // Held Carried Payload (e.g. Pallet, Rebar, Timber, Pipe)
   ConstructionObjectPhysicalState? carriedPayload;
+
+  // Genuine operator interaction tracking for familiarization / boom ops checks
+  bool hasDrivenForward = false;
+  bool hasDrivenReverse = false;
+  bool hasPitchedBoom = false;
+  bool hasExtendedBoom = false;
 
   // Input Control States
   bool isDrivingForward = false;
@@ -67,9 +85,10 @@ class TelehandlerComponent extends PositionComponent {
   bool isDeployingOutriggers = false;
   bool isRetractingOutriggers = false;
 
-  static const double wheelRadiusPx = 22.0;
+  static double get wheelRadiusPx =>
+      VehicleScaleConfig.telehandler.frontWheelRadiusPx;
   static const double maxBoomPitchRad = 0.85;
-  static const double maxBoomExtensionStrokePx = 180.0;
+  static const double maxBoomExtensionStrokePx = 156.0;
   static const double pitchSpeedRadPerSec = 0.50;
   static const double extensionSpeedPerSec = 0.60;
   static const double forkTiltSpeedRadPerSec = 0.60;
@@ -87,19 +106,21 @@ class TelehandlerComponent extends PositionComponent {
 
   /// Calculates the exact world coordinate of the fork tines tip.
   Vector2 computeForkTipWorld() {
-    final rootX = position.x;
-    final rootY = position.y - 65.0; // Rear boom pivot offset
+    const cfg = VehicleScaleConfig.telehandler;
+    final s = cfg.renderScale;
+    final rootX = position.x + cfg.primaryPivotDesignOffset[0] * s;
+    final rootY = position.y - cfg.frontWheelRadiusPx - 52.0 * s;
 
-    // Base boom length (180px) + extended inner boom length (180px * ratio)
-    final totalBoomLen = 180.0 + (maxBoomExtensionStrokePx * _boomExtensionRatio);
+    // Scaled outer boom (180 px) + inner boom stroke (up to +156 px)
+    final totalBoomLen = (225.0 * s) + (maxBoomExtensionStrokePx * _boomExtensionRatio);
 
     // Vector along boom pitch angle
     final bx = rootX + totalBoomLen * math.cos(-_boomPitchRad);
     final by = rootY + totalBoomLen * math.sin(-_boomPitchRad);
 
-    // Add fork carriage offset (40px) along fork tilt angle
-    final fx = bx + 40.0 * math.cos(-_boomPitchRad + _forkTiltRad);
-    final fy = by + 40.0 * math.sin(-_boomPitchRad + _forkTiltRad);
+    // Add fork carriage offset along fork tilt angle
+    final fx = bx + (56.0 * s) * math.cos(-_boomPitchRad + _forkTiltRad);
+    final fy = by + (56.0 * s) * math.sin(-_boomPitchRad + _forkTiltRad);
 
     return Vector2(fx, fy);
   }
@@ -130,6 +151,18 @@ class TelehandlerComponent extends PositionComponent {
     isTiltingForkDown = false;
     isDeployingOutriggers = false;
     isRetractingOutriggers = false;
+  }
+
+  /// Clears payload, kinematics, velocity, and interaction counters on reset/switch.
+  void resetForWorldReset() {
+    releaseInputs();
+    _linearVelocity = 0.0;
+    carriedPayload = null;
+    hasDrivenForward = false;
+    hasDrivenReverse = false;
+    hasPitchedBoom = false;
+    hasExtendedBoom = false;
+    restoreKinematicState();
   }
 
   @override
@@ -164,46 +197,72 @@ class TelehandlerComponent extends PositionComponent {
         }
       } else {
         if (_linearVelocity < targetVel) {
-          _linearVelocity = math.min(targetVel, _linearVelocity + acceleration * dt);
+          _linearVelocity = math.min(
+            targetVel,
+            _linearVelocity + acceleration * dt,
+          );
         } else if (_linearVelocity > targetVel) {
-          _linearVelocity = math.max(targetVel, _linearVelocity - acceleration * dt);
+          _linearVelocity = math.max(
+            targetVel,
+            _linearVelocity - acceleration * dt,
+          );
         }
       }
 
-      position.x = (position.x + _linearVelocity * dt).clamp(minWorldX, maxWorldX);
+      position.x = (position.x + _linearVelocity * dt).clamp(
+        minWorldX,
+        maxWorldX,
+      );
       position.y = groundY;
 
       if (_linearVelocity.abs() > 0.1) {
         _wheelAngleRad += (_linearVelocity / wheelRadiusPx) * dt;
       }
+      if (_linearVelocity > 15.0) hasDrivenForward = true;
+      if (_linearVelocity < -15.0) hasDrivenReverse = true;
     }
 
     // 3. Telescopic Boom Pitch Physics
     if (isRaisingBoom) {
-      _boomPitchRad = math.min(maxBoomPitchRad, _boomPitchRad + pitchSpeedRadPerSec * dt);
+      _boomPitchRad = math.min(
+        maxBoomPitchRad,
+        _boomPitchRad + pitchSpeedRadPerSec * dt,
+      );
     } else if (isLoweringBoom) {
       _boomPitchRad = math.max(0.0, _boomPitchRad - pitchSpeedRadPerSec * dt);
     }
+    if (_boomPitchRad > 0.12) hasPitchedBoom = true;
 
     // 4. Telescopic Boom Inner Extension Physics
     if (isExtendingBoom) {
-      _boomExtensionRatio = math.min(1.0, _boomExtensionRatio + extensionSpeedPerSec * dt);
+      _boomExtensionRatio = math.min(
+        1.0,
+        _boomExtensionRatio + extensionSpeedPerSec * dt,
+      );
     } else if (isRetractingBoom) {
-      _boomExtensionRatio = math.max(0.0, _boomExtensionRatio - extensionSpeedPerSec * dt);
+      _boomExtensionRatio = math.max(
+        0.0,
+        _boomExtensionRatio - extensionSpeedPerSec * dt,
+      );
     }
+    if (_boomExtensionRatio > 0.12) hasExtendedBoom = true;
 
     // 5. Fork Carriage Tilting Physics
     if (isTiltingForkUp) {
       _forkTiltRad = math.min(0.35, _forkTiltRad + forkTiltSpeedRadPerSec * dt);
     } else if (isTiltingForkDown) {
-      _forkTiltRad = math.max(-0.35, _forkTiltRad - forkTiltSpeedRadPerSec * dt);
+      _forkTiltRad = math.max(
+        -0.35,
+        _forkTiltRad - forkTiltSpeedRadPerSec * dt,
+      );
     }
   }
 
   /// Calculates moment of payload load relative to wheelbase stability center.
   double calculateLoadMoment() {
     final payloadWeight = isCarryingPayload ? 1200.0 : 400.0;
-    final totalReachPx = 180.0 + (maxBoomExtensionStrokePx * _boomExtensionRatio);
+    final totalReachPx =
+        180.0 + (maxBoomExtensionStrokePx * _boomExtensionRatio);
     return payloadWeight * totalReachPx;
   }
 
@@ -211,13 +270,21 @@ class TelehandlerComponent extends PositionComponent {
   /// or when boom is extended high without outriggers deployed.
   bool get isStabilityWarningActive =>
       calculateLoadMoment() > 300000.0 ||
-      (_boomExtensionRatio > 0.8 && _boomPitchRad > 0.6 && _outriggerDeployRatio < 0.5);
+      (_boomExtensionRatio > 0.8 &&
+          _boomPitchRad > 0.6 &&
+          _outriggerDeployRatio < 0.5);
 
   @override
   void render(Canvas canvas) {
     canvas.save();
 
-    final scale = 0.55;
+    // Align canvas origin (0, 0) to bottom-center of vehicle at ground level (y = 0)
+    canvas.translate(size.x / 2.0, size.y);
+
+    const cfg = VehicleScaleConfig.telehandler;
+    final scale = cfg.renderScale; // 0.80 world-calibrated scale
+    final wRadius = cfg.frontWheelRadiusPx; // 36.0 px -> 72.0 px wheel diameter
+    final wheelCenterY = -wRadius;
 
     final chassisSprite = componentSprites?['telehandler_chassis'];
     final cabSprite = componentSprites?['telehandler_cab'];
@@ -228,100 +295,154 @@ class TelehandlerComponent extends PositionComponent {
     final rWheelSprite = componentSprites?['telehandler_rear_wheel'];
     final outriggerSprite = componentSprites?['telehandler_outrigger'];
 
-    if (chassisSprite != null) {
-      // 1. Wheels (Rear & Front Axles)
-      void renderWheel(Sprite s, double offsetX, double offsetY) {
+    if (baseBoomSprite != null || fWheelSprite != null) {
+      final bodyColor = const Color(0xFFE6A122);
+      final bodyShade = const Color(0xFFC27F12);
+      final steelDark = const Color(0xFF2B313B);
+      final glassPaint = Paint()
+        ..color = const Color(0xFF9AC4D9).withAlpha(210);
+      final outlinePaint = Paint()
+        ..color = const Color(0xFF1A1F26)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0 * scale;
+
+      // 1. Outriggers / Stabilizers (touch y = 0.0 cleanly when deployed)
+      if (outriggerSprite != null) {
         canvas.save();
-        canvas.translate(offsetX, offsetY);
+        final deployY = _outriggerDeployRatio * 23.0 * scale;
+        canvas.translate(142 * scale, wheelCenterY - 8.0 * scale + deployY);
+        outriggerSprite.render(
+          canvas,
+          position: Vector2(-22.0 * scale, -44.0 * scale),
+          size: Vector2(44.0 * scale, 74.0 * scale),
+        );
+        canvas.restore();
+      }
+
+      // 2. Cohesive Procedural Chassis + Enclosed Operator Cab
+      //    (telehandler_chassis / telehandler_cab marked unresolved in manifest)
+      if (chassisSprite != null && cabSprite != null) {
+        chassisSprite.render(
+          canvas,
+          position: Vector2(-150 * scale, wheelCenterY - 45 * scale),
+          size: Vector2(300 * scale, 75 * scale),
+        );
+        cabSprite.render(
+          canvas,
+          position: Vector2(-50 * scale, wheelCenterY - 105 * scale),
+          size: Vector2(95 * scale, 95 * scale),
+        );
+      } else {
+        // Lower dark steel chassis rail (~256 px total length)
+        final frameRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(-158 * scale, wheelCenterY - 28 * scale, 316 * scale, 34 * scale),
+          const Radius.circular(6),
+        );
+        canvas.drawRRect(frameRect, Paint()..color = steelDark);
+
+        // Main yellow counterweight / engine hood body
+        final bodyPath = Path()
+          ..moveTo(-154 * scale, wheelCenterY - 12 * scale)
+          ..lineTo(-154 * scale, wheelCenterY - 70 * scale)
+          ..lineTo(-62 * scale, wheelCenterY - 78 * scale)
+          ..lineTo(138 * scale, wheelCenterY - 60 * scale)
+          ..lineTo(148 * scale, wheelCenterY - 14 * scale)
+          ..close();
+        canvas.drawPath(bodyPath, Paint()..color = bodyColor);
+        canvas.drawPath(
+          Path()
+            ..moveTo(-154 * scale, wheelCenterY - 32 * scale)
+            ..lineTo(144 * scale, wheelCenterY - 32 * scale)
+            ..lineTo(148 * scale, wheelCenterY - 14 * scale)
+            ..lineTo(-154 * scale, wheelCenterY - 12 * scale)
+            ..close(),
+          Paint()..color = bodyShade,
+        );
+        canvas.drawPath(bodyPath, outlinePaint);
+
+        // Operator ROPS Cabin (proportioned to ~144 px overall vehicle height)
+        final cabRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(-58 * scale, wheelCenterY - 134 * scale, 108 * scale, 78 * scale),
+          const Radius.circular(7),
+        );
+        canvas.drawRRect(cabRect, Paint()..color = steelDark);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-49 * scale, wheelCenterY - 126 * scale, 88 * scale, 54 * scale),
+            const Radius.circular(4),
+          ),
+          glassPaint,
+        );
+        canvas.drawRRect(cabRect, outlinePaint);
+      }
+
+      // 3. Wheels (Rear & Front Axles) - bottoms touching y = 0.0
+      void renderWheel(Sprite s, double offsetX) {
+        canvas.save();
+        canvas.translate(offsetX, wheelCenterY);
         canvas.rotate(_wheelAngleRad);
         s.render(
           canvas,
-          position: Vector2(-32.5 * scale, -32.5 * scale),
-          size: Vector2(65 * scale, 65 * scale),
+          position: Vector2(-wRadius, -wRadius),
+          size: Vector2(wRadius * 2.0, wRadius * 2.0),
         );
         canvas.restore();
       }
 
-      renderWheel(rWheelSprite ?? fWheelSprite!, -90 * scale, -25 * scale);
-      renderWheel(fWheelSprite!, 90 * scale, -25 * scale);
-
-      // 2. Outriggers / Stabilizers
-      if (outriggerSprite != null) {
-        canvas.save();
-        final deployY = _outriggerDeployRatio * 22.0 * scale;
-        canvas.translate(125 * scale, -25 * scale + deployY);
-        outriggerSprite.render(
-          canvas,
-          position: Vector2(-17.5 * scale, 0),
-          size: Vector2(35 * scale, 55 * scale),
-        );
-        canvas.restore();
+      if (fWheelSprite != null || rWheelSprite != null) {
+        renderWheel(rWheelSprite ?? fWheelSprite!, cfg.axleOffsetsX[0]);
+        renderWheel(fWheelSprite ?? rWheelSprite!, cfg.axleOffsetsX[1]);
       }
 
-      // 3. Chassis Frame
-      chassisSprite.render(
-        canvas,
-        position: Vector2(-150 * scale, -70 * scale),
-        size: Vector2(300 * scale, 75 * scale),
-      );
-
-      // 4. Enclosed Operator Cab
-      if (cabSprite != null) {
-        cabSprite.render(
-          canvas,
-          position: Vector2(-50 * scale, -130 * scale),
-          size: Vector2(95 * scale, 95 * scale),
-        );
-      }
-
-      // 5. Boom Pitch Hydraulic Cylinder & Piston Rod
+      // 4. Boom Pitch Hydraulic Cylinder & Piston Rod (chassis -> boom)
       canvas.save();
-      canvas.translate(-20 * scale, -45 * scale);
-      canvas.rotate(-_boomPitchRad * 0.7);
+      canvas.translate(-12 * scale, wheelCenterY - 30 * scale);
+      canvas.rotate(-_boomPitchRad * 0.72);
       final cylPaint = Paint()..color = const Color(0xFF2C3038);
       final rodPaint = Paint()..color = const Color(0xFFE0E0E0);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(0, -5 * scale, 60 * scale, 10 * scale),
+          Rect.fromLTWH(0, -5 * scale, 72 * scale, 10 * scale),
           const Radius.circular(3),
         ),
         cylPaint,
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH((30 + _boomPitchRad * 35) * scale, -3.5 * scale, 50 * scale, 7 * scale),
+          Rect.fromLTWH((36 + _boomPitchRad * 42) * scale, -3.5 * scale, 58 * scale, 7 * scale),
           const Radius.circular(2),
         ),
         rodPaint,
       );
       canvas.restore();
 
-      // 6. Telescopic Boom Assembly (Pivoted at rear chassis X = -100, Y = -55)
+      // 5. Telescopic Boom Assembly (Pivoted at rear chassis X = -115*scale)
       canvas.save();
-      canvas.translate(-100 * scale, -55 * scale);
+      canvas.translate(cfg.primaryPivotDesignOffset[0] * scale, wheelCenterY - 52 * scale);
       canvas.rotate(-_boomPitchRad);
 
-      // Base Outer Boom
-      if (baseBoomSprite != null) {
-        baseBoomSprite.render(
-          canvas,
-          position: Vector2(0, -22.5 * scale),
-          size: Vector2(210 * scale, 45 * scale),
-        );
-      }
+      final extPx = _boomExtensionRatio * maxBoomExtensionStrokePx;
 
-      // Inner Telescopic Boom Extension
-      final extPx = _boomExtensionRatio * maxBoomExtensionStrokePx * scale;
+      // Inner Telescopic Boom Extension (stays nested inside outer boom at 100% extension)
       if (innerBoomSprite != null) {
         innerBoomSprite.render(
           canvas,
-          position: Vector2(100 * scale + extPx, -18 * scale),
-          size: Vector2(170 * scale, 36 * scale),
+          position: Vector2(8 * scale + extPx, -26 * scale),
+          size: Vector2(215 * scale, 52 * scale),
+        );
+      }
+
+      // Base Outer Boom (221x87 -> ~2.54:1)
+      if (baseBoomSprite != null) {
+        baseBoomSprite.render(
+          canvas,
+          position: Vector2(-18 * scale, -44 * scale),
+          size: Vector2(226 * scale, 88 * scale),
         );
       }
 
       // 6. Fork Carriage & Tilting Tines (At tip of inner boom)
-      final tipX = 245 * scale + extPx;
+      final tipX = 225 * scale + extPx;
       canvas.save();
       canvas.translate(tipX, 0);
       canvas.rotate(_forkTiltRad);
@@ -329,19 +450,21 @@ class TelehandlerComponent extends PositionComponent {
       if (forkSprite != null) {
         forkSprite.render(
           canvas,
-          position: Vector2(-15 * scale, -32.5 * scale),
-          size: Vector2(65 * scale, 65 * scale),
+          position: Vector2(-12 * scale, -30 * scale),
+          size: Vector2(72 * scale, 52 * scale),
         );
       }
 
-      // Render Carried Payload on Fork Tines
+      // Render Carried Payload seated on Horizontal Fork Tines
       if (carriedPayload != null) {
-        final payloadColor = const Color(0xFFB5651D); // Brick / Timber / Pallet color
+        final payloadColor = carriedPayload!.id.contains('rebar')
+            ? const Color(0xFF607D8B)
+            : const Color(0xFFB5651D);
         final pPaint = Paint()..color = payloadColor;
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromLTWH(20 * scale, -30 * scale, 50 * scale, 35 * scale),
-            const Radius.circular(4),
+            Rect.fromLTWH(16 * scale, -18 * scale, 44 * scale, 30 * scale),
+            const Radius.circular(3),
           ),
           pPaint,
         );
@@ -364,7 +487,8 @@ class TelehandlerComponent extends PositionComponent {
       final forkTip = computeForkTipWorld();
       final textPainter = TextPainter(
         text: TextSpan(
-          text: 'TELEHANDLER | Vel: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
+          text:
+              'TELEHANDLER | Vel: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
               'Pitch: ${boomPitchDegrees.toStringAsFixed(1)}° | Ext: ${(_boomExtensionRatio * 100).toStringAsFixed(0)}% | Tilt: ${forkTiltDegrees.toStringAsFixed(1)}°\n'
               'ForkTip: (${forkTip.x.toStringAsFixed(0)}, ${forkTip.y.toStringAsFixed(0)}) | Payload: ${carriedPayload?.id ?? "NONE"}\n'
               'Outriggers: ${isOutriggerDeployed ? "DEPLOYED (LOCKED)" : "RAISED"}',
@@ -377,7 +501,7 @@ class TelehandlerComponent extends PositionComponent {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(-150, -170));
+      textPainter.paint(canvas, Offset(-150, -220));
     }
 
     canvas.restore();

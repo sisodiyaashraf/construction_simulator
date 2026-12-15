@@ -117,37 +117,69 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(color: Colors.white12),
                                   ),
-                                  child: Column(
-                                    children: [
-                                      _BriefingRow(
-                                        label: 'Excavation Target',
-                                        value:
-                                            'X ${zone.minX.toInt()}..${zone.maxX.toInt()} (${zone.width.toInt()} px)',
-                                      ),
-                                      _BriefingRow(
-                                        label: 'Required Depth',
-                                        value: '${cfg.requiredDepthPx.toInt()} px',
-                                      ),
-                                      _BriefingRow(
-                                        label: 'Required Soil',
-                                        value: '${cfg.requiredVolume.toInt()} units',
-                                      ),
-                                      _BriefingRow(
-                                        label: 'Disposal Area',
-                                        value:
-                                            '${disp.label} (X ${disp.minX.toInt()}..${disp.maxX.toInt()})',
-                                      ),
-                                      _BriefingRow(
-                                        label: 'Reward',
-                                        value: ui.isReplayAttempt
-                                            ? 'REPLAY (CLAIMED)'
-                                            : '${cfg.rewardCoins} COINS',
-                                        valueColor: ui.isReplayAttempt
-                                            ? Colors.lightGreenAccent
-                                            : Colors.amberAccent,
-                                      ),
-                                    ],
-                                  ),
+                                  child: (cfg.customObjectives != null &&
+                                          cfg.customObjectives!.isNotEmpty &&
+                                          cfg.missionNumber != 6)
+                                      ? Column(
+                                          children: [
+                                            _BriefingRow(
+                                              label: 'Objectives',
+                                              value:
+                                                  '${cfg.customObjectives!.length} sequential tasks',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Work Area',
+                                              value:
+                                                  'X ${zone.minX.toInt()}..${disp.maxX.toInt()}',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Target Zone',
+                                              value: disp.label,
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Reward',
+                                              value: ui.isReplayAttempt
+                                                  ? 'REPLAY (CLAIMED)'
+                                                  : '${cfg.rewardCoins} COINS',
+                                              valueColor: ui.isReplayAttempt
+                                                  ? Colors.lightGreenAccent
+                                                  : Colors.amberAccent,
+                                            ),
+                                          ],
+                                        )
+                                      : Column(
+                                          children: [
+                                            _BriefingRow(
+                                              label: 'Excavation Target',
+                                              value:
+                                                  'X ${zone.minX.toInt()}..${zone.maxX.toInt()} (${zone.width.toInt()} px)',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Required Depth',
+                                              value:
+                                                  '${cfg.requiredDepthPx.toInt()} px',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Required Soil',
+                                              value:
+                                                  '${cfg.requiredVolume.toInt()} units',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Disposal Area',
+                                              value:
+                                                  '${disp.label} (X ${disp.minX.toInt()}..${disp.maxX.toInt()})',
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Reward',
+                                              value: ui.isReplayAttempt
+                                                  ? 'REPLAY (CLAIMED)'
+                                                  : '${cfg.rewardCoins} COINS',
+                                              valueColor: ui.isReplayAttempt
+                                                  ? Colors.lightGreenAccent
+                                                  : Colors.amberAccent,
+                                            ),
+                                          ],
+                                        ),
                                 ),
                               ],
                             ),

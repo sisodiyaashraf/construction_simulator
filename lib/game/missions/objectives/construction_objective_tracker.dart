@@ -74,13 +74,36 @@ class ConstructionObjectiveTracker {
     return (totalRatio / targets.length).clamp(0.0, 1.0);
   }
 
+  ConstructionObjectiveProgress? progressFor(String objectiveId) {
+    for (final def in definitions) {
+      if (def.id == objectiveId) {
+        return ConstructionObjectiveProgress(
+          definition: def,
+          state: _states[def.id] ?? ConstructionObjectiveState.initial(def.id),
+          isLocked: !isObjectiveUnlocked(def),
+        );
+      }
+    }
+    return null;
+  }
+
+  bool isObjectiveCompleted(String objectiveId) =>
+      progressFor(objectiveId)?.isCompleted ?? false;
+
   /// Processes a gameplay event and updates affected unlocked objectives.
   /// Returns `true` if any objective progress was mutated.
   bool processEvent(ConstructionObjectiveEvent event) {
     bool mutated = false;
 
     for (final def in definitions) {
-      if (def.type != event.targetType) continue;
+      if (event.targetObjectiveId != null &&
+          event.targetObjectiveId != def.id) {
+        continue;
+      }
+
+      final matchesPickupOnPlacement = event is MaterialPickupEvent &&
+          def.type == ConstructionObjectiveType.precisionPlacement;
+      if (def.type != event.targetType && !matchesPickupOnPlacement) continue;
 
       // Enforce prerequisite dependency unlock check
       if (!isObjectiveUnlocked(def)) continue;
@@ -119,27 +142,63 @@ class ConstructionObjectiveTracker {
           }
 
         case MaterialPickupEvent e:
-          if (def.type == ConstructionObjectiveType.materialTransport ||
-              def.type == ConstructionObjectiveType.precisionPlacement) {
+          if ((def.type == ConstructionObjectiveType.materialTransport ||
+                  def.type == ConstructionObjectiveType.precisionPlacement) &&
+              e.amount > 0.0) {
             if (def.containsPrimaryX(e.worldX)) {
               if (def.targetObjectId == null || def.targetObjectId == e.objectId) {
-                _states[def.id] = currentState.copyWith(
-                  currentValue: math.max(currentState.currentValue, 0.5),
-                );
-                mutated = true;
+                final hasSeparateDeliveryZone =
+                    def.secondaryMinX != null && def.secondaryMaxX != null;
+                if (hasSeparateDeliveryZone) {
+                  // Two-stage pickup -> deliver/place objective advances halfway
+                  // on valid pickup; delivery/placement completes it.
+                  final nextVal = math.max(currentState.currentValue, 0.5);
+                  if (nextVal > currentState.currentValue + 1e-6) {
+                    _states[def.id] = currentState.copyWith(
+                      currentValue: nextVal,
+                    );
+                    mutated = true;
+                  }
+                } else if (!currentState.processedIds.contains(e.objectId)) {
+                  // Single-zone pickup / staging / cargo-receive objective
+                  // credits full event amount (1.0 or transferred volume) and
+                  // records objectId to prevent duplicate counting.
+                  final nextProcessed = List<String>.from(currentState.processedIds)
+                    ..add(e.objectId);
+                  final increment = e.amount;
+                  final nextVal = math.min(
+                    def.targetValue,
+                    currentState.currentValue + increment,
+                  );
+                  final isDone = nextVal >= def.targetValue - 1e-3;
+                  _states[def.id] = currentState.copyWith(
+                    currentValue: nextVal,
+                    processedIds: nextProcessed,
+                    isCompleted: isDone,
+                  );
+                  mutated = true;
+                }
               }
             }
           }
 
         case MaterialDeliveryEvent e:
-          if (def.type == ConstructionObjectiveType.materialTransport) {
+          if (def.type == ConstructionObjectiveType.materialTransport &&
+              e.amount > 0.0) {
             if (def.containsSecondaryX(e.worldX)) {
               if (def.targetObjectId == null || def.targetObjectId == e.objectId) {
                 if (!currentState.processedIds.contains(e.objectId)) {
-                  final nextProcessed = List<String>.from(currentState.processedIds)..add(e.objectId);
-                  final rawNext = (currentState.currentValue >= 0.5 && currentState.currentValue < 1.0)
-                      ? 1.0
-                      : currentState.currentValue + 1.0;
+                  final nextProcessed = List<String>.from(currentState.processedIds)
+                    ..add(e.objectId);
+                  final double rawNext;
+                  if (def.unit == 'vol') {
+                    rawNext = currentState.currentValue + e.amount;
+                  } else {
+                    rawNext = (currentState.currentValue >= 0.5 &&
+                            currentState.currentValue < 1.0)
+                        ? 1.0
+                        : currentState.currentValue + e.amount;
+                  }
                   final nextVal = math.min(def.targetValue, rawNext);
                   final isDone = nextVal >= def.targetValue - 1e-3;
                   _states[def.id] = currentState.copyWith(
@@ -187,11 +246,19 @@ class ConstructionObjectiveTracker {
 
         case PrecisionPlaceEvent e:
           if (def.type == ConstructionObjectiveType.precisionPlacement) {
-            if (def.containsSecondaryX(e.worldX)) {
+            final hasSecondary =
+                def.secondaryMinX != null && def.secondaryMaxX != null;
+            final inValidZone = hasSecondary
+                ? def.containsSecondaryX(e.worldX)
+                : def.containsPrimaryX(e.worldX);
+            if (inValidZone) {
               if (def.targetObjectId == null || def.targetObjectId == e.objectId) {
                 if (!currentState.processedIds.contains(e.objectId)) {
                   final nextProcessed = List<String>.from(currentState.processedIds)..add(e.objectId);
-                  final nextVal = currentState.currentValue + 1.0;
+                  final nextVal = math.min(
+                    def.targetValue,
+                    currentState.currentValue + 1.0,
+                  );
                   final isDone = nextVal >= def.targetValue - 1e-3;
                   _states[def.id] = currentState.copyWith(
                     currentValue: nextVal,

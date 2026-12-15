@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/game_config.dart';
@@ -174,38 +175,56 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       ),
                       if (!ui.isHudCollapsed) ...[
                         const SizedBox(height: 5),
-                        if (cfg.customObjectives != null && cfg.customObjectives!.isNotEmpty) ...[
-                          for (final obj in game.missionManager.mission.objectiveTracker.progressList) ...[
-                            _MetricRow(
-                              label: obj.isMandatory ? obj.title : '${obj.title} [OPT]',
-                              value: obj.formattedStatus,
-                              done: obj.isCompleted,
-                              isLocked: obj.isLocked,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 155),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (cfg.customObjectives != null &&
+                                    cfg.customObjectives!.isNotEmpty) ...[
+                                  for (final obj in game.missionManager.mission
+                                      .objectiveTracker.progressList) ...[
+                                    _MetricRow(
+                                      label: obj.isMandatory
+                                          ? obj.title
+                                          : '${obj.title} [OPT]',
+                                      value: obj.formattedStatus,
+                                      done: obj.isCompleted,
+                                      isLocked: obj.isLocked,
+                                    ),
+                                    const SizedBox(height: 2),
+                                  ],
+                                  _VehicleTelemetryHudStrip(
+                                    missionNumber: cfg.missionNumber,
+                                    telemetryListenable: game.telemetryNotifier,
+                                  ),
+                                ] else ...[
+                                  _MetricRow(
+                                    label: 'Depth',
+                                    value:
+                                        '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toStringAsFixed(0)} px',
+                                    done: p.isDepthMet(cfg),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  _MetricRow(
+                                    label: 'Soil Removed',
+                                    value:
+                                        '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
+                                    done: p.isExcavationVolumeMet(cfg),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  _MetricRow(
+                                    label: 'Soil Disposed',
+                                    value:
+                                        '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
+                                    done: p.isDisposalVolumeMet(cfg),
+                                  ),
+                                ],
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                          ],
-                        ] else ...[
-                          _MetricRow(
-                            label: 'Depth',
-                            value:
-                                '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toStringAsFixed(0)} px',
-                            done: p.isDepthMet(cfg),
                           ),
-                          const SizedBox(height: 2),
-                          _MetricRow(
-                            label: 'Soil Removed',
-                            value:
-                                '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
-                            done: p.isExcavationVolumeMet(cfg),
-                          ),
-                          const SizedBox(height: 2),
-                          _MetricRow(
-                            label: 'Soil Disposed',
-                            value:
-                                '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toStringAsFixed(0)}',
-                            done: p.isDisposalVolumeMet(cfg),
-                          ),
-                        ],
+                        ),
                         const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -313,6 +332,64 @@ class _MetricRow extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _VehicleTelemetryHudStrip extends StatelessWidget {
+  const _VehicleTelemetryHudStrip({
+    required this.missionNumber,
+    required this.telemetryListenable,
+  });
+
+  final int missionNumber;
+  final ValueListenable<ExcavatorTelemetry> telemetryListenable;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: telemetryListenable,
+      builder: (context, t, _) {
+        final String summary;
+        switch (missionNumber) {
+          case 4:
+            summary =
+                'Truck: ${t.truckCargoVolume.toStringAsFixed(0)}/${t.truckCargoCapacity.toStringAsFixed(0)} | Bed: ${t.truckBedAngleDeg.toStringAsFixed(0)}°';
+          case 5:
+            summary =
+                'Boom: ${t.telehandlerBoomPitchDeg.toStringAsFixed(0)}° (${t.telehandlerExtensionPercent.toStringAsFixed(0)}%) | Load: ${t.telehandlerPayloadId ?? "NONE"}';
+          case 6:
+            summary =
+                'Stab: ${t.backhoeStabilizersDeployed ? "ON" : "OFF"} | R:${t.backhoeRearSoilVolume.toStringAsFixed(0)} F:${t.backhoeFrontSoilVolume.toStringAsFixed(0)}';
+          case 7:
+            summary =
+                'Ramp: ${t.heavyHaulRampsDeployed ? "DN" : "UP"} | Cargo: ${t.heavyHaulCargoLoaded ? (t.heavyHaulCargoSecured ? "SECURED" : "LOADED") : "EMPTY"}';
+          case 8:
+            summary =
+                'Outrig: ${t.craneOutriggersDeployed ? "ON" : "OFF"} | Cable:${t.craneCableLengthPx.toStringAsFixed(0)} | Load:${t.craneCargoId ?? "NONE"}';
+          default:
+            return const SizedBox.shrink();
+        }
+        return Container(
+          margin: const EdgeInsets.only(top: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.black38,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Text(
+            summary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.amberAccent,
+              fontSize: 8.0,
+              fontFamily: 'monospace',
+            ),
+          ),
+        );
+      },
     );
   }
 }

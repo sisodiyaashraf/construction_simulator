@@ -119,17 +119,20 @@ class MissionCardWidget extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                entry.rewardClaimed
-                    ? 'REWARD CLAIMED'
-                    : '+${cfg.rewardCoins} COINS',
-                style: TextStyle(
-                  color: entry.rewardClaimed
-                      ? Colors.lightGreenAccent
-                      : (isLocked ? Colors.white38 : Colors.amberAccent),
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'monospace',
+              Flexible(
+                child: Text(
+                  entry.rewardClaimed
+                      ? 'CLAIMED'
+                      : '+${cfg.rewardCoins} COINS',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: entry.rewardClaimed
+                        ? Colors.lightGreenAccent
+                        : (isLocked ? Colors.white38 : Colors.amberAccent),
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
             ],
@@ -152,27 +155,63 @@ class MissionCardWidget extends StatelessWidget {
               color: Colors.black26,
               borderRadius: BorderRadius.circular(5),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Depth ${cfg.requiredDepthPx.toInt()}px',
-                  style: TextStyle(
-                    color: isLocked ? Colors.white38 : Colors.white70,
-                    fontSize: 8.5,
-                    fontFamily: 'monospace',
+            child: (cfg.customObjectives != null &&
+                    cfg.customObjectives!.isNotEmpty &&
+                    cfg.missionNumber != 6)
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Tasks ${cfg.customObjectives!.length}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isLocked ? Colors.white38 : Colors.white70,
+                            fontSize: 8.5,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          'Level ${cfg.missionNumber}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isLocked ? Colors.white38 : Colors.white70,
+                            fontSize: 8.5,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Depth ${cfg.requiredDepthPx.toInt()}px',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isLocked ? Colors.white38 : Colors.white70,
+                            fontSize: 8.5,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          'Soil ${cfg.requiredVolume.toInt()}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isLocked ? Colors.white38 : Colors.white70,
+                            fontSize: 8.5,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Text(
-                  'Soil ${cfg.requiredVolume.toInt()}',
-                  style: TextStyle(
-                    color: isLocked ? Colors.white38 : Colors.white70,
-                    fontSize: 8.5,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-              ],
-            ),
           ),
           if (isLocked) ...[
             const SizedBox(height: 5),

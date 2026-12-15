@@ -52,6 +52,24 @@ class ExcavatorTelemetry {
     this.environmentType = 'foundationSite',
     this.renderedDecorations = 0,
     this.decorationCullRefreshes = 0,
+    this.activeVehicleType = 'excavator',
+    this.truckCargoVolume = 0.0,
+    this.truckCargoCapacity = 10000.0,
+    this.truckBedAngleDeg = 0.0,
+    this.telehandlerBoomPitchDeg = 0.0,
+    this.telehandlerExtensionPercent = 0.0,
+    this.telehandlerForkTiltDeg = 0.0,
+    this.telehandlerPayloadId,
+    this.backhoeStabilizersDeployed = false,
+    this.backhoeRearSoilVolume = 0.0,
+    this.backhoeFrontSoilVolume = 0.0,
+    this.heavyHaulRampsDeployed = false,
+    this.heavyHaulCargoLoaded = false,
+    this.heavyHaulCargoSecured = false,
+    this.craneOutriggersDeployed = false,
+    this.craneBoomExtPercent = 0.0,
+    this.craneCableLengthPx = 40.0,
+    this.craneCargoId,
   });
 
   final double worldX;
@@ -82,6 +100,24 @@ class ExcavatorTelemetry {
   final String environmentType;
   final int renderedDecorations;
   final int decorationCullRefreshes;
+  final String activeVehicleType;
+  final double truckCargoVolume;
+  final double truckCargoCapacity;
+  final double truckBedAngleDeg;
+  final double telehandlerBoomPitchDeg;
+  final double telehandlerExtensionPercent;
+  final double telehandlerForkTiltDeg;
+  final String? telehandlerPayloadId;
+  final bool backhoeStabilizersDeployed;
+  final double backhoeRearSoilVolume;
+  final double backhoeFrontSoilVolume;
+  final bool heavyHaulRampsDeployed;
+  final bool heavyHaulCargoLoaded;
+  final bool heavyHaulCargoSecured;
+  final bool craneOutriggersDeployed;
+  final double craneBoomExtPercent;
+  final double craneCableLengthPx;
+  final String? craneCargoId;
 }
 
 /// Main game engine controller for Construction Simulator.
@@ -297,6 +333,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     config = newConfig;
     configNotifier.value = newConfig;
     debugMode = newConfig.showComponentBounds;
+    if (!newConfig.developerDebugMode && world.isReady) {
+      world.syncVehicleForActiveMission();
+    }
     _syncOverlayVisibility(newConfig);
     world.applyConfig();
   }
@@ -328,6 +367,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
         overlays.add(GameConstants.missionSelectionOverlayKey);
       } else {
         overlays.remove(GameConstants.missionSelectionOverlayKey);
+        if (world.isReady && !config.developerDebugMode) {
+          world.syncVehicleForActiveMission();
+        }
       }
     }
   }
@@ -416,7 +458,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   void releaseAllInputs() {
     operatorInput.resetAll();
     if (world.isReady) {
-      world.excavator.stopMovementAndClearInput();
+      world.vehicleManager.releaseAllInputs();
     }
   }
 
@@ -562,8 +604,8 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     final tip = ex.computeBucketTipWorld();
     final t = world.terrain;
     telemetryNotifier.value = ExcavatorTelemetry(
-      worldX: ex.position.x,
-      worldY: ex.position.y,
+      worldX: world.vehicleManager.activeVehicleWorldX,
+      worldY: world.vehicleManager.activeVehicleComponent.position.y,
       velocityX: ex.currentVelocityX,
       bucketTipX: tip.x,
       bucketTipY: tip.y,
@@ -590,6 +632,24 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       environmentType: world.activeEnvironmentType.name,
       renderedDecorations: world.renderedDecorationCount,
       decorationCullRefreshes: world.decorationCullRefreshCount,
+      activeVehicleType: world.vehicleManager.activeVehicleType.name,
+      truckCargoVolume: world.dumpTruck.cargoVolume,
+      truckCargoCapacity: world.dumpTruck.maxCargoCapacity,
+      truckBedAngleDeg: world.dumpTruck.bedAngleDegrees,
+      telehandlerBoomPitchDeg: world.telehandler.boomPitchDegrees,
+      telehandlerExtensionPercent: world.telehandler.boomExtensionRatio * 100.0,
+      telehandlerForkTiltDeg: world.telehandler.forkTiltDegrees,
+      telehandlerPayloadId: world.telehandler.carriedPayload?.id,
+      backhoeStabilizersDeployed: world.backhoeLoader.isStabilizerDeployed,
+      backhoeRearSoilVolume: world.backhoeLoader.rearSoilVolume,
+      backhoeFrontSoilVolume: world.backhoeLoader.frontSoilVolume,
+      heavyHaulRampsDeployed: world.heavyHaul.isRampFullyDeployed,
+      heavyHaulCargoLoaded: world.heavyHaul.isCargoLoaded,
+      heavyHaulCargoSecured: world.heavyHaul.isCargoSecured,
+      craneOutriggersDeployed: world.mobileCrane.isOutriggerDeployed,
+      craneBoomExtPercent: world.mobileCrane.boomExtensionRatio * 100.0,
+      craneCableLengthPx: world.mobileCrane.cableLengthPx,
+      craneCargoId: world.mobileCrane.suspendedCargo?.id,
     );
   }
 

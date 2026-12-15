@@ -106,6 +106,8 @@ class SoilStateSnapshot {
     this.truckCargoVolume = 0.0,
     this.truckBedAngleRad = 0.0,
     this.activeVehicleType = 'excavator',
+    this.vehicleStates = const <String, dynamic>{},
+    this.physicsObjects = const <Map<String, dynamic>>[],
   });
 
   static const int currentSchemaVersion = 2;
@@ -125,6 +127,8 @@ class SoilStateSnapshot {
   final double truckCargoVolume;
   final double truckBedAngleRad;
   final String activeVehicleType;
+  final Map<String, dynamic> vehicleStates;
+  final List<Map<String, dynamic>> physicsObjects;
 
   double get totalDepositedVolume {
     double sum = 0.0;
@@ -155,6 +159,8 @@ class SoilStateSnapshot {
           'truck_cargo_volume': truckCargoVolume,
           'truck_bed_angle_rad': truckBedAngleRad,
           'active_vehicle_type': activeVehicleType,
+          if (vehicleStates.isNotEmpty) 'vehicle_states': vehicleStates,
+          if (physicsObjects.isNotEmpty) 'physics_objects': physicsObjects,
         },
         'accounting': {
           'bucket_volume': bucketVolume,
@@ -309,6 +315,19 @@ class SoilStateSnapshot {
     final truckCargo = (meta['truck_cargo_volume'] as num?)?.toDouble() ?? 0.0;
     final truckBedAngle = (meta['truck_bed_angle_rad'] as num?)?.toDouble() ?? 0.0;
     final activeVeh = (meta['active_vehicle_type'] as String?) ?? 'excavator';
+    final rawVehStates = meta['vehicle_states'];
+    final vehStates = rawVehStates is Map<String, dynamic>
+        ? Map<String, dynamic>.from(rawVehStates)
+        : const <String, dynamic>{};
+    final rawPhysObjs = meta['physics_objects'];
+    final physObjs = <Map<String, dynamic>>[];
+    if (rawPhysObjs is List) {
+      for (final item in rawPhysObjs) {
+        if (item is Map<String, dynamic>) {
+          physObjs.add(Map<String, dynamic>.from(item));
+        }
+      }
+    }
 
     return SoilStateSnapshot(
       schemaVersion: rawVersion,
@@ -325,6 +344,8 @@ class SoilStateSnapshot {
       truckCargoVolume: truckCargo,
       truckBedAngleRad: truckBedAngle,
       activeVehicleType: activeVeh,
+      vehicleStates: vehStates,
+      physicsObjects: physObjs,
     );
   }
 }
