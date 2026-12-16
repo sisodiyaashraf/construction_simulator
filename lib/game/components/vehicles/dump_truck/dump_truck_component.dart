@@ -79,6 +79,8 @@ class DumpTruckComponent extends PositionComponent
       final tgImg = await images.load('vehicles/dump_truck/attachments/dump_truck_tailgate.png');
       final fuelImg = await images.load('vehicles/dump_truck/details/dump_truck_fuel_tank.png');
       final exhImg = await images.load('vehicles/dump_truck/details/dump_truck_exhaust_stack.png');
+      final carrierImg = await images.load('vehicles/dump_truck/details/dump_truck_spare_tire_carrier.png');
+      final toolboxImg = await images.load('vehicles/dump_truck/details/dump_truck_utility_toolbox.png');
 
       _resolvedSprites = {
         'dumptruck_chassis': Sprite(chImg),
@@ -92,6 +94,8 @@ class DumpTruckComponent extends PositionComponent
         'dumptruck_tailgate': Sprite(tgImg),
         'dumptruck_fuel_tank': Sprite(fuelImg),
         'dumptruck_exhaust_stack': Sprite(exhImg),
+        'dumptruck_spare_tire_carrier': Sprite(carrierImg),
+        'dumptruck_utility_toolbox': Sprite(toolboxImg),
       };
       if (isMounted && !_rigBuilt) {
         _rebuildModularRig();
@@ -143,6 +147,8 @@ class DumpTruckComponent extends PositionComponent
   DumpTruckFrontMudguardComponent? frontMudguardPart;
   DumpTruckHoistComponent? hoistPart;
   DumpTruckDetailsComponent? detailsPart;
+  DumpTruckSpareTireCarrierComponent? spareTireCarrierPart;
+  DumpTruckUtilityToolboxComponent? utilityToolboxPart;
   DumpTruckCabinComponent? cabinPart;
   DumpTruckDumpBedComponent? dumpBedPart;
   DumpTruckFrontWheelComponent? frontWheelPart;
@@ -284,7 +290,7 @@ class DumpTruckComponent extends PositionComponent
     assemblyRoot = root;
 
     // Deliberate Z-order calibrated against rigid chassis & wheel arches:
-    // 1 Chassis -> 2 Rear Mudguard -> 3 Front Mudguard -> 4 Hoist -> 5 Fuel/Exhaust -> 6 Cabin -> 7 Bed (& 8 Tailgate) -> 8 Wheels -> 10 Calibration
+    // 1 Chassis -> 2 Rear Mudguard -> 3 Front Mudguard -> 4 Spare Carrier -> 5 Hoist/Fuel/Exhaust/Toolbox -> 6 Cabin -> 7 Bed (& Tailgate) -> 8 Wheels -> 10 Calibration
     chassisPart = DumpTruckChassisComponent(sprite: chSprite, priority: 1);
     root.add(chassisPart!);
 
@@ -307,11 +313,22 @@ class DumpTruckComponent extends PositionComponent
       root.add(frontMudguardPart!);
     }
 
+    final carrierSprite = sprites?['dumptruck_spare_tire_carrier'];
+    if (carrierSprite != null) {
+      spareTireCarrierPart = DumpTruckSpareTireCarrierComponent(
+        sprite: carrierSprite,
+        priority: 4,
+      );
+      root.add(spareTireCarrierPart!);
+    } else {
+      spareTireCarrierPart = null;
+    }
+
     final cylSprite = sprites?['dumptruck_hydraulic_cylinder'];
     if (cylSprite != null) {
       hoistPart = DumpTruckHoistComponent(
         cylinderImage: cylSprite.image,
-        priority: 4,
+        priority: 5,
       );
       root.add(hoistPart!);
     }
@@ -322,6 +339,17 @@ class DumpTruckComponent extends PositionComponent
       priority: 5,
     );
     root.add(detailsPart!);
+
+    final toolboxSprite = sprites?['dumptruck_utility_toolbox'];
+    if (toolboxSprite != null) {
+      utilityToolboxPart = DumpTruckUtilityToolboxComponent(
+        sprite: toolboxSprite,
+        priority: 5,
+      );
+      root.add(utilityToolboxPart!);
+    } else {
+      utilityToolboxPart = null;
+    }
 
     cabinPart = DumpTruckCabinComponent(sprite: cabSprite, priority: 6);
     root.add(cabinPart!);

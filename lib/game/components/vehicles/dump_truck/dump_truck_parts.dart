@@ -72,6 +72,22 @@ class DumpTruckGeometrySpec {
   static const double exhaustMasterX = cabinMasterX - 64.0; // 1872.112
   static const double exhaustMasterY = cabinMasterY + 18.0; // 375.56
 
+  // Phase 12.4: Transverse spare tyre + carrier rack bolted atop upper chassis rail
+  // directly behind vertical exhaust and under forward cantilevered bed canopy.
+  static const double spareTireCarrierMasterScale = 0.215;
+  static const double spareTireCarrierAnchorNormX = 0.30;
+  static const double spareTireCarrierAnchorNormY = 0.96;
+  static const double spareTireCarrierAnchorMasterX = chassisMasterX + 1394.0; // 1660.0
+  static const double spareTireCarrierAnchorMasterY = chassisMasterY + 87.56; // 882.0
+
+  // Phase 12.4: Utility storage toolbox mounted flush beneath chassis side rail
+  // between silver fuel tank and front wheel mudguard flap (preserves native 1608:720 aspect).
+  static const double utilityToolboxMasterScale = 0.172;
+  static const double utilityToolboxAnchorNormX = 0.50;
+  static const double utilityToolboxAnchorNormY = 0.04;
+  static const double utilityToolboxAnchorMasterX = chassisMasterX + 1436.0; // 1702.0
+  static const double utilityToolboxAnchorMasterY = chassisMasterY + 163.56; // 958.0
+
   static const double hoistMasterScale = 0.24;
   static const double hoistLowerPinMasterX = chassisMasterX + 1451.0; // 1717.0
   static const double hoistLowerPinMasterY = chassisMasterY + 38.0; // 832.44
@@ -317,6 +333,49 @@ class DumpTruckDetailsComponent extends PositionComponent {
 
   final Sprite? fuelTankSprite;
   final Sprite? exhaustStackSprite;
+}
+
+/// 4b. Transverse spare tyre and carrier rack bolted atop the upper chassis rail
+/// directly behind the vertical exhaust stack (`anchor: [0.30, 0.96]`).
+class DumpTruckSpareTireCarrierComponent extends SpriteComponent {
+  DumpTruckSpareTireCarrierComponent({required Sprite sprite, super.priority = 4})
+      : super(
+          sprite: sprite,
+          position: DumpTruckGeometrySpec.masterPoint(
+            DumpTruckGeometrySpec.spareTireCarrierAnchorMasterX,
+            DumpTruckGeometrySpec.spareTireCarrierAnchorMasterY,
+          ),
+          size: DumpTruckGeometrySpec.scaledSize(
+            sprite,
+            DumpTruckGeometrySpec.spareTireCarrierMasterScale,
+          ),
+          anchor: const Anchor(
+            DumpTruckGeometrySpec.spareTireCarrierAnchorNormX,
+            DumpTruckGeometrySpec.spareTireCarrierAnchorNormY,
+          ),
+        );
+}
+
+/// 4c. Under-chassis utility storage toolbox mounted flush beneath the main
+/// frame rail between the silver fuel tank and front mudguard (`anchor: [0.50, 0.04]`,
+/// uniform scale preserving native `1608x720` aspect ratio).
+class DumpTruckUtilityToolboxComponent extends SpriteComponent {
+  DumpTruckUtilityToolboxComponent({required Sprite sprite, super.priority = 5})
+      : super(
+          sprite: sprite,
+          position: DumpTruckGeometrySpec.masterPoint(
+            DumpTruckGeometrySpec.utilityToolboxAnchorMasterX,
+            DumpTruckGeometrySpec.utilityToolboxAnchorMasterY,
+          ),
+          size: DumpTruckGeometrySpec.scaledSize(
+            sprite,
+            DumpTruckGeometrySpec.utilityToolboxMasterScale,
+          ),
+          anchor: const Anchor(
+            DumpTruckGeometrySpec.utilityToolboxAnchorNormX,
+            DumpTruckGeometrySpec.utilityToolboxAnchorNormY,
+          ),
+        );
 }
 
 /// 5. Driver cabin seated on front chassis mounts (with integrated dark wheel arch).

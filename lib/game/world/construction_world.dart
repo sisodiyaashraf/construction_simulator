@@ -1288,6 +1288,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final rMud = s(GameAssetRepository.idDumpTruckRearMudguard);
     final fuel = s(GameAssetRepository.idDumpTruckFuelTank);
     final exh = s(GameAssetRepository.idDumpTruckExhaustStack);
+    final carrier = s(GameAssetRepository.idDumpTruckSpareTireCarrier);
+    final toolbox = s(GameAssetRepository.idDumpTruckUtilityToolbox);
 
     if (ch == null || cab == null || bed == null || fw == null || rw == null) {
       return null;
@@ -1305,6 +1307,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (rMud != null) map['dumptruck_rear_mudguard'] = rMud;
     if (fuel != null) map['dumptruck_fuel_tank'] = fuel;
     if (exh != null) map['dumptruck_exhaust_stack'] = exh;
+    if (carrier != null) map['dumptruck_spare_tire_carrier'] = carrier;
+    if (toolbox != null) map['dumptruck_utility_toolbox'] = toolbox;
     return map;
   }
 

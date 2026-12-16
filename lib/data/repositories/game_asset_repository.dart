@@ -129,6 +129,8 @@ class GameAssetRepository {
   static const String idDumpTruckRearMudguard = 'dumptruck_rear_mudguard';
   static const String idDumpTruckFuelTank = 'dumptruck_fuel_tank';
   static const String idDumpTruckExhaustStack = 'dumptruck_exhaust_stack';
+  static const String idDumpTruckSpareTireCarrier = 'dumptruck_spare_tire_carrier';
+  static const String idDumpTruckUtilityToolbox = 'dumptruck_utility_toolbox';
 
   static const String idTelehandlerChassis = 'telehandler_chassis';
   static const String idTelehandlerCab = 'telehandler_cab';
@@ -184,6 +186,8 @@ class GameAssetRepository {
     idDumpTruckTailgate,
     idDumpTruckFuelTank,
     idDumpTruckExhaustStack,
+    idDumpTruckSpareTireCarrier,
+    idDumpTruckUtilityToolbox,
     idDumpTruckPistonRod,
   };
 
@@ -463,6 +467,38 @@ class GameAssetRepository {
         'asset_identity_status': 'phase12_2_replacement_approved',
         'sha256':
             '64440168557f1c0fe1b84bd585d04f3f49f664c073a34270896d4b33197ab633',
+      },
+    ),
+    idDumpTruckSpareTireCarrier: const GameAssetDefinition(
+      id: idDumpTruckSpareTireCarrier,
+      sourceFilename: 'dump_truck_spare_tire_carrier.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/details/dump_truck_spare_tire_carrier.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1369,
+      height: 2151,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase12_4_approved',
+        'sha256':
+            'c7d5c46a2369040d5ca8496d628a62558e2ebd7c0336b54644427d41f2ffaf50',
+      },
+    ),
+    idDumpTruckUtilityToolbox: const GameAssetDefinition(
+      id: idDumpTruckUtilityToolbox,
+      sourceFilename: 'dump_truck_utility_toolbox.png',
+      targetAssetPath:
+          'assets/images/vehicles/dump_truck/details/dump_truck_utility_toolbox.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1608,
+      height: 720,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase12_4_approved',
+        'sha256':
+            '222381de313bf38ea968f1389cad53f240f850f88900560df5c52dc1a47ed329',
       },
     ),
     // Legacy compatibility record only — NOT used in active Phase 12 Dump Truck assembly.

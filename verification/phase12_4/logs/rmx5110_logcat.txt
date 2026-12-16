@@ -1,0 +1,253 @@
+﻿--------- beginning of main
+12-16 10:47:12.854 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662574
+12-16 10:47:12.870  3758  6627 D CommonApp-267-10451: transport layer data is invalid
+12-16 10:47:12.870 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662590
+12-16 10:47:12.871  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-16 10:47:12.871  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-16 10:47:12.872  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-16 10:47:12.886 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662607
+12-16 10:47:12.887  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg: Get from client TYPE=thermal_hal_notify NAME=SKIN
+12-16 10:47:12.887  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg:name.c_str():SKIN
+12-16 10:47:12.887  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg:tz notify:SKIN
+12-16 10:47:12.888  1628  1663 I android.hardware.thermal-service.mediatek: Wait to accept a connection
+12-16 10:47:12.888  1628  1663 I android.hardware.thermal-service.mediatek: Sending notification:  Type: SKIN Name: SKIN CurrentValue: 44.535 ThrottlingStatus: SEVERE
+12-16 10:47:12.889  1628  1663 I android.hardware.thermal-service.mediatek: sendThermalChangedCallback
+--------- beginning of system
+12-16 10:47:12.890  2380  3945 E ThermalManagerService: No threshold found for shell_skin
+12-16 10:47:12.890  2380  3945 E ThermalManagerService: No threshold found for shell_skin
+12-16 10:47:12.892  1713  2270 E RegionSamplingThread: Skip Hdr captureScreenCommon
+12-16 10:47:12.903 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662624
+12-16 10:47:12.920 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662641
+12-16 10:47:12.921  1713  1713 I BufferQueueProducer: [cf95076 SurfaceView[com.example.construction_simulator/com.example.construction_simulator.MainActivity](BLAST)#516715](this:0xb400007d306d02f8,id:-1,api:0,p:-1,c:1713) queueBuffer: fps=60.22 dur=1012.97 max=19.28 min=14.64
+12-16 10:47:12.926  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662641, event=touch, flags=0x0, uid=1000
+12-16 10:47:12.928  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662641, event=touch, flags=0x0, uid=1000
+12-16 10:47:12.938 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662659
+12-16 10:47:12.952 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662673
+12-16 10:47:12.968  2380  3757 I OplusHansManager : uid=10355, pkg=com.snaptube.premium M enter(), R stay=6
+12-16 10:47:12.969 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662689
+12-16 10:47:12.974 31010 31010 W fb4a.AppComponentFactory: Instantiating BroadcastReceiver
+12-16 10:47:12.976  1894 23851 E mnld    : glonass_nmea_signal_id_to_rfpathloss: undefine return value sgl_id=1, prn=86
+12-16 10:47:12.976  1894 23851 E mnld    : glonass_nmea_signal_id_to_rfpathloss: undefine return value sgl_id=1, prn=87
+12-16 10:47:12.976  1894  1954 W MNLD    : XXLOGX main_event_hdlr: GPS2MAIN_EVENT_UPDATE_LOCATION
+12-16 10:47:12.977  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[97]
+12-16 10:47:12.977 19847 20210 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.977 19847 20210 D GnssDebugReportServiceStub: strHead:840
+12-16 10:47:12.977 19847 20210 I GnssDebug/Data840Parser: debugDataReport got data
+12-16 10:47:12.978  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[154]
+12-16 10:47:12.978 11987 11987 D OplusTelephonyController: onSignalStrengthChanged: SignalStrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 level=0,mLte=CellSignalStrengthLte: rssi=2147483647 rsrp=2147483647 rsrq=2147483647 rssnr=2147483647 cqiTableIndex=2147483647 cqi=2147483647 ta=2147483647 level=0 parametersUseForLevel=0,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiCqiTableIndex = 2 csiCqiReport = [9] ssRsrp = -103 ssRsrq = -13 ssSinr = 6 level = 1 parametersUseForLevel = 0 timingAdvance = 0 },primary=CellSignalStrengthNr}
+12-16 10:47:12.978 19847 19867 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.978 19847 19867 D GnssDebugReportServiceStub: strHead:841
+12-16 10:47:12.978 19847 19867 I GnssDebug/Data841Parser: debugDataReport got data
+12-16 10:47:12.978  3758  3758 D SubsysEventListenerManager-SubsysTelephonyCallback[0]: onSignalStrengthsChanged
+12-16 10:47:12.981  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[40]
+12-16 10:47:12.981 19847 19867 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.981 19847 19867 D GnssDebugReportServiceStub: strHead:844
+12-16 10:47:12.982  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[40]
+12-16 10:47:12.984 19847 19867 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.985 19847 19867 D GnssDebugReportServiceStub: strHead:845
+12-16 10:47:12.985 21049 21049 D Tile.OplusCellularTile: refreshState: tile not listening, ignore
+12-16 10:47:12.985  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[36]
+12-16 10:47:12.985 19847 20210 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.985 19847 20210 D GnssDebugReportServiceStub: strHead:846
+12-16 10:47:12.986  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[38]
+12-16 10:47:12.986  1608  3458 D GnssAidl: [14.14] SvStatus from GNSS HAL list size: 53
+12-16 10:47:12.986 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662706
+12-16 10:47:12.986 19847 20210 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.987 19847 20210 D GnssDebugReportServiceStub: strHead:847
+12-16 10:47:12.988  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[107]
+12-16 10:47:12.985 21049 21334 I SystemUi--Statusbar: MobileConnectionRepositoryImpl-->subId:1 isSoftSimCard:false slotId:0
+12-16 10:47:12.989 19847 19866 D GnssDebugReport/MnldConn: receive mnld debug message
+12-16 10:47:12.989 19847 19866 D GnssDebugReportServiceStub: strHead:MPE1
+12-16 10:47:12.989  2380  4017 I OplusLocationStatistics: recordHeldWakelock: *location*:GnssLocationProvider
+12-16 10:47:12.989 19847 19866 I GnssDebug/DataMPE1Parser: debugDataReport got data
+12-16 10:47:12.990  2380  4017 E AppOps  : attributionTag OplusLBS not declared in manifest of android
+12-16 10:47:12.991  1608  3458 D android.hardware.gnss-service.mediatek: update_location: HAL:report elapsed real time in mnld, timestampNs = 3746119356110739
+12-16 10:47:12.991  1608  3458 D android.hardware.gnss-service.mediatek: update_location: hacc=2.700000,vacc=3.800000,sacc=2.800000,bacc=179.899994
+12-16 10:47:12.992  2380  3945 I OplusLocationStatistics: recordHeldWakelock: *location*:GnssLocationProvider
+12-16 10:47:12.992  2380  3945 D OplusLocationStatistics: on recordTaskMark, key: gnssReportLocation
+12-16 10:47:12.992  2380  2421 I GnssLocationProvider: SV count: 53
+12-16 10:47:12.993  2380  2421 I OplusLocationStatistics: recordReleaseWakelock: *location*:GnssLocationProvider
+12-16 10:47:12.993  2380  2421 I LocationManagerService: incoming location from: gps
+12-16 10:47:12.993  2380  2421 V LocationManagerService: gps provider registration 10376/com.topstep.fitcloudpro/2CA9F335 dropped delivery - too close
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: WARNING - TIME EXTENDS BEYOND INTENDED USAGE RANGE
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB:  CONTACT NCEI FOR PRODUCT UPDATES:
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: National Centers for Environmental Information
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: NOAA EGC/2
+12-16 10:47:12.993  2380  2421 I LocationManagerService: incoming location from: gps
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: 325 Broadway
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: Boulder, CO 80305 USA
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Attn: Manoj Nair or Arnaud Chulliat
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Phone:  (303) 497-4642 or -6522
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Email:  geomag.models@noaa.gov
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Web: http://www.ngdc.noaa.gov/geomag/WMM/DoDWMM.shtml
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: VALID RANGE  = 2020.0 - 2025.0
+12-16 10:47:12.993  1894 24377 I MTK_SF_LIB: [sf_info] MAG_Warnings: TIME   = 2026.956164
+12-16 10:47:12.994  2380  2421 V LocationManagerService: passive provider registration 1000/android[SensorNotificationService]/3FDCFECB dropped delivery - too close
+12-16 10:47:12.994  2380  2421 V LocationManagerService: passive provider registration 1000/com.oplus.nas/6F810E7C dropped delivery - too close
+12-16 10:47:12.995  2380  2421 V LocationManagerService: passive provider registration 10227/com.coloros.weather.service/AB7B1C01 dropped delivery - too close
+12-16 10:47:12.995  2380  2421 E AppOps  : attributionTag OplusLBS not declared in manifest of android
+12-16 10:47:12.995  2380  2421 I OplusLocationStatistics: recordReleaseWakelock: *location*:GnssLocationProvider
+12-16 10:47:13.002  2380  3945 I LocationManagerService: incoming location from: fused
+12-16 10:47:13.002  2380  3945 I LocationManagerService: incoming location from: fused
+12-16 10:47:13.002  2380  3945 V LocationManagerService: passive provider registration 1000/android[SensorNotificationService]/3FDCFECB dropped delivery - too close
+12-16 10:47:13.002  2380  3945 V LocationManagerService: passive provider registration 1000/com.oplus.nas/6F810E7C dropped delivery - too close
+12-16 10:47:13.003 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662723
+12-16 10:47:13.006  2380  3945 E AppOps  : attributionTag OplusLBS not declared in manifest of android
+12-16 10:47:13.007  2380  3945 V LocationManagerService: passive provider registration 10227/com.coloros.weather.service/AB7B1C01 dropped delivery - too close
+12-16 10:47:13.010  3758  3758 D SubsysLocationManager: onLocationChanged(passive)
+12-16 10:47:13.010  3758  3758 D GeoFenceDetectionService-AirportSyncService: handleMessage what:2004
+12-16 10:47:13.010  3758  3758 D GeoFenceDetectionService-AirportSyncService: Location changed too small, distance:0.9808049201965332
+12-16 10:47:13.010  3758  3758 D GpsService: onLocationChanged
+12-16 10:47:13.019 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662739
+12-16 10:47:13.032  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662749, event=touch, flags=0x0, uid=1000
+12-16 10:47:13.032  8539  8539 D WM-DelayedWorkTracker: Scheduling work 00634e7b-9fe7-4c9a-b81f-9a601f951f92
+12-16 10:47:13.032  8539  8539 D WM-GreedyScheduler: Starting tracking for 00634e7b-9fe7-4c9a-b81f-9a601f951f92
+12-16 10:47:13.032  8539  8844 D WM-ConstraintTracker: BatteryNotLowTracker: initial state = true
+12-16 10:47:13.032  8539  8844 D WM-BrdcstRcvrCnstrntTrc: BatteryNotLowTracker: registering receiver
+12-16 10:47:13.033  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662749, event=touch, flags=0x0, uid=1000
+12-16 10:47:13.034  8539  8844 D WM-GreedyScheduler: Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=00634e7b-9fe7-4c9a-b81f-9a601f951f92, generation=0)
+12-16 10:47:13.035  8539  8844 D WM-Processor: Processor: processing WorkGenerationalId(workSpecId=00634e7b-9fe7-4c9a-b81f-9a601f951f92, generation=0)
+12-16 10:47:13.035 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662756
+12-16 10:47:13.039  8539  8539 D WM-WorkerWrapper: Starting work for com.android.providers.media.photopicker.sync.ProactiveSyncWorker
+12-16 10:47:13.040  8539 32123 I PSyncWorker: Starting proactive picker sync from sync source: 1
+12-16 10:47:13.040  8539 32123 I PickerSyncTracker: Created new sync future java.util.concurrent.CompletableFuture@9589b5d[Not completed, 1 dependents]. Future map: {00634e7b-9fe7-4c9a-b81f-9a601f951f92=java.util.concurrent.CompletableFuture@9589b5d[Not completed, 1 dependents]}
+12-16 10:47:13.041  8539 32123 D PickerSyncController: syncAllMediaFromProvider() LOCAL, auth=com.android.providers.media.photopicker, retry=true
+12-16 10:47:13.041  8539 32123 D PickerSyncController: getSyncRequestParams() LOCAL, auth=com.android.providers.media.photopicker
+12-16 10:47:13.046  8539 32123 D PickerSyncController:    Latest ID/Gen=2943c26afaa5542c:external_primary/267983
+12-16 10:47:13.046  8539 32123 D PickerSyncController:    Last Synced ID/Gen=2943c26afaa5542c:external_primary/267961
+12-16 10:47:13.046  8539 32123 D PickerSyncController:    RESULT=SyncRequestParams{type=MEDIA_INCREMENTAL, gen=267961, latest=Bundle[{last_media_sync_generation=267983, media_collection_id=2943c26afaa5542c:external_primary}], pageSize=1000}
+12-16 10:47:13.047  8539 32123 I PickerSyncController: Executing SyncRemove. isLocal: true. authority: com.android.providers.media.photopicker
+12-16 10:47:13.047  8539 32123 D PickerSyncLockManager: Trying to acquire lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = [] with timeout.
+12-16 10:47:13.047  8539 32123 D CloseableReentrantLock: Successfully acquired lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Locked by thread pool-3-thread-943]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.047  8539 32123 D CloseableReentrantLock: Successfully released lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.048  8539 32123 D PickerSyncLockManager: Trying to acquire lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = [] with timeout.
+12-16 10:47:13.048  8539 32123 D CloseableReentrantLock: Successfully acquired lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Locked by thread pool-3-thread-943]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.048  8539 32123 D PickerSyncController: Clearing next page token for key: local_provider:media_remove:resume
+12-16 10:47:13.048  8539 32123 D CloseableReentrantLock: Successfully released lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.048  8539 32123 D PickerNotificationSender: Sending a notification for media update
+12-16 10:47:13.049  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Favorites
+12-16 10:47:13.049  8539 32123 D PickerNotificationSender: Sending a notification for album media update Favorites
+12-16 10:47:13.050  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Videos
+12-16 10:47:13.050  8539 32123 D PickerNotificationSender: Sending a notification for album media update Videos
+12-16 10:47:13.050  8539 32123 I PickerSyncController: Paged sync successful. QueryArgs: Bundle[{android.provider.extra.SYNC_GENERATION=267961, android.provider.extra.PAGE_SIZE=1000}] Total Rows: 0
+12-16 10:47:13.051  8539 32123 I PickerSyncController: Executing SyncAdd. isLocal: true. authority: com.android.providers.media.photopicker
+12-16 10:47:13.051  8539 32123 D PickerSyncLockManager: Trying to acquire lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = [] with timeout.
+12-16 10:47:13.051  8539 32123 D CloseableReentrantLock: Successfully acquired lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Locked by thread pool-3-thread-943]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.051  8539 32123 D CloseableReentrantLock: Successfully released lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.051  8539 32123 D ExternalDbFacade: Token received for queryMedia = null
+12-16 10:47:13.052 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662772
+12-16 10:47:13.058  8539 32123 D PickerSyncTracker: Sync future has already been completed or is not currently tracked for work id: 00634e7b-9fe7-4c9a-b81f-9a601f951f92. Future map: {}
+12-16 10:47:13.059  8539 32123 D PickerSyncLockManager: Trying to acquire lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = [] with timeout.
+12-16 10:47:13.059  8539 32123 D CloseableReentrantLock: Successfully acquired lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Locked by thread pool-3-thread-943]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.059  8539 32123 D PickerSyncController: Saving next page token: 1797398231000|36323 for key: local_provider:media_add:resume
+12-16 10:47:13.059  8539 32123 D CloseableReentrantLock: Successfully released lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.060  8539 32123 D PickerNotificationSender: Sending a notification for media update
+12-16 10:47:13.061  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Favorites
+12-16 10:47:13.061  8539 32123 D PickerNotificationSender: Sending a notification for album media update Favorites
+12-16 10:47:13.062  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Videos
+12-16 10:47:13.062  8539 32123 D PickerNotificationSender: Sending a notification for album media update Videos
+12-16 10:47:13.062  8539 32123 D ExternalDbFacade: Token received for queryMedia = 1797398231000|36323
+12-16 10:47:13.064  2380  3945 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-16 10:47:13.065 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-16 10:47:13.065 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-16 10:47:13.065  2380  3945 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-16 10:47:13.066 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{a211f9d com.example.construction_simulator}
+12-16 10:47:13.066 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-16 10:47:13.066 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-16 10:47:13.066  8539 32123 D PickerSyncLockManager: Trying to acquire lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = [] with timeout.
+12-16 10:47:13.066  8539 32123 D CloseableReentrantLock: Successfully acquired lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Locked by thread pool-3-thread-943]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.066  8539 32123 D PickerSyncController: Clearing next page token for key: local_provider:media_add:resume
+12-16 10:47:13.066  8539 32123 D CloseableReentrantLock: Successfully released lock com.android.providers.media.photopicker.sync.CloseableReentrantLock@30127e2[Unlocked]. Lock Name = CLOUD_PROVIDER_LOCK. Threads that may be waiting to acquire this lock = []
+12-16 10:47:13.066  8539 32123 D PickerNotificationSender: Sending a notification for media update
+12-16 10:47:13.067  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Favorites
+12-16 10:47:13.067  8539 32123 D PickerNotificationSender: Sending a notification for album media update Favorites
+12-16 10:47:13.067  8539 32123 D PickerNotificationSender: Sending a notification for merged album media update Videos
+12-16 10:47:13.067  8539 32123 D PickerNotificationSender: Sending a notification for album media update Videos
+12-16 10:47:13.068  8539 32123 I PickerSyncController: Paged sync successful. QueryArgs: Bundle[{android.provider.extra.PAGE_TOKEN=1797398231000|36323, android.provider.extra.SYNC_GENERATION=267961, android.provider.extra.PAGE_SIZE=1000}] Total Rows: 1
+12-16 10:47:13.068 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662789
+12-16 10:47:13.071  8539 32123 D PickerSyncTracker: Sync future has already been completed or is not currently tracked for work id: 00634e7b-9fe7-4c9a-b81f-9a601f951f92. Future map: {}
+12-16 10:47:13.072  8539 32123 I PickerSyncTracker: Marked sync future complete for work id: 00634e7b-9fe7-4c9a-b81f-9a601f951f92. Future map: {}
+12-16 10:47:13.072  8539 32123 I PSyncWorker: Completed picker proactive sync complete from local provider.
+12-16 10:47:13.075  8539  8858 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=00634e7b-9fe7-4c9a-b81f-9a601f951f92, class=com.android.providers.media.photopicker.sync.ProactiveSyncWorker, tags={ com.android.providers.media.photopicker.sync.ProactiveSyncWorker } ]
+12-16 10:47:13.075  8539  8539 D WM-Processor: Processor 00634e7b-9fe7-4c9a-b81f-9a601f951f92 executed; reschedule = false
+12-16 10:47:13.076  8539  8539 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=00634e7b-9fe7-4c9a-b81f-9a601f951f92, generation=0)
+12-16 10:47:13.077  8539  8858 D WM-SystemJobScheduler: Cancelling work ID 00634e7b-9fe7-4c9a-b81f-9a601f951f92, Job ID 7056
+12-16 10:47:13.085 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662805
+12-16 10:47:13.086  8539  8858 D WM-GreedyScheduler: Cancelling work ID 00634e7b-9fe7-4c9a-b81f-9a601f951f92
+12-16 10:47:13.088  8539  8548 W FuseDaemon: Reducing the number of considered missed Gc histogram windows from 136 to 100
+12-16 10:47:13.089  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 0ec43171-0b9b-48c4-a7ac-d47394e6cfce}. Requires device idle.
+12-16 10:47:13.089  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 41c1a517-444f-4c18-97b5-45b86b22ac38}. Requires device idle.
+12-16 10:47:13.089  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 33162312-84f6-4b03-8ff8-01ff8b9b5411}. Requires device idle.
+12-16 10:47:13.089  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: a6ed29b1-a938-4163-ad5a-67c298c933d0}. Requires device idle.
+12-16 10:47:13.090  8539  8783 D WM-BrdcstRcvrCnstrntTrc: BatteryNotLowTracker: unregistering receiver
+12-16 10:47:13.102 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662822
+12-16 10:47:13.118 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662839
+12-16 10:47:13.130  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662849, event=touch, flags=0x0, uid=1000
+12-16 10:47:13.131  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2643662849, event=touch, flags=0x0, uid=1000
+12-16 10:47:13.135 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662855
+12-16 10:47:13.142  1713  2270 E RegionSamplingThread: Skip Hdr captureScreenCommon
+12-16 10:47:13.151 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662872
+12-16 10:47:13.156  2380  3366 I Osense-PsiDetector: 1002,167,2590,6144,58,526,387,678,1107,302,492,0,6,7077
+12-16 10:47:13.156  2380  3337 I Osense-BaseDecisionMaker: notifySceneToAthenaPolicy: SCENE_RES_MEM_PSI_NORMAL, bundle: Bundle[{memLevel=3}]
+12-16 10:47:13.157  2380  3337 I Osense-BaseDecisionMaker: scene: SCENE_RES_MEM_PSI_NORMAL, excutingPolicy: clear
+12-16 10:47:13.157  2380  3337 D Osense-BaseDecisionMaker: invoke clear policy,type: cached
+12-16 10:47:13.158  2380  3357 I OsenseKillAction: KillAction: [atomic clean] start name=lowmem, requestId=217900, startAvail=1002, startFreeMB=167, purposeAvailMB=1400, purposeFreeMB=-1, anonRssTarget=398, minBgCount=0, maxAppCare=0, swapTarget=0, scene=SCENE_RES_MEM_PSI_NORMAL, type=cached, qb=false, cchOnly=true, urgency=false, hoggingCpuPids={}, invalid-cnt=4
+12-16 10:47:13.159  2380  3357 I OsenseKillAction: KillAction: [atomic clean] end: skip for no-killable-cached-process
+12-16 10:47:13.159  2380  3357 I OsenseKillAction: KillAction: 398mb more anonRss to reclaim, 0mb more swapMb to reclaim, <skip> mem guard, cur avail=0mb, bundle: Bundle[{appcareThreshold=0, triggerMemory=1200, qbmode=false, memLevel=3, type=cached, level=1, scene=SCENE_RES_MEM_PSI_NORMAL, requestId=217900, purposeMemory=1400}]
+12-16 10:47:13.161 20824 15131 I NearbyDiscovery: (REDACTED) BloomFilterAdvManager: Detected bloom filter but too far away, ignoring. %sm, %s
+12-16 10:47:13.168 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662888
+12-16 10:47:13.184 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662905
+12-16 10:47:13.201 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662922
+12-16 10:47:13.208 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662928
+12-16 10:47:13.208 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2643662928
+12-16 10:47:13.208  2380  3384 D UAH-UahAdaptHelper: adaptSetNotification identity = OplusUAwareInputHelpersrc = 1000 , type 1 ,p1 = -1 ,p2 = -1 ,p3 = -1 ,p4 =
+12-16 10:47:13.208  2380  3384 I [UAH_CLIENT]: uahRuleCtl, ruleId:1000, status:1
+12-16 10:47:13.208 21049 21636 I SystemUi--NavBar: SideGestureDetector-->isInvalidEvent:false ,isMisTouchInvalidEvent = false  ,disableCui:false  ,ev:MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=2050.0, y[0]=960.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=2643662927, downTime=2643661324, deviceId=-1, source=0x1002, displayId=0, eventId=-1039505817 }
+12-16 10:47:13.209 27452 27452 D OplusViewDragTouchViewHelper: dispatchTouchView action = 1
+12-16 10:47:13.209 27452 27452 D ViewRootImplExtImpl: the up motion event handled by client, just return
+12-16 10:47:13.265 29862 29930 V OCAM_Performance: onOsenseEventSceneChanged, event: 111
+12-16 10:47:13.266 29862 30087 D OCAM_Performance: onOsenseEventSceneChanged, pressure MEM eventStateType: 2, startTime: 1797398233264, currentAvailmem: 987, killTriggerMem: 1800, memLevel: 1
+12-16 10:47:13.266 29862 29930 V OCAM_Performance: onOsenseEventSceneChanged, [extra] startTime: 1797398233264
+12-16 10:47:13.266 29862 29930 V OCAM_Performance: onOsenseEventSceneChanged, [extra] memLevel: 1
+12-16 10:47:13.266 29862 29930 V OCAM_Performance: onOsenseEventSceneChanged, [extra] currentAvailmem: 987
+12-16 10:47:13.266 29862 29930 V OCAM_Performance: onOsenseEventSceneChanged, [extra] killTriggerMem: 1800
+12-16 10:47:13.285 16216 16216 I adbd    : adbd service requested 'sync:'
+12-16 10:47:13.315 31736 32127 D ProfileInstaller: Installing profile for com.snaptube.premium
+12-16 10:47:13.337  1713  2272 D SurfaceFlinger: calculateTimeoutTime, triggerInterval = 2 sec + 793372923 nsec
+12-16 10:47:13.344  1453  6976 E         : DNS_CACHE: hanle request << lookupdns: hostname:logs.ads.vungle.com, servername:^, ai_flags:1024, ai_family:0, ai_socktype:1, ai_protocol:0, netid:0, uid:10355
+12-16 10:47:13.344 31736 31929 D DNS_CACHE: oplus_oplus_getaddrinfo_proxy lookup from netd: hostname:logs.ads.vungle.com, servname:(null) uid: 10355, result_code:408, res = 0x0, found = 0
+12-16 10:47:13.348 31736 31929 D DNS_CACHE: oplus_send_dns_response send hostname: logs.ads.vungle.com, servname: (null) response into netd: 0, *res = 0xb400006ff32a09c0
+12-16 10:47:13.348  1453  6976 E         : DNS_CACHE: hanle request << adddns: hostname:logs.ads.vungle.com, servername:^, ai_flags:1024, ai_family:0, ai_socktype:1, ai_protocol:0, netid:0, uid:10355
+12-16 10:47:13.358 16216 16216 I adbd    : adbd service requested 'sync:'
+12-16 10:47:13.367  2380  3992 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-16 10:47:13.369 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-16 10:47:13.370  2380  3992 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-16 10:47:13.370 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-16 10:47:13.373 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{82a7c12 com.example.construction_simulator}
+12-16 10:47:13.374 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-16 10:47:13.375 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-16 10:47:13.377  4895  4980 I [UAH_CLIENT]: Uah_fetch_dataset enter
+12-16 10:47:13.377  4895  4980 E [UAH_CLIENT]: failed to get resource value
+12-16 10:47:13.383  3758  4655 D MtkRadioService: getRRCStatus
+12-16 10:47:13.385  3758  4655 D RadioProxyJ[0]: [578535]> getRRCStatus
+12-16 10:47:13.390  1892  1920 D MipcProxy: handleMessage msg is 4001, instance 0
+12-16 10:47:13.390  1892  1920 D RadioProxy: getRRCStatus : response cb for instance 0
+12-16 10:47:13.393  1713  2270 E RegionSamplingThread: Skip Hdr captureScreenCommon
+12-16 10:47:13.393  3758  6714 D RadioProxyJ[0]: [578535]< getRRCStatusResponse 1
+12-16 10:47:13.393  3758  4655 D CoexRfService: report RRC state:true
+12-16 10:47:13.413 16216 16216 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:rm /sdcard/124_rest.png /sdcard/124_raised.png'
+12-16 10:47:13.457  2380  3273 D osense-camera: uid running : 10181
+12-16 10:47:13.458  8539 27697 I MediaProvider: Deleted 0 1 0 0 0 0 0 items on external_primary due to com.android.shell
+12-16 10:47:13.465 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36318], flags = 17
+12-16 10:47:13.466  8539 24527 I MediaProvider: Deleted 0 1 0 0 0 0 0 items on external_primary due to com.android.shell
+12-16 10:47:13.470 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36323], flags = 17
+12-16 10:47:13.472 20824 20927 I UriTaskContentObserver: (REDACTED) Throttling content uri change event for %s
+12-16 10:47:13.497 31857 31874 W ExternalStorage: unknown method passed to call(): revoke_uri_permission
+12-16 10:47:13.505  8539  8846 D WM-SystemJobScheduler: Scheduling work ID babf62f8-5f89-42b2-8d5b-317e14749e01 (com.android.providers.media.photopicker.sync.ProactiveSyncWorker), Job ID 7057
+12-16 10:47:13.508 31857 31874 W ExternalStorage: unknown method passed to call(): revoke_uri_permission
+12-16 10:47:13.512  1648  1743 D BatteryChargeControl: bcc get no support from charging protocol
+12-16 10:47:13.514  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: 0ec43171-0b9b-48c4-a7ac-d47394e6cfce}. Requires device idle.
+12-16 10:47:13.514  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: 41c1a517-444f-4c18-97b5-45b86b22ac38}. Requires device idle.
+12-16 10:47:13.514  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: 33162312-84f6-4b03-8ff8-01ff8b9b5411}. Requires device idle.
+12-16 10:47:13.514  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: a6ed29b1-a938-4163-ad5a-67c298c933d0}. Requires device idle.
+12-16 10:47:13.525 16216 16216 I adbd    : adbd service requested 'shell,v2,TERM=dumb:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '250''
