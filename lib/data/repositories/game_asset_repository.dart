@@ -167,6 +167,9 @@ class GameAssetRepository {
   static const String idCraneWheel = 'crane_wheel';
   static const String idCraneOutrigger = 'crane_outrigger';
 
+  /// Semantic alias matching the Phase 12.2 combined rear tandem mudguard sprite.
+  static const String idDumpTruckRearTandemMudguard = idDumpTruckRearMudguard;
+
   /// Asset IDs belonging to the Phase 12 Dump Truck (used to defer decoding
   /// its high-resolution lateral sprites when booting directly into Excavator missions).
   static const Set<String> dumpTruckAssetIds = {
@@ -402,25 +405,33 @@ class GameAssetRepository {
       id: idDumpTruckFrontMudguard,
       sourceFilename: 'dump_truck_front_mudguard.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/body/dump_truck_front_mudguard.png',
+          'assets/images/vehicles/dump_truck/details/dump_truck_front_mudguard.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 1487,
-      height: 1150,
+      width: 531,
+      height: 467,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+      metadata: {
+        'asset_identity_status': 'phase12_2_replacement_approved',
+        'sha256':
+            'd8fc5fa45a9bcd92d0b4c2d51d7bf81af3256ba2563e54491ee9901d968fc505',
+      },
     ),
     idDumpTruckRearMudguard: const GameAssetDefinition(
       id: idDumpTruckRearMudguard,
-      sourceFilename: 'dump_truck_rear_mudguard.png',
+      sourceFilename: 'dump_truck_rear_tandem_mudguard.png',
       targetAssetPath:
-          'assets/images/vehicles/dump_truck/body/dump_truck_rear_mudguard.png',
+          'assets/images/vehicles/dump_truck/details/dump_truck_rear_tandem_mudguard.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 1957,
-      height: 833,
+      width: 886,
+      height: 332,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+      metadata: {
+        'asset_identity_status': 'phase12_2_replacement_approved',
+        'sha256':
+            '116fa9dc59cbffd9b27d970a02c4ddc5a7da9c7478ef52f3162da435cd5538d0',
+      },
     ),
     idDumpTruckFuelTank: const GameAssetDefinition(
       id: idDumpTruckFuelTank,
@@ -428,11 +439,15 @@ class GameAssetRepository {
       targetAssetPath:
           'assets/images/vehicles/dump_truck/details/dump_truck_fuel_tank.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 1646,
-      height: 940,
+      width: 543,
+      height: 309,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+      metadata: {
+        'asset_identity_status': 'phase12_2_replacement_approved',
+        'sha256':
+            '12b8ec2170e9944d306a672bba13e1d611d206e0425688ad29ca03dc91cf6041',
+      },
     ),
     idDumpTruckExhaustStack: const GameAssetDefinition(
       id: idDumpTruckExhaustStack,
@@ -440,11 +455,15 @@ class GameAssetRepository {
       targetAssetPath:
           'assets/images/vehicles/dump_truck/details/dump_truck_exhaust_stack.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 440,
-      height: 1750,
+      width: 187,
+      height: 614,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'phase12_approved_sprite'},
+      metadata: {
+        'asset_identity_status': 'phase12_2_replacement_approved',
+        'sha256':
+            '64440168557f1c0fe1b84bd585d04f3f49f664c073a34270896d4b33197ab633',
+      },
     ),
     // Legacy compatibility record only — NOT used in active Phase 12 Dump Truck assembly.
     idDumpTruckPistonRod: const GameAssetDefinition(

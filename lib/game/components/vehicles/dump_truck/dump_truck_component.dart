@@ -27,7 +27,7 @@ class DumpTruckComponent extends PositionComponent
     this.maxCargoCapacity = 10000.0,
     this.showDebugOverlay = false,
     this.showCalibrationOverlay = false,
-    this.showExteriorFrontMudguard = false,
+    this.showExteriorFrontMudguard = true,
   })  : _cargoVolume = 0.0,
         _bedAngleRad = 0.0,
         _linearVelocity = 0.0,
@@ -71,8 +71,8 @@ class DumpTruckComponent extends PositionComponent
       final chImg = await images.load('vehicles/dump_truck/body/dump_truck_chassis.png');
       final cabImg = await images.load('vehicles/dump_truck/body/dump_truck_cabin.png');
       final bedImg = await images.load('vehicles/dump_truck/body/dump_truck_dump_bed.png');
-      final fMudImg = await images.load('vehicles/dump_truck/body/dump_truck_front_mudguard.png');
-      final rMudImg = await images.load('vehicles/dump_truck/body/dump_truck_rear_mudguard.png');
+      final fMudImg = await images.load('vehicles/dump_truck/details/dump_truck_front_mudguard.png');
+      final rMudImg = await images.load('vehicles/dump_truck/details/dump_truck_rear_tandem_mudguard.png');
       final fwImg = await images.load('vehicles/dump_truck/wheels/dump_truck_front_tyre.png');
       final rwImg = await images.load('vehicles/dump_truck/wheels/dump_truck_rear_tyre.png');
       final cylImg = await images.load('vehicles/dump_truck/attachments/dump_truck_hoist_cylinder.png');
@@ -123,9 +123,9 @@ class DumpTruckComponent extends PositionComponent
   bool showDebugOverlay;
   bool showCalibrationOverlay;
 
-  /// Cabin sprite already includes the integrated dark-grey front wheel arch
-  /// seen in Master Reference; exterior yellow front mudguard stays hidden by
-  /// default to prevent double arches and boarding-step occlusion.
+  /// Exterior front wheel-arch mudguard (`dump_truck_front_mudguard.png`),
+  /// enabled by default behind the cabin (`priority = 3`) so its mudflap and
+  /// bolted fender arch complete the front wheel well smoothly without double lines.
   bool showExteriorFrontMudguard;
 
   bool isVisible = true;
@@ -283,8 +283,8 @@ class DumpTruckComponent extends PositionComponent
     );
     assemblyRoot = root;
 
-    // Deliberate Z-order calibrated against 2720x1530 Master Reference:
-    // 1 Chassis -> 2 Rear Mudguard -> 3 Hoist -> 4 Fuel/Exhaust -> 5 Cabin -> 6 Bed (& 7 Tailgate) -> 8 Wheels -> 9 Optional Front Arch -> 10 Calibration
+    // Deliberate Z-order calibrated against rigid chassis & wheel arches:
+    // 1 Chassis -> 2 Rear Mudguard -> 3 Front Mudguard -> 4 Hoist -> 5 Fuel/Exhaust -> 6 Cabin -> 7 Bed (& 8 Tailgate) -> 8 Wheels -> 10 Calibration
     chassisPart = DumpTruckChassisComponent(sprite: chSprite, priority: 1);
     root.add(chassisPart!);
 
@@ -297,11 +297,21 @@ class DumpTruckComponent extends PositionComponent
       root.add(rearMudguardPart!);
     }
 
+    final fMudSprite = sprites?['dumptruck_front_mudguard'];
+    if (fMudSprite != null) {
+      frontMudguardPart = DumpTruckFrontMudguardComponent(
+        sprite: fMudSprite,
+        isEnabled: showExteriorFrontMudguard,
+        priority: 3,
+      );
+      root.add(frontMudguardPart!);
+    }
+
     final cylSprite = sprites?['dumptruck_hydraulic_cylinder'];
     if (cylSprite != null) {
       hoistPart = DumpTruckHoistComponent(
         cylinderImage: cylSprite.image,
-        priority: 3,
+        priority: 4,
       );
       root.add(hoistPart!);
     }
@@ -309,17 +319,17 @@ class DumpTruckComponent extends PositionComponent
     detailsPart = DumpTruckDetailsComponent(
       fuelTankSprite: sprites?['dumptruck_fuel_tank'],
       exhaustStackSprite: sprites?['dumptruck_exhaust_stack'],
-      priority: 4,
+      priority: 5,
     );
     root.add(detailsPart!);
 
-    cabinPart = DumpTruckCabinComponent(sprite: cabSprite, priority: 5);
+    cabinPart = DumpTruckCabinComponent(sprite: cabSprite, priority: 6);
     root.add(cabinPart!);
 
     dumpBedPart = DumpTruckDumpBedComponent(
       bedSprite: bedSprite,
       tailgateSprite: sprites?['dumptruck_tailgate'],
-      priority: 6,
+      priority: 7,
     );
     root.add(dumpBedPart!);
 
@@ -338,16 +348,6 @@ class DumpTruckComponent extends PositionComponent
     root.add(rearBackWheelPart!);
     root.add(rearFrontWheelPart!);
     root.add(frontWheelPart!);
-
-    final fMudSprite = sprites?['dumptruck_front_mudguard'];
-    if (fMudSprite != null) {
-      frontMudguardPart = DumpTruckFrontMudguardComponent(
-        sprite: fMudSprite,
-        isEnabled: showExteriorFrontMudguard,
-        priority: 9,
-      );
-      root.add(frontMudguardPart!);
-    }
 
     calibrationOverlayPart = DumpTruckCalibrationOverlayComponent(priority: 10);
     root.add(calibrationOverlayPart!);

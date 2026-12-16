@@ -1,0 +1,2479 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flame/components.dart';
+import '../../core/constants/game_constants.dart';
+import '../../data/models/excavator_component_metadata.dart';
+import '../../data/repositories/game_asset_repository.dart';
+import '../components/construction_object/construction_object_component.dart';
+import '../components/construction_object/construction_object_layout.dart';
+import '../components/construction_object/physics/construction_object_physical_state.dart';
+import '../components/construction_object/physics/construction_object_physics_manager.dart';
+import '../components/construction_object/physics/object_physical_interaction_state.dart';
+import '../components/environment/construction_backdrop.dart';
+import '../components/environment/environment_decoration_component.dart';
+import '../environment/construction_environment_config.dart';
+import '../environment/environment_decoration.dart';
+import '../components/environment/ground_component.dart';
+import '../components/excavator/excavator_bucket_soil.dart';
+import '../components/excavator/attachments/attachment_interaction_controller.dart';
+import '../components/excavator/attachments/excavator_attachment_type.dart';
+import '../components/excavator/excavator_component.dart';
+import '../components/excavator/excavator_pivot_config.dart';
+import '../components/excavator/excavator_rig_pose.dart';
+import '../components/vehicles/backhoe_loader/backhoe_loader_component.dart';
+import '../components/vehicles/dump_truck/dump_truck_component.dart';
+import '../components/vehicles/heavy_haul/heavy_haul_component.dart';
+import '../components/vehicles/mobile_crane/mobile_crane_component.dart';
+import '../components/vehicles/telehandler/telehandler_component.dart';
+import '../components/vehicles/vehicle_manager.dart';
+import '../components/vehicles/vehicle_type.dart';
+import '../construction_game.dart';
+import '../missions/campaign_archive.dart';
+import '../missions/campaign_config.dart';
+import '../missions/campaign_manager.dart';
+import '../missions/mission_archive.dart';
+import '../missions/mission_config.dart';
+import '../missions/mission_manager.dart';
+import '../missions/mission_registry.dart';
+import '../missions/objectives/construction_objective_type.dart';
+import '../missions/mission_zones_component.dart';
+import 'terrain/soil_deposit.dart';
+import 'terrain/soil_state_archive.dart';
+import 'terrain/terrain_component.dart';
+import 'terrain/terrain_config.dart';
+import 'terrain/terrain_deformation_store.dart';
+import 'terrain/terrain_region_archive.dart';
+import 'terrain/world_state_archive.dart';
+
+/// Immutable mass-conservation snapshot across terrain, bucket, truck, and soil deposits.
+class SoilAccountingSnapshot {
+  const SoilAccountingSnapshot({
+    required this.totalExcavatedFromTerrain,
+    required this.bucketStoredVolume,
+    this.truckCargoVolume = 0.0,
+    this.backhoeSoilVolume = 0.0,
+    required this.bucketRemainingCapacity,
+    required this.totalDepositedVolume,
+    required this.totalCollectedDuringSession,
+    required this.totalDumpedDuringSession,
+  });
+
+  final double totalExcavatedFromTerrain;
+  final double bucketStoredVolume;
+  final double truckCargoVolume;
+  final double backhoeSoilVolume;
+  final double bucketRemainingCapacity;
+  final double totalDepositedVolume;
+  final double totalCollectedDuringSession;
+  final double totalDumpedDuringSession;
+
+  double get accountedOutputVolume =>
+      bucketStoredVolume + truckCargoVolume + backhoeSoilVolume + totalDepositedVolume;
+
+  double get discrepancy =>
+      (totalExcavatedFromTerrain - accountedOutputVolume).abs();
+
+  double get collectionDiscrepancy =>
+      (totalExcavatedFromTerrain - totalCollectedDuringSession).abs();
+
+  double get dumpDiscrepancy =>
+      (totalDepositedVolume - totalDumpedDuringSession).abs();
+
+  bool isConserved({double tolerance = 1e-3}) =>
+      discrepancy <= tolerance &&
+      collectionDiscrepancy <= tolerance &&
+      dumpDiscrepancy <= tolerance;
+}
+
+/// The 2D side-view game world for Construction Simulator.
+///
+/// Integrates seamless continuous horizon backdrop, infinite seeded world-space terrain
+/// segments ([TerrainComponent]), articulated Stage 13.3 excavator assembly, and smooth
+/// horizontal follow camera.
+class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
+  ConstructionWorld({
+    TerrainConfig terrainConfig = const TerrainConfig(),
+    TerrainRegionArchiveBackend? terrainArchiveBackend,
+    SoilStateArchiveBackend? soilStateArchiveBackend,
+    WorldStateArchiveBackend? worldStateArchiveBackend,
+    MissionArchiveBackend? missionArchiveBackend,
+    CampaignArchiveBackend? campaignArchiveBackend,
+    MissionConfig? missionConfig,
+    CampaignConfig? campaignConfig,
+  }) : _terrainConfig = terrainConfig,
+       _hasCustomArchiveBackend = terrainArchiveBackend != null,
+       _hasCustomSoilArchiveBackend = soilStateArchiveBackend != null,
+       _hasCustomWorldArchiveBackend = worldStateArchiveBackend != null,
+       _hasCustomMissionArchiveBackend = missionArchiveBackend != null,
+       _hasCustomCampaignArchiveBackend = campaignArchiveBackend != null,
+       _soilStateArchiveBackend =
+           soilStateArchiveBackend ?? MemorySoilStateArchive(),
+       _worldStateArchiveBackend =
+           worldStateArchiveBackend ?? MemoryWorldStateArchive(),
+       _missionArchiveBackend = missionArchiveBackend ?? MemoryMissionArchive(),
+       _campaignArchiveBackend =
+           campaignArchiveBackend ?? MemoryCampaignArchive() {
+    _deformationStore = TerrainDeformationStore(
+      sampleSpacing: terrainConfig.sampleSpacing,
+      maxDigDepth: terrainConfig.maxDigDepth,
+      maxStoredSamples: terrainConfig.maxStoredDeformationSamples,
+      archiveBackend: terrainArchiveBackend,
+    );
+    final CampaignConfig resolvedCampaignCfg;
+    if (campaignConfig != null) {
+      resolvedCampaignCfg = campaignConfig;
+    } else if (missionConfig != null) {
+      final defaults = MissionRegistry.eightLevelCampaignMissions();
+      final list = <MissionConfig>[
+        missionConfig,
+        for (final m in defaults)
+          if (m.missionId != missionConfig.missionId) m,
+      ];
+      resolvedCampaignCfg = CampaignConfig(
+        registry: MissionRegistry(missions: list),
+      );
+    } else {
+      resolvedCampaignCfg = CampaignConfig.eightLevels();
+    }
+    _missionManager = MissionManager(
+      config: resolvedCampaignCfg.registry.firstMission,
+      archiveBackend: _missionArchiveBackend,
+    );
+    _campaignManager = CampaignManager(
+      config: resolvedCampaignCfg,
+      missionArchiveBackend: _missionArchiveBackend,
+      campaignArchiveBackend: _campaignArchiveBackend,
+      missionManager: _missionManager,
+      onMissionWorldActivated: _handleMissionWorldActivated,
+    );
+  }
+
+  final TerrainConfig _terrainConfig;
+  late TerrainDeformationStore _deformationStore;
+  bool _hasCustomArchiveBackend;
+  SoilStateArchiveBackend _soilStateArchiveBackend;
+  bool _hasCustomSoilArchiveBackend;
+  WorldStateArchiveBackend _worldStateArchiveBackend;
+  bool _hasCustomWorldArchiveBackend;
+  MissionArchiveBackend _missionArchiveBackend;
+  bool _hasCustomMissionArchiveBackend;
+  CampaignArchiveBackend _campaignArchiveBackend;
+  bool _hasCustomCampaignArchiveBackend;
+  late final MissionManager _missionManager;
+  late final CampaignManager _campaignManager;
+  final SoilDepositStore _soilDepositStore = SoilDepositStore();
+  ExcavatorBucketSoil? _bucketSoil;
+  bool _soilStateDirty = false;
+  bool _worldStateDirty = false;
+  bool _worldResetInProgress = false;
+  double _lastSavedWorldX = GameConstants.defaultExcavatorX;
+  double _lastSavedCameraX = 0.0;
+  Future<void> _serialPersistenceChain = Future<void>.value();
+
+  bool get hasCustomArchiveBackend => _hasCustomArchiveBackend;
+  bool get hasCustomSoilArchiveBackend => _hasCustomSoilArchiveBackend;
+  bool get hasCustomWorldArchiveBackend => _hasCustomWorldArchiveBackend;
+  bool get hasCustomMissionArchiveBackend => _hasCustomMissionArchiveBackend;
+  bool get hasCustomCampaignArchiveBackend => _hasCustomCampaignArchiveBackend;
+  TerrainDeformationStore get deformationStore => _deformationStore;
+  SoilStateArchiveBackend get soilStateArchiveBackend =>
+      _soilStateArchiveBackend;
+  WorldStateArchiveBackend get worldStateArchiveBackend =>
+      _worldStateArchiveBackend;
+  MissionArchiveBackend get missionArchiveBackend => _missionArchiveBackend;
+  CampaignArchiveBackend get campaignArchiveBackend => _campaignArchiveBackend;
+  MissionManager get missionManager => _missionManager;
+  CampaignManager get campaignManager => _campaignManager;
+  SoilDepositStore get soilDepositStore => _soilDepositStore;
+  bool get isSoilStateDirty => _soilStateDirty;
+  bool get isWorldStateDirty => _worldStateDirty;
+  bool get isWorldResetInProgress => _worldResetInProgress;
+
+  /// Attaches a resolved persistent [TerrainRegionArchiveBackend] before initial terrain load.
+  void attachArchiveBackend(TerrainRegionArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomArchiveBackend = true;
+    _deformationStore = TerrainDeformationStore(
+      sampleSpacing: _terrainConfig.sampleSpacing,
+      maxDigDepth: _terrainConfig.maxDigDepth,
+      maxStoredSamples: _terrainConfig.maxStoredDeformationSamples,
+      archiveBackend: backend,
+    );
+  }
+
+  /// Attaches a resolved persistent [SoilStateArchiveBackend] before initial soil hydration.
+  void attachSoilArchiveBackend(SoilStateArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomSoilArchiveBackend = true;
+    _soilStateArchiveBackend = backend;
+  }
+
+  /// Attaches a resolved persistent [WorldStateArchiveBackend] before initial position hydration.
+  void attachWorldArchiveBackend(WorldStateArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomWorldArchiveBackend = true;
+    _worldStateArchiveBackend = backend;
+  }
+
+  /// Attaches a resolved persistent [MissionArchiveBackend] before initial mission hydration.
+  void attachMissionArchiveBackend(MissionArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomMissionArchiveBackend = true;
+    _missionArchiveBackend = backend;
+    _missionManager.attachArchiveBackend(backend);
+  }
+
+  /// Attaches a resolved persistent [CampaignArchiveBackend] before initial campaign hydration.
+  void attachCampaignArchiveBackend(CampaignArchiveBackend backend) {
+    if (_initialized) return;
+    _hasCustomCampaignArchiveBackend = true;
+    _campaignArchiveBackend = backend;
+    _campaignManager.attachArchiveBackend(backend);
+  }
+
+  late ConstructionBackdrop backdrop;
+  late GroundComponent ground;
+  late TerrainComponent terrain;
+  late SoilDepositComponent soilDeposits;
+  late MissionZonesComponent missionZones;
+  late EnvironmentDecorationComponent envSiteProps;
+  late EnvironmentDecorationComponent envForeground;
+  late SoilPourParticleSystem soilParticles;
+  late ExcavatorComponent excavator;
+  late ConstructionObjectComponent constructionObjects;
+  late final ConstructionObjectPhysicsManager physicsManager =
+      ConstructionObjectPhysicsManager(missionManager: _missionManager);
+
+  late DumpTruckComponent dumpTruck;
+  late TelehandlerComponent telehandler;
+  late BackhoeLoaderComponent backhoeLoader;
+  late HeavyHaulComponent heavyHaul;
+  late MobileCraneComponent mobileCrane;
+  late VehicleManager vehicleManager;
+
+
+  /// Active Stage 16.0 environment, driven entirely by mission config.
+  ConstructionEnvironmentConfig get activeEnvironmentConfig =>
+      _missionManager.config.environment;
+  ConstructionEnvironmentType get activeEnvironmentType =>
+      _missionManager.config.environmentType;
+
+  int get renderedDecorationCount =>
+      (_envSitePropsReady ? envSiteProps.renderedDecorationCount : 0) +
+      (_envForegroundReady ? envForeground.renderedDecorationCount : 0);
+  int get decorationCullRefreshCount =>
+      (_envSitePropsReady ? envSiteProps.cullRefreshCount : 0) +
+      (_envForegroundReady ? envForeground.cullRefreshCount : 0);
+
+  List<({double minX, double maxX})> _environmentClearSpans() {
+    final cfg = _missionManager.config;
+    return [
+      (minX: cfg.excavationZone.minX, maxX: cfg.excavationZone.maxX),
+      (minX: cfg.disposalZone.minX, maxX: cfg.disposalZone.maxX),
+    ];
+  }
+
+  void _syncDecorationSpans(double camCenterX, double viewW) {
+    final left = camCenterX - viewW / 2;
+    final right = camCenterX + viewW / 2;
+    if (_envSitePropsReady) envSiteProps.updateCameraSpan(left, right);
+    if (_envForegroundReady) envForeground.updateCameraSpan(left, right);
+    if (_constructionObjectsReady) constructionObjects.updateCameraSpan(left, right);
+  }
+
+  /// Applies a mission's environment profile to backdrop palette, terrain
+  /// skin, and decoration layers. Visual only — terrain heights, deformation,
+  /// soil accounting, zones, and archives are untouched.
+  void _applyEnvironmentProfile(ConstructionEnvironmentConfig env) {
+    backdrop.environment = env;
+    if (terrainActive_) terrain.reskinAllSegments();
+    if (_envSitePropsReady) {
+      envSiteProps
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
+    if (_envForegroundReady) {
+      envForeground
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
+    if (_constructionObjectsReady) {
+      constructionObjects
+        ..setEnvironment(env)
+        ..clearSpans = _environmentClearSpans();
+    }
+  }
+
+  bool _envSitePropsReady = false;
+  bool _envForegroundReady = false;
+  bool _constructionObjectsReady = false;
+
+  bool terrainActive_ = false;
+
+  double lastRemovedVolumePerUpdate = 0.0;
+  double lastDepositedVolumePerUpdate = 0.0;
+  double _totalCollectedDuringSession = 0.0;
+  double _totalDumpedDuringSession = 0.0;
+  Vector2? _prevBucketTipWorld;
+  double? _prevBucketAngleDeg;
+  int _truckLoadSeq = 0;
+  int _truckDumpSeq = 0;
+
+  double get totalCollectedDuringSession => _totalCollectedDuringSession;
+  double get totalDumpedDuringSession => _totalDumpedDuringSession;
+
+  late final AttachmentInteractionController attachmentController =
+      AttachmentInteractionController(
+    excavator: excavator,
+    attachmentManager: excavator.attachmentManager,
+    missionManager: _missionManager,
+  );
+
+  bool equipAttachment(ExcavatorAttachmentType targetType) {
+    return excavator.attachmentManager.equipAttachment(targetType);
+  }
+
+  bool performBreakerAction() {
+    final success = attachmentController.performBreakerAction(
+      worldX: excavator.position.x,
+      reachRadius: 80.0,
+    );
+    if (success) {
+      game.triggerCameraImpactJitter();
+    }
+    return success;
+  }
+
+  bool performGrappleAction() {
+    return attachmentController.performGrappleAction(
+      worldX: excavator.position.x,
+    );
+  }
+
+  bool get isInteractionAvailable {
+    final worldX = excavator.position.x;
+    for (final obj in _missionManager.config.objectives) {
+      if (obj.containsPrimaryX(worldX) || obj.containsSecondaryX(worldX)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool performContextualInteraction() {
+    if (excavator.attachmentManager.isBreakerActive) {
+      return performBreakerAction();
+    }
+    if (excavator.attachmentManager.isGrappleActive) {
+      return performGrappleAction();
+    }
+
+    final worldX = excavator.position.x;
+
+    for (final obj in _missionManager.config.objectives) {
+      switch (obj.type) {
+        case ConstructionObjectiveType.materialTransport:
+          if (excavator.carriedMaterialType == null && obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'pipe_01';
+            excavator.carriedMaterialType = obj.targetObjectType ?? 'concretePipe';
+            _missionManager.recordPickup(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'concretePipe',
+              worldX: worldX,
+            );
+            return true;
+          } else if (excavator.carriedMaterialType != null && obj.containsSecondaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'pipe_01';
+            final deliveredType = excavator.carriedMaterialType!;
+            excavator.carriedMaterialType = null;
+            _missionManager.recordDelivery(
+              objectId: objId,
+              objectType: deliveredType,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.obstacleClearing:
+          if (obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rubble_01';
+            _missionManager.recordDebrisClear(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'concreteRubble',
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.roadbedPreparation:
+          if (obj.containsPrimaryX(worldX)) {
+            _missionManager.recordRoadbedPrep(
+              effortAmount: 25.0,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.precisionPlacement:
+          if (excavator.carriedMaterialType == null && obj.containsPrimaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rebar_grid_01';
+            excavator.carriedMaterialType = obj.targetObjectType ?? 'rebarBundle';
+            _missionManager.recordPickup(
+              objectId: objId,
+              objectType: obj.targetObjectType ?? 'rebarBundle',
+              worldX: worldX,
+            );
+            return true;
+          } else if (excavator.carriedMaterialType != null && obj.containsSecondaryX(worldX)) {
+            final objId = obj.targetObjectId ?? 'rebar_grid_01';
+            final placedType = excavator.carriedMaterialType!;
+            excavator.carriedMaterialType = null;
+            _missionManager.recordPrecisionPlace(
+              objectId: objId,
+              objectType: placedType,
+              worldX: worldX,
+            );
+            return true;
+          }
+
+        case ConstructionObjectiveType.excavation:
+          break;
+      }
+    }
+    return false;
+  }
+
+  /// Registers mission-specific interactive physical objects cleanly (used on load,
+  /// mission switch, and world reset).
+  void _registerObjectsForMission(MissionConfig cfg) {
+    physicsManager.clearAll();
+    if (cfg.missionNumber == 5) {
+      physicsManager.registerObject(ConstructionObjectPhysicalState(
+        id: 'brick_pallet_01',
+        type: 'brickPallet',
+        worldX: 1000.0,
+        groundY: terrainActive_
+            ? terrain.getTrackSupportHeightAt(1000.0)
+            : GameConstants.groundSurfaceY,
+        width: 60.0,
+        height: 40.0,
+        isBreakable: false,
+        isGrippable: true,
+      ));
+      physicsManager.registerObject(ConstructionObjectPhysicalState(
+        id: 'rebar_grid_01',
+        type: 'rebarBundle',
+        worldX: 2600.0,
+        groundY: terrainActive_
+            ? terrain.getTrackSupportHeightAt(2600.0)
+            : GameConstants.groundSurfaceY,
+        width: 70.0,
+        height: 36.0,
+        isBreakable: false,
+        isGrippable: true,
+      ));
+    } else if (cfg.missionNumber == 7) {
+      physicsManager.registerObject(ConstructionObjectPhysicalState(
+        id: 'heavy_excavator_cargo',
+        type: 'equipment',
+        worldX: 1150.0,
+        groundY: terrainActive_
+            ? terrain.getTrackSupportHeightAt(1150.0)
+            : GameConstants.groundSurfaceY,
+        width: 80.0,
+        height: 50.0,
+        isBreakable: false,
+        isGrippable: true,
+      ));
+    } else if (cfg.missionNumber == 8) {
+      physicsManager.registerObject(ConstructionObjectPhysicalState(
+        id: 'steel_beam_01',
+        type: 'steelBeam',
+        worldX: 1750.0,
+        groundY: terrainActive_
+            ? terrain.getTrackSupportHeightAt(1750.0)
+            : GameConstants.groundSurfaceY,
+        width: 110.0,
+        height: 32.0,
+        isBreakable: false,
+        isGrippable: true,
+      ));
+    }
+
+    for (final obj in cfg.objectives) {
+      if (obj.targetObjectId != null) {
+        final cx = ((obj.minX ?? 0.0) + (obj.maxX ?? 0.0)) * 0.5;
+        physicsManager.registerObject(ConstructionObjectPhysicalState(
+          id: obj.targetObjectId!,
+          type: obj.targetObjectType ?? 'concreteRubble',
+          worldX: cx,
+          groundY: terrainActive_
+              ? terrain.getTrackSupportHeightAt(cx)
+              : GameConstants.groundSurfaceY,
+          width: 40.0,
+          height: 40.0,
+          isBreakable: obj.type == ConstructionObjectiveType.obstacleClearing,
+          isGrippable: obj.type == ConstructionObjectiveType.materialTransport ||
+              obj.type == ConstructionObjectiveType.precisionPlacement,
+        ));
+      }
+    }
+  }
+
+  /// Transfers soil cleanly from Excavator bucket to Dump Truck cargo bed without soil loss.
+  bool transferSoilFromBucketToTruck() {
+    if (_bucketSoil == null || !_bucketSoil!.hasSoil) return false;
+    if (dumpTruck.bedAngleRad > 0.25) return false;
+    final bucketTip = excavator.computeBucketTipWorld();
+    final truckCenter = dumpTruck.position;
+    final dist = (bucketTip - Vector2(truckCenter.x, truckCenter.y - 60)).length;
+    if (dist > 260.0) return false;
+
+    final toTransfer = _bucketSoil!.currentVolume;
+    final accepted = dumpTruck.loadCargo(
+      toTransfer,
+      materialType: _bucketSoil!.category.name,
+    );
+    if (accepted > 0.0) {
+      _bucketSoil!.remove(accepted);
+      _soilStateDirty = true;
+      _missionManager.recordPickup(
+        objectId: 'dt_load_${++_truckLoadSeq}',
+        objectType: 'soil',
+        worldX: dumpTruck.position.x,
+        amount: accepted,
+        targetObjectiveId: 'm4_obj_2_receive_cargo',
+      );
+      return true;
+    }
+    return false;
+  }
+
+  /// Discharges soil from raised Dump Truck bed onto real ground deposits cleanly.
+  double unloadDumpTruckCargo(double dt) {
+    if (!dumpTruck.isReadyToUnload) return 0.0;
+    final safeDt = dt.clamp(0.0, 0.05);
+    if (safeDt <= 0.0) return 0.0;
+
+    final requested = math.min(
+      dumpTruck.cargoVolume,
+      DumpTruckComponent.bedUnloadRatePerSec * safeDt,
+    );
+    final discharged = dumpTruck.unloadCargo(requested);
+    if (discharged <= 0.0) return 0.0;
+
+    final pourWorld = dumpTruck.computeRearDischargeWorld();
+    final groundAtPour = terrain.getGroundHeightAt(pourWorld.x);
+    final deposit = _soilDepositStore.addDeposit(
+      worldX: pourWorld.x,
+      baseGroundY: groundAtPour,
+      groundRelativeOffset:
+          groundAtPour - terrain.generator.evaluateSurfaceY(pourWorld.x),
+      volume: discharged,
+      category: SoilCategory.mixed,
+    );
+    if (deposit != null) {
+      _totalDumpedDuringSession += discharged;
+      lastDepositedVolumePerUpdate = discharged;
+      _soilStateDirty = true;
+      soilParticles.emitForTransfer(
+        mouthWorld: pourWorld,
+        transferredVolume: discharged,
+        groundY: groundAtPour,
+        initialVx: dumpTruck.linearVelocity,
+      );
+      _missionManager.recordDelivery(
+        objectId: 'dt_dump_${++_truckDumpSeq}',
+        objectType: 'soil',
+        worldX: dumpTruck.position.x,
+        amount: discharged,
+        targetObjectiveId: 'm4_obj_4_unload_dump',
+      );
+    }
+    return discharged;
+  }
+
+  /// Executes genuine Telehandler fork pickup/placement interaction.
+  bool performTelehandlerInteract() {
+    final th = telehandler;
+    final forkTip = th.computeForkTipWorld();
+    final groundAtFork = terrain.getTrackSupportHeightAt(forkTip.x);
+
+    if (!th.isCarryingPayload) {
+      // Boom must not be pitched excessively high for ground pickup, and forks
+      // must not be tilted steeply downward.
+      if (th.boomPitchRad > 0.35 || th.forkTiltRad < -0.25) return false;
+
+      final brick = physicsManager.getObject('brick_pallet_01');
+      final rebar = physicsManager.getObject('rebar_grid_01');
+      final tracker = _missionManager.mission.objectiveTracker;
+
+      ConstructionObjectPhysicalState? target;
+      String? targetObjId;
+      if (brick != null &&
+          !brick.isPlaced &&
+          !brick.isCarried &&
+          tracker.isObjectiveCompleted('m5_obj_3_fork_align') &&
+          (forkTip.x - brick.worldX).abs() <= 140.0) {
+        target = brick;
+        targetObjId = 'm5_obj_4_pickup_ground';
+      } else if (rebar != null &&
+          !rebar.isPlaced &&
+          !rebar.isCarried &&
+          tracker.isObjectiveCompleted('m5_obj_6_place_scaffold') &&
+          (forkTip.x - rebar.worldX).abs() <= 140.0) {
+        target = rebar;
+        targetObjId = 'm5_obj_7_precision_rebar';
+      }
+
+      if (target == null) return false;
+
+      final carried = target.copyWith(
+        interactionState: ObjectPhysicalInteractionState.carried,
+      );
+      physicsManager.restoreStates({carried.id: carried});
+      th.carriedPayload = carried;
+      _soilStateDirty = true;
+      _missionManager.recordPickup(
+        objectId: carried.id,
+        objectType: carried.type,
+        worldX: carried.worldX,
+        targetObjectiveId: targetObjId,
+      );
+      return true;
+    }
+
+    // PLACEMENT / RELEASE
+    final item = th.carriedPayload!;
+    final tracker = _missionManager.mission.objectiveTracker;
+    String? placeObjId;
+    double? validWorldX;
+
+    if (item.id == 'brick_pallet_01') {
+      final def = _missionManager.config.objectives.firstWhere(
+        (o) => o.id == 'm5_obj_6_place_scaffold',
+        orElse: () => _missionManager.config.objectives.first,
+      );
+      final elevated = th.boomPitchRad >= 0.18 || forkTip.y <= groundAtFork - 95.0;
+      if (!elevated) return false;
+      if (!tracker.isObjectiveCompleted('m5_obj_5_transport_route')) {
+        return false;
+      }
+      if (def.containsSecondaryX(forkTip.x)) {
+        validWorldX = forkTip.x;
+      } else if (def.containsSecondaryX(th.position.x)) {
+        validWorldX = th.position.x;
+      } else {
+        return false;
+      }
+      placeObjId = 'm5_obj_6_place_scaffold';
+    } else if (item.id == 'rebar_grid_01') {
+      final def = _missionManager.config.objectives.firstWhere(
+        (o) => o.id == 'm5_obj_7_precision_rebar',
+        orElse: () => _missionManager.config.objectives.first,
+      );
+      if (def.containsSecondaryX(forkTip.x)) {
+        validWorldX = forkTip.x;
+      } else if (def.containsSecondaryX(th.position.x)) {
+        validWorldX = th.position.x;
+      } else {
+        return false;
+      }
+      placeObjId = 'm5_obj_7_precision_rebar';
+    } else {
+      return false;
+    }
+
+    final placed = item.copyWith(
+      worldX: validWorldX,
+      groundY: groundAtFork,
+      interactionState: ObjectPhysicalInteractionState.placed,
+    );
+    physicsManager.restoreStates({placed.id: placed});
+    th.carriedPayload = null;
+    _soilStateDirty = true;
+    _missionManager.recordPrecisionPlace(
+      objectId: placed.id,
+      objectType: placed.type,
+      worldX: validWorldX,
+      targetObjectiveId: placeObjId,
+    );
+    return true;
+  }
+
+  /// Executes genuine Heavy Haul equipment loading onto deployed Lowboy deck.
+  bool performHeavyHaulLoadEquipment() {
+    final hh = heavyHaul;
+    if (!hh.isRampFullyDeployed || hh.isCargoLoaded) return false;
+    final tracker = _missionManager.mission.objectiveTracker;
+    if (!tracker.isObjectiveCompleted('m7_obj_1_position_depot')) return false;
+
+    final cargo = physicsManager.getObject('heavy_excavator_cargo');
+    if (cargo == null || cargo.isDelivered || cargo.isCarried) return false;
+
+    final deckX = hh.computeLowboyDeckWorld().x;
+    if ((deckX - cargo.worldX).abs() > 340.0 &&
+        (hh.position.x - cargo.worldX).abs() > 340.0) {
+      return false;
+    }
+
+    final carried = cargo.copyWith(
+      interactionState: ObjectPhysicalInteractionState.carried,
+    );
+    if (!hh.loadEquipmentCargo(carried)) return false;
+    physicsManager.restoreStates({carried.id: carried});
+    _soilStateDirty = true;
+    _missionManager.recordPickup(
+      objectId: carried.id,
+      objectType: carried.type,
+      worldX: hh.position.x,
+      targetObjectiveId: 'm7_obj_2_load_equipment',
+    );
+    return true;
+  }
+
+  /// Executes genuine Heavy Haul equipment unloading after tie-downs are released
+  /// and ramps are lowered inside the delivery zone.
+  bool performHeavyHaulUnloadEquipment() {
+    final hh = heavyHaul;
+    if (!hh.isCargoLoaded || hh.isCargoSecured || !hh.isRampFullyDeployed) {
+      return false;
+    }
+    final tracker = _missionManager.mission.objectiveTracker;
+    if (!tracker.isObjectiveCompleted('m7_obj_4_transport_route')) {
+      return false;
+    }
+
+    final def = _missionManager.config.objectives.firstWhere(
+      (o) => o.id == 'm7_obj_5_unload_delivery',
+      orElse: () => _missionManager.config.objectives.first,
+    );
+    if (!def.containsSecondaryX(hh.position.x)) return false;
+
+    final carried = hh.carriedEquipment ?? physicsManager.getObject('heavy_excavator_cargo');
+    if (!hh.unloadEquipmentCargo()) return false;
+
+    final deckX = hh.computeLowboyDeckWorld().x;
+    final groundY = terrain.getTrackSupportHeightAt(deckX);
+    if (carried != null) {
+      final delivered = carried.copyWith(
+        worldX: deckX,
+        groundY: groundY,
+        interactionState: ObjectPhysicalInteractionState.delivered,
+      );
+      physicsManager.restoreStates({delivered.id: delivered});
+    }
+    _soilStateDirty = true;
+    _missionManager.recordDelivery(
+      objectId: carried?.id ?? 'heavy_excavator_cargo',
+      objectType: carried?.type ?? 'equipment',
+      worldX: hh.position.x,
+      targetObjectiveId: 'm7_obj_5_unload_delivery',
+    );
+    return true;
+  }
+
+  /// Executes genuine Mobile Crane hook attach / release action.
+  bool performMobileCraneHookAction() {
+    final mc = mobileCrane;
+    final hookTip = mc.computeHookTipWorld();
+    final tracker = _missionManager.mission.objectiveTracker;
+
+    if (!mc.isCarryingCargo) {
+      if (!mc.isOutriggerDeployed || mc.cableLengthPx <= 60.0) return false;
+      if (!tracker.isObjectiveCompleted('m8_obj_3_slew_lower_hook')) {
+        return false;
+      }
+
+      final beam = physicsManager.getObject('steel_beam_01');
+      if (beam == null || beam.isPlaced || beam.isCarried) return false;
+      if ((hookTip.x - beam.worldX).abs() > 260.0) return false;
+
+      final carried = beam.copyWith(
+        interactionState: ObjectPhysicalInteractionState.carried,
+      );
+      physicsManager.restoreStates({carried.id: carried});
+      mc.suspendedCargo = carried;
+      _soilStateDirty = true;
+      _missionManager.recordPickup(
+        objectId: carried.id,
+        objectType: carried.type,
+        worldX: beam.worldX,
+        targetObjectiveId: 'm8_obj_4_attach_load',
+      );
+      return true;
+    }
+
+    // Release / Precision Place at erection zone
+    if (mc.cableLengthPx <= 60.0) return false;
+    if (!tracker.isObjectiveCompleted('m8_obj_5_transport_beam')) {
+      return false;
+    }
+    final def = _missionManager.config.objectives.firstWhere(
+      (o) => o.id == 'm8_obj_6_place_erection',
+      orElse: () => _missionManager.config.objectives.first,
+    );
+    final double? validWorldX;
+    if (def.containsSecondaryX(hookTip.x)) {
+      validWorldX = hookTip.x;
+    } else if (def.containsSecondaryX(mc.position.x)) {
+      validWorldX = mc.position.x;
+    } else {
+      return false;
+    }
+
+    final cargo = mc.suspendedCargo!;
+    final placed = cargo.copyWith(
+      worldX: validWorldX,
+      groundY: terrain.getTrackSupportHeightAt(validWorldX),
+      interactionState: ObjectPhysicalInteractionState.placed,
+    );
+    physicsManager.restoreStates({placed.id: placed});
+    mc.suspendedCargo = null;
+    _soilStateDirty = true;
+    _missionManager.recordPrecisionPlace(
+      objectId: placed.id,
+      objectType: placed.type,
+      worldX: validWorldX,
+      targetObjectiveId: 'm8_obj_6_place_erection',
+    );
+    return true;
+  }
+
+  /// Returns complete cross-system soil conservation metrics across terrain, bucket, truck, backhoe, and deposits.
+  SoilAccountingSnapshot getSoilAccounting() {
+    final stored = _bucketSoil?.currentVolume ?? 0.0;
+    final remaining = _bucketSoil?.remainingCapacity ?? 0.0;
+    final truckCargo = dumpTruck.cargoVolume;
+    final backhoeSoil = backhoeLoader.frontSoilVolume + backhoeLoader.rearSoilVolume;
+    return SoilAccountingSnapshot(
+      totalExcavatedFromTerrain: _deformationStore.totalExcavatedVolume,
+      bucketStoredVolume: stored,
+      truckCargoVolume: truckCargo,
+      backhoeSoilVolume: backhoeSoil,
+      bucketRemainingCapacity: remaining,
+      totalDepositedVolume: _soilDepositStore.totalDepositedVolume,
+      totalCollectedDuringSession: _totalCollectedDuringSession,
+      totalDumpedDuringSession: _totalDumpedDuringSession,
+    );
+  }
+
+  bool _initialized = false;
+  final Completer<void> _readyCompleter = Completer<void>();
+  ExcavatorComponentsManifest? _manifest;
+
+  bool get isReady => _initialized;
+
+  /// Completes once [onLoad] has hydrated every archive (terrain, soil, world,
+  /// mission, campaign) and mounted the world components. Tests await this
+  /// deterministic signal instead of guessing a fixed pump/iteration budget.
+  Future<void> get readyFuture => _readyCompleter.future;
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+
+    if (!_worldStateArchiveBackend.isInitialized) {
+      await _worldStateArchiveBackend.initialize();
+    }
+    if (!_deformationStore.archiveBackend.isInitialized) {
+      await _deformationStore.initializeArchive();
+    }
+    if (!_soilStateArchiveBackend.isInitialized) {
+      await _soilStateArchiveBackend.initialize();
+    }
+    if (!_missionArchiveBackend.isInitialized) {
+      await _missionArchiveBackend.initialize();
+    }
+    if (!_campaignArchiveBackend.isInitialized) {
+      await _campaignArchiveBackend.initialize();
+    }
+
+    // Complete any interrupted RESET WORLD transaction deterministically BEFORE mounting world!
+    if (_worldStateArchiveBackend.requiresResetRecovery) {
+      await _deformationStore.archiveBackend.purgePersistedArchive();
+      _deformationStore.clear();
+      await _soilStateArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      await _missionArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      await _campaignArchiveBackend.purgeAndAdvanceGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      await _worldStateArchiveBackend.commitResetTransaction();
+    } else {
+      _soilStateArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _missionArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _campaignArchiveBackend.setAcceptedGeneration(
+        _worldStateArchiveBackend.activeGeneration,
+      );
+      _deformationStore.migrateLegacySharpTrenches();
+    }
+
+    if (game.autoPreload) {
+      _manifest = await game.assetRepository.loadComponentManifest();
+    } else {
+      _manifest = game.assetRepository.cachedComponentManifest;
+    }
+
+    final restoredWorld = _worldStateArchiveBackend.loadedSnapshot;
+    final initialX = restoredWorld != null
+        ? restoredWorld.excavatorWorldX
+              .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+              .toDouble()
+        : GameConstants.defaultExcavatorX;
+    final initialCamX = restoredWorld != null
+        ? (game.config.cameraFollowEnabled
+              ? initialX.clamp(
+                  GameConstants.cameraMinX,
+                  GameConstants.cameraMaxX,
+                )
+              : restoredWorld.cameraX.clamp(
+                  GameConstants.cameraMinX,
+                  GameConstants.cameraMaxX,
+                ))
+        : 0.0;
+    game.camera.viewfinder.position = Vector2(
+      initialCamX,
+      game.camera.viewfinder.position.y,
+    );
+
+    final scene = _resolveCachedSprites();
+    final hasPanoramicBackdrop = scene.backdropSprite != null;
+
+    backdrop = ConstructionBackdrop(
+      backdropSprite: scene.backdropSprite,
+      isFullPanoramicScene: hasPanoramicBackdrop,
+    );
+    backdrop.updateCameraSpan(initialCamX, game.currentLogicalViewportWidth);
+    await add(backdrop);
+
+    terrain = TerrainComponent(
+      config: _terrainConfig,
+      deformationStore: _deformationStore,
+      showSegmentDebug: game.config.showTerrainDebug,
+      showDiggingDebug: game.config.showDiggingDebug,
+      surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
+    );
+
+    terrain.updateTerrainForViewport(
+      cameraCenterX: initialCamX,
+      viewportWidth: game.currentLogicalViewportWidth,
+      excavatorX: initialX,
+      force: true,
+    );
+    await add(terrain);
+    terrainActive_ = true;
+
+    // Preserve GroundComponent as lightweight ground-line overlay above terrain strata
+    ground = GroundComponent(
+      backdropProvidesGround: true,
+      showGroundContactLine: game.config.showGroundContact,
+      priority: 2,
+    );
+    await add(ground);
+
+    _bucketSoil ??= ExcavatorBucketSoil(
+      maxCapacity: game.config.bucketCapacity,
+    );
+    final restoredSoil = _soilStateArchiveBackend.loadedSnapshot;
+    if (restoredSoil != null &&
+        restoredSoil.worldGeneration ==
+            _worldStateArchiveBackend.activeGeneration) {
+      _bucketSoil!.restoreState(
+        volume: restoredSoil.bucketVolume,
+        capacity: game.config.bucketCapacity,
+        soilCategory: restoredSoil.bucketCategory,
+      );
+      _soilDepositStore.restoreDeposits(
+        deposits: restoredSoil.deposits,
+        nextDepositSeq: restoredSoil.nextDepositSeq,
+        cumulativeAddedVolume: restoredSoil.cumulativeAddedVolume,
+        evaluateReferenceSurfaceY: terrain.generator.evaluateSurfaceY,
+      );
+      _totalCollectedDuringSession = restoredSoil.totalCollectedTracked;
+      _totalDumpedDuringSession = restoredSoil.totalDumpedTracked;
+      if (restoredSoil.bucketVolume > _bucketSoil!.maxCapacity ||
+          _soilDepositStore.compactionCount > 0) {
+        _soilStateDirty = true;
+      }
+    }
+
+    soilDeposits = SoilDepositComponent(
+      store: _soilDepositStore,
+      showDebug: game.config.showSoilDebug,
+      priority: 3,
+    );
+    soilDeposits.updateCameraSpan(
+      initialCamX,
+      game.currentLogicalViewportWidth,
+    );
+    await add(soilDeposits);
+
+    _campaignManager.restoreFromArchives(
+      activeGeneration: _worldStateArchiveBackend.activeGeneration,
+      legacyMissionSnapshot: _missionArchiveBackend.loadedSnapshot,
+      currentBucketSoilVolume: _bucketSoil!.currentVolume,
+    );
+    // Stage 16.0 environment layers, selected by restored mission config:
+    // site props (priority 3, before deposits/zones/excavator) and low
+    // foreground detail (priority 7). Decorations never affect gameplay.
+    final env = activeEnvironmentConfig;
+    backdrop.environment = env;
+    terrain.reskinAllSegments();
+    envSiteProps = EnvironmentDecorationComponent(
+      environment: env,
+      layout: EnvironmentDecorationLayout(env),
+      priority: 3,
+    )..clearSpans = _environmentClearSpans();
+    _envSitePropsReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(envSiteProps);
+    envForeground = EnvironmentDecorationComponent(
+      environment: env,
+      layout: EnvironmentDecorationLayout(env),
+      priority: 7,
+    )..clearSpans = _environmentClearSpans();
+    _envForegroundReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(envForeground);
+    constructionObjects = ConstructionObjectComponent(
+      environment: env,
+      layout: ConstructionObjectLayout(env),
+      priority: 5,
+    )..clearSpans = _environmentClearSpans();
+    constructionObjects.physicsManager = physicsManager;
+    _constructionObjectsReady = true;
+    _syncDecorationSpans(initialCamX, game.currentLogicalViewportWidth);
+    await add(constructionObjects);
+
+    _registerObjectsForMission(_missionManager.config);
+    if (restoredSoil != null &&
+        restoredSoil.worldGeneration ==
+            _worldStateArchiveBackend.activeGeneration &&
+        restoredSoil.physicsObjects.isNotEmpty) {
+      final restoredObjMap = <String, ConstructionObjectPhysicalState>{};
+      for (final raw in restoredSoil.physicsObjects) {
+        try {
+          final st = ConstructionObjectPhysicalState.fromJson(raw);
+          restoredObjMap[st.id] = st;
+        } catch (_) {}
+      }
+      if (restoredObjMap.isNotEmpty) {
+        physicsManager.restoreStates(restoredObjMap);
+      }
+    }
+    missionZones = MissionZonesComponent(
+      missionManager: _missionManager,
+      physicsManager: physicsManager,
+      priority: 4,
+    );
+    await add(missionZones);
+
+    soilParticles = SoilPourParticleSystem(priority: 6);
+    await add(soilParticles);
+
+    final initialSupportY = terrain.getTrackSupportHeightAt(initialX);
+
+    excavator = _buildExcavator(scene, initialX: initialX);
+    await add(excavator);
+
+    final dumpTruckSprites = _resolveDumpTruckSprites();
+    dumpTruck = DumpTruckComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: dumpTruckSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(dumpTruck);
+
+    final telehandlerSprites = _resolveTelehandlerSprites();
+    telehandler = TelehandlerComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: telehandlerSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(telehandler);
+
+    final backhoeSprites = _resolveBackhoeLoaderSprites();
+    backhoeLoader = BackhoeLoaderComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: backhoeSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(backhoeLoader);
+
+    final heavyHaulSprites = _resolveHeavyHaulSprites();
+    heavyHaul = HeavyHaulComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: heavyHaulSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(heavyHaul);
+
+    final craneSprites = _resolveMobileCraneSprites();
+    mobileCrane = MobileCraneComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: craneSprites,
+      showDebugOverlay: game.config.developerDebugMode,
+    );
+    await add(mobileCrane);
+
+    vehicleManager = VehicleManager(
+      excavator: excavator,
+      dumpTruck: dumpTruck,
+      telehandler: telehandler,
+      backhoeLoader: backhoeLoader,
+      heavyHaul: heavyHaul,
+      mobileCrane: mobileCrane,
+    );
+
+    final missionDefaultVehicle =
+        _getVehicleTypeForMissionNumber(_missionManager.config.missionNumber);
+    var activeTargetVehicle = missionDefaultVehicle;
+    if (restoredSoil != null &&
+        restoredSoil.worldGeneration ==
+            _worldStateArchiveBackend.activeGeneration) {
+      dumpTruck.setCargoState(restoredSoil.truckCargoVolume);
+      dumpTruck.setBedAngle(restoredSoil.truckBedAngleRad);
+      _restoreSavedVehicleStates(restoredSoil.vehicleStates);
+      final parsedSavedVeh =
+          VehicleManager.parseVehicleType(restoredSoil.activeVehicleType);
+      if (restoredSoil.vehicleStates.isNotEmpty &&
+          (parsedSavedVeh == missionDefaultVehicle ||
+              (_missionManager.config.missionNumber == 4 &&
+                  parsedSavedVeh == VehicleType.excavator))) {
+        activeTargetVehicle = parsedSavedVeh;
+      }
+    }
+    vehicleManager.selectVehicle(
+      activeTargetVehicle,
+      worldX: initialX,
+      groundY: initialSupportY,
+    );
+
+    _lastSavedWorldX = initialX;
+    _lastSavedCameraX = initialCamX;
+    _worldStateDirty = false;
+    _initialized = true;
+    if (!_readyCompleter.isCompleted) {
+      _readyCompleter.complete();
+    }
+  }
+
+  VehicleType _getVehicleTypeForMissionNumber(int number) {
+    switch (number) {
+      case 4:
+        return VehicleType.dumpTruck;
+      case 5:
+        return VehicleType.telehandler;
+      case 6:
+        return VehicleType.backhoeLoader;
+      case 7:
+        return VehicleType.heavyHaul;
+      case 8:
+        return VehicleType.mobileCrane;
+      default:
+        return VehicleType.excavator;
+    }
+  }
+
+  /// Assigned primary vehicle for the currently selected campaign mission.
+  VehicleType get expectedVehicleForActiveMission =>
+      _getVehicleTypeForMissionNumber(_missionManager.config.missionNumber);
+
+  /// Synchronizes the active fleet vehicle with the active mission rules.
+  /// Level 4 allows Excavator <-> Dump Truck for genuine digging/loading;
+  /// all other levels strictly stay on their mission-assigned vehicle.
+  void syncVehicleForActiveMission() {
+    if (!_initialized) return;
+    final expected = expectedVehicleForActiveMission;
+    final active = vehicleManager.activeVehicleType;
+    final allowedOnLevel4 =
+        _missionManager.config.missionNumber == 4 &&
+        (active == VehicleType.dumpTruck || active == VehicleType.excavator);
+    if (active != expected && !allowedOnLevel4) {
+      final targetComp = _getVehicleComponent(expected);
+      final supportY = terrain.getTrackSupportHeightAt(targetComp.position.x);
+      vehicleManager.selectVehicle(
+        expected,
+        worldX: targetComp.position.x,
+        groundY: supportY,
+      );
+      unawaited(ensureVehicleAssetsReady(expected));
+      _soilStateDirty = true;
+      _worldStateDirty = true;
+    }
+  }
+
+  PositionComponent _getVehicleComponent(VehicleType type) {
+    switch (type) {
+      case VehicleType.excavator:
+        return excavator;
+      case VehicleType.dumpTruck:
+        return dumpTruck;
+      case VehicleType.telehandler:
+        return telehandler;
+      case VehicleType.backhoeLoader:
+        return backhoeLoader;
+      case VehicleType.heavyHaul:
+        return heavyHaul;
+      case VehicleType.mobileCrane:
+        return mobileCrane;
+    }
+  }
+
+  /// Handles top-bar vehicle pill interaction safely without allowing Operator
+  /// Mode to stray onto another mission's vehicle.
+  void handleTopBarVehicleAction({required bool developerDebugMode}) {
+    if (!_initialized) return;
+    if (developerDebugMode) {
+      vehicleManager.toggleVehicle();
+      unawaited(ensureVehicleAssetsReady(vehicleManager.activeVehicleType));
+      return;
+    }
+    if (_missionManager.config.missionNumber == 4) {
+      final next = vehicleManager.isExcavatorActive
+          ? VehicleType.dumpTruck
+          : VehicleType.excavator;
+      final comp = _getVehicleComponent(next);
+      vehicleManager.selectVehicle(
+        next,
+        worldX: comp.position.x,
+        groundY: terrain.getTrackSupportHeightAt(comp.position.x),
+      );
+      unawaited(ensureVehicleAssetsReady(next));
+      _soilStateDirty = true;
+      _worldStateDirty = true;
+      return;
+    }
+    syncVehicleForActiveMission();
+  }
+
+  /// Ensures deferred high-resolution sprites for [type] are decoded into Flame's cache.
+  Future<void> ensureVehicleAssetsReady(VehicleType type) async {
+    if (!game.autoPreload || type != VehicleType.dumpTruck) return;
+    if (dumpTruck.activeSprites != null) return;
+    await game.assetRepository.preloadAssets(
+      game.images,
+      includeAssetIds: GameAssetRepository.dumpTruckAssetIds,
+    );
+    final resolved = _resolveDumpTruckSprites();
+    if (resolved != null) {
+      dumpTruck.applyResolvedSprites(resolved);
+    }
+  }
+
+  Map<String, Sprite>? _resolveDumpTruckSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idDumpTruckChassis)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final ch = s(GameAssetRepository.idDumpTruckChassis);
+    final cab = s(GameAssetRepository.idDumpTruckCab);
+    final bed = s(GameAssetRepository.idDumpTruckBed);
+    final fw = s(GameAssetRepository.idDumpTruckFrontWheel);
+    final rw = s(GameAssetRepository.idDumpTruckRearWheel);
+    final cyl = s(GameAssetRepository.idDumpTruckHydraulicCylinder);
+    final tg = s(GameAssetRepository.idDumpTruckTailgate);
+    final fMud = s(GameAssetRepository.idDumpTruckFrontMudguard);
+    final rMud = s(GameAssetRepository.idDumpTruckRearMudguard);
+    final fuel = s(GameAssetRepository.idDumpTruckFuelTank);
+    final exh = s(GameAssetRepository.idDumpTruckExhaustStack);
+
+    if (ch == null || cab == null || bed == null || fw == null || rw == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'dumptruck_chassis': ch,
+      'dumptruck_cab': cab,
+      'dumptruck_bed': bed,
+      'dumptruck_front_wheel': fw,
+      'dumptruck_rear_wheel': rw,
+    };
+    if (cyl != null) map['dumptruck_hydraulic_cylinder'] = cyl;
+    if (tg != null) map['dumptruck_tailgate'] = tg;
+    if (fMud != null) map['dumptruck_front_mudguard'] = fMud;
+    if (rMud != null) map['dumptruck_rear_mudguard'] = rMud;
+    if (fuel != null) map['dumptruck_fuel_tank'] = fuel;
+    if (exh != null) map['dumptruck_exhaust_stack'] = exh;
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveTelehandlerSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idTelehandlerBoomBase)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      if (!game.assetRepository.isResolvedIsolatedAsset(id)) return null;
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final bb = s(GameAssetRepository.idTelehandlerBoomBase);
+    final bi = s(GameAssetRepository.idTelehandlerBoomInner);
+    final fk = s(GameAssetRepository.idTelehandlerForkCarriage);
+    final fw = s(GameAssetRepository.idTelehandlerFrontWheel);
+    final rw = s(GameAssetRepository.idTelehandlerRearWheel);
+    final out = s(GameAssetRepository.idTelehandlerOutrigger);
+
+    if (bb == null || bi == null || fk == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'telehandler_boom_base': bb,
+      'telehandler_boom_inner': bi,
+      'telehandler_fork_carriage': fk,
+    };
+    if (fw != null) map['telehandler_front_wheel'] = fw;
+    if (rw != null) map['telehandler_rear_wheel'] = rw;
+    if (out != null) map['telehandler_outrigger'] = out;
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveBackhoeLoaderSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idBackhoeChassis)) {
+      return null;
+    }
+    Sprite? s(String id, {Vector2? srcPos, Vector2? srcSize}) {
+      final img = game.assetRepository.getImage(game.images, id);
+      if (img == null) return null;
+      return (srcPos != null && srcSize != null)
+          ? Sprite(img, srcPosition: srcPos, srcSize: srcSize)
+          : Sprite(img);
+    }
+    final ch = s(GameAssetRepository.idBackhoeChassis);
+    final cab = s(GameAssetRepository.idBackhoeCab);
+    final fa = s(GameAssetRepository.idBackhoeFrontArm);
+    final fb = s(GameAssetRepository.idBackhoeFrontBucket);
+    final rb = s(GameAssetRepository.idBackhoeRearBoom);
+    final rd = s(GameAssetRepository.idBackhoeRearDipper);
+    final rbc = s(
+      GameAssetRepository.idBackhoeRearBucket,
+      srcPos: Vector2(68.0, 0.0),
+      srcSize: Vector2(372.0, 411.0),
+    );
+    final fw = s(GameAssetRepository.idBackhoeFrontWheel);
+    final rw = s(GameAssetRepository.idBackhoeRearWheel);
+    final stab = s(GameAssetRepository.idBackhoeStabilizer);
+
+    if (ch == null || cab == null || fa == null || fb == null || rb == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'backhoe_chassis': ch,
+      'backhoe_cab': cab,
+      'backhoe_front_arm': fa,
+      'backhoe_front_bucket': fb,
+      'backhoe_rear_boom': rb,
+    };
+    if (rd != null) map['backhoe_rear_dipper'] = rd;
+    if (rbc != null) map['backhoe_rear_bucket'] = rbc;
+    if (fw != null) map['backhoe_front_wheel'] = fw;
+    if (rw != null) map['backhoe_rear_wheel'] = rw;
+    if (stab != null) map['backhoe_stabilizer'] = stab;
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveHeavyHaulSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idHeavyHaulChassis)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final ch = s(GameAssetRepository.idHeavyHaulChassis);
+    final cab = s(GameAssetRepository.idHeavyHaulCab);
+    final hw = s(GameAssetRepository.idHeavyHaulWheel);
+    final deck = s(GameAssetRepository.idLowboyDeck);
+    final goose = s(GameAssetRepository.idLowboyGooseneck);
+    final ramp = s(GameAssetRepository.idLowboyRamp);
+    final lw = s(GameAssetRepository.idLowboyWheel);
+
+    if (ch == null || cab == null || deck == null || goose == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'heavyhaul_chassis': ch,
+      'heavyhaul_cab': cab,
+      'lowboy_deck': deck,
+      'lowboy_gooseneck': goose,
+    };
+    if (hw != null) map['heavyhaul_wheel'] = hw;
+    if (ramp != null) map['lowboy_ramp'] = ramp;
+    if (lw != null) map['lowboy_wheel'] = lw;
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveMobileCraneSprites() {
+    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idCraneChassis)) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+    final ch = s(GameAssetRepository.idCraneChassis);
+    final cab = s(GameAssetRepository.idCraneCab);
+    final sup = s(GameAssetRepository.idCraneSuperstructure);
+    final bb = s(GameAssetRepository.idCraneBoomBase);
+    final bi = s(GameAssetRepository.idCraneBoomInner);
+    final hk = s(GameAssetRepository.idCraneHookBlock);
+    final cw = s(GameAssetRepository.idCraneWheel);
+    final out = s(GameAssetRepository.idCraneOutrigger);
+
+    if (ch == null || cab == null || sup == null || bb == null) {
+      return null;
+    }
+    final map = <String, Sprite>{
+      'crane_chassis': ch,
+      'crane_cab': cab,
+      'crane_superstructure': sup,
+      'crane_boom_base': bb,
+    };
+    if (bi != null) map['crane_boom_inner'] = bi;
+    if (hk != null) map['crane_hook_block'] = hk;
+    if (cw != null) map['crane_wheel'] = cw;
+    if (out != null) map['crane_outrigger'] = out;
+    return map;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (!isReady || _worldResetInProgress) return;
+
+    final safeDt = dt.clamp(0.0, 0.1);
+    if (safeDt <= 0.0) return;
+
+    final activeX = vehicleManager.activeVehicleWorldX;
+    final targetCamX = game.config.cameraFollowEnabled
+        ? activeX.clamp(
+            GameConstants.cameraMinX,
+            GameConstants.cameraMaxX,
+          )
+        : 0.0;
+    final currentCam = game.camera.viewfinder.position;
+    final currentCamX = currentCam.x;
+    double resolvedCamX = currentCamX;
+    if ((targetCamX - currentCamX).abs() > 0.05) {
+      final alpha =
+          1.0 - math.exp(-GameConstants.cameraFollowSmoothness * safeDt);
+      resolvedCamX = currentCamX + (targetCamX - currentCamX) * alpha;
+      game.camera.viewfinder.position = Vector2(resolvedCamX, currentCam.y);
+    } else if (currentCamX != targetCamX) {
+      resolvedCamX = targetCamX;
+      game.camera.viewfinder.position = Vector2(targetCamX, currentCam.y);
+    }
+
+    // Update continuous horizon and camera-aware terrain segments across full viewport width.
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(resolvedCamX, viewW);
+    terrain.updateTerrainForViewport(
+      cameraCenterX: resolvedCamX,
+      viewportWidth: viewW,
+      excavatorX: activeX,
+    );
+    soilDeposits.updateCameraSpan(resolvedCamX, viewW);
+    _syncDecorationSpans(resolvedCamX, viewW);
+    lastRemovedVolumePerUpdate = 0.0;
+    lastDepositedVolumePerUpdate = 0.0;
+
+    // Apply bucket terrain digging only when DIG is held AND remaining bucket capacity > 0.
+    // Soil removal is constrained to remainingCapacity BEFORE deformation so zero soil is lost.
+    final curBucketTip = excavator.computeBucketTipWorld();
+    final curBucketAngleDeg = excavator.rigPose.bucketAngleDeg;
+    final curlDeltaDeg = _prevBucketAngleDeg != null
+        ? (curBucketAngleDeg - _prevBucketAngleDeg!)
+        : 0.0;
+
+    bool dugThisStep = false;
+    if (vehicleManager.isExcavatorActive &&
+        game.operatorInput.dig &&
+        !excavator.bucketSoil.isFull) {
+      final remainingCap = excavator.bucketSoil.remainingCapacity;
+      final digResult = terrain.digWithBucket(
+        bucketTipWorld: curBucketTip,
+        bucketCollisionBoundsWorld: excavator
+            .computeBucketCollisionBoundsWorld(),
+        dt: safeDt,
+        maxVolumeToRemove: remainingCap,
+        previousBucketTipWorld: _prevBucketTipWorld,
+        curlDeltaDeg: curlDeltaDeg,
+        isScoopOriented: !excavator.isBucketOrientedForDumping,
+      );
+      if (digResult.validDig && digResult.removedVolume > 0.0) {
+        dugThisStep = true;
+        lastRemovedVolumePerUpdate = digResult.removedVolume;
+        final collected = excavator.bucketSoil.collect(digResult.removedVolume);
+        _totalCollectedDuringSession += collected;
+        if (collected > 0.0) {
+          _soilStateDirty = true;
+        }
+        _missionManager.recordDig(
+          digResult,
+          collectedVolume: collected,
+          bucketCurrentVolumeAfterCollect: excavator.bucketSoil.currentVolume,
+        );
+      }
+    }
+
+    _prevBucketTipWorld = curBucketTip;
+    _prevBucketAngleDeg = curBucketAngleDeg;
+
+    // Dump carried soil only when DUMP is actively held, bucket is oriented downward,
+    // and discharge mouth is above solid terrain.
+    if (vehicleManager.isExcavatorActive &&
+        game.operatorInput.dump &&
+        !dugThisStep) {
+      lastDepositedVolumePerUpdate = _tryDumpBucketSoil(safeDt);
+      _totalDumpedDuringSession += lastDepositedVolumePerUpdate;
+      if (lastDepositedVolumePerUpdate > 0.0) {
+        _soilStateDirty = true;
+        final dischargeWorld = excavator.computeBucketDischargeWorld();
+        final groundAtPour = terrain.getGroundHeightAt(dischargeWorld.x);
+        soilParticles.emitForTransfer(
+          mouthWorld: dischargeWorld,
+          transferredVolume: lastDepositedVolumePerUpdate,
+          groundY: groundAtPour,
+          initialVx: excavator.currentVelocityX,
+        );
+      }
+    }
+    excavator.setActiveDumping(
+      vehicleManager.isExcavatorActive && lastDepositedVolumePerUpdate > 0.0,
+    );
+
+    // Sync live mission HUD observations (current depth inside zone & carried soil).
+    final tipDepthInTerrain = _deformationStore.getDepthDeltaAtWorldX(
+      curBucketTip.x,
+    );
+    _missionManager.updateLiveObservations(
+      bucketSoilVolume: excavator.bucketSoil.currentVolume,
+      bucketTipWorldX: curBucketTip.x,
+      terrainDepthAtTipPx: tipDepthInTerrain,
+    );
+
+    // Keep active vehicle supported along continuous road grade and pass
+    // longitudinal grade across track footprint for subtle damped chassis suspension.
+    final activeComp = vehicleManager.activeVehicleComponent;
+    final activeTerrainY = terrain.getTrackSupportHeightAt(activeComp.position.x);
+    if (activeComp.position.y != activeTerrainY) {
+      activeComp.position.y = activeTerrainY;
+    }
+    if (vehicleManager.isExcavatorActive) {
+      final rearSupportY = terrain.getTrackSupportHeightAt(
+        excavator.position.x - 48.0,
+      );
+      final frontSupportY = terrain.getTrackSupportHeightAt(
+        excavator.position.x + 48.0,
+      );
+      excavator.setTerrainGradeAngle(
+        math.atan2(frontSupportY - rearSupportY, 96.0),
+      );
+      excavator.groundY = activeTerrainY;
+    }
+
+    // Process vehicle-specific objective progress updates for Levels 4-8
+    switch (vehicleManager.activeVehicleType) {
+      case VehicleType.excavator:
+        break;
+      case VehicleType.dumpTruck:
+        if (dumpTruck.isUnloadingCargo) {
+          unloadDumpTruckCargo(safeDt);
+        }
+        if (dumpTruck.position.x >= 1000.0 && dumpTruck.position.x <= 1600.0) {
+          _missionManager.recordPickup(
+            objectId: 'm4_obj_1_position_loading',
+            objectType: 'zone',
+            worldX: dumpTruck.position.x,
+            targetObjectiveId: 'm4_obj_1_position_loading',
+          );
+        } else if (dumpTruck.position.x >= 3600.0 &&
+            dumpTruck.position.x <= 4200.0) {
+          final hasReceivedRequiredCargo = _missionManager
+                  .mission.objectiveTracker
+                  .isObjectiveCompleted('m4_obj_2_receive_cargo') &&
+              dumpTruck.cargoVolume > 0.0;
+          if (hasReceivedRequiredCargo) {
+            _missionManager.recordDelivery(
+              objectId: 'm4_obj_3_transport_cargo',
+              objectType: 'soil',
+              worldX: dumpTruck.position.x,
+              targetObjectiveId: 'm4_obj_3_transport_cargo',
+            );
+          }
+        }
+      case VehicleType.telehandler:
+        final th = telehandler;
+        final tracker = _missionManager.mission.objectiveTracker;
+        if (th.position.x >= 500.0 && th.position.x <= 800.0) {
+          if (th.hasDrivenForward && th.hasDrivenReverse) {
+            _missionManager.recordPickup(
+              objectId: 'm5_obj_1_familiarization',
+              objectType: 'drive',
+              worldX: th.position.x,
+              targetObjectiveId: 'm5_obj_1_familiarization',
+            );
+          }
+          if (tracker.isObjectiveCompleted('m5_obj_1_familiarization') &&
+              th.hasPitchedBoom &&
+              th.hasExtendedBoom) {
+            _missionManager.recordPickup(
+              objectId: 'm5_obj_2_boom_ops',
+              objectType: 'boom',
+              worldX: th.position.x,
+              targetObjectiveId: 'm5_obj_2_boom_ops',
+            );
+          }
+        }
+        if (tracker.isObjectiveCompleted('m5_obj_2_boom_ops') &&
+            !tracker.isObjectiveCompleted('m5_obj_3_fork_align') &&
+            !th.isCarryingPayload) {
+          final brick = physicsManager.getObject('brick_pallet_01');
+          final forkTip = th.computeForkTipWorld();
+          if (brick != null &&
+              (forkTip.x - brick.worldX).abs() <= 140.0 &&
+              th.boomPitchRad <= 0.30 &&
+              th.forkTiltRad.abs() <= 0.25) {
+            _missionManager.recordPrecisionPlace(
+              objectId: brick.id,
+              objectType: brick.type,
+              worldX: forkTip.x,
+              targetObjectiveId: 'm5_obj_3_fork_align',
+            );
+          }
+        }
+        if (tracker.isObjectiveCompleted('m5_obj_4_pickup_ground') &&
+            th.isCarryingPayload &&
+            th.carriedPayload!.id == 'brick_pallet_01' &&
+            th.position.x >= 1400.0 &&
+            th.position.x <= 1800.0) {
+          _missionManager.recordDelivery(
+            objectId: 'm5_obj_5_transport_route',
+            objectType: 'brickPallet',
+            worldX: th.position.x,
+            targetObjectiveId: 'm5_obj_5_transport_route',
+          );
+        }
+        if (tracker.isObjectiveCompleted('m5_obj_7_precision_rebar') &&
+            !th.isCarryingPayload &&
+            th.position.x >= 3400.0 &&
+            th.position.x <= 3800.0 &&
+            th.boomExtensionRatio <= 0.15 &&
+            th.boomPitchRad <= 0.15 &&
+            th.isOutriggerDeployed) {
+          _missionManager.recordDelivery(
+            objectId: 'm5_obj_8_challenge_park',
+            objectType: 'park',
+            worldX: th.position.x,
+            targetObjectiveId: 'm5_obj_8_challenge_park',
+          );
+        }
+      case VehicleType.backhoeLoader:
+        final bh = backhoeLoader;
+        if (bh.isStabilizerDeployed) {
+          _missionManager.recordDebrisClear(
+            objectId: 'm6_obj_1_stabilizers',
+            objectType: 'stabilizer',
+            worldX: bh.position.x,
+            targetObjectiveId: 'm6_obj_1_stabilizers',
+          );
+        }
+        if ((bh.input.rearBucketCurl ||
+                bh.input.rearBoomUp ||
+                bh.input.rearBoomDown) &&
+            bh.isStabilizerDeployed &&
+            !bh.isRearBucketFull) {
+          final rearTip = bh.computeRearBucketTipWorld();
+          final rearBounds = bh.computeRearBucketCollisionBoundsWorld();
+          final digResult = terrain.digWithBucket(
+            bucketTipWorld: rearTip,
+            bucketCollisionBoundsWorld: rearBounds,
+            dt: safeDt,
+            maxVolumeToRemove: bh.rearRemainingCapacity,
+          );
+          if (digResult.validDig && digResult.removedVolume > 0.0) {
+            final collected = bh.loadRearSoil(digResult.removedVolume);
+            _totalCollectedDuringSession += collected;
+            lastRemovedVolumePerUpdate = digResult.removedVolume;
+            _soilStateDirty = true;
+            _missionManager.recordDig(
+              digResult,
+              collectedVolume: collected,
+            );
+          }
+        }
+        if (bh.input.rearBucketDump &&
+            bh.rearSoilVolume > 0.0 &&
+            bh.rearBucketAngleRad >= 0.20) {
+          final discharged = bh.unloadRearSoil(2500.0 * safeDt);
+          if (discharged > 0.0) {
+            final pourWorld = bh.computeRearBucketTipWorld();
+            final groundAtPour = terrain.getGroundHeightAt(pourWorld.x);
+            final deposit = _soilDepositStore.addDeposit(
+              worldX: pourWorld.x,
+              baseGroundY: groundAtPour,
+              groundRelativeOffset:
+                  groundAtPour - terrain.generator.evaluateSurfaceY(pourWorld.x),
+              volume: discharged,
+              category: SoilCategory.mixed,
+            );
+            if (deposit != null) {
+              _totalDumpedDuringSession += discharged;
+              lastDepositedVolumePerUpdate = discharged;
+              _soilStateDirty = true;
+              soilParticles.emitForTransfer(
+                mouthWorld: pourWorld,
+                transferredVolume: discharged,
+                groundY: groundAtPour,
+                initialVx: bh.linearVelocity,
+              );
+            }
+          }
+        }
+        if ((bh.input.frontBucketCurl || bh.input.frontArmDown) &&
+            !bh.isStabilizerDeployed &&
+            !bh.isFrontBucketFull) {
+          final frontTip = bh.computeFrontBucketTipWorld();
+          final frontBounds = bh.computeFrontBucketCollisionBoundsWorld();
+          final digResult = terrain.digWithBucket(
+            bucketTipWorld: frontTip,
+            bucketCollisionBoundsWorld: frontBounds,
+            dt: safeDt,
+            maxVolumeToRemove: bh.frontRemainingCapacity,
+          );
+          if (digResult.validDig && digResult.removedVolume > 0.0) {
+            final collected = bh.loadFrontSoil(digResult.removedVolume);
+            _totalCollectedDuringSession += collected;
+            lastRemovedVolumePerUpdate = digResult.removedVolume;
+            _soilStateDirty = true;
+            if (bh.frontSoilVolume > 0.0) {
+              _missionManager.recordPickup(
+                objectId: 'm6_front_soil',
+                objectType: 'soil',
+                worldX: bh.position.x,
+                targetObjectiveId: 'm6_obj_3_front_scoop',
+              );
+            }
+          }
+        }
+        if (bh.input.frontBucketDump &&
+            bh.frontSoilVolume > 0.0 &&
+            bh.frontBucketAngleRad >= 0.20) {
+          final discharged = bh.unloadFrontSoil(2500.0 * safeDt);
+          if (discharged > 0.0) {
+            final pourWorld = bh.computeFrontBucketTipWorld();
+            final groundAtPour = terrain.getGroundHeightAt(pourWorld.x);
+            final deposit = _soilDepositStore.addDeposit(
+              worldX: pourWorld.x,
+              baseGroundY: groundAtPour,
+              groundRelativeOffset:
+                  groundAtPour - terrain.generator.evaluateSurfaceY(pourWorld.x),
+              volume: discharged,
+              category: SoilCategory.mixed,
+            );
+            if (deposit != null) {
+              _totalDumpedDuringSession += discharged;
+              lastDepositedVolumePerUpdate = discharged;
+              _soilStateDirty = true;
+              soilParticles.emitForTransfer(
+                mouthWorld: pourWorld,
+                transferredVolume: discharged,
+                groundY: groundAtPour,
+                initialVx: bh.linearVelocity,
+              );
+              if (bh.position.x >= 3200.0 && bh.position.x <= 3600.0) {
+                _missionManager.recordDelivery(
+                  objectId: 'm6_front_dump',
+                  objectType: 'soil',
+                  worldX: bh.position.x,
+                  targetObjectiveId: 'm6_obj_4_dump_disposal',
+                );
+              }
+            }
+          }
+        }
+      case VehicleType.heavyHaul:
+        final hh = heavyHaul;
+        if (hh.position.x >= 900.0 && hh.position.x <= 1700.0) {
+          _missionManager.recordPickup(
+            objectId: 'm7_obj_1_position_depot',
+            objectType: 'zone',
+            worldX: hh.position.x,
+            targetObjectiveId: 'm7_obj_1_position_depot',
+          );
+        }
+        if (hh.isCargoLoaded && hh.isCargoSecured) {
+          _missionManager.recordPickup(
+            objectId: 'm7_obj_3_secure_straps',
+            objectType: 'equipment',
+            worldX: hh.position.x,
+            targetObjectiveId: 'm7_obj_3_secure_straps',
+          );
+          if (hh.position.x >= 4300.0 &&
+              hh.position.x <= 5200.0 &&
+              !hh.isRampFullyDeployed) {
+            _missionManager.recordDelivery(
+              objectId: 'm7_obj_4_transport_route',
+              objectType: 'equipment',
+              worldX: hh.position.x,
+              targetObjectiveId: 'm7_obj_4_transport_route',
+            );
+          }
+        }
+      case VehicleType.mobileCrane:
+        final mc = mobileCrane;
+        final tracker = _missionManager.mission.objectiveTracker;
+        if (mc.position.x >= 1400.0 && mc.position.x <= 2100.0) {
+          _missionManager.recordPickup(
+            objectId: 'm8_obj_1_position_site',
+            objectType: 'zone',
+            worldX: mc.position.x,
+            targetObjectiveId: 'm8_obj_1_position_site',
+          );
+        }
+        if (mc.isOutriggerDeployed && mc.position.x <= 2500.0) {
+          _missionManager.recordDebrisClear(
+            objectId: 'm8_obj_2_deploy_outriggers',
+            objectType: 'stabilizer',
+            worldX: mc.position.x,
+            targetObjectiveId: 'm8_obj_2_deploy_outriggers',
+          );
+        }
+        if (tracker.isObjectiveCompleted('m8_obj_2_deploy_outriggers') &&
+            !tracker.isObjectiveCompleted('m8_obj_3_slew_lower_hook') &&
+            (mc.superstructureRotationRad.abs() >= 0.08 ||
+                mc.boomExtensionRatio >= 0.08) &&
+            mc.cableLengthPx > 60.0) {
+          final beam = physicsManager.getObject('steel_beam_01');
+          final hookTip = mc.computeHookTipWorld();
+          if (beam != null && (hookTip.x - beam.worldX).abs() <= 260.0) {
+            _missionManager.recordPrecisionPlace(
+              objectId: beam.id,
+              objectType: beam.type,
+              worldX: hookTip.x,
+              targetObjectiveId: 'm8_obj_3_slew_lower_hook',
+            );
+          }
+        }
+        if (tracker.isObjectiveCompleted('m8_obj_4_attach_load') &&
+            mc.isCarryingCargo &&
+            mc.suspendedCargo!.id == 'steel_beam_01' &&
+            mc.cableLengthPx <= 115.0 &&
+            mc.position.x >= 3800.0 &&
+            mc.position.x <= 5000.0) {
+          _missionManager.recordDelivery(
+            objectId: 'steel_beam_01',
+            objectType: 'steelBeam',
+            worldX: mc.position.x,
+            targetObjectiveId: 'm8_obj_5_transport_beam',
+          );
+        }
+    }
+
+    final liveVehicleX = vehicleManager.activeVehicleWorldX;
+    if ((liveVehicleX - _lastSavedWorldX).abs() > 0.25 ||
+        (resolvedCamX - _lastSavedCameraX).abs() > 0.5) {
+      _worldStateDirty = true;
+    }
+  }
+
+  /// Refreshes backdrop, terrain, and deposit coverage after dynamic window/device resize.
+  void syncViewportSpan() {
+    if (!isReady) return;
+    final camX = game.camera.viewfinder.position.x;
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(camX, viewW);
+    terrain.updateTerrainForViewport(
+      cameraCenterX: camX,
+      viewportWidth: viewW,
+      excavatorX: excavator.position.x,
+      force: true,
+    );
+    soilDeposits.updateCameraSpan(camX, viewW);
+    _syncDecorationSpans(camX, viewW);
+  }
+
+  /// Updates excavator visual display mode, rig pose, and debug flags dynamically
+  /// while preserving current horizontal position and active terrain segments.
+  void applyConfig() {
+    if (!isReady) return;
+
+    final preservedX = excavator.position.x;
+    final scene = _resolveCachedSprites();
+
+    // Update terrain debug mode cleanly while preserving world-space soil deformation.
+    terrain.removeFromParent();
+    final updatedTerrain = TerrainComponent(
+      config: _terrainConfig,
+      deformationStore: _deformationStore,
+      showSegmentDebug: game.config.showTerrainDebug,
+      showDiggingDebug: game.config.showDiggingDebug,
+      surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
+    );
+    updatedTerrain.updateTerrainForViewport(
+      cameraCenterX: game.camera.viewfinder.position.x,
+      viewportWidth: game.currentLogicalViewportWidth,
+      excavatorX: preservedX,
+      force: true,
+    );
+    terrain = updatedTerrain;
+    add(terrain);
+
+    ground.removeFromParent();
+    ground = GroundComponent(
+      backdropProvidesGround: true,
+      showGroundContactLine: game.config.showGroundContact,
+      priority: 2,
+    );
+    add(ground);
+
+    soilDeposits.removeFromParent();
+    soilDeposits = SoilDepositComponent(
+      store: _soilDepositStore,
+      showDebug: game.config.showSoilDebug,
+      priority: 3,
+    );
+    soilDeposits.updateCameraSpan(
+      game.camera.viewfinder.position.x,
+      game.currentLogicalViewportWidth,
+    );
+    add(soilDeposits);
+
+    soilParticles.clear();
+    soilParticles.removeFromParent();
+    soilParticles = SoilPourParticleSystem(priority: 6);
+    add(soilParticles);
+
+    _bucketSoil?.setCapacity(game.config.bucketCapacity);
+    _soilStateDirty = true;
+    excavator.removeFromParent();
+    excavator = _buildExcavator(scene, initialX: preservedX);
+    add(excavator);
+    vehicleManager.rebindExcavator(excavator);
+    dumpTruck.showDebugOverlay = game.config.developerDebugMode;
+    telehandler.showDebugOverlay = game.config.developerDebugMode;
+    backhoeLoader.showDebugOverlay = game.config.developerDebugMode;
+    heavyHaul.showDebugOverlay = game.config.developerDebugMode;
+    mobileCrane.showDebugOverlay = game.config.developerDebugMode;
+  }
+
+  void _restoreSavedVehicleStates(Map<String, dynamic> vs) {
+    if (vs.isEmpty) return;
+    final exX = (vs['excavator_x'] as num?)?.toDouble();
+    if (exX != null && exX.isFinite) {
+      excavator.position.x = exX.clamp(GameConstants.worldMinX, GameConstants.worldMaxX);
+    }
+    final dtX = (vs['dump_truck_x'] as num?)?.toDouble();
+    if (dtX != null && dtX.isFinite) {
+      dumpTruck.position.x = dtX.clamp(GameConstants.worldMinX, GameConstants.worldMaxX);
+    }
+
+    final rawTh = vs['telehandler'];
+    if (rawTh is Map<String, dynamic>) {
+      ConstructionObjectPhysicalState? thPayload;
+      if (rawTh['payload'] is Map<String, dynamic>) {
+        try {
+          thPayload = ConstructionObjectPhysicalState.fromJson(
+            rawTh['payload'] as Map<String, dynamic>,
+          );
+        } catch (_) {}
+      }
+      telehandler.restoreKinematicState(
+        pitchRad: (rawTh['pitch'] as num?)?.toDouble() ?? 0.0,
+        extensionRatio: (rawTh['ext'] as num?)?.toDouble() ?? 0.0,
+        tiltRad: (rawTh['tilt'] as num?)?.toDouble() ?? 0.0,
+        outriggerRatio: (rawTh['outrigger'] as num?)?.toDouble() ?? 0.0,
+      );
+      telehandler.carriedPayload = thPayload;
+      telehandler.hasDrivenForward = rawTh['driven_fwd'] as bool? ?? false;
+      telehandler.hasDrivenReverse = rawTh['driven_rev'] as bool? ?? false;
+      telehandler.hasPitchedBoom = rawTh['pitched_boom'] as bool? ?? false;
+      telehandler.hasExtendedBoom = rawTh['ext_boom'] as bool? ?? false;
+    }
+
+    final rawBh = vs['backhoe'];
+    if (rawBh is Map<String, dynamic>) {
+      backhoeLoader.restoreKinematicState(
+        frontArmRad: (rawBh['front_arm'] as num?)?.toDouble() ?? 0.0,
+        frontBucketRad: (rawBh['front_bucket'] as num?)?.toDouble() ?? 0.0,
+        rearBoomRad: (rawBh['rear_boom'] as num?)?.toDouble() ?? 0.0,
+        rearDipperRad: (rawBh['rear_dipper'] as num?)?.toDouble() ?? 0.50,
+        rearBucketRad: (rawBh['rear_bucket'] as num?)?.toDouble() ?? 0.0,
+        stabilizerRatio: (rawBh['stab'] as num?)?.toDouble() ?? 0.0,
+      );
+      backhoeLoader.restoreSoilVolumes(
+        front: (rawBh['front_vol'] as num?)?.toDouble() ?? 0.0,
+        rear: (rawBh['rear_vol'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+
+    final rawHh = vs['heavy_haul'];
+    if (rawHh is Map<String, dynamic>) {
+      ConstructionObjectPhysicalState? eq;
+      if (rawHh['equipment'] is Map<String, dynamic>) {
+        try {
+          eq = ConstructionObjectPhysicalState.fromJson(
+            rawHh['equipment'] as Map<String, dynamic>,
+          );
+        } catch (_) {}
+      }
+      heavyHaul.restoreKinematicState(
+        articulationRad: (rawHh['art'] as num?)?.toDouble() ?? 0.0,
+        rampRatio: (rawHh['ramp'] as num?)?.toDouble() ?? 0.0,
+        cargoLoaded: rawHh['loaded'] as bool? ?? false,
+        cargoSecured: rawHh['secured'] as bool? ?? false,
+        equipment: eq,
+      );
+    }
+
+    final rawMc = vs['mobile_crane'];
+    if (rawMc is Map<String, dynamic>) {
+      ConstructionObjectPhysicalState? cargo;
+      if (rawMc['cargo'] is Map<String, dynamic>) {
+        try {
+          cargo = ConstructionObjectPhysicalState.fromJson(
+            rawMc['cargo'] as Map<String, dynamic>,
+          );
+        } catch (_) {}
+      }
+      mobileCrane.restoreKinematicState(
+        slewRad: (rawMc['slew'] as num?)?.toDouble() ?? 0.0,
+        pitchRad: (rawMc['pitch'] as num?)?.toDouble() ?? 0.20,
+        extensionRatio: (rawMc['ext'] as num?)?.toDouble() ?? 0.0,
+        cableLen: (rawMc['cable'] as num?)?.toDouble() ?? 40.0,
+        outriggerRatio: (rawMc['outrigger'] as num?)?.toDouble() ?? 0.0,
+        cargo: cargo,
+      );
+    }
+  }
+
+  /// Captures a consistent serialized snapshot of bucket soil, mounds, vehicle payloads, and accounting.
+  SoilStateSnapshot buildSoilStateSnapshot() {
+    final bucket =
+        _bucketSoil ??
+        ExcavatorBucketSoil(maxCapacity: game.config.bucketCapacity);
+    final vehStates = <String, dynamic>{
+      'excavator_x': excavator.position.x,
+      'dump_truck_x': dumpTruck.position.x,
+      'telehandler': {
+        'pitch': telehandler.boomPitchRad,
+        'ext': telehandler.boomExtensionRatio,
+        'tilt': telehandler.forkTiltRad,
+        'outrigger': telehandler.outriggerDeployRatio,
+        'driven_fwd': telehandler.hasDrivenForward,
+        'driven_rev': telehandler.hasDrivenReverse,
+        'pitched_boom': telehandler.hasPitchedBoom,
+        'ext_boom': telehandler.hasExtendedBoom,
+        if (telehandler.carriedPayload != null)
+          'payload': telehandler.carriedPayload!.toJson(),
+      },
+      'backhoe': {
+        'front_vol': backhoeLoader.frontSoilVolume,
+        'rear_vol': backhoeLoader.rearSoilVolume,
+        'front_arm': backhoeLoader.frontArmAngleRad,
+        'front_bucket': backhoeLoader.frontBucketAngleRad,
+        'rear_boom': backhoeLoader.rearBoomAngleRad,
+        'rear_dipper': backhoeLoader.rearDipperAngleRad,
+        'rear_bucket': backhoeLoader.rearBucketAngleRad,
+        'stab': backhoeLoader.stabilizerDeployRatio,
+      },
+      'heavy_haul': {
+        'art': heavyHaul.articulationAngleRad,
+        'ramp': heavyHaul.rampDeployRatio,
+        'loaded': heavyHaul.isCargoLoaded,
+        'secured': heavyHaul.isCargoSecured,
+        if (heavyHaul.carriedEquipment != null)
+          'equipment': heavyHaul.carriedEquipment!.toJson(),
+      },
+      'mobile_crane': {
+        'slew': mobileCrane.superstructureRotationRad,
+        'pitch': mobileCrane.boomPitchRad,
+        'ext': mobileCrane.boomExtensionRatio,
+        'cable': mobileCrane.cableLengthPx,
+        'outrigger': mobileCrane.outriggerDeployRatio,
+        if (mobileCrane.suspendedCargo != null)
+          'cargo': mobileCrane.suspendedCargo!.toJson(),
+      },
+    };
+    return SoilStateSnapshot(
+      worldGeneration: _worldStateArchiveBackend.activeGeneration,
+      bucketVolume: bucket.currentVolume,
+      bucketCapacity: bucket.maxCapacity,
+      bucketCategory: bucket.category,
+      deposits: _soilDepositStore.toPersistedDeposits(
+        evaluateReferenceSurfaceY: _initialized
+            ? terrain.generator.evaluateSurfaceY
+            : null,
+      ),
+      nextDepositSeq: _soilDepositStore.nextDepositSeq,
+      cumulativeAddedVolume: _soilDepositStore.cumulativeAddedVolume,
+      totalCollectedTracked: _totalCollectedDuringSession,
+      totalDumpedTracked: _totalDumpedDuringSession,
+      inTransferVolume: 0.0,
+      truckCargoVolume: dumpTruck.cargoVolume,
+      truckBedAngleRad: dumpTruck.bedAngleRad,
+      activeVehicleType: vehicleManager.activeVehicleType.name,
+      vehicleStates: vehStates,
+      physicsObjects: [
+        for (final o in physicsManager.objects.values) o.toJson(),
+      ],
+    );
+  }
+
+  /// Captures the active vehicle's live world position & camera state for current generation.
+  WorldStateSnapshot buildWorldStateSnapshot() {
+    final activeComp = vehicleManager.activeVehicleComponent;
+    return WorldStateSnapshot(
+      generation: _worldStateArchiveBackend.activeGeneration,
+      phase: WorldStatePhase.ready,
+      excavatorWorldX: activeComp.position.x,
+      excavatorGroundY: terrainActive_
+          ? terrain.getTrackSupportHeightAt(activeComp.position.x)
+          : GameConstants.groundSurfaceY,
+      cameraX: game.camera.viewfinder.position.x,
+      cameraFollowEnabled: game.config.cameraFollowEnabled,
+    );
+  }
+
+  /// Queues a non-blocking atomic checkpoint of soil state if dirty (or forced).
+  void queueSoilStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    if (!force && !_soilStateDirty) return;
+    if (_soilStateArchiveBackend.queueSave(buildSoilStateSnapshot())) {
+      _soilStateDirty = false;
+    }
+  }
+
+  /// Queues a non-blocking atomic checkpoint of excavator world position if dirty.
+  void queueWorldStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    if (!force && !_worldStateDirty) return;
+    final snap = buildWorldStateSnapshot();
+    if (_worldStateArchiveBackend.queueSave(snap)) {
+      _lastSavedWorldX = snap.excavatorWorldX;
+      _lastSavedCameraX = snap.cameraX;
+      _worldStateDirty = false;
+    }
+  }
+
+  /// Repositions excavator & camera smoothly when switching to another mission
+  /// while strictly preserving existing terrain deformation, bucket soil, and mounds.
+  void _handleMissionWorldActivated(MissionConfig nextConfig) {
+    if (!_initialized || _worldResetInProgress) return;
+
+    game.releaseAllInputs();
+    excavator.carriedMaterialType = null;
+    telehandler.resetForWorldReset();
+    backhoeLoader.resetForWorldReset();
+    heavyHaul.resetForWorldReset();
+    mobileCrane.resetForWorldReset();
+    dumpTruck.setBedAngle(0.0);
+    if (nextConfig.missionNumber != 4) {
+      dumpTruck.clearCargo();
+    }
+    _registerObjectsForMission(nextConfig);
+
+    final targetVehicle = _getVehicleTypeForMissionNumber(nextConfig.missionNumber);
+    final targetX = nextConfig.startingExcavatorX
+        .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+        .toDouble();
+    final supportY = terrain.getTrackSupportHeightAt(targetX);
+
+    vehicleManager.selectVehicle(
+      targetVehicle,
+      worldX: targetX,
+      groundY: supportY,
+    );
+    unawaited(ensureVehicleAssetsReady(targetVehicle));
+    if (nextConfig.missionNumber == 4) {
+      excavator.position.x = 950.0;
+      excavator.groundY = terrain.getTrackSupportHeightAt(950.0);
+      excavator.position.y = excavator.groundY;
+    }
+
+    final camX = game.config.cameraFollowEnabled
+        ? targetX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX)
+        : targetX.clamp(GameConstants.cameraMinX, GameConstants.cameraMaxX);
+    game.camera.viewfinder.position = Vector2(
+      camX,
+      game.camera.viewfinder.position.y,
+    );
+
+    final viewW = game.currentLogicalViewportWidth;
+    backdrop.updateCameraSpan(camX, viewW);
+    terrain.updateTerrainForViewport(
+      cameraCenterX: camX,
+      viewportWidth: viewW,
+      excavatorX: targetX,
+      force: true,
+    );
+    soilDeposits.updateCameraSpan(camX, viewW);
+    _applyEnvironmentProfile(nextConfig.environment);
+    _syncDecorationSpans(camX, viewW);
+    _soilStateDirty = true;
+    _worldStateDirty = true;
+    queueSoilStateCheckpoint(force: true);
+    queueWorldStateCheckpoint(force: true);
+  }
+
+  /// Queues a non-blocking atomic checkpoint of mission & campaign progress if dirty.
+  void queueMissionStateCheckpoint({bool force = false}) {
+    if (!_initialized || _worldResetInProgress) return;
+    _missionManager.queueCheckpoint(force: force);
+    _campaignManager.queueCampaignCheckpoint(force: force);
+  }
+
+  Future<T> _serializePersistenceOp<T>(Future<T> Function() action) {
+    final next = _serialPersistenceChain.then((_) => action());
+    _serialPersistenceChain = next.then((_) {}, onError: (_) {});
+    return next;
+  }
+
+  /// Checkpoints dirty terrain, soil, campaign, mission, and world position and flushes all archives.
+  Future<void> flushPersistentState({bool checkpointDirty = true}) {
+    return _serializePersistenceOp<void>(() async {
+      if (_worldResetInProgress) return;
+      if (checkpointDirty && _initialized) {
+        if (_soilStateDirty) {
+          queueSoilStateCheckpoint();
+        }
+        if (_worldStateDirty) {
+          queueWorldStateCheckpoint();
+        }
+        if (_campaignManager.isDirty || _missionManager.isDirty) {
+          queueMissionStateCheckpoint();
+        }
+      }
+      await Future.wait([
+        _deformationStore.flushPendingArchiveWrites(
+          checkpointHot: checkpointDirty,
+        ),
+        _soilStateArchiveBackend.flushPending(),
+        _worldStateArchiveBackend.flushPending(),
+        _missionArchiveBackend.flushPending(),
+        _campaignArchiveBackend.flushPending(),
+      ]);
+    });
+  }
+
+  /// Coordinated generational RESET WORLD transaction.
+  ///
+  /// Stages reset intent before purging terrain/soil/mission/campaign files so any
+  /// pre-commit failure leaves the previous world & campaign intact, while an
+  /// interrupted reset completes safely on startup.
+  Future<bool> resetWorldSafely() {
+    return _serializePersistenceOp<bool>(() async {
+      if (!_initialized) return false;
+      _worldResetInProgress = true;
+      try {
+        game.releaseAllInputs();
+
+        // Phase 1: Stage reset intent durably & bump active generation
+        final staged = await _worldStateArchiveBackend.beginResetTransaction();
+        if (!staged) {
+          // Pre-commit failure -> previous world remains intact
+          return false;
+        }
+
+        // Phase 2: Fence & purge all persisted soil, terrain, mission, and campaign archives
+        await _soilStateArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _missionArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _campaignArchiveBackend.purgeAndAdvanceGeneration(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        await _deformationStore.archiveBackend.purgePersistedArchive();
+        _deformationStore.clear();
+
+        // Phase 3: Commit clean generation at ready phase
+        final committed = await _worldStateArchiveBackend
+            .commitResetTransaction();
+
+        // Phase 4: Reinitialize live world components & clean campaign state at spawn X = 0
+        _bucketSoil?.clear();
+        excavator.bucketSoil.clear();
+        excavator.carriedMaterialType = null;
+        excavator.attachmentManager.resetToDefault();
+        excavator.setActiveDumping(false);
+        dumpTruck.resetForWorldReset();
+        telehandler.resetForWorldReset();
+        backhoeLoader.resetForWorldReset();
+        heavyHaul.resetForWorldReset();
+        mobileCrane.resetForWorldReset();
+        vehicleManager.selectVehicle(VehicleType.excavator);
+        _soilDepositStore.clear();
+        soilParticles.clear();
+        _campaignManager.resetForWorldReset(
+          _worldStateArchiveBackend.activeGeneration,
+        );
+        _registerObjectsForMission(_missionManager.config);
+
+        _totalCollectedDuringSession = 0.0;
+        _totalDumpedDuringSession = 0.0;
+        _truckLoadSeq = 0;
+        _truckDumpSeq = 0;
+        lastRemovedVolumePerUpdate = 0.0;
+        lastDepositedVolumePerUpdate = 0.0;
+        _prevBucketTipWorld = null;
+        _prevBucketAngleDeg = null;
+        _soilStateDirty = false;
+        _worldStateDirty = false;
+
+        final spawnX = GameConstants.defaultExcavatorX;
+        game.camera.viewfinder.position = Vector2(0.0, 0.0);
+        backdrop.updateCameraSpan(0.0, game.currentLogicalViewportWidth);
+
+        terrain.removeFromParent();
+        final freshTerrain = TerrainComponent(
+          config: _terrainConfig,
+          deformationStore: _deformationStore,
+          showSegmentDebug: game.config.showTerrainDebug,
+          showDiggingDebug: game.config.showDiggingDebug,
+          surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
+        );
+        freshTerrain.updateTerrainForViewport(
+          cameraCenterX: 0.0,
+          viewportWidth: game.currentLogicalViewportWidth,
+          excavatorX: spawnX,
+          force: true,
+        );
+        terrain = freshTerrain;
+        add(terrain);
+
+        soilDeposits.updateCameraSpan(0.0, game.currentLogicalViewportWidth);
+        _applyEnvironmentProfile(activeEnvironmentConfig);
+        _syncDecorationSpans(0.0, game.currentLogicalViewportWidth);
+
+        final spawnGroundY = terrain.getTrackSupportHeightAt(spawnX);
+        excavator.stopMovementAndClearInput();
+        excavator.position.x = spawnX;
+        excavator.groundY = spawnGroundY;
+        excavator.position.y = spawnGroundY;
+        excavator.setTerrainGradeAngle(0.0);
+        excavator.updatePose(const ExcavatorRigPose.defaultPose());
+        _lastSavedWorldX = spawnX;
+        _lastSavedCameraX = 0.0;
+
+        game.syncPoseFromExcavator(const ExcavatorRigPose.defaultPose());
+        return committed;
+      } finally {
+        _worldResetInProgress = false;
+      }
+    });
+  }
+
+  double _tryDumpBucketSoil(double dt) {
+    if (!excavator.bucketSoil.hasSoil) return 0.0;
+    if (!excavator.isBucketOrientedForDumping) return 0.0;
+
+    final dischargeWorld = excavator.computeBucketDischargeWorld();
+    if (!dischargeWorld.x.isFinite ||
+        !dischargeWorld.y.isFinite ||
+        dischargeWorld.x < excavator.minWorldX ||
+        dischargeWorld.x > excavator.maxWorldX) {
+      return 0.0;
+    }
+
+    final terrainSurfaceAtDischarge = terrain.getGroundHeightAt(
+      dischargeWorld.x,
+    );
+    final tipWorld = excavator.computeBucketTipWorld();
+    final terrainSurfaceAtTip = terrain.getGroundHeightAt(tipWorld.x);
+
+    // Prevent dumping through solid terrain or while bucket mouth is underground.
+    if (dischargeWorld.y >= terrainSurfaceAtDischarge - 1.0 ||
+        tipWorld.y > terrainSurfaceAtTip + 8.0) {
+      return 0.0;
+    }
+
+    final safeDumpDt = dt.clamp(0.0, 0.05);
+    final bucketBefore = excavator.bucketSoil.currentVolume;
+    final requested = math.min(
+      bucketBefore,
+      game.config.bucketDumpRate * safeDumpDt,
+    );
+    final removed = excavator.bucketSoil.remove(requested);
+    if (removed <= 0.0) return 0.0;
+
+    final deposit = _soilDepositStore.addDeposit(
+      worldX: dischargeWorld.x,
+      baseGroundY: terrainSurfaceAtDischarge,
+      groundRelativeOffset:
+          terrainSurfaceAtDischarge -
+          terrain.generator.evaluateSurfaceY(dischargeWorld.x),
+      volume: removed,
+      category: excavator.bucketSoil.category,
+    );
+    if (deposit != null) {
+      _soilStateDirty = true;
+      _missionManager.recordDump(
+        dischargedVolume: removed,
+        dischargeWorldX: dischargeWorld.x,
+        bucketVolumeBeforeDump: bucketBefore,
+      );
+    }
+    return removed;
+  }
+
+  ({Sprite? backdropSprite, ExcavatorSpriteSet spriteSet})
+  _resolveCachedSprites() {
+    final repo = game.assetRepository;
+    final images = game.images;
+
+    final backdropImg = repo.getImage(images, 'construction_site_backdrop');
+    final backdropSprite = backdropImg != null ? Sprite(backdropImg) : null;
+    final spriteSet = repo.getComponentSprites(images);
+    return (backdropSprite: backdropSprite, spriteSet: spriteSet);
+  }
+
+  ExcavatorComponent _buildExcavator(
+    ({Sprite? backdropSprite, ExcavatorSpriteSet spriteSet}) scene, {
+    required double initialX,
+  }) {
+    final terrainY = terrain.getTrackSupportHeightAt(initialX);
+    return ExcavatorComponent(
+      position: Vector2(initialX, terrainY),
+      groundY: terrainY,
+      priority: 5,
+      realVisualSprite: scene.spriteSet.fallbackIllustration,
+      componentSprites: scene.spriteSet,
+      manifest: _manifest ?? game.assetRepository.cachedComponentManifest,
+      pivotConfig: ExcavatorPivotConfig(
+        showDebugPivots: game.config.showDebugPivots,
+      ),
+      rigPose: game.config.rigPose,
+      operatorInput: game.operatorInput,
+      bucketCapacity: game.config.bucketCapacity,
+      bucketSoil: _bucketSoil,
+      moveSpeed: game.config.moveSpeed,
+      acceleration: game.config.acceleration,
+      deceleration: game.config.deceleration,
+      useModularPartsOnly:
+          game.config.forceModularView &&
+          !scene.spriteSet.hasCoreArticulatedParts,
+      useCompleteFallback: game.config.useCompleteFallback,
+      showGroundContactLine: game.config.showGroundContact,
+      showHydraulicMarkers: game.config.showHydraulicMarkers,
+      showBucketTipMarker: game.config.showBucketTipMarker,
+      showBucketCollisionBounds: game.config.showBucketCollisionBounds,
+      showReachEnvelope: game.config.showReachEnvelope,
+      showDeformationRadius: game.config.showDiggingDebug,
+      deformationRadius: _terrainConfig.deformationRadius,
+      showRiggingDebugInfo: game.config.showRiggingDebugInfo,
+      onPoseChanged: game.syncPoseFromExcavator,
+    );
+  }
+}

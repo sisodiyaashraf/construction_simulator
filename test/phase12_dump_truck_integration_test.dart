@@ -76,9 +76,11 @@ void main() {
       expect(dt.rearBackWheelPart, isA<DumpTruckRearWheelBackPositionComponent>());
       expect(dt.calibrationOverlayPart, isA<DumpTruckCalibrationOverlayComponent>());
 
-      // Cabin already integrates front wheel arch -> exterior yellow front mudguard disabled by default
-      expect(dt.showExteriorFrontMudguard, isFalse);
-      expect(dt.frontMudguardPart?.isEnabled, isFalse);
+      // Phase 12.1: front mudguard is enabled behind cabin (`priority = 3 < cabin 6`)
+      // completing the front wheel well cleanly without occluding cabin steps.
+      expect(dt.showExteriorFrontMudguard, isTrue);
+      expect(dt.frontMudguardPart?.isEnabled, isTrue);
+      expect(dt.frontMudguardPart!.priority, lessThan(dt.cabinPart!.priority));
 
       // Verify Z-order layering
       expect(dt.chassisPart!.priority, lessThan(dt.cabinPart!.priority));
@@ -86,9 +88,21 @@ void main() {
       expect(dt.dumpBedPart!.priority, lessThan(dt.frontWheelPart!.priority));
       expect(dt.rearMudguardPart!.priority, lessThan(dt.rearBackWheelPart!.priority));
 
-      // Verify bed & tailgate hinge anchors match assembly_pivots.json
-      expect(dt.dumpBedPart!.anchor, const Anchor(0.16, 0.88));
-      expect(dt.tailgatePart!.anchor, const Anchor(0.68, 0.10));
+      // Verify bed & tailgate hinge anchors match calibrated pinholes
+      expect(
+        dt.dumpBedPart!.anchor,
+        const Anchor(
+          DumpTruckGeometrySpec.bedHingeNormX,
+          DumpTruckGeometrySpec.bedHingeNormY,
+        ),
+      );
+      expect(
+        dt.tailgatePart!.anchor,
+        const Anchor(
+          DumpTruckGeometrySpec.tailgateHingeNormX,
+          DumpTruckGeometrySpec.tailgateHingeNormY,
+        ),
+      );
     });
 
     test('Three wheels remain circular, grounded at y = 0.0, separated, and rotate independently', () async {

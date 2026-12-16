@@ -1,0 +1,254 @@
+﻿--------- beginning of system
+12-15 23:21:28.463  2380  2469 D PowerManagerService: userActivityNoUpdateLocked: groupId=0, eventTime=2626136417, event=touch, flags=0x0, uid=1000
+--------- beginning of main
+12-15 23:21:28.470 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2626136428
+12-15 23:21:28.486 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2626136444
+12-15 23:21:28.504 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2626136462
+12-15 23:21:28.507 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2626136465
+12-15 23:21:28.507 23831 23831 D AnimSeqTimeStamp: getTimeGapToLastStartAppTime: 2626136465
+12-15 23:21:28.507  2380  3384 D UAH-UahAdaptHelper: adaptSetNotification identity = OplusUAwareInputHelpersrc = 1000 , type 1 ,p1 = -1 ,p2 = -1 ,p3 = -1 ,p4 =
+12-15 23:21:28.507  2380  3384 I [UAH_CLIENT]: uahRuleCtl, ruleId:1000, status:1
+12-15 23:21:28.507 24391 24391 D OplusViewDragTouchViewHelper: dispatchTouchView action = 1
+12-15 23:21:28.508 21049 21636 I SystemUi--NavBar: SideGestureDetector-->isInvalidEvent:false ,isMisTouchInvalidEvent = false  ,disableCui:false  ,ev:MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1875.0, y[0]=960.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=2626136462, downTime=2626134858, deviceId=-1, source=0x1002, displayId=0, eventId=-397338454 }
+12-15 23:21:28.508 24391 24391 D ViewRootImplExtImpl: the up motion event handled by client, just return
+12-15 23:21:28.525 23831 23842 I ndroid.launcher: Background young concurrent mark compact GC freed 17MB AllocSpace bytes, 178(5948KB) LOS objects, 48% free, 25MB/48MB, paused 430us,6.604ms total 169.092ms
+12-15 23:21:28.554  1713  1713 I BufferQueueProducer: [cf95076 SurfaceView[com.example.construction_simulator/com.example.construction_simulator.MainActivity](BLAST)#513875](this:0xb400007d2a0f92f8,id:-1,api:0,p:-1,c:1713) queueBuffer: fps=60.27 dur=1012.14 max=19.33 min=14.15
+12-15 23:21:28.631  1892  1920 D MipcProxy: handleMessage msg is 2420, instance 0
+12-15 23:21:28.632  1892  1920 D MipcProxy: handleQosPeriodReportInd for instance 0
+12-15 23:21:28.633  3758  8665 D SubsysRadioIndication[0]: radioQosPeriodReportInd result [18, 12, 16, 7, 32, -122, 16, 40, 11, 64, -114, 1, 72, 6, 26, 9, 16, 12, 40, 7, 56, -16, 96, 64, 11, 34, 6, 16, 1, 24, 2, 32, 2, 58, 30, 24, -32, -39, 38, 32, 66, 40, -104, -1, -1, -1, -1, -1, -1, -1, -1, 1, 48, -11, -1, -1, -1, -1, -1, -1, -1, -1, 1, 56, 9, 66, 20, 16, 5, 34, 16, 8, -32, -39, 38, 16, 66, 24, 78, 32, 100, 40, -127, -128, -70, -43, 12, 90, 0, 98, 2, 16, 3, 106, 2, 16, 12, 122, 9, 16, -84, 2, 24, -6, 1, 32, -30, 9]
+12-15 23:21:28.634  3758  3758 D NetworkService[0]: handleMessage what:1005
+12-15 23:21:28.635  3758  3758 D RadioAtomTracker: parseQosPeriodData ModemQos:CellularQosInfo1{5G, 634080/66, EndcState=0, Band=78, DLBW=100, Rsrp=-104, Rsrq=-11, Snr=9, SvcStatus=3, ULPDCPNumDataPdu=7, ULPDCPNumDropPdu=0, ULPDCPTput=2054, ULRLCNumDataPdu=11, ULRLCNumRetxPdu=0, ULGrant=0, ULBSR=142, ULBler=6, DLPDCPNumDataPdu=7, DLPDCPTput=12400, DLRLCNumDataPdu=12, DLRLCNumRetxPdu=0, DLRLCNumDropPdu=0, DLMACPaddingBytes=11, DLPdcpNumMissToUppPdu=0, DLBler=0, RlfCount=0, CellChangeCount=0, IsRedirectionOccur=0, IsDualSimConflict=0, Latency=12, Sub1RrcState=2, Sub2RrcState=2, RachCount=0, CalcPower=300, Mtpl=250, PathLoss=1250, CellLoad=0}
+12-15 23:21:28.636  3758  3758 D NetworkService[0]: EVENT_REG_QOS_PERIOD_REPORT_IND_CHANGED ENTER
+12-15 23:21:28.645  1713  2272 D SurfaceFlinger: calculateTimeoutTime, triggerInterval = 2 sec + 818003692 nsec
+12-15 23:21:28.691  7099 18086 D IHansComunication: HANS sendMessageToKernel: threadId = 493337590848, netLinkSetup = 1, type = FROZEN_TRANS, targetUid = 10355, pkgCmd = PKG_CMD_MAX
+12-15 23:21:28.698 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-15 23:21:28.700  2380  3126 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:28.705 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-15 23:21:28.706  2380  3126 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:28.711 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{adf73dd com.example.construction_simulator}
+12-15 23:21:28.711 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-15 23:21:28.711 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-15 23:21:28.726  2380  3757 I OplusHansManager : uid=10320, pkg=com.facebook.katana cannot transition from M to F, importance=high-adj
+12-15 23:21:28.864  1648  1743 D BatteryChargeControl: bcc get no support from charging protocol
+12-15 23:21:28.871  3758  6627 D CommonApp-263-10451: transport layer data is invalid
+12-15 23:21:28.873  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-15 23:21:28.873  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-15 23:21:28.873  3758  6627 D ScorePolicy: handleScoreChanged: []
+12-15 23:21:28.886 16216 16216 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:screencap -p /sdcard/09_raised.png'
+12-15 23:21:28.921   711   711 W fb4a.AppComponentFactory: Instantiating BroadcastReceiver
+12-15 23:21:28.971  1894 14867 E mnld    : glonass_nmea_signal_id_to_rfpathloss: undefine return value sgl_id=1, prn=84
+12-15 23:21:28.971  1894 14867 E mnld    : glonass_nmea_signal_id_to_rfpathloss: undefine return value sgl_id=1, prn=83
+12-15 23:21:28.972  1894 14867 E mnld    : glonass_nmea_signal_id_to_rfpathloss: undefine return value sgl_id=1, prn=85
+12-15 23:21:28.972  1894  1954 W MNLD    : XXLOGX main_event_hdlr: GPS2MAIN_EVENT_UPDATE_LOCATION
+12-15 23:21:28.973  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[96]
+12-15 23:21:28.973  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg: Get from client TYPE=thermal_hal_notify NAME=SKIN
+12-15 23:21:28.973  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg:name.c_str():SKIN
+12-15 23:21:28.973  1628  1663 W android.hardware.thermal-service.mediatek: parseMsg:tz notify:SKIN
+12-15 23:21:28.973  1628  1663 I android.hardware.thermal-service.mediatek: Wait to accept a connection
+12-15 23:21:28.974 14839 14862 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.974 14839 14862 D GnssDebugReportServiceStub: strHead:840
+12-15 23:21:28.975  1628  1663 I android.hardware.thermal-service.mediatek: Sending notification:  Type: SKIN Name: SKIN CurrentValue: 41.683 ThrottlingStatus: SEVERE
+12-15 23:21:28.975 14839 14862 I GnssDebug/Data840Parser: debugDataReport got data
+12-15 23:21:28.975  1628  1663 I android.hardware.thermal-service.mediatek: sendThermalChangedCallback
+12-15 23:21:28.976  2380  4018 W OPLUS_LOG_LOAD: ==LOGS PROG INFO, prog(system_server) ==
+12-15 23:21:28.976  2380  4018 E ThermalManagerService: No threshold found for shell_skin
+12-15 23:21:28.977  2380  4018 E ThermalManagerService: No threshold found for shell_skin
+12-15 23:21:28.977  1608  3458 D GnssAidl: [14.14] SvStatus from GNSS HAL list size: 59
+12-15 23:21:28.978  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[155]
+12-15 23:21:28.978  2380  4018 I OplusLocationStatistics: recordHeldWakelock: *location*:GnssLocationProvider
+12-15 23:21:28.979 14839 16500 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.979 14839 16500 D GnssDebugReportServiceStub: strHead:841
+12-15 23:21:28.979  2380  4018 E AppOps  : attributionTag OplusLBS not declared in manifest of android
+12-15 23:21:28.979  2380  2421 I GnssLocationProvider: SV count: 59
+12-15 23:21:28.980  2380  2421 I OplusLocationStatistics: recordReleaseWakelock: *location*:GnssLocationProvider
+12-15 23:21:28.980  1608  3458 D android.hardware.gnss-service.mediatek: update_location: HAL:report elapsed real time in mnld, timestampNs = 3704975353929271
+12-15 23:21:28.980  1608  3458 D android.hardware.gnss-service.mediatek: update_location: hacc=2.600000,vacc=3.800000,sacc=2.400000,bacc=179.899994
+12-15 23:21:28.981 14839 16500 I GnssDebug/Data841Parser: debugDataReport got data
+12-15 23:21:28.982  2380  4018 I OplusLocationStatistics: recordHeldWakelock: *location*:GnssLocationProvider
+12-15 23:21:28.982  2380  4018 D OplusLocationStatistics: on recordTaskMark, key: gnssReportLocation
+12-15 23:21:28.982  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[40]
+12-15 23:21:28.983  2380  2421 I LocationManagerService: incoming location from: gps
+12-15 23:21:28.983 14839 14862 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.983 14839 14862 D GnssDebugReportServiceStub: strHead:844
+12-15 23:21:28.983  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[40]
+12-15 23:21:28.983  2380  2421 V LocationManagerService: gps provider registration 10376/com.topstep.fitcloudpro/AB3E1171 dropped delivery - too close
+12-15 23:21:28.984  2380  2421 I LocationManagerService: incoming location from: gps
+12-15 23:21:28.984  2380  2421 V LocationManagerService: passive provider registration 1000/android[SensorNotificationService]/3FDCFECB dropped delivery - too close
+12-15 23:21:28.984  2380  2421 V LocationManagerService: passive provider registration 1000/com.oplus.nas/6F810E7C dropped delivery - too close
+12-15 23:21:28.987 14839 16500 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.987 14839 16500 D GnssDebugReportServiceStub: strHead:845
+12-15 23:21:28.987  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[36]
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: WARNING - TIME EXTENDS BEYOND INTENDED USAGE RANGE
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB:  CONTACT NCEI FOR PRODUCT UPDATES:
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: National Centers for Environmental Information
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: NOAA EGC/2
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: 325 Broadway
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: Boulder, CO 80305 USA
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Attn: Manoj Nair or Arnaud Chulliat
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Phone:  (303) 497-4642 or -6522
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Email:  geomag.models@noaa.gov
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Web: http://www.ngdc.noaa.gov/geomag/WMM/DoDWMM.shtml
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: VALID RANGE  = 2020.0 - 2025.0
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: TIME   = 2026.953425
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: WARNING - TIME EXTENDS BEYOND INTENDED USAGE RANGE
+12-15 23:21:28.987  1894 15801 I MTK_SF_LIB:  CONTACT NCEI FOR PRODUCT UPDATES:
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: National Centers for Environmental Information
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: NOAA EGC/2
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: 325 Broadway
+12-15 23:21:28.988 14839 16500 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: Boulder, CO 80305 USA
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Attn: Manoj Nair or Arnaud Chulliat
+12-15 23:21:28.988 14839 16500 D GnssDebugReportServiceStub: strHead:846
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Phone:  (303) 497-4642 or -6522
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Email:  geomag.models@noaa.gov
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings:   Web: http://www.ngdc.noaa.gov/geomag/WMM/DoDWMM.shtml
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: VALID RANGE  = 2020.0 - 2025.0
+12-15 23:21:28.988  1894 15801 I MTK_SF_LIB: [sf_info] MAG_Warnings: TIME   = 2026.953425
+12-15 23:21:28.988  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[38]
+12-15 23:21:28.989 14839 16500 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.989 14839 16500 D GnssDebugReportServiceStub: strHead:847
+12-15 23:21:28.989  2380  2421 I OplusLocationStatistics: recordReleaseWakelock: *location*:GnssLocationProvider
+12-15 23:21:28.989  1626  1643 D mtk_lbs_service: [14.02][mtk_mnld2debugService] BaseLbsService::handleSocketEvent() fd=10 ret=[108]
+12-15 23:21:28.989 14839 16500 D GnssDebugReport/MnldConn: receive mnld debug message
+12-15 23:21:28.989 14839 16500 D GnssDebugReportServiceStub: strHead:MPE1
+12-15 23:21:28.989 14839 16500 I GnssDebug/DataMPE1Parser: debugDataReport got data
+12-15 23:21:28.994  2380  3329 I LocationManagerService: incoming location from: fused
+12-15 23:21:28.994  2380  3329 I LocationManagerService: incoming location from: fused
+12-15 23:21:28.994  2380  3329 V LocationManagerService: passive provider registration 1000/android[SensorNotificationService]/3FDCFECB dropped delivery - too close
+12-15 23:21:28.994  2380  3329 V LocationManagerService: passive provider registration 1000/com.oplus.nas/6F810E7C dropped delivery - too close
+12-15 23:21:28.998  4274  4274 D ExtensionsLoader: createInstance(64bit) : createExtendedFactory
+12-15 23:21:28.998  4274  4274 D ExtensionsLoader: Opened libguiextimpl.so
+12-15 23:21:29.010 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-15 23:21:29.011  2380  3329 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.012 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-15 23:21:29.013  2380  3329 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.015 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{5fdb52 com.example.construction_simulator}
+12-15 23:21:29.015 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-15 23:21:29.015  4274  4274 D AVStageFactory: Opened liboplusavenhancements.so
+12-15 23:21:29.015  4274  4274 D AVStageFactory: createInstance(64bit): createVendorAVFactory success!
+12-15 23:21:29.016  4274  4274 D AVStageUtils: Opened liboplusavenhancements.so
+12-15 23:21:29.016  4274  4274 D AVStageUtils: createInstance(64bit): createVendorAVUtils success!
+12-15 23:21:29.016  4274  4274 D OplusUtils: OplusUtils [84]: 
+12-15 23:21:29.016  4274  4274 D AVStageUtils: createInstance(64bit): createVendorAVUtils success!
+12-15 23:21:29.016  4274  4274 D OplusUtils: OplusUtils [84]: 
+12-15 23:21:29.016 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-15 23:21:29.017  4274  4274 D AVMediaServiceFactory: Opened liboplusavenhancements.so
+12-15 23:21:29.017  4274  4274 D AVMediaServiceFactory: createInstance(64bit): createExtendedMediaServiceFactory success!
+12-15 23:21:29.017  4274  4274 D AVNuFactory: Opened liboplusavenhancements.so
+12-15 23:21:29.017  4274  4274 D AVNuFactory: createInstance(64bit): createExtendedNuFactory success!
+12-15 23:21:29.017  4274  4274 D AVStageFactory: createInstance(64bit): createVendorAVFactory success!
+12-15 23:21:29.017  4274  4274 D AVStageUtils: createInstance(64bit): createVendorAVUtils success!
+12-15 23:21:29.017  4274  4274 D OplusUtils: OplusUtils [84]: 
+12-15 23:21:29.017  4274  4274 D AVMediaServiceFactory: createInstance(64bit): createExtendedMediaServiceFactory success!
+12-15 23:21:29.017  4274  4274 D AVNuFactory: createInstance(64bit): createExtendedNuFactory success!
+12-15 23:21:29.017  4274  4274 D AVStageFactory: Opened liboplusavenhancements.so
+12-15 23:21:29.017  4274  4274 D AVStageFactory: createInstance(64bit): createVendorAVFactory success!
+12-15 23:21:29.018  4274  4274 D AVStageUtils: Opened liboplusavenhancements.so
+12-15 23:21:29.018  4274  4274 D AVStageUtils: createInstance(64bit): createVendorAVUtils success!
+12-15 23:21:29.018  4274  4274 D OplusUtils: OplusUtils [84]: 
+12-15 23:21:29.020  4274  4274 E screencap: createInstance(64bit) : createExtendedFactory
+12-15 23:21:29.020  4274  4274 E screencap: createInstance(64bit) : createExtendedFactory
+12-15 23:21:29.020  4274  4274 E screencap: Opened libinputextensionsimpl.so
+12-15 23:21:29.020  4274  4274 E screencap: Opened libinputextensionsimpl.so
+12-15 23:21:29.023  4274  4274 W screencap: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-15 23:21:29.023  4274  4274 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 23:21:29.024  4274  4274 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-15 23:21:29.024  1713  4619 D SurfaceFlinger: captureDisplayById from pid 0 display 4627039422300187648
+12-15 23:21:29.036  4274  4278 W ServiceManagerCppClient: Failed to get isDeclared for mapper/mediatek: Status(-1, EX_SECURITY): 'SELinux denied for service.'
+12-15 23:21:29.036  4274  4278 E Gralloc5: Failed to load mapper.mediatek.so
+12-15 23:21:29.060  4274  4274 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_mm
+12-15 23:21:29.060  4274  4274 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_mm-uncached
+12-15 23:21:29.060  4274  4274 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_svp_page-uncached
+12-15 23:21:29.060  4274  4274 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_prot_region
+12-15 23:21:29.060  4274  4274 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_wfd_page-uncached
+12-15 23:21:29.064  8539 27092 W MediaProvider: isAppCloneUserPair for user 0: false
+12-15 23:21:29.075 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36197], flags = 5
+12-15 23:21:29.257  4895  4980 I [UAH_CLIENT]: Uah_fetch_dataset enter
+12-15 23:21:29.258  4895  4980 E [UAH_CLIENT]: failed to get resource value
+12-15 23:21:29.317 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-15 23:21:29.318  2380  3329 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.320 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-15 23:21:29.321  2380  3329 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.322 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{10f8e23 com.example.construction_simulator}
+12-15 23:21:29.322 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-15 23:21:29.322 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-15 23:21:29.344  2380  3329 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-15 23:21:29.345  2380  3329 W PackageManager: do not hide app's stop state for: com.heytap.music
+12-15 23:21:29.345  2380  3329 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-15 23:21:29.350  8539  8539 I MediaServiceV2: Creating work for intent Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 }
+12-15 23:21:29.351  8539  8539 I MediaServiceV2: Work enqueued for intent: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 }
+12-15 23:21:29.356  2380  3144 D OAppNetControlService: Hans update:[10355=false][0|0] blackList:[10346, 10350]
+12-15 23:21:29.358  2380  3767 I OplusHansManager : unfreeze uid: 10355 com.snaptube.premium pids: [2852, 3313] reason: W_AsyncBinder scene: LcdOn
+12-15 23:21:29.358  2380  4792 I OStatsManager_OplusBatteryStatsManager: updateStateTime: PkgName = com.snaptube.premium, uid = 10355, state to bg, mForegroundCnt = 0, isFg = false
+12-15 23:21:29.358  2380  3757 I OplusHansManager : uid=10355, pkg=com.snaptube.premium F exit(), F stay=1, reason=W_AsyncBinder, FrozenActionKeepProxy=false
+12-15 23:21:29.358  2380  3767 I OplusHansManager : forceUnfreezeApp uid= 10355 unfreezeForKernel: W_AsyncBinder false
+12-15 23:21:29.358  2380  3768 I OplusHansManager : up_BC uid=10355 pkg=com.snaptube.premium
+12-15 23:21:29.358  2380  3768 I OplusCameraManagerGlobal: reportAppFreeze E
+12-15 23:21:29.358  2380  3767 I OplusHansManager : forceUnfreezeApp uid= 10355 unfreezeForKernel: W_AsyncBinder false
+12-15 23:21:29.359  4274  4274 W RefBase : RefBase: Explicit destruction, weak count = 0 (in 0x7a54be2a10). Use sp<> to manage this object. Note - if weak count is 0, this leaks mRefs (weakref_impl).
+12-15 23:21:29.359  2380  3768 I OplusBinderProxy: proxyBinder uid: 10355 pkg: com.snaptube.premium proxy: false calling: OFreezer
+12-15 23:21:29.365  4274  4274 D RefBase :   #00 pc 000000000008c2e0  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+224) (BuildId: 4cf6e860254939889eacd20c5a4dfd94)
+12-15 23:21:29.365  4274  4274 D RefBase :   #01 pc 0000000000091084  /apex/com.android.runtime/lib64/bionic/libc.so (exit+36) (BuildId: 4cf6e860254939889eacd20c5a4dfd94)
+12-15 23:21:29.365  4274  4274 D RefBase :   #02 pc 00000000000848bc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 4cf6e860254939889eacd20c5a4dfd94)
+12-15 23:21:29.373  8539  8846 W JobInfo : Requested important-while-foreground flag for job7051 is ignored and takes no effect
+12-15 23:21:29.373  8539  8846 D WM-SystemJobScheduler: Scheduling work ID 6a1732b9-e8a9-48a6-9000-fbf0a9145a72 (com.android.providers.media.MediaServiceV2), Job ID 7051
+12-15 23:21:29.374  2380  3020 I ActivityManager: Broadcast completed: result=0
+12-15 23:21:29.381  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: 0ec43171-0b9b-48c4-a7ac-d47394e6cfce}. Requires device idle.
+12-15 23:21:29.381  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: 41c1a517-444f-4c18-97b5-45b86b22ac38}. Requires device idle.
+12-15 23:21:29.381  8539  8846 D WM-GreedyScheduler: Ignoring {WorkSpec: a6ed29b1-a938-4163-ad5a-67c298c933d0}. Requires device idle.
+12-15 23:21:29.381  8539  8846 D WM-GreedyScheduler: Starting work for 6a1732b9-e8a9-48a6-9000-fbf0a9145a72
+12-15 23:21:29.382  8539  8783 D WM-Processor: Processor: processing WorkGenerationalId(workSpecId=6a1732b9-e8a9-48a6-9000-fbf0a9145a72, generation=0)
+12-15 23:21:29.383  8539  8539 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=6a1732b9-e8a9-48a6-9000-fbf0a9145a72, generation=0)
+12-15 23:21:29.384  8539  8539 D WM-WorkerWrapper: Starting work for com.android.providers.media.MediaServiceV2
+12-15 23:21:29.385  8539  4285 I MediaServiceV2: Work initiated for action [ android.intent.action.MEDIA_SCANNER_SCAN_FILE ]
+12-15 23:21:29.385  8539  8783 D WM-Processor: Work WorkGenerationalId(workSpecId=6a1732b9-e8a9-48a6-9000-fbf0a9145a72, generation=0) is already enqueued for processing
+12-15 23:21:29.390  8539  8561 D GainmapUtils: PNG: Reached IEND chunk. No Gainmap found.
+12-15 23:21:29.391  8539  8561 W PermissionInjector: applyBatch in invalid type: 2
+12-15 23:21:29.398 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36197], flags = 9
+12-15 23:21:29.403  8539  4285 I MediaServiceV2: Work ended for action [ android.intent.action.MEDIA_SCANNER_SCAN_FILE ]
+12-15 23:21:29.404  8539  8858 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=6a1732b9-e8a9-48a6-9000-fbf0a9145a72, class=com.android.providers.media.MediaServiceV2, tags={ com.android.providers.media.MediaServiceV2 } ]
+12-15 23:21:29.405  8539  8539 D WM-Processor: Processor 6a1732b9-e8a9-48a6-9000-fbf0a9145a72 executed; reschedule = false
+12-15 23:21:29.405  8539  8539 D WM-SystemJobService: 6a1732b9-e8a9-48a6-9000-fbf0a9145a72 executed on JobScheduler
+12-15 23:21:29.409  8539  8858 D WM-GreedyScheduler: Cancelling work ID 6a1732b9-e8a9-48a6-9000-fbf0a9145a72
+12-15 23:21:29.410  2852  4244 D MediaScannerConnection: Scanned /sdcard/09_raised.png to content://media/external_primary/images/media/36197
+12-15 23:21:29.410  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 0ec43171-0b9b-48c4-a7ac-d47394e6cfce}. Requires device idle.
+12-15 23:21:29.410  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 41c1a517-444f-4c18-97b5-45b86b22ac38}. Requires device idle.
+12-15 23:21:29.410  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: a6ed29b1-a938-4163-ad5a-67c298c933d0}. Requires device idle.
+12-15 23:21:29.412  8539  8561 W SQLiteQueryBuilder: Allowing abusive custom column: null as latitude
+12-15 23:21:29.413  8539  8561 W SQLiteQueryBuilder: Allowing abusive custom column: null as oem_metadata
+12-15 23:21:29.413  8539  8561 W SQLiteQueryBuilder: Allowing abusive custom column: null as longitude
+12-15 23:21:29.417  8539  8858 D WM-SystemJobScheduler: Scheduling work ID 348640b3-72ee-47ca-9351-e69f9b7c2794 (com.android.providers.media.photopicker.sync.ProactiveSyncWorker), Job ID 7052
+12-15 23:21:29.423  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 0ec43171-0b9b-48c4-a7ac-d47394e6cfce}. Requires device idle.
+12-15 23:21:29.423  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: 41c1a517-444f-4c18-97b5-45b86b22ac38}. Requires device idle.
+12-15 23:21:29.423  8539  8858 D WM-GreedyScheduler: Ignoring {WorkSpec: a6ed29b1-a938-4163-ad5a-67c298c933d0}. Requires device idle.
+12-15 23:21:29.436  2852  4286 E FilePhenotypeFlags: Config package com.google.android.gms.clearcut_client#com.snaptube.premium cannot use FILE backing without declarative registration. See go/phenotype-android-integration#phenotype for more information. This will lead to stale flags.
+12-15 23:21:29.442  2852  4286 E FilePhenotypeFlags: Config package com.google.android.gms.clearcut_client#com.snaptube.premium cannot use FILE backing without declarative registration. See go/phenotype-android-integration#phenotype for more information. This will lead to stale flags.
+12-15 23:21:29.443 16216 16216 I adbd    : adbd service requested 'sync:'
+12-15 23:21:29.494  2852  4286 E FilePhenotypeFlags: Config package com.google.android.gms.clearcut_client#com.snaptube.premium cannot use FILE backing without declarative registration. See go/phenotype-android-integration#phenotype for more information. This will lead to stale flags.
+12-15 23:21:29.495  2852  4286 E FilePhenotypeFlags: Config package com.google.android.gms.clearcut_client#com.snaptube.premium cannot use FILE backing without declarative registration. See go/phenotype-android-integration#phenotype for more information. This will lead to stale flags.
+12-15 23:21:29.507 16216 16216 I adbd    : adbd service requested 'sync:'
+12-15 23:21:29.566  1713  1713 I BufferQueueProducer: [cf95076 SurfaceView[com.example.construction_simulator/com.example.construction_simulator.MainActivity](BLAST)#513875](this:0xb400007d2a0f92f8,id:-1,api:0,p:-1,c:1713) queueBuffer: fps=59.27 dur=1012.39 max=33.63 min=14.30
+12-15 23:21:29.569 16216 16216 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:rm /sdcard/08_rest.png /sdcard/09_raised.png'
+12-15 23:21:29.612  8539 27092 I MediaProvider: Deleted 0 1 0 0 0 0 0 items on external_primary due to com.android.shell
+12-15 23:21:29.615 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36196], flags = 17
+12-15 23:21:29.620  8539  7577 I MediaProvider: Deleted 0 1 0 0 0 0 0 items on external_primary due to com.android.shell
+12-15 23:21:29.624  2380  3442 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.624 29842 29888 D SmartSidebar.EdgePanelSettingsValueProxy: (main)getOverlayShowVideoAssistant edge_panel_video_assistant =-1
+12-15 23:21:29.625 29842 29842 D VideoAssistantUtils: isInSplitScreenMode  === :false
+12-15 23:21:29.625 21036 21036 D MediaContentObserver: MediaContentObserver onChange, uris = [content://media/external/images/media/36197], flags = 17
+12-15 23:21:29.625  2380  3442 D FlexibleTaskController: check task which not have enough child, isInSingleWhiteList:false isCloneTask:false
+12-15 23:21:29.625 20824 20927 I UriTaskContentObserver: (REDACTED) Throttling content uri change event for %s
+12-15 23:21:29.626 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopAppInfo() result: ApplicationInfo{3005f20 com.example.construction_simulator}
+12-15 23:21:29.626 29842 29888 D SmartSidebar.EdgePanelUtils: (main)getTopPkg() pkg: com.*****.construction_simulator
+12-15 23:21:29.626 29842 29888 D SmartSidebar.VideoAssistantAppStatusManager: (main)isAppEnabled: com.example.construction_simulator = true
+12-15 23:21:29.630  2380  3442 D ActivityManager: sync unfroze 2872 com.android.externalstorage for 7
+12-15 23:21:29.631  2380  2763 D ActivityManager: reportOneUidFrozenStateChanged uid 10075 frozen = false
+12-15 23:21:29.636  1892  1920 D MipcProxy: handleMessage msg is 2420, instance 0
+12-15 23:21:29.636  1892  1920 D MipcProxy: handleQosPeriodReportInd for instance 0
+12-15 23:21:29.638  2872  2886 W ExternalStorage: unknown method passed to call(): revoke_uri_permission
+12-15 23:21:29.638  3758  8665 D SubsysRadioIndication[0]: radioQosPeriodReportInd result [18, 11, 16, 5, 32, -50, 5, 40, 4, 64, 38, 72, 16, 26, 9, 16, 9, 40, 4, 56, -56, 43, 64, 11, 34, 6, 16, 1, 24, 2, 32, 2, 58, 30, 24, -32, -39, 38, 32, 66, 40, -104, -1, -1, -1, -1, -1, -1, -1, -1, 1, 48, -11, -1, -1, -1, -1, -1, -1, -1, -1, 1, 56, 9, 66, 20, 16, 5, 34, 16, 8, -32, -39, 38, 16, 66, 24, 78, 32, 100, 40, -127, -128, -70, -43, 12, 90, 0, 98, 2, 16, 3, 106, 2, 16, 14, 122, 9, 16, -114, 2, 24, -124, 2, 32, -30, 9]
+12-15 23:21:29.638  3758  3758 D NetworkService[0]: handleMessage what:1005
+12-15 23:21:29.638  3758  3758 D RadioAtomTracker: parseQosPeriodData ModemQos:CellularQosInfo1{5G, 634080/66, EndcState=0, Band=78, DLBW=100, Rsrp=-104, Rsrq=-11, Snr=9, SvcStatus=3, ULPDCPNumDataPdu=5, ULPDCPNumDropPdu=0, ULPDCPTput=718, ULRLCNumDataPdu=4, ULRLCNumRetxPdu=0, ULGrant=0, ULBSR=38, ULBler=16, DLPDCPNumDataPdu=4, DLPDCPTput=5576, DLRLCNumDataPdu=9, DLRLCNumRetxPdu=0, DLRLCNumDropPdu=0, DLMACPaddingBytes=11, DLPdcpNumMissToUppPdu=0, DLBler=0, RlfCount=0, CellChangeCount=0, IsRedirectionOccur=0, IsDualSimConflict=0, Latency=14, Sub1RrcState=2, Sub2RrcState=2, RachCount=0, CalcPower=270, Mtpl=260, PathLoss=1250, CellLoad=0}
+12-15 23:21:29.638  3758  3758 D NetworkService[0]: EVENT_REG_QOS_PERIOD_REPORT_IND_CHANGED ENTER
+12-15 23:21:29.644  2872  2887 W ExternalStorage: unknown method passed to call(): revoke_uri_permission
+12-15 23:21:29.721 16216 16216 I adbd    : adbd service requested 'shell,v2,TERM=dumb:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '250''

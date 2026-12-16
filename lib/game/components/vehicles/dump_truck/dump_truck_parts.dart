@@ -14,58 +14,69 @@ class DumpTruckGeometrySpec {
   static const double masterOriginX = 1340.0;
   static const double masterGroundY = 1283.0;
 
-  static const double chassisMasterX = 306.0;
-  static const double chassisMasterY = 838.0;
-  static const double chassisMasterScale = 0.89;
+  static const double wheelMasterScale = 0.160;
+  static const double wheelDiameterMaster = 1982.0 * wheelMasterScale; // 317.12
+  static const double wheelCenterMasterY = masterGroundY - wheelDiameterMaster * 0.5; // 1124.44
 
-  static const double cabinMasterX = 1944.0;
-  static const double cabinMasterY = 316.0;
-  static const double cabinMasterScale = 0.44;
+  // Chassis anchored strictly so its 3 bolted hubs lock to the 3 wheel centers
+  static const double chassisMasterScale = 1.00;
+  static const double chassisMasterX = 266.0;
+  static const double chassisMasterY = wheelCenterMasterY - 330.0; // 794.44
+  static const double rearAftAxleMasterX = chassisMasterX + 335.0; // 601.0
+  static const double rearForwardAxleMasterX = chassisMasterX + 735.0; // 1001.0
+  static const double frontAxleMasterX = chassisMasterX + 1803.0; // 2069.0
 
-  static const double bedMasterX = 175.0;
-  static const double bedMasterY = 337.0;
-  static const double bedMasterScale = 0.68;
-  static const double bedHingeNormX = 0.16;
-  static const double bedHingeNormY = 0.88;
-  static const double bedHingeMasterX = 441.6;
-  static const double bedHingeMasterY = 874.7;
+  // Cabin aligned concentrically around front axle & seated on chassis cab mounts
+  static const double cabinMasterScale = 0.452;
+  static const double cabinMasterX = frontAxleMasterX - 294.0 * cabinMasterScale; // 1936.112
+  static const double cabinMasterY = wheelCenterMasterY - 1690.0 * cabinMasterScale - 3.0; // 357.56
 
-  static const double tailgateMasterX = 112.0;
-  static const double tailgateMasterY = 349.0;
-  static const double tailgateMasterScale = 0.3808;
+  // Rear & Front replacement mudguards aligned concentrically around chassis hubs & tyres
+  static const double rearMudguardMasterScale = 400.0 / 410.0; // 0.97561
+  static const double rearMudguardMasterX =
+      ((rearAftAxleMasterX + rearForwardAxleMasterX) * 0.5) -
+          447.0 * rearMudguardMasterScale; // 364.902
+  static const double rearMudguardMasterY =
+      wheelCenterMasterY - 230.0 * rearMudguardMasterScale - 4.0; // 896.050
+
+  static const double frontMudguardMasterScale = 0.875;
+  static const double frontMudguardMasterX =
+      frontAxleMasterX - 266.0 * frontMudguardMasterScale; // 1836.250
+  static const double frontMudguardMasterY =
+      wheelCenterMasterY - 300.0 * frontMudguardMasterScale - 6.0; // 855.940
+
+  // Dump bed rear hinge pinhole (335, 843 in 2450x899 sprite) locked to chassis rear pivot (134, 88)
+  static const double bedMasterScale = 0.715;
+  static const double bedHingeNormX = 335.0 / 2450.0;
+  static const double bedHingeNormY = 843.0 / 899.0;
+  static const double bedHingeMasterX = chassisMasterX + 146.0; // 412.0
+  static const double bedHingeMasterY = chassisMasterY + 102.0; // 896.44
+  static const double bedMasterX =
+      bedHingeMasterX - 2450.0 * bedMasterScale * bedHingeNormX; // 172.475
+  static const double bedMasterY =
+      bedHingeMasterY - 899.0 * bedMasterScale * bedHingeNormY; // 293.695
+
+  static const double tailgateMasterScale = bedMasterScale * 0.56;
   static const double tailgateHingeNormX = 0.68;
   static const double tailgateHingeNormY = 0.10;
-  static const double tailgateHingeMasterX = 307.2;
-  static const double tailgateHingeMasterY = 408.9;
+  static const double tailgateHingeMasterX =
+      bedMasterX + (307.2 - 175.0) * (bedMasterScale / 0.68);
+  static const double tailgateHingeMasterY =
+      bedMasterY + (408.9 - 337.0) * (bedMasterScale / 0.68);
 
-  static const double rearMudguardMasterX = 409.0;
-  static const double rearMudguardMasterY = 885.0;
-  static const double rearMudguardMasterScale = 0.40;
+  static const double fuelTankMasterScale = 0.55;
+  static const double fuelTankMasterX = chassisMasterX + 996.85; // 1262.85
+  static const double fuelTankMasterY = chassisMasterY + 171.0; // 965.44
 
-  static const double frontMudguardMasterX = 1918.0;
-  static const double frontMudguardMasterY = 897.0;
-  static const double frontMudguardMasterScale = 0.22;
-
-  static const double fuelTankMasterX = 1235.0;
-  static const double fuelTankMasterY = 968.0;
-  static const double fuelTankMasterScale = 0.14;
-
-  static const double exhaustMasterX = 1824.0;
-  static const double exhaustMasterY = 298.0;
-  static const double exhaustMasterScale = 0.34;
-
-  static const double wheelMasterScale = 0.18;
-  static const double wheelDiameterMaster = 1982.0 * wheelMasterScale; // 356.76
-  static const double wheelCenterMasterY = masterGroundY - wheelDiameterMaster * 0.5;
-  static const double rearAftAxleMasterX = 601.0;
-  static const double rearForwardAxleMasterX = 999.0;
-  static const double frontAxleMasterX = 2071.0;
+  static const double exhaustMasterScale = 0.82;
+  static const double exhaustMasterX = cabinMasterX - 64.0; // 1872.112
+  static const double exhaustMasterY = cabinMasterY + 18.0; // 375.56
 
   static const double hoistMasterScale = 0.24;
-  static const double hoistLowerPinMasterX = 1582.0;
-  static const double hoistLowerPinMasterY = 868.0;
-  static const double hoistUpperBedPinMasterX = 1290.0;
-  static const double hoistUpperBedPinMasterY = 860.0;
+  static const double hoistLowerPinMasterX = chassisMasterX + 1451.0; // 1717.0
+  static const double hoistLowerPinMasterY = chassisMasterY + 38.0; // 832.44
+  static const double hoistUpperBedPinMasterX = chassisMasterX + 1242.0; // 1508.0
+  static const double hoistUpperBedPinMasterY = chassisMasterY + 64.0; // 858.44
 
   /// Converts a point in `2720x1530` master space to vehicle-local coordinates
   /// where `(0, 0)` sits at the road ground centerline (`bottomCenter`).
@@ -121,13 +132,15 @@ class DumpTruckRearMudguardComponent extends SpriteComponent {
         );
 }
 
-/// Optional exterior front mudguard sprite (kept disabled by default because
-/// `dump_truck_cabin.png` integrates the dark-grey wheel arch per Master Reference).
+/// Exterior front wheel-arch mudguard (`details/dump_truck_front_mudguard.png`, `531x467`),
+/// mounted behind the cabin (`priority = 3 < cabin 6`) without cropping or stretching
+/// so its rear-left dark-grey arch, bolted brace, and mudflap extend cleanly from
+/// the cabin's integrated wheel arch around the front tyre.
 class DumpTruckFrontMudguardComponent extends SpriteComponent {
   DumpTruckFrontMudguardComponent({
     required Sprite sprite,
-    this.isEnabled = false,
-    super.priority = 9,
+    this.isEnabled = true,
+    super.priority = 3,
   }) : super(
           sprite: sprite,
           position: DumpTruckGeometrySpec.masterPoint(
