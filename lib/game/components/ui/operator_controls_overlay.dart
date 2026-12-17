@@ -76,27 +76,31 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               child: ValueListenableBuilder<GameConfig>(
                 valueListenable: game.configNotifier,
                 builder: (context, config, _) {
-                  if (game.world.isReady) {
-                    return ValueListenableBuilder(
-                      valueListenable:
-                          game.world.vehicleManager.activeVehicleNotifier,
-                      builder: (context, activeVehicle, _) {
-                        return Column(
+                  Widget buildOverlayBody() {
+                    Column buildColumn() => Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             _buildTopModeBar(context, config),
                             _buildBottomControlPads(),
                           ],
                         );
-                      },
+
+                    if (!game.world.isReady) {
+                      return buildColumn();
+                    }
+                    return ValueListenableBuilder(
+                      valueListenable:
+                          game.world.vehicleManager.activeVehicleNotifier,
+                      builder: (context, activeVehicle, _) => buildColumn(),
                     );
                   }
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildTopModeBar(context, config),
-                      _buildBottomControlPads(),
-                    ],
+
+                  if (game.world.isReady) {
+                    return buildOverlayBody();
+                  }
+                  return FutureBuilder<void>(
+                    future: game.world.readyFuture,
+                    builder: (context, _) => buildOverlayBody(),
                   );
                 },
               ),
@@ -548,39 +552,79 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.cyanAccent.withAlpha(150)),
               ),
-              child: Row(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _HoldControlButton(
-                    key: const ValueKey('th_btn_reverse'),
-                    icon: Icons.arrow_back,
-                    label: 'REV',
-                    width: 50,
-                    height: 46,
-                    onHoldChanged: (pressed) => th.isDrivingReverse = pressed,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_reverse'),
+                        icon: Icons.arrow_back,
+                        label: 'REV',
+                        width: 50,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) => th.isDrivingReverse = pressed,
+                      ),
+                      const SizedBox(width: 4),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_forward'),
+                        icon: Icons.arrow_forward,
+                        label: 'FWD',
+                        width: 50,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        onHoldChanged: (pressed) => th.isDrivingForward = pressed,
+                      ),
+                      const SizedBox(width: 4),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_brake'),
+                        icon: Icons.stop_circle,
+                        label: 'BRAKE',
+                        width: 52,
+                        height: 38,
+                        iconSize: 14,
+                        fontSize: 8.5,
+                        activeColor: Colors.redAccent,
+                        accentColor: Colors.redAccent,
+                        onHoldChanged: (pressed) => th.isBraking = pressed,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  _HoldControlButton(
-                    key: const ValueKey('th_btn_forward'),
-                    icon: Icons.arrow_forward,
-                    label: 'FWD',
-                    width: 50,
-                    height: 46,
-                    onHoldChanged: (pressed) => th.isDrivingForward = pressed,
-                  ),
-                  const SizedBox(width: 4),
-                  _HoldControlButton(
-                    key: const ValueKey('th_btn_outrigger'),
-                    icon: Icons.vertical_align_bottom,
-                    label: th.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
-                    width: 58,
-                    height: 46,
-                    onHoldChanged: (pressed) {
-                      if (pressed) {
-                        th.isDeployingOutriggers = !th.isOutriggerDeployed;
-                        th.isRetractingOutriggers = !th.isDeployingOutriggers;
-                      }
-                    },
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_outrigger_deploy'),
+                        icon: Icons.vertical_align_bottom,
+                        label: th.isOutriggerDeployed ? 'OUT ON' : 'OUT DN',
+                        width: 78,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        activeColor: Colors.cyanAccent,
+                        accentColor: Colors.cyanAccent,
+                        onHoldChanged: (pressed) =>
+                            th.isDeployingOutriggers = pressed,
+                      ),
+                      const SizedBox(width: 4),
+                      _HoldControlButton(
+                        key: const ValueKey('th_btn_outrigger_retract'),
+                        icon: Icons.vertical_align_top,
+                        label: 'OUT UP',
+                        width: 78,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isRetractingOutriggers = pressed,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -602,33 +646,33 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                       _HoldControlButton(
                         key: const ValueKey('th_btn_boom_up'),
                         icon: Icons.arrow_upward,
-                        label: 'BM UP',
-                        width: 48,
+                        label: 'BOOM UP',
+                        width: 50,
                         height: 38,
                         iconSize: 14,
-                        fontSize: 8.5,
+                        fontSize: 8.0,
                         onHoldChanged: (pressed) => th.isRaisingBoom = pressed,
                       ),
                       const SizedBox(width: 3),
                       _HoldControlButton(
                         key: const ValueKey('th_btn_boom_dn'),
                         icon: Icons.arrow_downward,
-                        label: 'BM DN',
-                        width: 48,
+                        label: 'BOOM DN',
+                        width: 50,
                         height: 38,
                         iconSize: 14,
-                        fontSize: 8.5,
+                        fontSize: 8.0,
                         onHoldChanged: (pressed) => th.isLoweringBoom = pressed,
                       ),
                       const SizedBox(width: 3),
                       _HoldControlButton(
                         key: const ValueKey('th_btn_boom_ext'),
                         icon: Icons.east,
-                        label: 'EXT',
-                        width: 44,
+                        label: 'EXTEND',
+                        width: 48,
                         height: 38,
                         iconSize: 14,
-                        fontSize: 8.5,
+                        fontSize: 8.0,
                         onHoldChanged: (pressed) =>
                             th.isExtendingBoom = pressed,
                       ),
@@ -636,11 +680,11 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                       _HoldControlButton(
                         key: const ValueKey('th_btn_boom_ret'),
                         icon: Icons.west,
-                        label: 'RET',
-                        width: 44,
+                        label: 'RETRACT',
+                        width: 48,
                         height: 38,
                         iconSize: 14,
-                        fontSize: 8.5,
+                        fontSize: 8.0,
                         onHoldChanged: (pressed) =>
                             th.isRetractingBoom = pressed,
                       ),
@@ -654,8 +698,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         key: const ValueKey('th_btn_fork_up'),
                         icon: Icons.rotate_left,
                         label: 'FK UP',
-                        width: 50,
-                        height: 38,
+                        width: 52,
+                        height: 36,
                         iconSize: 14,
                         fontSize: 8.5,
                         onHoldChanged: (pressed) =>
@@ -666,8 +710,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         key: const ValueKey('th_btn_fork_dn'),
                         icon: Icons.rotate_right,
                         label: 'FK DN',
-                        width: 50,
-                        height: 38,
+                        width: 52,
+                        height: 36,
                         iconSize: 14,
                         fontSize: 8.5,
                         onHoldChanged: (pressed) =>

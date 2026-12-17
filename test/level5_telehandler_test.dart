@@ -43,7 +43,7 @@ void main() {
   });
 
   group('Level 5 — Telehandler Kinematics, Hydraulics & Fork Tip Coordinates', () {
-    test('Boom pitch rotates up to 0.85 rad and extension stroke expands to 180 px', () {
+    test('Boom pitch rotates up to 0.85 rad and unstretched extension stroke expands to 260 master px (~80 world px)', () {
       final telehandler = TelehandlerComponent(position: Vector2(1000.0, 600.0));
 
       expect(telehandler.boomPitchRad, 0.0);
@@ -73,10 +73,10 @@ void main() {
       final tipRetracted = telehandler.computeForkTipWorld();
       expect(tipRetracted.x, greaterThan(1000.0));
 
-      // Extend boom
+      // Extend boom along outer axis (260 master px * 72/234 = 80.0 world px)
       telehandler.restoreKinematicState(pitchRad: 0.0, extensionRatio: 1.0, tiltRad: 0.0);
       final tipExtended = telehandler.computeForkTipWorld();
-      expect(tipExtended.x, greaterThan(tipRetracted.x + 150.0));
+      expect(tipExtended.x, greaterThan(tipRetracted.x + 75.0));
     });
 
     test('Outrigger deployment locks drive locomotion when deployed > 50%', () {

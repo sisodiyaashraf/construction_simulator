@@ -133,21 +133,55 @@ class GameAssetRepository {
   static const String idDumpTruckUtilityToolbox = 'dumptruck_utility_toolbox';
 
   static const String idTelehandlerChassis = 'telehandler_chassis';
+  static const String idTelehandlerCounterweight = 'telehandler_counterweight';
   static const String idTelehandlerCab = 'telehandler_cab';
-  static const String idTelehandlerBoomBase = 'telehandler_boom_base';
-  static const String idTelehandlerBoomInner = 'telehandler_boom_inner';
-  static const String idTelehandlerForkCarriage = 'telehandler_fork_carriage';
   static const String idTelehandlerFrontWheel = 'telehandler_front_wheel';
   static const String idTelehandlerRearWheel = 'telehandler_rear_wheel';
+  static const String idTelehandlerFrontMudguard = 'telehandler_front_mudguard';
+  static const String idTelehandlerRearMudguard = 'telehandler_rear_mudguard';
+  static const String idTelehandlerBoomBase = 'telehandler_boom_base';
+  static const String idTelehandlerBoomInner = 'telehandler_boom_inner';
+  static const String idTelehandlerBoomHeadCoupler =
+      'telehandler_boom_head_coupler';
+  static const String idTelehandlerBoomHydraulicCylinder =
+      'telehandler_boom_hydraulic_cylinder';
+  static const String idTelehandlerBoomHydraulicPiston =
+      'telehandler_boom_hydraulic_piston';
+  static const String idTelehandlerForkCarriage = 'telehandler_fork_carriage';
+  static const String idTelehandlerForkPair = 'telehandler_fork_pair';
   static const String idTelehandlerOutrigger = 'telehandler_outrigger';
+  static const String idTelehandlerHeadlights = 'telehandler_headlights';
+  static const String idTelehandlerRearLights = 'telehandler_rear_lights';
+  static const String idTelehandlerRoofBeacon = 'telehandler_roof_beacon';
+  static const String idTelehandlerExhaustPipe = 'telehandler_exhaust_pipe';
 
   static const String idBackhoeChassis = 'backhoe_chassis';
+  static const String idBackhoeCounterweight = 'backhoe_counterweight';
   static const String idBackhoeCab = 'backhoe_cab';
+  static const String idBackhoeFrontMudguard = 'backhoe_front_mudguard';
+  static const String idBackhoeRearMudguard = 'backhoe_rear_mudguard';
   static const String idBackhoeFrontArm = 'backhoe_front_arm';
   static const String idBackhoeFrontBucket = 'backhoe_front_bucket';
   static const String idBackhoeRearBoom = 'backhoe_rear_boom';
   static const String idBackhoeRearDipper = 'backhoe_rear_dipper';
   static const String idBackhoeRearBucket = 'backhoe_rear_bucket';
+  static const String idBackhoeStabilizerLeg = 'backhoe_stabilizer_leg';
+  static const String idBackhoeHeadlights = 'backhoe_headlights';
+  static const String idBackhoeRearLights = 'backhoe_rear_lights';
+  static const String idBackhoeRoofBeacon = 'backhoe_roof_beacon';
+  static const String idBackhoeExhaustPipe = 'backhoe_exhaust_pipe';
+  static const String idBackhoeFrontLiftCylinder = 'backhoe_front_lift_cylinder';
+  static const String idBackhoeFrontLiftPiston = 'backhoe_front_lift_piston';
+  static const String idBackhoeFrontBucketCylinder = 'backhoe_front_bucket_cylinder';
+  static const String idBackhoeFrontBucketPiston = 'backhoe_front_bucket_piston';
+  static const String idBackhoeRearBoomCylinder = 'backhoe_rear_boom_cylinder';
+  static const String idBackhoeRearBoomPiston = 'backhoe_rear_boom_piston';
+  static const String idBackhoeRearDipperCylinder = 'backhoe_rear_dipper_cylinder';
+  static const String idBackhoeRearDipperPiston = 'backhoe_rear_dipper_piston';
+  static const String idBackhoeRearBucketCylinder = 'backhoe_rear_bucket_cylinder';
+  static const String idBackhoeRearBucketPiston = 'backhoe_rear_bucket_piston';
+  static const String idBackhoeStabilizerCylinder = 'backhoe_stabilizer_cylinder';
+  static const String idBackhoeStabilizerPiston = 'backhoe_stabilizer_piston';
   static const String idBackhoeFrontWheel = 'backhoe_front_wheel';
   static const String idBackhoeRearWheel = 'backhoe_rear_wheel';
   static const String idBackhoeStabilizer = 'backhoe_stabilizer';
@@ -189,6 +223,65 @@ class GameAssetRepository {
     idDumpTruckSpareTireCarrier,
     idDumpTruckUtilityToolbox,
     idDumpTruckPistonRod,
+  };
+
+  /// Asset IDs belonging to the Phase 13.1/13.2 Telehandler (used to defer
+  /// decoding its modular sprites until Level 5 or Telehandler mode is active).
+  static const Set<String> telehandlerAssetIds = {
+    idTelehandlerChassis,
+    idTelehandlerCounterweight,
+    idTelehandlerCab,
+    idTelehandlerFrontWheel,
+    idTelehandlerRearWheel,
+    idTelehandlerFrontMudguard,
+    idTelehandlerRearMudguard,
+    idTelehandlerBoomBase,
+    idTelehandlerBoomInner,
+    idTelehandlerBoomHeadCoupler,
+    idTelehandlerBoomHydraulicCylinder,
+    idTelehandlerBoomHydraulicPiston,
+    idTelehandlerForkCarriage,
+    idTelehandlerForkPair,
+    idTelehandlerOutrigger,
+    idTelehandlerHeadlights,
+    idTelehandlerRearLights,
+    idTelehandlerRoofBeacon,
+    idTelehandlerExhaustPipe,
+  };
+
+  /// Asset IDs belonging to the Phase 14.1/14.2 Backhoe Loader (used to defer
+  /// decoding its modular sprites until Level 6 or Backhoe Loader mode is active).
+  static const Set<String> backhoeAssetIds = {
+    idBackhoeChassis,
+    idBackhoeCounterweight,
+    idBackhoeCab,
+    idBackhoeFrontMudguard,
+    idBackhoeRearMudguard,
+    idBackhoeFrontArm,
+    idBackhoeFrontBucket,
+    idBackhoeRearBoom,
+    idBackhoeRearDipper,
+    idBackhoeRearBucket,
+    idBackhoeStabilizerLeg,
+    idBackhoeHeadlights,
+    idBackhoeRearLights,
+    idBackhoeRoofBeacon,
+    idBackhoeExhaustPipe,
+    idBackhoeFrontLiftCylinder,
+    idBackhoeFrontLiftPiston,
+    idBackhoeFrontBucketCylinder,
+    idBackhoeFrontBucketPiston,
+    idBackhoeRearBoomCylinder,
+    idBackhoeRearBoomPiston,
+    idBackhoeRearDipperCylinder,
+    idBackhoeRearDipperPiston,
+    idBackhoeRearBucketCylinder,
+    idBackhoeRearBucketPiston,
+    idBackhoeStabilizerCylinder,
+    idBackhoeStabilizerPiston,
+    idBackhoeFrontWheel,
+    idBackhoeRearWheel,
+    idBackhoeStabilizer,
   };
 
   final Map<String, GameAssetDefinition> _activeManifest;
@@ -516,239 +609,667 @@ class GameAssetRepository {
     ),
     idTelehandlerChassis: const GameAssetDefinition(
       id: idTelehandlerChassis,
-      sourceFilename: 'telehandler_ground_contact_animation_cutout_16.png',
+      sourceFilename: 'telehandler_main_chassis.png',
       targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_ground_contact_animation_cutout_16.png',
+          'assets/images/vehicles/telehandler/body/telehandler_main_chassis.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 176,
-      height: 70,
+      width: 791,
+      height: 316,
       hasAlpha: true,
       qaTier: 'clean',
       metadata: {
-        'asset_identity_status': 'unresolved_isolated_sprite',
-        'notes':
-            'Source Telehandler packs contain whole-machine frames and mechanical sub-parts without an isolated side-view chassis body; rendered procedurally in TelehandlerComponent.',
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'a49f11855d47bbc5d3a26872bafa01e6096121a35d91498d83638a5db5be3118',
+      },
+    ),
+    idTelehandlerCounterweight: const GameAssetDefinition(
+      id: idTelehandlerCounterweight,
+      sourceFilename: 'telehandler_counterweight.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/body/telehandler_counterweight.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 145,
+      height: 217,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '8850c77f1428f84333a7509a780cbee10560128a4083b9079005af31da183ab9',
       },
     ),
     idTelehandlerCab: const GameAssetDefinition(
       id: idTelehandlerCab,
-      sourceFilename: 'telehandler_ground_contact_animation_cutout_04.png',
+      sourceFilename: 'telehandler_driver_cabin.png',
       targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_ground_contact_animation_cutout_04.png',
+          'assets/images/vehicles/telehandler/cabin/telehandler_driver_cabin.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 84,
-      height: 288,
+      width: 327,
+      height: 343,
       hasAlpha: true,
       qaTier: 'clean',
       metadata: {
-        'asset_identity_status': 'unresolved_isolated_sprite',
-        'notes':
-            'Source Telehandler packs lack an isolated side-view cab cutout; rendered procedurally attached to chassis in TelehandlerComponent.',
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '32a4dba251a45de4bd89ec0f94019ba6ebe7006d589378298ce8148117549fb5',
       },
-    ),
-    idTelehandlerBoomBase: const GameAssetDefinition(
-      id: idTelehandlerBoomBase,
-      sourceFilename:
-          'telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_01.png',
-      targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_01.png',
-      assetType: GameAssetType.excavatorComponent,
-      width: 221,
-      height: 87,
-      hasAlpha: true,
-      qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
-    ),
-    idTelehandlerBoomInner: const GameAssetDefinition(
-      id: idTelehandlerBoomInner,
-      sourceFilename:
-          'telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_03.png',
-      targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_telescopic_boom_extension_retraction_and_lifting_animation_cutout_03.png',
-      assetType: GameAssetType.excavatorComponent,
-      width: 127,
-      height: 53,
-      hasAlpha: true,
-      qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
-    ),
-    idTelehandlerForkCarriage: const GameAssetDefinition(
-      id: idTelehandlerForkCarriage,
-      sourceFilename:
-          'telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_12.png',
-      targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_fork_carriage_fork_tines_tilting_and_load_lifting_animation_cutout_12.png',
-      assetType: GameAssetType.excavatorComponent,
-      width: 156,
-      height: 112,
-      hasAlpha: true,
-      qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
     ),
     idTelehandlerFrontWheel: const GameAssetDefinition(
       id: idTelehandlerFrontWheel,
-      sourceFilename: 'telehandler_wheel_movement_cutout_02.png',
+      sourceFilename: 'telehandler_wheel_movement_cutout_01.png',
       targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_02.png',
+          'assets/images/vehicles/telehandler/wheels/telehandler_wheel_movement_cutout_01.png',
       assetType: GameAssetType.excavatorComponent,
       width: 219,
       height: 220,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'c48e56e9c0f07f447b100bff52f1a952e5fd72ff7769aca2900d22dc05e7d04c',
+      },
     ),
     idTelehandlerRearWheel: const GameAssetDefinition(
       id: idTelehandlerRearWheel,
       sourceFilename: 'telehandler_wheel_movement_cutout_02.png',
       targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_wheel_movement_cutout_02.png',
+          'assets/images/vehicles/telehandler/wheels/telehandler_wheel_movement_cutout_02.png',
       assetType: GameAssetType.excavatorComponent,
       width: 219,
       height: 220,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '786e8a5404fbb46613e5e18f167c6330e602dbb8d1f118ec8feb56f6f95c7448',
+      },
+    ),
+    idTelehandlerFrontMudguard: const GameAssetDefinition(
+      id: idTelehandlerFrontMudguard,
+      sourceFilename: 'telehandler_front_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/mudguards/telehandler_front_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 199,
+      height: 78,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'e2d7d673c74a656044476ef6f0f55d3e0fd523e947a28515a58a9a6a799e96af',
+      },
+    ),
+    idTelehandlerRearMudguard: const GameAssetDefinition(
+      id: idTelehandlerRearMudguard,
+      sourceFilename: 'telehandler_rear_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/mudguards/telehandler_rear_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 222,
+      height: 91,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'bc0c718601afa98a5313ed653267cc64485ff6a994d14d34e6057f4f0f108b7e',
+      },
+    ),
+    idTelehandlerBoomBase: const GameAssetDefinition(
+      id: idTelehandlerBoomBase,
+      sourceFilename: 'telehandler_boom_base.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/boom/telehandler_boom_base.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 681,
+      height: 114,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '041d86e054cf112fc9ff537cfc5df83426fdf66de82ccbe7b83b9c2f2dde0006',
+      },
+    ),
+    idTelehandlerBoomInner: const GameAssetDefinition(
+      id: idTelehandlerBoomInner,
+      sourceFilename: 'telehandler_boom_inner.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/boom/telehandler_boom_inner.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 670,
+      height: 78,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '0acafc0890b5dc8e81722d17458f1e68bbb7150bbc73eda7d79fad3753cd946a',
+      },
+    ),
+    idTelehandlerBoomHeadCoupler: const GameAssetDefinition(
+      id: idTelehandlerBoomHeadCoupler,
+      sourceFilename: 'telehandler_boom_head_coupler.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/boom/telehandler_boom_head_coupler.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 144,
+      height: 246,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'd038cb62e7f58fe1952e73f66a7b8640581c1bfd642731ee9bfd786521931928',
+      },
+    ),
+    idTelehandlerBoomHydraulicCylinder: const GameAssetDefinition(
+      id: idTelehandlerBoomHydraulicCylinder,
+      sourceFilename: 'telehandler_boom_hydraulic_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/hydraulics/telehandler_boom_hydraulic_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 232,
+      height: 59,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '229dc85040a57b84c782e053c5f6c4f301a9cf1cc8f2e5ffb503a9efc800c24f',
+      },
+    ),
+    idTelehandlerBoomHydraulicPiston: const GameAssetDefinition(
+      id: idTelehandlerBoomHydraulicPiston,
+      sourceFilename: 'telehandler_boom_hydraulic_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/hydraulics/telehandler_boom_hydraulic_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 174,
+      height: 43,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '0a08e622d36365d00c7848ba2e037a08db67df5c58f808293ba7da9d5a7fcc51',
+      },
+    ),
+    idTelehandlerForkCarriage: const GameAssetDefinition(
+      id: idTelehandlerForkCarriage,
+      sourceFilename: 'telehandler_fork_carriage.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/attachments/telehandler_fork_carriage.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 100,
+      height: 131,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '47caa0e2d3cceefab2b64971e4e4acf2102e4d96cfede78cf05b2084e2cf9b39',
+      },
+    ),
+    idTelehandlerForkPair: const GameAssetDefinition(
+      id: idTelehandlerForkPair,
+      sourceFilename: 'telehandler_fork_pair.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/attachments/telehandler_fork_pair.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 224,
+      height: 141,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'd589544fa27ac3749e7a86e85c052688861c8314cc7979e50a7149e6fdf24911',
+      },
     ),
     idTelehandlerOutrigger: const GameAssetDefinition(
       id: idTelehandlerOutrigger,
-      sourceFilename: 'telehandler_outriggers_animation_cutout_04.png',
+      sourceFilename: 'telehandler_outrigger.png',
       targetAssetPath:
-          'assets/images/vehicles/telehandler/components/telehandler_outriggers_animation_cutout_04.png',
+          'assets/images/vehicles/telehandler/attachments/telehandler_outrigger.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 164,
-      height: 275,
+      width: 76,
+      height: 131,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '28798819f3c8fa129da49c3c6345c3e5821545f9fe3510b37c1e2f7d592afd1d',
+      },
+    ),
+    idTelehandlerHeadlights: const GameAssetDefinition(
+      id: idTelehandlerHeadlights,
+      sourceFilename: 'telehandler_headlights.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/details/telehandler_headlights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 100,
+      height: 148,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '89be022c7899fafac16677c49a76fe437685f6ef4887a65b6431e0347a827467',
+      },
+    ),
+    idTelehandlerRearLights: const GameAssetDefinition(
+      id: idTelehandlerRearLights,
+      sourceFilename: 'telehandler_rear_lights.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/details/telehandler_rear_lights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 80,
+      height: 156,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            'cb49316e2486298f463d4e8c34d1c859d9f0edf6db08a81eb7f84da34c249786',
+      },
+    ),
+    idTelehandlerRoofBeacon: const GameAssetDefinition(
+      id: idTelehandlerRoofBeacon,
+      sourceFilename: 'telehandler_roof_beacon.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/details/telehandler_roof_beacon.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 85,
+      height: 88,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '77bf8f81d67f24b75e14f8914fedf4affa805ac3ea0805a8434b100e35253c3e',
+      },
+    ),
+    idTelehandlerExhaustPipe: const GameAssetDefinition(
+      id: idTelehandlerExhaustPipe,
+      sourceFilename: 'telehandler_exhaust_pipe.png',
+      targetAssetPath:
+          'assets/images/vehicles/telehandler/details/telehandler_exhaust_pipe.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 45,
+      height: 160,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'phase13_1_approved_sprite',
+        'sha256':
+            '6b7afe02a2d4c09efacd20428eac6fdecf25633a22515024aa5c24a9b916b0df',
+      },
     ),
     idBackhoeChassis: const GameAssetDefinition(
       id: idBackhoeChassis,
-      sourceFilename: 'backhoe_loader_backhoe_loader_engine_system_1_cutout_05.png',
+      sourceFilename: 'backhoe_loader_main_chassis.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_engine_system_1_cutout_05.png',
+          'assets/images/vehicles/backhoe_loader/body/backhoe_loader_main_chassis.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 384,
+      width: 1287,
+      height: 380,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '96f4c7768717fcd45932f9ceaea8ed195ef8e6a9f67a442c924bf55289b33369'},
+    ),
+    idBackhoeCounterweight: const GameAssetDefinition(
+      id: idBackhoeCounterweight,
+      sourceFilename: 'backhoe_loader_counterweight.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/body/backhoe_loader_counterweight.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 116,
+      height: 138,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'f0db1f3f15117cdfcf0c36e20f7b15f713d18b3c6203e2f8994aa5a2f17e7c5b'},
     ),
     idBackhoeCab: const GameAssetDefinition(
       id: idBackhoeCab,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_cutout_01.png',
+      sourceFilename: 'backhoe_loader_driver_cabin.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_operator_cabin_interior_and_operator_cutout_01.png',
+          'assets/images/vehicles/backhoe_loader/cabin/backhoe_loader_driver_cabin.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 510,
-      height: 512,
+      width: 509,
+      height: 426,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '73cd3510eba25f4fafc857476af48fd6c4a75f4ed7886a5f43907d352332e7ce'},
+    ),
+    idBackhoeFrontMudguard: const GameAssetDefinition(
+      id: idBackhoeFrontMudguard,
+      sourceFilename: 'backhoe_loader_front_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/mudguards/backhoe_loader_front_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 362,
+      height: 225,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'e5440e79760d93bfa61018ec6e392ab85198d45b0c6e4e7c4db84298be28b9b6'},
+    ),
+    idBackhoeRearMudguard: const GameAssetDefinition(
+      id: idBackhoeRearMudguard,
+      sourceFilename: 'backhoe_loader_rear_mudguard.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/mudguards/backhoe_loader_rear_mudguard.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 488,
+      height: 294,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '93c615326afc9f5af15c317eefb3dea167dcc4c5c5518befcf99b0a939ceb6e6'},
     ),
     idBackhoeFrontArm: const GameAssetDefinition(
       id: idBackhoeFrontArm,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_14.png',
+      sourceFilename: 'backhoe_loader_front_loader_arm.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_14.png',
+          'assets/images/vehicles/backhoe_loader/front_loader/backhoe_loader_front_loader_arm.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 326,
+      width: 642,
+      height: 390,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '97e58d6558e4b6d9c452d90c63178e67f5050acaec6703b1df050f6109f047e5'},
     ),
     idBackhoeFrontBucket: const GameAssetDefinition(
       id: idBackhoeFrontBucket,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_01.png',
+      sourceFilename: 'backhoe_loader_front_loader_bucket.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_front_loader_assembly_1_cutout_01.png',
+          'assets/images/vehicles/backhoe_loader/front_loader/backhoe_loader_front_loader_bucket.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 365,
+      width: 404,
+      height: 246,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '296e302a2f9bde1e1075abcc550f217ff3b18b899e5194ef3885897222b34ac8'},
     ),
     idBackhoeRearBoom: const GameAssetDefinition(
       id: idBackhoeRearBoom,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_02.png',
+      sourceFilename: 'backhoe_loader_rear_boom.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_02.png',
+          'assets/images/vehicles/backhoe_loader/rear_excavator/backhoe_loader_rear_boom.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 512,
-      height: 353,
+      width: 292,
+      height: 531,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '3216e2cec6b4c519b231f4e78cb6392064cbaaa5ebef295b4fff343df62a9fcd'},
     ),
     idBackhoeRearDipper: const GameAssetDefinition(
       id: idBackhoeRearDipper,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_01.png',
+      sourceFilename: 'backhoe_loader_rear_dipper.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_01.png',
+          'assets/images/vehicles/backhoe_loader/rear_excavator/backhoe_loader_rear_dipper.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 298,
-      height: 512,
+      width: 226,
+      height: 513,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'e690f2b4d4e821a0003bd1489314701580801c3a99f7179c5d7236e1da5ea635'},
     ),
     idBackhoeRearBucket: const GameAssetDefinition(
       id: idBackhoeRearBucket,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_03.png',
+      sourceFilename: 'backhoe_loader_rear_bucket.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_rear_excavator_assembly_parts_cutout_03.png',
+          'assets/images/vehicles/backhoe_loader/rear_excavator/backhoe_loader_rear_bucket.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 440,
-      height: 411,
+      width: 282,
+      height: 290,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '9e536d67887eb01aeb76179ddf2fd104965d00a9877d9f163d98a7df8ec10664'},
+    ),
+    idBackhoeStabilizerLeg: const GameAssetDefinition(
+      id: idBackhoeStabilizerLeg,
+      sourceFilename: 'backhoe_loader_stabilizer_leg.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/stabilizers/backhoe_loader_stabilizer_leg.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 132,
+      height: 198,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'e99e17d9c41e3c2e52bda9182fb7cc9674212f7f4ff2100c52fcb0b266a6c93c'},
+    ),
+    idBackhoeHeadlights: const GameAssetDefinition(
+      id: idBackhoeHeadlights,
+      sourceFilename: 'backhoe_loader_headlights.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/details/backhoe_loader_headlights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 74,
+      height: 82,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'aa8ef5fb742974ac428545581a49a9bbce55bb1d246f14bcd52f822686d8df79'},
+    ),
+    idBackhoeRearLights: const GameAssetDefinition(
+      id: idBackhoeRearLights,
+      sourceFilename: 'backhoe_loader_rear_lights.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/details/backhoe_loader_rear_lights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 64,
+      height: 102,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'd1d69c06ad7dbebdedb68b68d132a02bae365faa10084357a8afcfe0888e2102'},
+    ),
+    idBackhoeRoofBeacon: const GameAssetDefinition(
+      id: idBackhoeRoofBeacon,
+      sourceFilename: 'backhoe_loader_roof_beacon.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/details/backhoe_loader_roof_beacon.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 84,
+      height: 93,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'faebca094a7ff2df021df3816ac81c4096e885365de0b1e1b145da4d8b5a988b'},
+    ),
+    idBackhoeExhaustPipe: const GameAssetDefinition(
+      id: idBackhoeExhaustPipe,
+      sourceFilename: 'backhoe_loader_exhaust_pipe.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/details/backhoe_loader_exhaust_pipe.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 98,
+      height: 268,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '0790305fff089d396dd092fcff9414aedb1650467f1af618b3ebdebd8debde3b'},
+    ),
+    idBackhoeFrontLiftCylinder: const GameAssetDefinition(
+      id: idBackhoeFrontLiftCylinder,
+      sourceFilename: 'backhoe_loader_front_lift_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_front_lift_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 261,
+      height: 64,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '7c9e3762486c7eb27a354b0246b702a0f64c698ef9e05123022b2e8f3d0057fb'},
+    ),
+    idBackhoeFrontLiftPiston: const GameAssetDefinition(
+      id: idBackhoeFrontLiftPiston,
+      sourceFilename: 'backhoe_loader_front_lift_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_front_lift_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 285,
+      height: 50,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '87684714d1291491cd8a3b0b1517b9d8817a1cbb6e41f34eec339070b8c8dcd5'},
+    ),
+    idBackhoeFrontBucketCylinder: const GameAssetDefinition(
+      id: idBackhoeFrontBucketCylinder,
+      sourceFilename: 'backhoe_loader_front_bucket_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_front_bucket_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 295,
+      height: 60,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '742aee65c412356eebb3e81891a0842916d4645a71bb343029f2b391554488a6'},
+    ),
+    idBackhoeFrontBucketPiston: const GameAssetDefinition(
+      id: idBackhoeFrontBucketPiston,
+      sourceFilename: 'backhoe_loader_front_bucket_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_front_bucket_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 299,
+      height: 48,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '92daadcab45d45c902cc85f085238c7cb4bc5640806ee106cec5c9b8a29817a6'},
+    ),
+    idBackhoeRearBoomCylinder: const GameAssetDefinition(
+      id: idBackhoeRearBoomCylinder,
+      sourceFilename: 'backhoe_loader_rear_boom_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_boom_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 221,
+      height: 64,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '3f6cc0f112e17169f921fc5cd8c7454c7f96888a3f5a37e8f1b0431b3ad15ebe'},
+    ),
+    idBackhoeRearBoomPiston: const GameAssetDefinition(
+      id: idBackhoeRearBoomPiston,
+      sourceFilename: 'backhoe_loader_rear_boom_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_boom_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 260,
+      height: 50,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '61b40bed4da5e36f7d6b25674263d69c63d03b4462ab56062bd6f2a6e90c3c13'},
+    ),
+    idBackhoeRearDipperCylinder: const GameAssetDefinition(
+      id: idBackhoeRearDipperCylinder,
+      sourceFilename: 'backhoe_loader_rear_dipper_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_dipper_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 220,
+      height: 63,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'd87d3dcfb992478fc7639bd9e1e371216c79081bdfa91f63033debb19c0be9ad'},
+    ),
+    idBackhoeRearDipperPiston: const GameAssetDefinition(
+      id: idBackhoeRearDipperPiston,
+      sourceFilename: 'backhoe_loader_rear_dipper_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_dipper_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 50,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '8ee200d322cf66ee7f3679604f3040f0084d3c6864887fd56b9ba42f8f4a0427'},
+    ),
+    idBackhoeRearBucketCylinder: const GameAssetDefinition(
+      id: idBackhoeRearBucketCylinder,
+      sourceFilename: 'backhoe_loader_rear_bucket_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_bucket_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 209,
+      height: 60,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '110098df2dfce53a3bd1a1b2d6bd45685a8e846cc56c25a25768097c52bd91bd'},
+    ),
+    idBackhoeRearBucketPiston: const GameAssetDefinition(
+      id: idBackhoeRearBucketPiston,
+      sourceFilename: 'backhoe_loader_rear_bucket_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/hydraulics/backhoe_loader_rear_bucket_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 249,
+      height: 48,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '0120fb723775cbaa0e4c6bbb4f4001d9e571b0d57ddff6e9d1df487fe5fa7f74'},
+    ),
+    idBackhoeStabilizerCylinder: const GameAssetDefinition(
+      id: idBackhoeStabilizerCylinder,
+      sourceFilename: 'backhoe_loader_stabilizer_cylinder.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/stabilizers/backhoe_loader_stabilizer_cylinder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 202,
+      height: 58,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'ba1d8b826e2431302f64f2b838808c1f2d14a5592e3779267a739bf346755a31'},
+    ),
+    idBackhoeStabilizerPiston: const GameAssetDefinition(
+      id: idBackhoeStabilizerPiston,
+      sourceFilename: 'backhoe_loader_stabilizer_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/backhoe_loader/stabilizers/backhoe_loader_stabilizer_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 239,
+      height: 48,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'dde1e892371925f03fc84a0b5c41cfce5ac1a1d9b0bd010fc2f306141566a450'},
     ),
     idBackhoeFrontWheel: const GameAssetDefinition(
       id: idBackhoeFrontWheel,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png',
+      sourceFilename: 'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png',
+          'assets/images/vehicles/backhoe_loader/wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png',
       assetType: GameAssetType.excavatorComponent,
       width: 285,
       height: 285,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6'},
     ),
     idBackhoeRearWheel: const GameAssetDefinition(
       id: idBackhoeRearWheel,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
+      sourceFilename: 'backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
+          'assets/images/vehicles/backhoe_loader/wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png',
       assetType: GameAssetType.excavatorComponent,
       width: 378,
       height: 377,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': '00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962'},
     ),
     idBackhoeStabilizer: const GameAssetDefinition(
       id: idBackhoeStabilizer,
-      sourceFilename:
-          'backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_parts_cutout_02.png',
+      sourceFilename: 'backhoe_loader_stabilizer_leg.png',
       targetAssetPath:
-          'assets/images/vehicles/backhoe_loader/components/backhoe_loader_backhoe_loader_stabilizer_and_outrigger_system_parts_cutout_02.png',
+          'assets/images/vehicles/backhoe_loader/stabilizers/backhoe_loader_stabilizer_leg.png',
       assetType: GameAssetType.excavatorComponent,
-      width: 283,
-      height: 512,
+      width: 132,
+      height: 198,
       hasAlpha: true,
       qaTier: 'clean',
-      metadata: {'asset_identity_status': 'resolved_isolated_part'},
+      metadata: {'asset_identity_status': 'phase14_1_approved_sprite', 'sha256': 'e99e17d9c41e3c2e52bda9182fb7cc9674212f7f4ff2100c52fcb0b266a6c93c'},
     ),
     idHeavyHaulChassis: const GameAssetDefinition(
       id: idHeavyHaulChassis,

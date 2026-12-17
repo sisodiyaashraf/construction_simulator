@@ -20,25 +20,46 @@ void main() {
       expect(compDir.listSync().length, greaterThanOrEqualTo(10));
     });
 
-    test('GameAssetRepository registers all 10 Backhoe Loader component definitions', () {
+    test('GameAssetRepository registers all 29 Backhoe Loader component definitions', () {
       final repo = GameAssetRepository();
       final ids = [
         GameAssetRepository.idBackhoeChassis,
+        GameAssetRepository.idBackhoeCounterweight,
         GameAssetRepository.idBackhoeCab,
+        GameAssetRepository.idBackhoeFrontMudguard,
+        GameAssetRepository.idBackhoeRearMudguard,
         GameAssetRepository.idBackhoeFrontArm,
         GameAssetRepository.idBackhoeFrontBucket,
         GameAssetRepository.idBackhoeRearBoom,
         GameAssetRepository.idBackhoeRearDipper,
         GameAssetRepository.idBackhoeRearBucket,
+        GameAssetRepository.idBackhoeStabilizerLeg,
+        GameAssetRepository.idBackhoeHeadlights,
+        GameAssetRepository.idBackhoeRearLights,
+        GameAssetRepository.idBackhoeRoofBeacon,
+        GameAssetRepository.idBackhoeExhaustPipe,
+        GameAssetRepository.idBackhoeFrontLiftCylinder,
+        GameAssetRepository.idBackhoeFrontLiftPiston,
+        GameAssetRepository.idBackhoeFrontBucketCylinder,
+        GameAssetRepository.idBackhoeFrontBucketPiston,
+        GameAssetRepository.idBackhoeRearBoomCylinder,
+        GameAssetRepository.idBackhoeRearBoomPiston,
+        GameAssetRepository.idBackhoeRearDipperCylinder,
+        GameAssetRepository.idBackhoeRearDipperPiston,
+        GameAssetRepository.idBackhoeRearBucketCylinder,
+        GameAssetRepository.idBackhoeRearBucketPiston,
+        GameAssetRepository.idBackhoeStabilizerCylinder,
+        GameAssetRepository.idBackhoeStabilizerPiston,
         GameAssetRepository.idBackhoeFrontWheel,
         GameAssetRepository.idBackhoeRearWheel,
-        GameAssetRepository.idBackhoeStabilizer,
       ];
+
+      expect(ids.length, 29);
 
       for (final id in ids) {
         final def = repo.getAsset(id);
         expect(def, isNotNull, reason: 'Missing definition for $id');
-        expect(File(def!.targetAssetPath).existsSync(), isTrue);
+        expect(File(def!.targetAssetPath).existsSync(), isTrue, reason: 'Missing file: ${def.targetAssetPath}');
       }
     });
   });
@@ -80,6 +101,34 @@ void main() {
       // Front Loader angles remain untouched
       expect(backhoe.frontArmAngleRad, 0.0);
       expect(backhoe.frontBucketAngleRad, 0.0);
+    });
+
+    test('Computes valid forward kinematics world tip positions for front and rear buckets', () {
+      final backhoe = BackhoeLoaderComponent(position: Vector2(1000.0, 600.0), groundY: 600.0);
+
+      final rearTipNeutral = backhoe.computeRearBucketTipWorld();
+      expect(rearTipNeutral.x.isFinite, isTrue);
+      expect(rearTipNeutral.y.isFinite, isTrue);
+
+      final frontTipNeutral = backhoe.computeFrontBucketTipWorld();
+      expect(frontTipNeutral.x.isFinite, isTrue);
+      expect(frontTipNeutral.y.isFinite, isTrue);
+
+      // Lower rear boom into digging position and verify tip lowers into ground
+      backhoe.input.rearBoomUp = true;
+      backhoe.input.rearDipperExtend = true;
+      backhoe.update(2.0);
+
+      final rearTipDigging = backhoe.computeRearBucketTipWorld();
+      expect(rearTipDigging.y, greaterThan(rearTipNeutral.y));
+
+      final rearBounds = backhoe.computeRearBucketCollisionBoundsWorld();
+      expect(rearBounds.width, 32.0);
+      expect(rearBounds.height, 32.0);
+
+      final frontBounds = backhoe.computeFrontBucketCollisionBoundsWorld();
+      expect(frontBounds.width, 36.0);
+      expect(frontBounds.height, 36.0);
     });
 
     test('Stabilizer deployment locks drive locomotion when deployed > 50%', () {
