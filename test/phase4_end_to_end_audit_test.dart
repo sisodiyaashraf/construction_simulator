@@ -750,13 +750,19 @@ void main() {
           const ValueKey('th_btn_forward'),
           stopWhen: () => g2.world.telehandler.position.x >= 3550.0,
         );
-        await tester.tap(find.byKey(const ValueKey('th_btn_outrigger')));
-        for (int i = 0; i < 30; i++) {
+        await holdButtonUntil(
+          tester,
+          g2,
+          const ValueKey('th_btn_outrigger_deploy'),
+          stopWhen: () => g2.world.telehandler.isOutriggerDeployed,
+        );
+        for (int i = 0; i < 10; i++) {
           g2.update(0.05);
         }
         await tester.pump(const Duration(milliseconds: 50));
 
         expect(g2.world.telehandler.isOutriggerDeployed, isTrue);
+        expect(g2.world.telehandler.isDeployingOutriggers, isFalse);
         expect(g2.missionManager.progress.state, MissionState.completed);
         expect(find.text('MISSION COMPLETED'), findsOneWidget);
         expect(g2.campaignManager.walletBalance, 2500);

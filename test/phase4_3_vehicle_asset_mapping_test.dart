@@ -80,17 +80,16 @@ void main() {
       expect(repo.getAsset(GameAssetRepository.idDumpTruckRearWheel)!.height, 1982);
     });
 
-    test('unresolved isolated sprites are explicitly flagged instead of mis-mapped', () {
+    test('all 19 Phase 13.1 Telehandler sprites are resolved isolated assets (no unresolved chassis/cab placeholders)', () {
       final repo = GameAssetRepository();
-      expect(
-        repo.unresolvedVehicleAssetIds,
-        containsAll(<String>[
-          GameAssetRepository.idTelehandlerChassis,
-          GameAssetRepository.idTelehandlerCab,
-        ]),
-      );
-      expect(repo.isResolvedIsolatedAsset(GameAssetRepository.idTelehandlerBoomBase), isTrue);
-      expect(repo.isResolvedIsolatedAsset(GameAssetRepository.idTelehandlerFrontWheel), isTrue);
+      expect(repo.unresolvedVehicleAssetIds, isEmpty);
+      for (final id in GameAssetRepository.telehandlerAssetIds) {
+        expect(
+          repo.isResolvedIsolatedAsset(id),
+          isTrue,
+          reason: '$id must be a resolved isolated Phase 13.1 sprite',
+        );
+      }
     });
 
     test('every vehicle renders cleanly with loaded real isolated sprites onto a Canvas without errors', () async {
@@ -101,10 +100,26 @@ void main() {
       await game.onLoad();
       await game.world.onLoad();
 
-      // Verify Telehandler omits unresolved chassis/cab placeholders from activeSprites
-      expect(game.world.telehandler.componentSprites?.containsKey('telehandler_chassis'), isFalse);
-      expect(game.world.telehandler.componentSprites?.containsKey('telehandler_cab'), isFalse);
-      expect(game.world.telehandler.componentSprites?.containsKey('telehandler_boom_base'), isTrue);
+      // Verify Telehandler resolves all modular sprites cleanly from Phase 13.1 folders
+      expect(game.world.telehandler.hasModularRig, isTrue);
+      expect(
+        game.world.telehandler.componentSprites?.containsKey(
+          GameAssetRepository.idTelehandlerChassis,
+        ),
+        isTrue,
+      );
+      expect(
+        game.world.telehandler.componentSprites?.containsKey(
+          GameAssetRepository.idTelehandlerCab,
+        ),
+        isTrue,
+      );
+      expect(
+        game.world.telehandler.componentSprites?.containsKey(
+          GameAssetRepository.idTelehandlerBoomBase,
+        ),
+        isTrue,
+      );
 
       for (final type in VehicleType.values) {
         game.world.vehicleManager.selectVehicle(type);
