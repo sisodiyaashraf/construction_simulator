@@ -3,6 +3,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/game_constants.dart';
+import '../../../../data/repositories/game_asset_repository.dart';
 import '../vehicle_scale_config.dart';
 import 'backhoe_loader_operator_input.dart';
 
@@ -13,7 +14,7 @@ class BackhoeLoaderComponent extends PositionComponent {
   BackhoeLoaderComponent({
     Vector2? position,
     super.priority = 4,
-    this.componentSprites,
+    Map<String, Sprite>? componentSprites,
     this.maxSpeed = 140.0,
     this.acceleration = 180.0,
     this.deceleration = 260.0,
@@ -21,7 +22,8 @@ class BackhoeLoaderComponent extends PositionComponent {
     this.maxWorldX = GameConstants.worldMaxX,
     this.groundY = GameConstants.groundSurfaceY,
     this.showDebugOverlay = false,
-  })  : _linearVelocity = 0.0,
+  })  : _componentSprites = componentSprites,
+        _linearVelocity = 0.0,
         _wheelAngleRad = 0.0,
         _frontArmAngleRad = 0.0,
         _frontBucketAngleRad = 0.0,
@@ -40,7 +42,12 @@ class BackhoeLoaderComponent extends PositionComponent {
           anchor: Anchor.bottomCenter,
         );
 
-  final Map<String, Sprite>? componentSprites;
+  Map<String, Sprite>? _componentSprites;
+  Map<String, Sprite>? get componentSprites => _componentSprites;
+
+  void applyResolvedSprites(Map<String, Sprite> sprites) {
+    _componentSprites = sprites;
+  }
 
   final double maxSpeed;
   final double acceleration;
@@ -108,30 +115,48 @@ class BackhoeLoaderComponent extends PositionComponent {
   double get stabilizerDeployRatio => _stabilizerDeployRatio;
   bool get isStabilizerDeployed => _stabilizerDeployRatio > 0.8;
 
+  static const double masterScale = 0.20;
+  static const double masterCenterX = 1310.0;
+  static const double masterGroundY = 1090.0;
+  static const double rearBoomBaseOffsetRad = -1.35;
+
   /// Computes exact world coordinates of the rear excavator bucket cutting edge
   /// matching the rendered boom -> dipper -> bucket transform hierarchy.
   Vector2 computeRearBucketTipWorld() {
-    const cfg = VehicleScaleConfig.backhoeLoader;
-    final s = cfg.renderScale;
-    final rWheelRadius = cfg.rearWheelRadiusPx;
-    final boomBaseX = position.x - 108.0 * s;
-    final boomBaseY = position.y - rWheelRadius - 10.0 * s;
+    const s = masterScale;
+    const bx = (654.0 - masterCenterX) * s;
+    const by = (878.0 - masterGroundY) * s;
+    final boomWorld = position + Vector2(bx, by);
 
-    final dipperJointX = boomBaseX - 120.0 * s * math.cos(-_rearBoomAngleRad);
-    final dipperJointY = boomBaseY - 120.0 * s * math.sin(-_rearBoomAngleRad);
+    final thetaBoom = rearBoomBaseOffsetRad - _rearBoomAngleRad;
+    const dxLocal = -206.0 * s;
+    const dyLocal = -444.0 * s;
+    final cosB = math.cos(thetaBoom);
+    final sinB = math.sin(thetaBoom);
+    final dipperWorld = boomWorld + Vector2(
+      dxLocal * cosB - dyLocal * sinB,
+      dxLocal * sinB + dyLocal * cosB,
+    );
 
-    final dipperWorldAngle = -(_rearBoomAngleRad + _rearDipperAngleRad);
-    final bucketJointX = dipperJointX - 95.0 * s * math.cos(dipperWorldAngle);
-    final bucketJointY = dipperJointY - 95.0 * s * math.sin(dipperWorldAngle);
+    final thetaDipper = thetaBoom + (_rearDipperAngleRad - 0.50);
+    const kxLocal = -134.0 * s;
+    const kyLocal = 350.0 * s;
+    final cosD = math.cos(thetaDipper);
+    final sinD = math.sin(thetaDipper);
+    final bucketWorld = dipperWorld + Vector2(
+      kxLocal * cosD - kyLocal * sinD,
+      kxLocal * sinD + kyLocal * cosD,
+    );
 
-    final bucketWorldAngle = dipperWorldAngle + _rearBucketAngleRad;
-    final tipLocalX = -11.0 * (s / 0.55);
-    final tipLocalY = 16.5 * (s / 0.55);
-    final cosB = math.cos(bucketWorldAngle);
-    final sinB = math.sin(bucketWorldAngle);
-    return Vector2(
-      bucketJointX + tipLocalX * cosB - tipLocalY * sinB,
-      bucketJointY + tipLocalX * sinB + tipLocalY * cosB,
+    final thetaBucket = thetaDipper + _rearBucketAngleRad;
+    const txLocal = 112.0 * s;
+    const tyLocal = 42.0 * s;
+    final cosK = math.cos(thetaBucket);
+    final sinK = math.sin(thetaBucket);
+
+    return bucketWorld + Vector2(
+      txLocal * cosK - tyLocal * sinK,
+      txLocal * sinK + tyLocal * cosK,
     );
   }
 
@@ -142,24 +167,30 @@ class BackhoeLoaderComponent extends PositionComponent {
 
   /// Computes exact world coordinates of the front loader bucket cutting lip.
   Vector2 computeFrontBucketTipWorld() {
-    const cfg = VehicleScaleConfig.backhoeLoader;
-    final s = cfg.renderScale;
-    final armPivotX = position.x + 28.0 * s;
-    final armPivotY = position.y - 76.0 * s;
+    const s = masterScale;
+    const ax = (1412.0 - masterCenterX) * s;
+    const ay = (682.0 - masterGroundY) * s;
+    final armWorld = position + Vector2(ax, ay);
 
-    // Loader arm drops +42*s from tower pivot at rest (~0.353 rad)
-    final armAngle = -_frontArmAngleRad + 0.353;
-    final bucketJointX = armPivotX + 121.5 * s * math.cos(armAngle);
-    final bucketJointY = armPivotY + 121.5 * s * math.sin(armAngle);
+    final thetaArm = -_frontArmAngleRad;
+    const bxLocal = 556.0 * s;
+    const byLocal = 300.0 * s;
+    final cosA = math.cos(thetaArm);
+    final sinA = math.sin(thetaArm);
+    final bucketWorld = armWorld + Vector2(
+      bxLocal * cosA - byLocal * sinA,
+      bxLocal * sinA + byLocal * cosA,
+    );
 
-    final bucketAngle = -_frontArmAngleRad + _frontBucketAngleRad;
-    final tipLocalX = 48.0 * s;
-    final tipLocalY = 30.0 * s;
-    final cosB = math.cos(bucketAngle);
-    final sinB = math.sin(bucketAngle);
-    return Vector2(
-      bucketJointX + tipLocalX * cosB - tipLocalY * sinB,
-      bucketJointY + tipLocalX * sinB + tipLocalY * cosB,
+    final thetaBucket = thetaArm + _frontBucketAngleRad;
+    const txLocal = 320.0 * s;
+    const tyLocal = 60.0 * s;
+    final cosB = math.cos(thetaBucket);
+    final sinB = math.sin(thetaBucket);
+
+    return bucketWorld + Vector2(
+      txLocal * cosB - tyLocal * sinB,
+      txLocal * sinB + tyLocal * cosB,
     );
   }
 
@@ -310,237 +341,476 @@ class BackhoeLoaderComponent extends PositionComponent {
     }
   }
 
+  Sprite? _getSprite(String key) {
+    if (_componentSprites == null) return null;
+    return _componentSprites![key] ?? _componentSprites!['backhoe_$key'];
+  }
+
+  void _renderHydraulicPair(
+    Canvas canvas,
+    Offset basePin,
+    Offset headPin,
+    Sprite? cylSprite,
+    Vector2 cylPivot,
+    Vector2 cylSize,
+    Sprite? pisSprite,
+    Vector2 pisPivot,
+    Vector2 pisSize,
+    double s,
+  ) {
+    final dx = headPin.dx - basePin.dx;
+    final dy = headPin.dy - basePin.dy;
+    final angle = math.atan2(dy, dx);
+
+    if (cylSprite != null) {
+      canvas.save();
+      canvas.translate(basePin.dx, basePin.dy);
+      canvas.rotate(angle);
+      cylSprite.render(
+        canvas,
+        position: Vector2(-cylPivot.x * s, -cylPivot.y * s),
+        size: Vector2(cylSize.x * s, cylSize.y * s),
+      );
+      canvas.restore();
+    }
+
+    if (pisSprite != null) {
+      canvas.save();
+      canvas.translate(headPin.dx, headPin.dy);
+      canvas.rotate(angle + math.pi);
+      final tailOffsetX = pisSize.x - pisPivot.x;
+      pisSprite.render(
+        canvas,
+        position: Vector2(-tailOffsetX * s, -pisPivot.y * s),
+        size: Vector2(pisSize.x * s, pisSize.y * s),
+      );
+      canvas.restore();
+    }
+  }
+
   @override
   void render(Canvas canvas) {
     canvas.save();
 
-    // Align canvas origin (0, 0) to bottom-center of vehicle at ground level (y = 0)
+    // Align local origin (0, 0) to bottom-center of vehicle at ground level
     canvas.translate(size.x / 2.0, size.y);
 
-    const cfg = VehicleScaleConfig.backhoeLoader;
-    final scale = cfg.renderScale; // 0.86 world-calibrated industrial backhoe scale
+    const s = masterScale;
+    const cx = masterCenterX;
+    const cy = masterGroundY;
 
-    final chassisSprite = componentSprites?['backhoe_chassis'];
-    final cabSprite = componentSprites?['backhoe_cab'];
-    final fArmSprite = componentSprites?['backhoe_front_arm'];
-    final fBucketSprite = componentSprites?['backhoe_front_bucket'];
-    final rBoomSprite = componentSprites?['backhoe_rear_boom'];
-    final rDipperSprite = componentSprites?['backhoe_rear_dipper'];
-    final rBucketSprite = componentSprites?['backhoe_rear_bucket'];
-    final fWheelSprite = componentSprites?['backhoe_front_wheel'];
-    final rWheelSprite = componentSprites?['backhoe_rear_wheel'];
-    final stabSprite = componentSprites?['backhoe_stabilizer'];
+    Offset masterToLocal(double mx, double my) {
+      return Offset((mx - cx) * s, (my - cy) * s);
+    }
 
-    if (chassisSprite != null) {
-      final rDiameter = cfg.rearWheelDiameterPx;
-      final rRad = cfg.rearWheelRadiusPx; // Bottom of rear wheel at y = 0.0
-      final fDiameter = cfg.frontWheelDiameterPx;
-      final fRad = cfg.frontWheelRadiusPx; // Bottom of front wheel at y = 0.0
+    final chassisSprite = _getSprite(GameAssetRepository.idBackhoeChassis) ?? _getSprite('chassis');
 
-      void renderWheel(Sprite s, double offsetX, double wheelCenterY, double diameter) {
-        final radius = diameter * 0.5;
-        canvas.save();
-        canvas.translate(offsetX, wheelCenterY);
-        canvas.rotate(_wheelAngleRad);
-        s.render(
-          canvas,
-          position: Vector2(-radius, -radius),
-          size: Vector2(diameter, diameter),
-        );
-        canvas.restore();
-      }
+    if (chassisSprite == null) {
+      // Fallback procedural rendering
+      final paint = Paint()..color = Colors.amber;
+      canvas.drawRect(Rect.fromLTWH(-120, -60, 240, 50), paint);
+      canvas.restore();
+      return;
+    }
 
-      // 1. Dark Steel Main Tractor Frame Rail connecting Rear Mount, Cab & Front Axle
-      final framePaint = Paint()..color = const Color(0xFF2B313B);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(-122 * scale, -56 * scale, 240 * scale, 26 * scale),
-          const Radius.circular(5.0),
-        ),
-        framePaint,
-      );
+    // Load Sprites
+    final counterweightSprite = _getSprite(GameAssetRepository.idBackhoeCounterweight) ?? _getSprite('counterweight');
+    final cabSprite = _getSprite(GameAssetRepository.idBackhoeCab) ?? _getSprite('cab');
+    final fMudguardSprite = _getSprite(GameAssetRepository.idBackhoeFrontMudguard) ?? _getSprite('front_mudguard');
+    final rMudguardSprite = _getSprite(GameAssetRepository.idBackhoeRearMudguard) ?? _getSprite('rear_mudguard');
+    final fArmSprite = _getSprite(GameAssetRepository.idBackhoeFrontArm) ?? _getSprite('front_arm');
+    final fBucketSprite = _getSprite(GameAssetRepository.idBackhoeFrontBucket) ?? _getSprite('front_bucket');
+    final rBoomSprite = _getSprite(GameAssetRepository.idBackhoeRearBoom) ?? _getSprite('rear_boom');
+    final rDipperSprite = _getSprite(GameAssetRepository.idBackhoeRearDipper) ?? _getSprite('rear_dipper');
+    final rBucketSprite = _getSprite(GameAssetRepository.idBackhoeRearBucket) ?? _getSprite('rear_bucket');
+    final stabLegSprite = _getSprite(GameAssetRepository.idBackhoeStabilizerLeg) ?? _getSprite('stabilizer_leg') ?? _getSprite('stabilizer');
+    final headlightsSprite = _getSprite(GameAssetRepository.idBackhoeHeadlights) ?? _getSprite('headlights');
+    final rearLightsSprite = _getSprite(GameAssetRepository.idBackhoeRearLights) ?? _getSprite('rear_lights');
+    final roofBeaconSprite = _getSprite(GameAssetRepository.idBackhoeRoofBeacon) ?? _getSprite('roof_beacon');
+    final exhaustSprite = _getSprite(GameAssetRepository.idBackhoeExhaustPipe) ?? _getSprite('exhaust_pipe');
+    final fWheelSprite = _getSprite(GameAssetRepository.idBackhoeFrontWheel) ?? _getSprite('front_wheel');
+    final rWheelSprite = _getSprite(GameAssetRepository.idBackhoeRearWheel) ?? _getSprite('rear_wheel');
 
-      // 2. Rear Hydraulic Stabilizer Legs (connected at rear frame -112*scale)
-      if (stabSprite != null) {
-        canvas.save();
-        final deployY = _stabilizerDeployRatio * 24.0 * scale;
-        canvas.translate(-112 * scale, -56 * scale + deployY);
-        stabSprite.render(
-          canvas,
-          position: Vector2(-18 * scale, -18 * scale),
-          size: Vector2(36 * scale, 65 * scale),
-        );
-        canvas.restore();
-      }
+    final fLiftCylSprite = _getSprite(GameAssetRepository.idBackhoeFrontLiftCylinder) ?? _getSprite('front_lift_cylinder');
+    final fLiftPisSprite = _getSprite(GameAssetRepository.idBackhoeFrontLiftPiston) ?? _getSprite('front_lift_piston');
+    final fBucketCylSprite = _getSprite(GameAssetRepository.idBackhoeFrontBucketCylinder) ?? _getSprite('front_bucket_cylinder');
+    final fBucketPisSprite = _getSprite(GameAssetRepository.idBackhoeFrontBucketPiston) ?? _getSprite('front_bucket_piston');
 
-      // 3. Yellow Engine Hood / Cowling (`engine_system_1_cutout_05`, 512x384 -> 4:3)
-      chassisSprite.render(
+    final rBoomCylSprite = _getSprite(GameAssetRepository.idBackhoeRearBoomCylinder) ?? _getSprite('rear_boom_cylinder');
+    final rBoomPisSprite = _getSprite(GameAssetRepository.idBackhoeRearBoomPiston) ?? _getSprite('rear_boom_piston');
+    final rDipperCylSprite = _getSprite(GameAssetRepository.idBackhoeRearDipperCylinder) ?? _getSprite('rear_dipper_cylinder');
+    final rDipperPisSprite = _getSprite(GameAssetRepository.idBackhoeRearDipperPiston) ?? _getSprite('rear_dipper_piston');
+    final rBucketCylSprite = _getSprite(GameAssetRepository.idBackhoeRearBucketCylinder) ?? _getSprite('rear_bucket_cylinder');
+    final rBucketPisSprite = _getSprite(GameAssetRepository.idBackhoeRearBucketPiston) ?? _getSprite('rear_bucket_piston');
+
+    final stabCylSprite = _getSprite(GameAssetRepository.idBackhoeStabilizerCylinder) ?? _getSprite('stabilizer_cylinder');
+    final stabPisSprite = _getSprite(GameAssetRepository.idBackhoeStabilizerPiston) ?? _getSprite('stabilizer_piston');
+
+    // 1. Stabilizer Assembly
+    final stabMountOffset = masterToLocal(752.0, 770.0);
+    final stabDeployY = _stabilizerDeployRatio * 60.0 * s;
+    final stabLegOffset = Offset(stabMountOffset.dx, stabMountOffset.dy + stabDeployY);
+
+    if (stabLegSprite != null) {
+      canvas.save();
+      canvas.translate(stabLegOffset.dx, stabLegOffset.dy);
+      // Pivot inside leg sprite is (66, -82)
+      stabLegSprite.render(
         canvas,
-        position: Vector2(20 * scale, -106 * scale),
-        size: Vector2(94 * scale, 70 * scale),
+        position: Vector2(-66.0 * s, 82.0 * s),
+        size: Vector2(132.0 * s, 198.0 * s),
       );
+      canvas.restore();
+    }
 
-      // 4. Enclosed Operator Cabin (`operator_cabin_..._cutout_01`, 510x512 -> 1:1)
-      if (cabSprite != null) {
-        cabSprite.render(
-          canvas,
-          position: Vector2(-84 * scale, -150 * scale),
-          size: Vector2(114 * scale, 114 * scale),
-        );
-      }
+    final stabCylBaseOffset = masterToLocal(752.0, 778.0);
+    final stabCylHeadOffset = Offset(stabMountOffset.dx, stabMountOffset.dy + stabDeployY + (144.0 - (-82.0)) * s);
+    _renderHydraulicPair(
+      canvas,
+      stabCylBaseOffset,
+      stabCylHeadOffset,
+      stabCylSprite, Vector2(24.0, 29.0), Vector2(202.0, 58.0),
+      stabPisSprite, Vector2(215.0, 24.0), Vector2(239.0, 48.0),
+      s,
+    );
 
-      // 5. Front & Rear Wheels grounded at y = 0.0 (135.9 px wheelbase, +70.5 px clear gap)
-      if (rWheelSprite != null || fWheelSprite != null) {
-        renderWheel(rWheelSprite ?? fWheelSprite!, cfg.axleOffsetsX[0], -rRad, rDiameter);
-        renderWheel(fWheelSprite ?? rWheelSprite!, cfg.axleOffsetsX[1], -fRad, fDiameter);
-      }
-
-      // 6. Front Loader Arm (512x326) & Front Bucket (512x365) Assembly
+    // 2. Rear Mudguard
+    if (rMudguardSprite != null) {
       canvas.save();
-      canvas.translate(28 * scale, -76 * scale); // Loader tower pivot
-      canvas.rotate(-_frontArmAngleRad);
+      final rAxleOffset = masterToLocal(980.0, 909.5);
+      canvas.translate(rAxleOffset.dx, rAxleOffset.dy);
+      rMudguardSprite.render(
+        canvas,
+        position: Vector2(-250.0 * s, -231.5 * s),
+        size: Vector2(488.0 * s, 294.0 * s),
+      );
+      canvas.restore();
+    }
 
-      if (fArmSprite != null) {
-        fArmSprite.render(
-          canvas,
-          position: Vector2(-10 * scale, -14 * scale),
-          size: Vector2(138 * scale, 88 * scale),
-        );
-      }
-
-      // Front Bucket pinned at arm tip (+114*scale, +42*scale)
+    // 3. Rear Wheel
+    if (rWheelSprite != null) {
       canvas.save();
-      canvas.translate(114 * scale, 42 * scale);
-      canvas.rotate(_frontBucketAngleRad);
-      if (fBucketSprite != null) {
-        fBucketSprite.render(
-          canvas,
-          position: Vector2(-12 * scale, -26 * scale),
-          size: Vector2(72 * scale, 51 * scale),
-        );
-      }
+      final rAxleOffset = masterToLocal(980.0, 909.5);
+      canvas.translate(rAxleOffset.dx, rAxleOffset.dy);
+      canvas.rotate(_wheelAngleRad);
+      rWheelSprite.render(
+        canvas,
+        position: Vector2(-189.0 * s, -188.5 * s),
+        size: Vector2(378.0 * s, 377.0 * s),
+      );
+      canvas.restore();
+    }
 
-      if (_frontSoilVolume > 0) {
-        final fillPaint = Paint()..color = const Color(0xFF8D6E63);
-        final fillH = 22.0 * scale * frontFillRatio;
-        canvas.drawRect(Rect.fromLTWH(2 * scale, -6 * scale - fillH, 36 * scale, fillH), fillPaint);
-      }
-
-      canvas.restore(); // Restore Front Bucket
-      canvas.restore(); // Restore Front Loader Arm
-
-      // 7. Rear Excavator Boom (512x353), Dipper (298x512) & Bucket (372x411)
+    // 4. Counterweight
+    if (counterweightSprite != null) {
       canvas.save();
-      canvas.translate(-108 * scale, -46 * scale); // Rear kingpost pivot on frame
-      canvas.rotate(_rearBoomAngleRad); // +angle swings left-extending boom up
+      final cwMountOffset = masterToLocal(712.0, 840.0);
+      canvas.translate(cwMountOffset.dx, cwMountOffset.dy);
+      counterweightSprite.render(
+        canvas,
+        position: Vector2(-76.0 * s, -24.0 * s),
+        size: Vector2(116.0 * s, 138.0 * s),
+      );
+      canvas.restore();
+    }
 
-      final boomW = 132.0 * scale;
-      final boomH = 91.0 * scale;
-      // In original 512x353 PNG, wide kingpost base is bottom-left and narrow
-      // dipper tip is top-right; flip X around kingpost so boom extends LEFT.
-      const boomLocalLeft = -14.0;
-      const boomLocalTop = -76.0;
-      if (rBoomSprite != null) {
-        final bLeft = boomLocalLeft * scale;
-        final bTop = boomLocalTop * scale;
-        // Clip stray right-bottom tip artifact (x > 452/512, y > 180/353) in sprite space
-        final boomClip = Path()
-          ..addRect(Rect.fromLTWH(bLeft, bTop, boomW, boomH * (180.0 / 353.0)))
-          ..addRect(
-            Rect.fromLTWH(
-              bLeft,
-              bTop + boomH * (180.0 / 353.0),
-              boomW * (452.0 / 512.0),
-              boomH * (173.0 / 353.0) + 1.0,
-            ),
-          );
-        canvas.save();
-        canvas.scale(-1.0, 1.0);
-        canvas.clipPath(boomClip);
-        rBoomSprite.render(
-          canvas,
-          position: Vector2(bLeft, bTop),
-          size: Vector2(boomW, boomH),
-        );
-        canvas.restore();
-      }
+    // 5. Rear Excavator Assembly Kinematics & Rendering
+    final boomBaseOffset = masterToLocal(654.0, 878.0);
+    final thetaBoom = rearBoomBaseOffsetRad - _rearBoomAngleRad;
+    final cosB = math.cos(thetaBoom);
+    final sinB = math.sin(thetaBoom);
 
-      // Rear Dipper Arm pivoted at flipped boom outer tip (-109*scale, -68*scale)
+    final boomCylHeadOffset = Offset(
+      boomBaseOffset.dx + (-134.0 * s) * cosB - (-290.0 * s) * sinB,
+      boomBaseOffset.dy + (-134.0 * s) * sinB + (-290.0 * s) * cosB,
+    );
+    final rBoomCylBaseOffset = masterToLocal(696.0, 766.0);
+    _renderHydraulicPair(
+      canvas,
+      rBoomCylBaseOffset,
+      boomCylHeadOffset,
+      rBoomCylSprite, Vector2(26.0, 32.0), Vector2(221.0, 64.0),
+      rBoomPisSprite, Vector2(235.0, 25.0), Vector2(260.0, 50.0),
+      s,
+    );
+
+    final dipperJointOffset = Offset(
+      boomBaseOffset.dx + (-206.0 * s) * cosB - (-444.0 * s) * sinB,
+      boomBaseOffset.dy + (-206.0 * s) * sinB + (-444.0 * s) * cosB,
+    );
+
+    final thetaDipper = thetaBoom + (_rearDipperAngleRad - 0.50);
+    final cosD = math.cos(thetaDipper);
+    final sinD = math.sin(thetaDipper);
+
+    final dipperCylHeadOffset = Offset(
+      dipperJointOffset.dx + (16.0 * s) * cosD - (-86.0 * s) * sinD,
+      dipperJointOffset.dy + (16.0 * s) * sinD + (-86.0 * s) * cosD,
+    );
+    final rDipperCylBaseOffset = Offset(
+      boomBaseOffset.dx + (-82.0 * s) * cosB - (-290.0 * s) * sinB,
+      boomBaseOffset.dy + (-82.0 * s) * sinB + (-290.0 * s) * cosB,
+    );
+    _renderHydraulicPair(
+      canvas,
+      rDipperCylBaseOffset,
+      dipperCylHeadOffset,
+      rDipperCylSprite, Vector2(25.0, 31.0), Vector2(220.0, 63.0),
+      rDipperPisSprite, Vector2(225.0, 25.0), Vector2(250.0, 50.0),
+      s,
+    );
+
+    final bucketJointOffset = Offset(
+      dipperJointOffset.dx + (-134.0 * s) * cosD - (350.0 * s) * sinD,
+      dipperJointOffset.dy + (-134.0 * s) * sinD + (350.0 * s) * cosD,
+    );
+
+    final thetaBucket = thetaDipper + _rearBucketAngleRad;
+    final cosK = math.cos(thetaBucket);
+    final sinK = math.sin(thetaBucket);
+
+    final bucketCylHeadOffset = Offset(
+      bucketJointOffset.dx + (48.0 * s) * cosK - (-64.0 * s) * sinK,
+      bucketJointOffset.dy + (48.0 * s) * sinK + (-64.0 * s) * cosK,
+    );
+    final rBucketCylBaseOffset = Offset(
+      dipperJointOffset.dx + (-64.0 * s) * cosD - (54.0 * s) * sinD,
+      dipperJointOffset.dy + (-64.0 * s) * sinD + (54.0 * s) * cosD,
+    );
+    _renderHydraulicPair(
+      canvas,
+      rBucketCylBaseOffset,
+      bucketCylHeadOffset,
+      rBucketCylSprite, Vector2(24.0, 30.0), Vector2(209.0, 60.0),
+      rBucketPisSprite, Vector2(225.0, 24.0), Vector2(249.0, 48.0),
+      s,
+    );
+
+    // Render Rear Boom Sprite
+    if (rBoomSprite != null) {
       canvas.save();
-      canvas.translate(-109 * scale, -68 * scale);
-      canvas.rotate(-(_rearDipperAngleRad - 0.65));
+      canvas.translate(boomBaseOffset.dx, boomBaseOffset.dy);
+      canvas.rotate(thetaBoom);
+      rBoomSprite.render(
+        canvas,
+        position: Vector2(-245.0 * s, -484.0 * s),
+        size: Vector2(292.0 * s, 531.0 * s),
+      );
+      canvas.restore();
+    }
 
-      final dipW = 74.0 * scale;
-      final dipH = 128.0 * scale;
-      // Dipper top pivot inside sprite is ~(240/298*dipW, 35/512*dipH)
-      final dipLeft = -dipW * (240.0 / 298.0);
-      final dipTop = -dipH * (35.0 / 512.0);
-      if (rDipperSprite != null) {
-        // Clip stray top-left ear (x < 95/298, y < 180/512) and bottom-right teeth (x > 215/298, y > 380/512)
-        final dipClip = Path()
-          ..addRect(
-            Rect.fromLTWH(
-              dipLeft + dipW * (95.0 / 298.0),
-              dipTop,
-              dipW * (203.0 / 298.0),
-              dipH * (180.0 / 512.0),
-            ),
-          )
-          ..addRect(
-            Rect.fromLTWH(
-              dipLeft,
-              dipTop + dipH * (180.0 / 512.0),
-              dipW,
-              dipH * (200.0 / 512.0),
-            ),
-          )
-          ..addRect(
-            Rect.fromLTWH(
-              dipLeft,
-              dipTop + dipH * (380.0 / 512.0),
-              dipW * (215.0 / 298.0),
-              dipH * (132.0 / 512.0) + 1.0,
-            ),
-          );
-        canvas.save();
-        canvas.clipPath(dipClip);
-        rDipperSprite.render(
-          canvas,
-          position: Vector2(dipLeft, dipTop),
-          size: Vector2(dipW, dipH),
-        );
-        canvas.restore();
-      }
-
-      // Rear Bucket pivoted at dipper tip (~(115/298*dipW, 470/512*dipH) -> local offset)
+    // Render Rear Dipper Sprite
+    if (rDipperSprite != null) {
       canvas.save();
-      canvas.translate(dipLeft + dipW * (115.0 / 298.0), dipTop + dipH * (470.0 / 512.0));
-      canvas.rotate(_rearBucketAngleRad);
+      canvas.translate(dipperJointOffset.dx, dipperJointOffset.dy);
+      canvas.rotate(thetaDipper);
+      rDipperSprite.render(
+        canvas,
+        position: Vector2(-171.0 * s, -122.0 * s),
+        size: Vector2(226.0 * s, 513.0 * s),
+      );
+      canvas.restore();
+    }
 
-      if (rBucketSprite != null) {
-        rBucketSprite.render(
-          canvas,
-          position: Vector2(-36 * scale, -14 * scale),
-          size: Vector2(48 * scale, 53 * scale),
-        );
-      }
+    // Render Rear Bucket Sprite & Soil Fill
+    if (rBucketSprite != null) {
+      canvas.save();
+      canvas.translate(bucketJointOffset.dx, bucketJointOffset.dy);
+      canvas.rotate(thetaBucket);
+      rBucketSprite.render(
+        canvas,
+        position: Vector2(-112.0 * s, -106.0 * s),
+        size: Vector2(282.0 * s, 290.0 * s),
+      );
 
       if (_rearSoilVolume > 0) {
         final fillPaint = Paint()..color = const Color(0xFF78909C);
-        final fillH = 20.0 * scale * rearFillRatio;
-        canvas.drawRect(Rect.fromLTWH(-28 * scale, -2 * scale, 26 * scale, fillH), fillPaint);
+        final fillH = 40.0 * s * rearFillRatio;
+        canvas.drawRect(Rect.fromLTWH(20.0 * s, 10.0 * s, 90.0 * s, fillH), fillPaint);
       }
-
-      canvas.restore(); // Restore Rear Bucket
-      canvas.restore(); // Restore Dipper
-      canvas.restore(); // Restore Rear Boom
-    } else {
-      // Procedural Fallback
-      final paint = Paint()..color = Colors.amber;
-      canvas.drawRect(Rect.fromLTWH(-120, -60, 240, 50), paint);
+      canvas.restore();
     }
 
-    // 7. Debug Overlay
+    // 6. Main Chassis Frame
+    canvas.save();
+    final chassisOffset = masterToLocal(980.0, 909.5);
+    canvas.translate(chassisOffset.dx, chassisOffset.dy);
+    chassisSprite.render(
+      canvas,
+      position: Vector2(-385.0 * s, -279.5 * s),
+      size: Vector2(1287.0 * s, 380.0 * s),
+    );
+    canvas.restore();
+
+    // 7. Driver Cabin
+    if (cabSprite != null) {
+      canvas.save();
+      final cabMountOffset = masterToLocal(1108.0, 756.0);
+      canvas.translate(cabMountOffset.dx, cabMountOffset.dy);
+      cabSprite.render(
+        canvas,
+        position: Vector2(-240.0 * s, -389.0 * s),
+        size: Vector2(509.0 * s, 426.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // 8. Rear Lights & Roof Beacon
+    if (rearLightsSprite != null) {
+      canvas.save();
+      final rLightsOffset = masterToLocal(888.0, 718.0);
+      canvas.translate(rLightsOffset.dx, rLightsOffset.dy);
+      rearLightsSprite.render(
+        canvas,
+        position: Vector2(-32.0 * s, -50.0 * s),
+        size: Vector2(64.0 * s, 102.0 * s),
+      );
+      canvas.restore();
+    }
+
+    if (roofBeaconSprite != null) {
+      canvas.save();
+      final beaconOffset = masterToLocal(1268.0, 362.0);
+      canvas.translate(beaconOffset.dx, beaconOffset.dy);
+      roofBeaconSprite.render(
+        canvas,
+        position: Vector2(-42.0 * s, -41.0 * s),
+        size: Vector2(84.0 * s, 93.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // 9. Front Mudguard
+    if (fMudguardSprite != null) {
+      canvas.save();
+      final fAxleOffset = masterToLocal(1640.0, 955.5);
+      canvas.translate(fAxleOffset.dx, fAxleOffset.dy);
+      fMudguardSprite.render(
+        canvas,
+        position: Vector2(-188.0 * s, -182.5 * s),
+        size: Vector2(362.0 * s, 225.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // 10. Front Wheel
+    if (fWheelSprite != null) {
+      canvas.save();
+      final fAxleOffset = masterToLocal(1640.0, 955.5);
+      canvas.translate(fAxleOffset.dx, fAxleOffset.dy);
+      canvas.rotate(_wheelAngleRad);
+      fWheelSprite.render(
+        canvas,
+        position: Vector2(-142.5 * s, -142.5 * s),
+        size: Vector2(285.0 * s, 285.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // 11. Exhaust Pipe & Headlights
+    if (exhaustSprite != null) {
+      canvas.save();
+      final exhaustOffset = masterToLocal(1515.0, 678.0);
+      canvas.translate(exhaustOffset.dx, exhaustOffset.dy);
+      exhaustSprite.render(
+        canvas,
+        position: Vector2(-61.0 * s, -242.0 * s),
+        size: Vector2(98.0 * s, 268.0 * s),
+      );
+      canvas.restore();
+    }
+
+    if (headlightsSprite != null) {
+      canvas.save();
+      final lightsOffset = masterToLocal(1828.0, 742.0);
+      canvas.translate(lightsOffset.dx, lightsOffset.dy);
+      headlightsSprite.render(
+        canvas,
+        position: Vector2(-34.0 * s, -38.0 * s),
+        size: Vector2(74.0 * s, 82.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // 12. Front Loader Assembly Kinematics & Rendering
+    final armPivotOffset = masterToLocal(1412.0, 682.0);
+    final thetaArm = -_frontArmAngleRad;
+    final cosArm = math.cos(thetaArm);
+    final sinArm = math.sin(thetaArm);
+
+    final fLiftCylBaseOffset = masterToLocal(1436.0, 886.0);
+    final fLiftCylHeadOffset = Offset(
+      armPivotOffset.dx + (320.0 * s) * cosArm - (128.0 * s) * sinArm,
+      armPivotOffset.dy + (320.0 * s) * sinArm + (128.0 * s) * cosArm,
+    );
+    _renderHydraulicPair(
+      canvas,
+      fLiftCylBaseOffset,
+      fLiftCylHeadOffset,
+      fLiftCylSprite, Vector2(26.0, 32.0), Vector2(261.0, 64.0),
+      fLiftPisSprite, Vector2(260.0, 25.0), Vector2(285.0, 50.0),
+      s,
+    );
+
+    final fBucketJointOffset = Offset(
+      armPivotOffset.dx + (556.0 * s) * cosArm - (300.0 * s) * sinArm,
+      armPivotOffset.dy + (556.0 * s) * sinArm + (300.0 * s) * cosArm,
+    );
+
+    final thetaFrontBucket = thetaArm + _frontBucketAngleRad;
+    final cosFB = math.cos(thetaFrontBucket);
+    final sinFB = math.sin(thetaFrontBucket);
+
+    final fBucketCylBaseOffset = Offset(
+      armPivotOffset.dx + (176.0 * s) * cosArm - (30.0 * s) * sinArm,
+      armPivotOffset.dy + (176.0 * s) * sinArm + (30.0 * s) * cosArm,
+    );
+    final fBucketCylHeadOffset = Offset(
+      fBucketJointOffset.dx + (-16.0 * s) * cosFB - (-110.0 * s) * sinFB,
+      fBucketJointOffset.dy + (-16.0 * s) * sinFB + (-110.0 * s) * cosFB,
+    );
+    _renderHydraulicPair(
+      canvas,
+      fBucketCylBaseOffset,
+      fBucketCylHeadOffset,
+      fBucketCylSprite, Vector2(25.0, 30.0), Vector2(295.0, 60.0),
+      fBucketPisSprite, Vector2(275.0, 24.0), Vector2(299.0, 48.0),
+      s,
+    );
+
+    // Render Front Loader Arm
+    if (fArmSprite != null) {
+      canvas.save();
+      canvas.translate(armPivotOffset.dx, armPivotOffset.dy);
+      canvas.rotate(thetaArm);
+      fArmSprite.render(
+        canvas,
+        position: Vector2(-42.0 * s, -47.0 * s),
+        size: Vector2(642.0 * s, 390.0 * s),
+      );
+      canvas.restore();
+    }
+
+    // Render Front Loader Bucket & Soil Fill
+    if (fBucketSprite != null) {
+      canvas.save();
+      canvas.translate(fBucketJointOffset.dx, fBucketJointOffset.dy);
+      canvas.rotate(thetaFrontBucket);
+      fBucketSprite.render(
+        canvas,
+        position: Vector2(-56.0 * s, -158.0 * s),
+        size: Vector2(404.0 * s, 246.0 * s),
+      );
+
+      if (_frontSoilVolume > 0) {
+        final fillPaint = Paint()..color = const Color(0xFF8D6E63);
+        final fillH = 50.0 * s * frontFillRatio;
+        canvas.drawRect(Rect.fromLTWH(40.0 * s, 80.0 * s - fillH, 140.0 * s, fillH), fillPaint);
+      }
+      canvas.restore();
+    }
+
+    // 13. Debug Overlay
     if (showDebugOverlay) {
       final textPainter = TextPainter(
         text: TextSpan(
@@ -557,7 +827,7 @@ class BackhoeLoaderComponent extends PositionComponent {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(-150, -180));
+      textPainter.paint(canvas, const Offset(-150, -180));
     }
 
     canvas.restore();

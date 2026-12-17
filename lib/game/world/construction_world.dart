@@ -1257,15 +1257,29 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
   /// Ensures deferred high-resolution sprites for [type] are decoded into Flame's cache.
   Future<void> ensureVehicleAssetsReady(VehicleType type) async {
-    if (!game.autoPreload || type != VehicleType.dumpTruck) return;
-    if (dumpTruck.activeSprites != null) return;
-    await game.assetRepository.preloadAssets(
-      game.images,
-      includeAssetIds: GameAssetRepository.dumpTruckAssetIds,
-    );
-    final resolved = _resolveDumpTruckSprites();
-    if (resolved != null) {
-      dumpTruck.applyResolvedSprites(resolved);
+    if (!game.autoPreload) return;
+    if (type == VehicleType.dumpTruck) {
+      if (dumpTruck.activeSprites != null) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.dumpTruckAssetIds,
+      );
+      final resolved = _resolveDumpTruckSprites();
+      if (resolved != null) {
+        dumpTruck.applyResolvedSprites(resolved);
+      }
+      return;
+    }
+    if (type == VehicleType.telehandler) {
+      if (telehandler.activeSprites != null) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.telehandlerAssetIds,
+      );
+      final resolved = _resolveTelehandlerSprites();
+      if (resolved != null) {
+        telehandler.applyResolvedSprites(resolved);
+      }
     }
   }
 
@@ -1313,32 +1327,80 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   Map<String, Sprite>? _resolveTelehandlerSprites() {
-    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idTelehandlerBoomBase)) {
+    if (!game.assetRepository.isLoaded(
+      game.images,
+      GameAssetRepository.idTelehandlerChassis,
+    )) {
       return null;
     }
     Sprite? s(String id) {
-      if (!game.assetRepository.isResolvedIsolatedAsset(id)) return null;
       final img = game.assetRepository.getImage(game.images, id);
       return img != null ? Sprite(img) : null;
     }
-    final bb = s(GameAssetRepository.idTelehandlerBoomBase);
-    final bi = s(GameAssetRepository.idTelehandlerBoomInner);
-    final fk = s(GameAssetRepository.idTelehandlerForkCarriage);
+
+    final chassis = s(GameAssetRepository.idTelehandlerChassis);
+    final counterweight = s(GameAssetRepository.idTelehandlerCounterweight);
+    final cab = s(GameAssetRepository.idTelehandlerCab);
     final fw = s(GameAssetRepository.idTelehandlerFrontWheel);
     final rw = s(GameAssetRepository.idTelehandlerRearWheel);
+    final fMud = s(GameAssetRepository.idTelehandlerFrontMudguard);
+    final rMud = s(GameAssetRepository.idTelehandlerRearMudguard);
+    final bb = s(GameAssetRepository.idTelehandlerBoomBase);
+    final bi = s(GameAssetRepository.idTelehandlerBoomInner);
+    final bh = s(GameAssetRepository.idTelehandlerBoomHeadCoupler);
+    final cyl = s(GameAssetRepository.idTelehandlerBoomHydraulicCylinder);
+    final pis = s(GameAssetRepository.idTelehandlerBoomHydraulicPiston);
+    final fk = s(GameAssetRepository.idTelehandlerForkCarriage);
+    final fp = s(GameAssetRepository.idTelehandlerForkPair);
     final out = s(GameAssetRepository.idTelehandlerOutrigger);
+    final hl = s(GameAssetRepository.idTelehandlerHeadlights);
+    final rl = s(GameAssetRepository.idTelehandlerRearLights);
+    final beacon = s(GameAssetRepository.idTelehandlerRoofBeacon);
+    final exhaust = s(GameAssetRepository.idTelehandlerExhaustPipe);
 
-    if (bb == null || bi == null || fk == null) {
+    if (chassis == null ||
+        cab == null ||
+        bb == null ||
+        bi == null ||
+        bh == null ||
+        fk == null ||
+        fp == null ||
+        fw == null) {
       return null;
     }
     final map = <String, Sprite>{
-      'telehandler_boom_base': bb,
-      'telehandler_boom_inner': bi,
-      'telehandler_fork_carriage': fk,
+      GameAssetRepository.idTelehandlerChassis: chassis,
+      GameAssetRepository.idTelehandlerCab: cab,
+      GameAssetRepository.idTelehandlerBoomBase: bb,
+      GameAssetRepository.idTelehandlerBoomInner: bi,
+      GameAssetRepository.idTelehandlerBoomHeadCoupler: bh,
+      GameAssetRepository.idTelehandlerForkCarriage: fk,
+      GameAssetRepository.idTelehandlerForkPair: fp,
+      GameAssetRepository.idTelehandlerFrontWheel: fw,
     };
-    if (fw != null) map['telehandler_front_wheel'] = fw;
-    if (rw != null) map['telehandler_rear_wheel'] = rw;
-    if (out != null) map['telehandler_outrigger'] = out;
+    if (rw != null) map[GameAssetRepository.idTelehandlerRearWheel] = rw;
+    if (counterweight != null) {
+      map[GameAssetRepository.idTelehandlerCounterweight] = counterweight;
+    }
+    if (fMud != null) {
+      map[GameAssetRepository.idTelehandlerFrontMudguard] = fMud;
+    }
+    if (rMud != null) {
+      map[GameAssetRepository.idTelehandlerRearMudguard] = rMud;
+    }
+    if (cyl != null) {
+      map[GameAssetRepository.idTelehandlerBoomHydraulicCylinder] = cyl;
+    }
+    if (pis != null) {
+      map[GameAssetRepository.idTelehandlerBoomHydraulicPiston] = pis;
+    }
+    if (out != null) map[GameAssetRepository.idTelehandlerOutrigger] = out;
+    if (hl != null) map[GameAssetRepository.idTelehandlerHeadlights] = hl;
+    if (rl != null) map[GameAssetRepository.idTelehandlerRearLights] = rl;
+    if (beacon != null) map[GameAssetRepository.idTelehandlerRoofBeacon] = beacon;
+    if (exhaust != null) {
+      map[GameAssetRepository.idTelehandlerExhaustPipe] = exhaust;
+    }
     return map;
   }
 
@@ -1346,43 +1408,53 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idBackhoeChassis)) {
       return null;
     }
-    Sprite? s(String id, {Vector2? srcPos, Vector2? srcSize}) {
+    Sprite? s(String id) {
       final img = game.assetRepository.getImage(game.images, id);
-      if (img == null) return null;
-      return (srcPos != null && srcSize != null)
-          ? Sprite(img, srcPosition: srcPos, srcSize: srcSize)
-          : Sprite(img);
+      return img != null ? Sprite(img) : null;
     }
-    final ch = s(GameAssetRepository.idBackhoeChassis);
-    final cab = s(GameAssetRepository.idBackhoeCab);
-    final fa = s(GameAssetRepository.idBackhoeFrontArm);
-    final fb = s(GameAssetRepository.idBackhoeFrontBucket);
-    final rb = s(GameAssetRepository.idBackhoeRearBoom);
-    final rd = s(GameAssetRepository.idBackhoeRearDipper);
-    final rbc = s(
-      GameAssetRepository.idBackhoeRearBucket,
-      srcPos: Vector2(68.0, 0.0),
-      srcSize: Vector2(372.0, 411.0),
-    );
-    final fw = s(GameAssetRepository.idBackhoeFrontWheel);
-    final rw = s(GameAssetRepository.idBackhoeRearWheel);
-    final stab = s(GameAssetRepository.idBackhoeStabilizer);
 
-    if (ch == null || cab == null || fa == null || fb == null || rb == null) {
-      return null;
+    final map = <String, Sprite>{};
+
+    void put(String key, String assetId) {
+      final sprite = s(assetId);
+      if (sprite != null) {
+        map[key] = sprite;
+        map[assetId] = sprite;
+      }
     }
-    final map = <String, Sprite>{
-      'backhoe_chassis': ch,
-      'backhoe_cab': cab,
-      'backhoe_front_arm': fa,
-      'backhoe_front_bucket': fb,
-      'backhoe_rear_boom': rb,
-    };
-    if (rd != null) map['backhoe_rear_dipper'] = rd;
-    if (rbc != null) map['backhoe_rear_bucket'] = rbc;
-    if (fw != null) map['backhoe_front_wheel'] = fw;
-    if (rw != null) map['backhoe_rear_wheel'] = rw;
-    if (stab != null) map['backhoe_stabilizer'] = stab;
+
+    put('backhoe_chassis', GameAssetRepository.idBackhoeChassis);
+    put('backhoe_counterweight', GameAssetRepository.idBackhoeCounterweight);
+    put('backhoe_cab', GameAssetRepository.idBackhoeCab);
+    put('backhoe_front_mudguard', GameAssetRepository.idBackhoeFrontMudguard);
+    put('backhoe_rear_mudguard', GameAssetRepository.idBackhoeRearMudguard);
+    put('backhoe_front_arm', GameAssetRepository.idBackhoeFrontArm);
+    put('backhoe_front_bucket', GameAssetRepository.idBackhoeFrontBucket);
+    put('backhoe_rear_boom', GameAssetRepository.idBackhoeRearBoom);
+    put('backhoe_rear_dipper', GameAssetRepository.idBackhoeRearDipper);
+    put('backhoe_rear_bucket', GameAssetRepository.idBackhoeRearBucket);
+    put('backhoe_stabilizer_leg', GameAssetRepository.idBackhoeStabilizerLeg);
+    put('backhoe_headlights', GameAssetRepository.idBackhoeHeadlights);
+    put('backhoe_rear_lights', GameAssetRepository.idBackhoeRearLights);
+    put('backhoe_roof_beacon', GameAssetRepository.idBackhoeRoofBeacon);
+    put('backhoe_exhaust_pipe', GameAssetRepository.idBackhoeExhaustPipe);
+    put('backhoe_front_lift_cylinder', GameAssetRepository.idBackhoeFrontLiftCylinder);
+    put('backhoe_front_lift_piston', GameAssetRepository.idBackhoeFrontLiftPiston);
+    put('backhoe_front_bucket_cylinder', GameAssetRepository.idBackhoeFrontBucketCylinder);
+    put('backhoe_front_bucket_piston', GameAssetRepository.idBackhoeFrontBucketPiston);
+    put('backhoe_rear_boom_cylinder', GameAssetRepository.idBackhoeRearBoomCylinder);
+    put('backhoe_rear_boom_piston', GameAssetRepository.idBackhoeRearBoomPiston);
+    put('backhoe_rear_dipper_cylinder', GameAssetRepository.idBackhoeRearDipperCylinder);
+    put('backhoe_rear_dipper_piston', GameAssetRepository.idBackhoeRearDipperPiston);
+    put('backhoe_rear_bucket_cylinder', GameAssetRepository.idBackhoeRearBucketCylinder);
+    put('backhoe_rear_bucket_piston', GameAssetRepository.idBackhoeRearBucketPiston);
+    put('backhoe_stabilizer_cylinder', GameAssetRepository.idBackhoeStabilizerCylinder);
+    put('backhoe_stabilizer_piston', GameAssetRepository.idBackhoeStabilizerPiston);
+    put('backhoe_front_wheel', GameAssetRepository.idBackhoeFrontWheel);
+    put('backhoe_rear_wheel', GameAssetRepository.idBackhoeRearWheel);
+    put('backhoe_stabilizer', GameAssetRepository.idBackhoeStabilizer);
+
+    if (!map.containsKey('backhoe_chassis')) return null;
     return map;
   }
 

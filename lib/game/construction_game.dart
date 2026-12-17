@@ -326,11 +326,19 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
           savedMissionId.contains('dump_truck') ||
           savedVehicle == 'dumpTruck' ||
           world.missionManager.config.missionNumber == 4;
+      final needsTelehandlerAtStart = !deferSecondaryVehiclePreload ||
+          savedMissionId.contains('05') ||
+          savedMissionId.contains('telehandler') ||
+          savedVehicle == 'telehandler' ||
+          world.missionManager.config.missionNumber == 5;
+      final excluded = <String>{
+        if (!needsDumpTruckAtStart) ...GameAssetRepository.dumpTruckAssetIds,
+        if (!needsTelehandlerAtStart)
+          ...GameAssetRepository.telehandlerAssetIds,
+      };
       await assetRepository.preloadAssets(
         images,
-        excludeAssetIds: needsDumpTruckAtStart
-            ? null
-            : GameAssetRepository.dumpTruckAssetIds,
+        excludeAssetIds: excluded.isEmpty ? null : excluded,
       );
     }
 
