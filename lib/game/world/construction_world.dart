@@ -1466,26 +1466,59 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       final img = game.assetRepository.getImage(game.images, id);
       return img != null ? Sprite(img) : null;
     }
-    final ch = s(GameAssetRepository.idHeavyHaulChassis);
-    final cab = s(GameAssetRepository.idHeavyHaulCab);
-    final hw = s(GameAssetRepository.idHeavyHaulWheel);
-    final deck = s(GameAssetRepository.idLowboyDeck);
-    final goose = s(GameAssetRepository.idLowboyGooseneck);
-    final ramp = s(GameAssetRepository.idLowboyRamp);
-    final lw = s(GameAssetRepository.idLowboyWheel);
 
-    if (ch == null || cab == null || deck == null || goose == null) {
-      return null;
+    final map = <String, Sprite>{};
+
+    void put(String key, String assetId) {
+      final sprite = s(assetId);
+      if (sprite != null) {
+        map[key] = sprite;
+        map[assetId] = sprite;
+      }
     }
-    final map = <String, Sprite>{
-      'heavyhaul_chassis': ch,
-      'heavyhaul_cab': cab,
-      'lowboy_deck': deck,
-      'lowboy_gooseneck': goose,
-    };
-    if (hw != null) map['heavyhaul_wheel'] = hw;
-    if (ramp != null) map['lowboy_ramp'] = ramp;
-    if (lw != null) map['lowboy_wheel'] = lw;
+
+    put('heavyhaul_chassis', GameAssetRepository.idHeavyHaulChassis);
+    put('heavyhaul_cab', GameAssetRepository.idHeavyHaulCab);
+    put('heavyhaul_wheel', GameAssetRepository.idHeavyHaulWheel);
+    put('lowboy_deck', GameAssetRepository.idLowboyDeck);
+    put('lowboy_gooseneck', GameAssetRepository.idLowboyGooseneck);
+    put('lowboy_ramp', GameAssetRepository.idLowboyRamp);
+    put('lowboy_wheel', GameAssetRepository.idLowboyWheel);
+
+    put('chassis', GameAssetRepository.idHeavyHaulChassis);
+    put('cab', GameAssetRepository.idHeavyHaulCab);
+    put('front_wheel', GameAssetRepository.idHeavyHaulWheel);
+    put('rear_wheel_01', GameAssetRepository.idHeavyHaulWheel);
+    put('rear_wheel_02', GameAssetRepository.idHeavyHaulWheel);
+    put('deck', GameAssetRepository.idLowboyDeck);
+    put('gooseneck', GameAssetRepository.idLowboyGooseneck);
+    put('ramp_left', GameAssetRepository.idLowboyRamp);
+
+    put('counterweight', 'heavy_haul_counterweight');
+    put('front_mudguard', 'heavy_haul_front_mudguard');
+    put('rear_mudguard', 'heavy_haul_rear_mudguard');
+    put('fuel_tank', 'heavy_haul_fuel_tank');
+    put('exhaust_stack', 'heavy_haul_exhaust_stack');
+    put('headlights', 'heavy_haul_headlights');
+    put('rear_lights', 'heavy_haul_rear_lights');
+    put('side_mirror', 'heavy_haul_side_mirror');
+    put('fifth_wheel', 'heavy_haul_fifth_wheel');
+    put('air_tanks', 'heavy_haul_air_tanks');
+
+    put('main_frame', 'lowboy_trailer_main_frame');
+    put('landing_leg', 'lowboy_trailer_landing_leg');
+    put('axle_bogie', 'lowboy_trailer_axle_bogie');
+    put('mudguard', 'lowboy_trailer_mudguard');
+    put('ramp_right', 'lowboy_trailer_ramp_right');
+    put('ramp_cylinder', 'lowboy_trailer_ramp_cylinder');
+    put('ramp_piston', 'lowboy_trailer_ramp_piston');
+    put('tail_lights', 'lowboy_trailer_tail_lights');
+
+    put('cargo_steel_beams', 'cargo_steel_beams');
+    put('cargo_concrete_pipe', 'cargo_concrete_pipe');
+    put('cargo_excavator_compact', 'cargo_excavator_compact');
+
+    if (!map.containsKey('heavyhaul_chassis')) return null;
     return map;
   }
 

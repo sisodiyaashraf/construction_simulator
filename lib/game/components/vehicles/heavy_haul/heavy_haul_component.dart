@@ -6,16 +6,19 @@ import '../../../../core/constants/game_constants.dart';
 import '../../construction_object/physics/construction_object_physical_state.dart';
 import '../vehicle_scale_config.dart';
 import 'heavy_haul_operator_input.dart';
+import 'heavy_haul_tractor_component.dart';
+import 'lowboy_cargo_type.dart';
+import 'lowboy_trailer_component.dart';
 
-/// Modular Heavy Haul Truck + Lowboy Trailer articulated vehicle component.
+/// Modular Heavy Haul Truck + Lowboy Trailer articulated vehicle component combination controller.
 ///
-/// Operates as ONE connected transportation combination featuring realistic fifth-wheel
-/// articulation, reversing kinematics, hydraulic loading ramps, and secure cargo transport.
+/// Coordinates [HeavyHaulTractorComponent] and [LowboyTrailerComponent] as ONE connected transportation unit
+/// featuring fifth-wheel articulation, reversing kinematics, hydraulic loading ramps, and secure cargo transport.
 class HeavyHaulComponent extends PositionComponent {
   HeavyHaulComponent({
     Vector2? position,
     super.priority = 4,
-    this.componentSprites,
+    Map<String, Sprite>? componentSprites,
     this.maxSpeed = 130.0,
     this.acceleration = 160.0,
     this.deceleration = 240.0,
@@ -23,23 +26,40 @@ class HeavyHaulComponent extends PositionComponent {
     this.maxWorldX = GameConstants.worldMaxX,
     this.groundY = GameConstants.groundSurfaceY,
     this.showDebugOverlay = false,
-  }) : _linearVelocity = 0.0,
-       _truckWheelAngleRad = 0.0,
-       _trailerWheelAngleRad = 0.0,
-       _articulationAngleRad = 0.0,
-       _rampDeployRatio = 0.0,
-       _isCargoLoaded = false,
-       _isCargoSecured = false,
-       super(
-         position: position ?? Vector2(1200.0, GameConstants.groundSurfaceY),
-         size: Vector2(
-           VehicleScaleConfig.heavyHaul.componentWidth,
-           VehicleScaleConfig.heavyHaul.componentHeight,
-         ),
-         anchor: Anchor.bottomCenter,
-       );
+  })  : _componentSprites = componentSprites,
+        _linearVelocity = 0.0,
+        _truckWheelAngleRad = 0.0,
+        _trailerWheelAngleRad = 0.0,
+        _articulationAngleRad = 0.0,
+        _rampDeployRatio = 0.0,
+        _isCargoLoaded = false,
+        _isCargoSecured = false,
+        _selectedCargoType = LowboyCargoType.compactExcavator,
+        _cargoAnimProgress = 1.0,
+        _isCargoTransitioning = false,
+        _isUnloadingTransition = false,
+        tractorComponent = HeavyHaulTractorComponent(componentSprites: componentSprites),
+        trailerComponent = LowboyTrailerComponent(componentSprites: componentSprites),
+        super(
+          position: position ?? Vector2(1200.0, GameConstants.groundSurfaceY),
+          size: Vector2(
+            VehicleScaleConfig.heavyHaul.componentWidth,
+            VehicleScaleConfig.heavyHaul.componentHeight,
+          ),
+          anchor: Anchor.bottomCenter,
+        );
 
-  final Map<String, Sprite>? componentSprites;
+  Map<String, Sprite>? _componentSprites;
+  Map<String, Sprite>? get componentSprites => _componentSprites;
+
+  void applyResolvedSprites(Map<String, Sprite> sprites) {
+    _componentSprites = sprites;
+    tractorComponent.componentSprites = sprites;
+    trailerComponent.componentSprites = sprites;
+  }
+
+  final HeavyHaulTractorComponent tractorComponent;
+  final LowboyTrailerComponent trailerComponent;
 
   final double maxSpeed;
   final double acceleration;
@@ -60,13 +80,16 @@ class HeavyHaulComponent extends PositionComponent {
   double _linearVelocity;
   double _truckWheelAngleRad;
   double _trailerWheelAngleRad;
-  double
-  _articulationAngleRad; // -0.45 rad to +0.45 radfifth-wheel hitch articulation
+  double _articulationAngleRad; // -0.45 rad to +0.45 rad fifth-wheel hitch articulation
   double _rampDeployRatio; // 0.0 (raised) to 1.0 (extended to ground)
 
   // Secured Transported Equipment Cargo
+  LowboyCargoType _selectedCargoType;
   bool _isCargoLoaded;
   bool _isCargoSecured;
+  double _cargoAnimProgress; // 0.0 (ground exit) to 1.0 (deck anchor)
+  bool _isCargoTransitioning;
+  bool _isUnloadingTransition;
   ConstructionObjectPhysicalState? carriedEquipment;
 
   // Input States
@@ -85,27 +108,67 @@ class HeavyHaulComponent extends PositionComponent {
   double get articulationAngleDegrees =>
       (_articulationAngleRad * 180.0 / math.pi);
   double get rampDeployRatio => _rampDeployRatio;
-  bool get isRampFullyDeployed => _rampDeployRatio > 0.85;
+  bool get isRampFullyDeployed => _rampDeployRatio >= 0.999;
   bool get isCargoLoaded => _isCargoLoaded;
   bool get isCargoSecured => _isCargoSecured;
+  LowboyCargoType get selectedCargoType => _selectedCargoType;
+
+  /// Authoritative Transport Safety Interlock:
+  /// Movement permitted ONLY when ramps are fully stowed AND (trailer is empty OR cargo is secured).
+  bool get isTransportMovementAllowed {
+    if (_rampDeployRatio > 1e-4) return false;
+    if (_isCargoLoaded && !_isCargoSecured) return false;
+    if (_isCargoTransitioning) return false;
+    return true;
+  }
+
+  static const double masterScale = 0.20;
 
   /// Calculates exact world coordinate of Lowboy trailer loading deck center.
   Vector2 computeLowboyDeckWorld() {
-    const cfg = VehicleScaleConfig.heavyHaul;
-    final s = cfg.renderScale;
-    final hitchX = position.x + cfg.primaryPivotDesignOffset[0] * s;
-    final hitchY = position.y - cfg.frontWheelRadiusPx - 22.0 * s;
-    final deckOffset = 215.0 * s;
-    final deckX = hitchX - deckOffset * math.cos(_articulationAngleRad);
-    final deckY = hitchY - deckOffset * math.sin(_articulationAngleRad);
+    const s = 0.30;
+    final hitchX = position.x - 84.0 * s;
+    final hitchY = position.y - (1098.0 - 840.0) * s;
+
+    final dxLocal = (740.0 - 1470.0) * s;
+    final dyLocal = (976.0 - 840.0) * s;
+
+    final rot = -_articulationAngleRad;
+    final cosT = math.cos(rot);
+    final sinT = math.sin(rot);
+
+    final deckX = hitchX + dxLocal * cosT - dyLocal * sinT;
+    final deckY = hitchY + dxLocal * sinT + dyLocal * cosT;
     return Vector2(deckX, deckY);
   }
 
-  /// Loads equipment onto lowboy deck.
+  /// Selects cargo type for lowboy loading.
+  bool selectCargoType(LowboyCargoType type) {
+    if (_isCargoLoaded || _isCargoTransitioning) return false;
+    _selectedCargoType = type;
+    trailerComponent.cargoType = type;
+    return true;
+  }
+
+  /// Cycles through available cargo types when trailer is empty.
+  void cycleCargoType() {
+    if (_isCargoLoaded || _isCargoTransitioning) return;
+    final nextIndex = (_selectedCargoType.index + 1) % LowboyCargoType.values.length;
+    selectCargoType(LowboyCargoType.values[nextIndex]);
+  }
+
+  /// Loads equipment onto lowboy deck with smooth ramp transition animation.
   bool loadEquipmentCargo(ConstructionObjectPhysicalState equipment) {
-    if (!isRampFullyDeployed && !_isCargoLoaded) return false;
+    if (!isRampFullyDeployed || _isCargoLoaded) {
+      return false;
+    }
+    if (_linearVelocity.abs() > 0.1) return false;
+
     _isCargoLoaded = true;
     carriedEquipment = equipment;
+    _isCargoTransitioning = true;
+    _isUnloadingTransition = false;
+    _cargoAnimProgress = 0.0;
     return true;
   }
 
@@ -113,16 +176,22 @@ class HeavyHaulComponent extends PositionComponent {
   bool toggleCargoSecuring(bool secure) {
     if (!_isCargoLoaded) return false;
     _isCargoSecured = secure;
+    trailerComponent.isCargoSecured = secure;
     return true;
   }
 
-  /// Unloads equipment off lowboy deck.
+  /// Unloads equipment off lowboy deck with smooth ramp transition animation.
   bool unloadEquipmentCargo() {
     if (!isRampFullyDeployed || !_isCargoLoaded || _isCargoSecured) {
       return false;
     }
+    if (_linearVelocity.abs() > 0.1) return false;
+
     _isCargoLoaded = false;
     carriedEquipment = null;
+    _isCargoTransitioning = true;
+    _isUnloadingTransition = true;
+    _cargoAnimProgress = 1.0;
     return true;
   }
 
@@ -132,15 +201,24 @@ class HeavyHaulComponent extends PositionComponent {
     double rampRatio = 0.0,
     bool cargoLoaded = false,
     bool cargoSecured = false,
+    LowboyCargoType? cargoType,
     ConstructionObjectPhysicalState? equipment,
   }) {
     _articulationAngleRad = articulationRad.clamp(
       -maxArticulationRad,
       maxArticulationRad,
     );
-    _rampDeployRatio = rampRatio.clamp(0.0, 1.0);
+    _rampDeployRatio = rampRatio <= 1e-4
+        ? 0.0
+        : (rampRatio >= 0.999 ? 1.0 : rampRatio.clamp(0.0, 1.0));
+    _selectedCargoType = cargoType ?? LowboyCargoType.compactExcavator;
+    trailerComponent.cargoType = _selectedCargoType;
     _isCargoLoaded = cargoLoaded;
     _isCargoSecured = cargoLoaded ? cargoSecured : false;
+    trailerComponent.isCargoLoaded = _isCargoLoaded;
+    trailerComponent.isCargoSecured = _isCargoSecured;
+    _cargoAnimProgress = cargoLoaded ? 1.0 : 0.0;
+    _isCargoTransitioning = false;
     carriedEquipment = cargoLoaded ? equipment : null;
   }
 
@@ -155,11 +233,37 @@ class HeavyHaulComponent extends PositionComponent {
   void update(double dt) {
     super.update(dt);
 
-    // 1. Hydraulic Loading Ramp Physics
-    if (input.deployRamps) {
-      _rampDeployRatio = math.min(1.0, _rampDeployRatio + 1.0 * dt);
-    } else if (input.retractRamps) {
-      _rampDeployRatio = math.max(0.0, _rampDeployRatio - 1.0 * dt);
+    // 1. Cargo Transition Animation Lifecycle
+    if (_isCargoTransitioning) {
+      if (!_isUnloadingTransition) {
+        // Loading: 0.0 -> 1.0
+        _cargoAnimProgress = math.min(1.0, _cargoAnimProgress + 1.5 * dt);
+        if (_cargoAnimProgress >= 1.0) {
+          _isCargoTransitioning = false;
+        }
+      } else {
+        // Unloading: 1.0 -> 0.0
+        _cargoAnimProgress = math.max(0.0, _cargoAnimProgress - 1.5 * dt);
+        if (_cargoAnimProgress <= 0.0) {
+          _isCargoTransitioning = false;
+        }
+      }
+    }
+
+    // 2. Hydraulic Loading Ramp Physics (Mechanical Interlock: Stationary Vehicle Required)
+    final isMoving = _linearVelocity.abs() > 0.1;
+    if (!isMoving && !_isCargoTransitioning) {
+      if (input.deployRamps) {
+        _rampDeployRatio = math.min(1.0, _rampDeployRatio + 1.0 * dt);
+        if (_rampDeployRatio >= 0.999) {
+          _rampDeployRatio = 1.0;
+        }
+      } else if (input.retractRamps) {
+        _rampDeployRatio = math.max(0.0, _rampDeployRatio - 1.0 * dt);
+        if (_rampDeployRatio <= 1e-4) {
+          _rampDeployRatio = 0.0;
+        }
+      }
     }
 
     // Cargo Securing Toggle
@@ -169,14 +273,20 @@ class HeavyHaulComponent extends PositionComponent {
       toggleCargoSecuring(false);
     }
 
-    // 2. Drive Locomotion & Steering Physics (Drive speed is governed when ramps are down)
+    // 3. Drive Locomotion & Steering Physics (Strict Mechanical Interlock: Ramps stowed & Cargo secured)
+    final canMove = isTransportMovementAllowed;
     double targetVel = 0.0;
-    final speedCap = isRampFullyDeployed ? maxSpeed * 0.2 : maxSpeed;
 
-    if (input.moveForward && !input.brake) {
-      targetVel = speedCap;
-    } else if (input.moveReverse && !input.brake) {
-      targetVel = -speedCap;
+    if (canMove) {
+      if (input.moveForward && !input.brake) {
+        targetVel = maxSpeed;
+      } else if (input.moveReverse && !input.brake) {
+        targetVel = -maxSpeed;
+      }
+    } else {
+      // Interlock Active: Immediately zero out residual velocity & prohibit transport movement
+      _linearVelocity = 0.0;
+      targetVel = 0.0;
     }
 
     if (input.brake) {
@@ -207,7 +317,7 @@ class HeavyHaulComponent extends PositionComponent {
     );
     position.y = groundY;
 
-    // 3. Articulated Coupling Kinematics
+    // 4. Articulated Coupling Kinematics
     if (input.steerLeft) {
       _articulationAngleRad = math.min(
         maxArticulationRad,
@@ -237,143 +347,29 @@ class HeavyHaulComponent extends PositionComponent {
     // Align canvas origin (0, 0) to bottom-center of vehicle at ground level (y = 0)
     canvas.translate(size.x / 2.0, size.y);
 
-    const cfg = VehicleScaleConfig.heavyHaul;
-    final scale = cfg.renderScale; // 0.95 calibrated semi + lowboy rig scale
-    final wRadius = cfg.frontWheelRadiusPx; // 26.6 px -> 53.2 px tyre diameter
-    final wheelCenterY = -wRadius;
+    const s = masterScale;
+    final hitchY = (840.0 - 1098.0) * s; // -51.6 px relative to ground baseline
 
-    final chassisSprite = componentSprites?['heavyhaul_chassis'];
-    final cabSprite = componentSprites?['heavyhaul_cab'];
-    final truckWheelSprite = componentSprites?['heavyhaul_wheel'];
-    final deckSprite = componentSprites?['lowboy_deck'];
-    final gooseneckSprite = componentSprites?['lowboy_gooseneck'];
-    final rampSprite = componentSprites?['lowboy_ramp'];
-    final trailerWheelSprite = componentSprites?['lowboy_wheel'];
-
-    if (chassisSprite != null) {
-      // --- PART A: HEAVY HAUL TRACTOR TRUCK ---
-      // 1. Truck Wheels - bottoms touching y = 0.0
-      void renderTruckWheel(Sprite s, double offsetX) {
-        canvas.save();
-        canvas.translate(offsetX, wheelCenterY);
-        canvas.rotate(_truckWheelAngleRad);
-        s.render(
-          canvas,
-          position: Vector2(-wRadius, -wRadius),
-          size: Vector2(wRadius * 2.0, wRadius * 2.0),
-        );
-        canvas.restore();
-      }
-
-      renderTruckWheel(truckWheelSprite!, cfg.axleOffsetsX[0]); // Rear axle 1
-      renderTruckWheel(truckWheelSprite, cfg.axleOffsetsX[1]); // Rear axle 2
-      renderTruckWheel(truckWheelSprite, cfg.axleOffsetsX[2]); // Front steer axle
-
-      // 2. Heavy Tractor Chassis Frame Rail
-      chassisSprite.render(
-        canvas,
-        position: Vector2(-148 * scale, wheelCenterY - 34 * scale),
-        size: Vector2(280 * scale, 44 * scale),
-      );
-
-      // 3. Heavy Sleeper Cab
-      if (cabSprite != null) {
-        cabSprite.render(
-          canvas,
-          position: Vector2(10 * scale, wheelCenterY - 122 * scale),
-          size: Vector2(122 * scale, 122 * scale),
-        );
-      }
-
-      // --- PART B: ARTICULATED LOWBOY TRAILER ---
-      // Fifth-wheel hitch pivot centered over tractor rear tandem
-      final hitchX = cfg.primaryPivotDesignOffset[0] * scale;
-      final hitchY = wheelCenterY - 22 * scale;
-      final trailerGroundY = -hitchY; // Exact ground surface line (y = 0) in hitch space
-      final trWheelDiameter = cfg.secondaryWheelDiameterPx; // 43.7 px
-      final trWheelRadius = cfg.secondaryWheelRadiusPx; // 21.85 px
-      final trWheelCenterY = trailerGroundY - trWheelRadius;
-
+    if (_componentSprites != null && _componentSprites!.isNotEmpty) {
+      // 1. Render Tractor Component
       canvas.save();
-      canvas.translate(hitchX, hitchY);
+      canvas.translate(0.0, hitchY);
+      tractorComponent.truckWheelAngleRad = _truckWheelAngleRad;
+      tractorComponent.render(canvas);
+      canvas.restore();
+
+      // 2. Render Articulated Trailer Component
+      canvas.save();
+      canvas.translate(0.0, hitchY);
       canvas.rotate(-_articulationAngleRad);
-
-      // Gooseneck Coupler (413x238 -> ~1.735:1) bridging fifth wheel to lowboy well
-      if (gooseneckSprite != null) {
-        gooseneckSprite.render(
-          canvas,
-          position: Vector2(-124 * scale, -22 * scale),
-          size: Vector2(146 * scale, 84 * scale),
-        );
-      }
-
-      // Lowboy Structural Deck Beam (512x61 -> ~8.39:1) sitting cleanly over tri-axles
-      final deckTopY = trWheelCenterY - trWheelRadius - 14 * scale;
-      if (deckSprite != null) {
-        deckSprite.render(
-          canvas,
-          position: Vector2(-360 * scale, deckTopY),
-          size: Vector2(285 * scale, 34 * scale),
-        );
-      }
-
-      // Trailer Tri-Axle Bogies & True Circular Wheels grounded cleanly at y = 0.0
-      void renderTrailerWheel(Sprite s, double offsetX, double offsetY) {
-        canvas.save();
-        canvas.translate(offsetX, offsetY);
-        canvas.rotate(_trailerWheelAngleRad);
-        s.render(
-          canvas,
-          position: Vector2(-trWheelRadius, -trWheelRadius),
-          size: Vector2(trWheelDiameter, trWheelDiameter),
-        );
-        canvas.restore();
-      }
-
-      final trWheel = trailerWheelSprite ?? truckWheelSprite;
-      for (final axleX in cfg.secondaryAxleOffsetsX) {
-        renderTrailerWheel(trWheel, axleX, trWheelCenterY);
-      }
-
-      // Hydraulic Loading Ramps (257x66 -> anchored cleanly onto trailer rear deck hinge)
-      if (rampSprite != null) {
-        canvas.save();
-        final rampHingeY = trWheelCenterY - trWheelRadius + 5 * scale;
-        canvas.translate(-342 * scale, rampHingeY);
-        canvas.rotate(-_rampDeployRatio * 0.44);
-        rampSprite.render(
-          canvas,
-          position: Vector2(-88 * scale, -10 * scale),
-          size: Vector2(98 * scale, 25 * scale),
-        );
-        canvas.restore();
-      }
-
-      // Render Transported Equipment Cargo directly on trailer deck top
-      if (_isCargoLoaded) {
-        final cargoPaint = Paint()
-          ..color = _isCargoSecured
-              ? const Color(0xFF2E7D32)
-              : const Color(0xFFC62828);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(-250 * scale, deckTopY - 48 * scale, 128 * scale, 48 * scale),
-            const Radius.circular(4),
-          ),
-          cargoPaint,
-        );
-
-        // Tie-Down Straps when secured
-        if (_isCargoSecured) {
-          final strapPaint = Paint()
-            ..color = Colors.amber
-            ..strokeWidth = 3.0 * scale;
-          canvas.drawLine(Offset(-240 * scale, deckTopY - 48 * scale), Offset(-226 * scale, deckTopY), strapPaint);
-          canvas.drawLine(Offset(-136 * scale, deckTopY - 48 * scale), Offset(-122 * scale, deckTopY), strapPaint);
-        }
-      }
-
-      canvas.restore(); // Restore Articulated Trailer
+      trailerComponent.trailerWheelAngleRad = _trailerWheelAngleRad;
+      trailerComponent.rampDeployRatio = _rampDeployRatio;
+      trailerComponent.cargoType = _selectedCargoType;
+      trailerComponent.isCargoLoaded = _isCargoLoaded;
+      trailerComponent.isCargoSecured = _isCargoSecured;
+      trailerComponent.cargoAnimProgress = _cargoAnimProgress;
+      trailerComponent.render(canvas);
+      canvas.restore();
     } else {
       // Procedural Fallback
       final paint = Paint()..color = Colors.amber;
@@ -387,7 +383,7 @@ class HeavyHaulComponent extends PositionComponent {
           text:
               'HEAVY HAUL TRUCK + LOWBOY TRAILER | Speed: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
               'Articulation Angle: ${articulationAngleDegrees.toStringAsFixed(1)}° | Ramps: ${(_rampDeployRatio * 100).toStringAsFixed(0)}%\n'
-              'Cargo Loaded: ${_isCargoLoaded ? "YES" : "NO"} | Secured: ${_isCargoSecured ? "SECURED (TIE-DOWNS ENGAGED)" : "UNSECURED"}',
+              'Cargo: ${_selectedCargoType.displayName} | Loaded: ${_isCargoLoaded ? "YES" : "NO"} | Secured: ${_isCargoSecured ? "SECURED (TIE-DOWNS ENGAGED)" : "UNSECURED"}',
           style: const TextStyle(
             color: Colors.limeAccent,
             fontSize: 10,
@@ -397,7 +393,7 @@ class HeavyHaulComponent extends PositionComponent {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(-180, -160));
+      textPainter.paint(canvas, const Offset(-180, -160));
     }
 
     canvas.restore();
