@@ -21,6 +21,15 @@ flutter:
   uses-material-design: true
   assets:
     - assets/README.md
+    - assets/images/vehicles/heavy_haul_lowboy/
+    - assets/images/vehicles/heavy_haul_lowboy/master/
+    - assets/images/vehicles/heavy_haul_lowboy/tractor/
+    - assets/images/vehicles/heavy_haul_lowboy/trailer/
+    - assets/images/vehicles/heavy_haul_lowboy/wheels/
+    - assets/images/vehicles/heavy_haul_lowboy/hydraulics/
+    - assets/images/vehicles/heavy_haul_lowboy/cargo/
+    - assets/images/vehicles/heavy_haul_lowboy/metadata/
+    - assets/metadata/vehicles/heavy_haul_lowboy/
     - assets/images/excavator/
     - assets/images/excavator/components/
     - assets/images/objects/
