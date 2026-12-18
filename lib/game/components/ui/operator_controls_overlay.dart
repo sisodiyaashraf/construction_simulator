@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/config/game_config.dart';
 import '../../../systems/input/excavator_operator_input.dart';
 import '../../construction_game.dart';
+import '../vehicles/heavy_haul/lowboy_cargo_type.dart';
 import 'attachment_selection_dialog.dart';
 
 /// Responsive landscape touchscreen operator interface kept fixed on screen.
@@ -1039,6 +1040,16 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      _ActionPillButton(
+                        key: const ValueKey('hh_btn_select_cargo'),
+                        icon: Icons.category,
+                        label: hh.selectedCargoType.displayName,
+                        isActive: !hh.isCargoLoaded,
+                        onTap: () {
+                          hh.cycleCargoType();
+                        },
+                      ),
+                      const SizedBox(width: 4),
                       _ActionPillButton(
                         key: const ValueKey('hh_btn_load'),
                         icon: Icons.add_box,
