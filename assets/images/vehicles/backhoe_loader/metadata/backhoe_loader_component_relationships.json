@@ -1,0 +1,246 @@
+{
+  "vehicle": "backhoe_loader",
+  "facing": "right",
+  "coordinate_convention": "Flutter/Flame Y-down, X-right",
+  "hierarchy": {
+    "main_chassis": {
+      "children": [
+        "driver_cabin",
+        "counterweight",
+        "front_mudguard",
+        "rear_mudguard",
+        "rear_wheel",
+        "front_wheel",
+        "headlights",
+        "exhaust_pipe",
+        "front_loader_arm",
+        "front_lift_cylinder",
+        "rear_boom",
+        "rear_boom_cylinder",
+        "stabilizer_leg",
+        "stabilizer_cylinder"
+      ]
+    },
+    "driver_cabin": {
+      "children": [
+        "roof_beacon",
+        "rear_lights"
+      ]
+    },
+    "front_loader": [
+      {
+        "link": "main_chassis -> front_loader_arm",
+        "pivot": "front_arm_pivot"
+      },
+      {
+        "link": "front_loader_arm -> front_loader_bucket",
+        "pivot": "front_bucket_pivot"
+      },
+      {
+        "link": "main_chassis -> front_lift_cylinder",
+        "pivot": "front_lift_cyl_base"
+      },
+      {
+        "link": "front_lift_cylinder -> front_lift_piston -> front_loader_arm",
+        "pivot": "front_lift_cyl_head"
+      },
+      {
+        "link": "front_loader_arm -> front_bucket_cylinder",
+        "pivot": "front_bucket_cyl_base"
+      },
+      {
+        "link": "front_bucket_cylinder -> front_bucket_piston -> front_loader_bucket",
+        "pivot": "front_bucket_cyl_head"
+      }
+    ],
+    "rear_excavator": [
+      {
+        "link": "main_chassis -> rear_boom",
+        "pivot": "rear_boom_pivot"
+      },
+      {
+        "link": "rear_boom -> rear_dipper",
+        "pivot": "rear_dipper_pivot"
+      },
+      {
+        "link": "rear_dipper -> rear_bucket",
+        "pivot": "rear_bucket_pivot"
+      },
+      {
+        "link": "main_chassis -> rear_boom_cylinder -> rear_boom_piston -> rear_boom",
+        "pins": [
+          "rear_boom_cyl_base",
+          "rear_boom_cyl_head"
+        ]
+      },
+      {
+        "link": "rear_boom -> rear_dipper_cylinder -> rear_dipper_piston -> rear_dipper",
+        "pins": [
+          "rear_dipper_cyl_base",
+          "rear_dipper_cyl_head"
+        ]
+      },
+      {
+        "link": "rear_dipper -> rear_bucket_cylinder -> rear_bucket_piston -> rear_bucket",
+        "pins": [
+          "rear_bucket_cyl_base",
+          "rear_bucket_cyl_head"
+        ]
+      }
+    ],
+    "stabilizers": [
+      {
+        "link": "main_chassis -> stabilizer_leg",
+        "mount": "stabilizer_mount",
+        "stroke_px": 60.0
+      },
+      {
+        "link": "main_chassis -> stabilizer_cylinder -> stabilizer_piston -> stabilizer_leg",
+        "pins": [
+          "stabilizer_cyl_base",
+          "stabilizer_cyl_head"
+        ]
+      }
+    ]
+  },
+  "hydraulic_articulation_validation": {
+    "front_lift": {
+      "base_pin": [
+        1436.0,
+        886.0
+      ],
+      "head_pin_rest": [
+        1732.0,
+        810.0
+      ],
+      "rest_length_px": 305.6,
+      "barrel_len_px": 215.0,
+      "piston_len_px": 240.0,
+      "safe_stroke_range_px": [
+        223.0,
+        420.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 305.6,
+        "pose_front_lift": 380.7,
+        "pose_rear_dig": 347.5
+      },
+      "within_safe_stroke": true
+    },
+    "front_bucket": {
+      "base_pin": [
+        1588.0,
+        712.0
+      ],
+      "head_pin_rest": [
+        1952.0,
+        872.0
+      ],
+      "rest_length_px": 397.61,
+      "barrel_len_px": 250.0,
+      "piston_len_px": 255.0,
+      "safe_stroke_range_px": [
+        258.0,
+        470.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 397.6,
+        "pose_front_lift": 445.2,
+        "pose_rear_dig": 374.4
+      },
+      "within_safe_stroke": true
+    },
+    "rear_boom": {
+      "base_pin": [
+        696.0,
+        766.0
+      ],
+      "head_pin_rest": [
+        520.0,
+        588.0
+      ],
+      "rest_length_px": 250.32,
+      "barrel_len_px": 175.0,
+      "piston_len_px": 215.0,
+      "safe_stroke_range_px": [
+        183.0,
+        355.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 250.3,
+        "pose_front_lift": 250.3,
+        "pose_rear_dig": 282.4
+      },
+      "within_safe_stroke": true
+    },
+    "rear_dipper": {
+      "base_pin": [
+        572.0,
+        588.0
+      ],
+      "head_pin_rest": [
+        464.0,
+        348.0
+      ],
+      "rest_length_px": 263.18,
+      "barrel_len_px": 175.0,
+      "piston_len_px": 205.0,
+      "safe_stroke_range_px": [
+        183.0,
+        345.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 263.2,
+        "pose_front_lift": 263.2,
+        "pose_rear_dig": 235.5
+      },
+      "within_safe_stroke": true
+    },
+    "rear_bucket": {
+      "base_pin": [
+        384.0,
+        488.0
+      ],
+      "head_pin_rest": [
+        362.0,
+        720.0
+      ],
+      "rest_length_px": 233.04,
+      "barrel_len_px": 165.0,
+      "piston_len_px": 205.0,
+      "safe_stroke_range_px": [
+        173.0,
+        335.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 233.0,
+        "pose_front_lift": 233.0,
+        "pose_rear_dig": 262.0
+      },
+      "within_safe_stroke": true
+    },
+    "stabilizer": {
+      "base_pin": [
+        752.0,
+        778.0
+      ],
+      "head_pin_rest": [
+        752.0,
+        996.0
+      ],
+      "rest_length_px": 218.0,
+      "barrel_len_px": 158.0,
+      "piston_len_px": 195.0,
+      "safe_stroke_range_px": [
+        166.0,
+        318.0
+      ],
+      "observed_pose_lengths_px": {
+        "rest": 218.0,
+        "pose_front_lift": 278.0,
+        "pose_rear_dig": 278.0
+      },
+      "within_safe_stroke": true
+    }
+  }
+}

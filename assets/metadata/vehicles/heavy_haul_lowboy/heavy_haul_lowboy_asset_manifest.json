@@ -1,0 +1,936 @@
+{
+  "vehicle_id": "heavy_haul_lowboy",
+  "vehicle_name": "Heavy Haul Tractor Truck + Lowboy Trailer",
+  "generated_at": "2026-12-17 16:45:04",
+  "total_components": 32,
+  "components": [
+    {
+      "filename": "heavy_haul_tractor_chassis.png",
+      "relative_path": "tractor/heavy_haul_tractor_chassis.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_tractor_chassis.png",
+      "category": "tractor",
+      "dimensions": [
+        1196,
+        385
+      ],
+      "file_size_bytes": 16264,
+      "sha256": "9792941d3c7dfe3a735bf631da01961a1c06abb75ec7d2afebe0e8e61f21713d",
+      "crop_bbox_in_master": [
+        1248,
+        638,
+        2412,
+        991
+      ],
+      "primary_pivot_px": [
+        328.0,
+        287.5
+      ],
+      "local_pivots": {
+        "tractor_rear_axle_1": [
+          328.0,
+          287.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_driver_cabin.png",
+      "relative_path": "tractor/heavy_haul_driver_cabin.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_driver_cabin.png",
+      "category": "tractor",
+      "dimensions": [
+        476,
+        401
+      ],
+      "file_size_bytes": 41045,
+      "sha256": "a73c7ffdd64d79296ea1c2c9cb688db90212c4f355ec1b16a5c23608a96f5139",
+      "crop_bbox_in_master": [
+        1593,
+        378,
+        2037,
+        747
+      ],
+      "primary_pivot_px": [
+        303.0,
+        378.0
+      ],
+      "local_pivots": {
+        "tractor_cabin_mount": [
+          303.0,
+          378.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_counterweight.png",
+      "relative_path": "tractor/heavy_haul_counterweight.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_counterweight.png",
+      "category": "tractor",
+      "dimensions": [
+        96,
+        86
+      ],
+      "file_size_bytes": 1198,
+      "sha256": "9d696231c4f37cf3c5c535018fe2749a99f8d22ad9dc1fbc7a8b508c7357927f",
+      "crop_bbox_in_master": [
+        1253,
+        818,
+        1317,
+        872
+      ],
+      "primary_pivot_px": [
+        33.0,
+        38.0
+      ],
+      "local_pivots": {
+        "tractor_counterweight_mount": [
+          33.0,
+          38.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_front_mudguard.png",
+      "relative_path": "tractor/heavy_haul_front_mudguard.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_front_mudguard.png",
+      "category": "tractor",
+      "dimensions": [
+        356,
+        206
+      ],
+      "file_size_bytes": 11611,
+      "sha256": "dd8f178216777798e78b2f06716553e7f86e018f545f32a7b4ea24ba4cc48628",
+      "crop_bbox_in_master": [
+        2058,
+        748,
+        2382,
+        922
+      ],
+      "primary_pivot_px": [
+        178.0,
+        223.5
+      ],
+      "local_pivots": {
+        "tractor_front_axle": [
+          178.0,
+          223.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_rear_mudguard.png",
+      "relative_path": "tractor/heavy_haul_rear_mudguard.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_mudguard.png",
+      "category": "tractor",
+      "dimensions": [
+        498,
+        213
+      ],
+      "file_size_bytes": 14256,
+      "sha256": "932d08cb007d79360c123bd6a69956d6b20b98a036bd868417ebc45619138d15",
+      "crop_bbox_in_master": [
+        1237,
+        701,
+        1703,
+        882
+      ],
+      "primary_pivot_px": [
+        339.0,
+        224.5
+      ],
+      "local_pivots": {
+        "tractor_rear_axle_1": [
+          339.0,
+          224.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_fuel_tank.png",
+      "relative_path": "tractor/heavy_haul_fuel_tank.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_fuel_tank.png",
+      "category": "tractor",
+      "dimensions": [
+        216,
+        96
+      ],
+      "file_size_bytes": 1478,
+      "sha256": "afba81778e03d904729f4171a9ca96a3156d5cd942c018cfa06a4e334fc79540",
+      "crop_bbox_in_master": [
+        1678,
+        853,
+        1862,
+        917
+      ],
+      "primary_pivot_px": [
+        118.0,
+        43.0
+      ],
+      "local_pivots": {
+        "tractor_fuel_tank_mount": [
+          118.0,
+          43.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_exhaust_stack.png",
+      "relative_path": "tractor/heavy_haul_exhaust_stack.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_exhaust_stack.png",
+      "category": "tractor",
+      "dimensions": [
+        72,
+        306
+      ],
+      "file_size_bytes": 2582,
+      "sha256": "767e251a5d9764feae944e8267e9262be4256128b55e862c1c3eebe14a59ad09",
+      "crop_bbox_in_master": [
+        2047,
+        408,
+        2087,
+        682
+      ],
+      "primary_pivot_px": [
+        29.0,
+        248.0
+      ],
+      "local_pivots": {
+        "tractor_exhaust_mount": [
+          29.0,
+          248.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_headlights.png",
+      "relative_path": "tractor/heavy_haul_headlights.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_headlights.png",
+      "category": "tractor",
+      "dimensions": [
+        76,
+        66
+      ],
+      "file_size_bytes": 823,
+      "sha256": "1e106e21eff055f05a237b4641846571bc0c206f6ced4e5f6f14df1bb8163ec3",
+      "crop_bbox_in_master": [
+        2378,
+        748,
+        2422,
+        782
+      ],
+      "primary_pivot_px": [
+        28.0,
+        38.0
+      ],
+      "local_pivots": {
+        "tractor_headlights_mount": [
+          28.0,
+          38.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_rear_lights.png",
+      "relative_path": "tractor/heavy_haul_rear_lights.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_lights.png",
+      "category": "tractor",
+      "dimensions": [
+        49,
+        79
+      ],
+      "file_size_bytes": 636,
+      "sha256": "59a40b99ea70ba89ae9f08bf06f1020976460b40ce6ca6e8e92a07574cfed9bf",
+      "crop_bbox_in_master": [
+        1274,
+        809,
+        1291,
+        856
+      ],
+      "primary_pivot_px": [
+        32.0,
+        37.0
+      ],
+      "local_pivots": {
+        "tractor_rear_lights_mount": [
+          32.0,
+          37.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_side_mirror.png",
+      "relative_path": "tractor/heavy_haul_side_mirror.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_side_mirror.png",
+      "category": "tractor",
+      "dimensions": [
+        74,
+        162
+      ],
+      "file_size_bytes": 1483,
+      "sha256": "9c029163e37037230335682c687a008fefbace07097ca3ef6715275e311e19ed",
+      "crop_bbox_in_master": [
+        2007,
+        433,
+        2049,
+        563
+      ],
+      "primary_pivot_px": [
+        -111.0,
+        323.0
+      ],
+      "local_pivots": {
+        "tractor_cabin_mount": [
+          -111.0,
+          323.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_fifth_wheel.png",
+      "relative_path": "tractor/heavy_haul_fifth_wheel.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_fifth_wheel.png",
+      "category": "tractor",
+      "dimensions": [
+        186,
+        64
+      ],
+      "file_size_bytes": 2383,
+      "sha256": "7d35a5b5b76c5643808f066b4fda703c1e4a7011c59b2496b81dad0291511761",
+      "crop_bbox_in_master": [
+        1393,
+        821,
+        1547,
+        853
+      ],
+      "primary_pivot_px": [
+        93.0,
+        35.0
+      ],
+      "local_pivots": {
+        "fifth_wheel_hitch": [
+          93.0,
+          35.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_air_tanks.png",
+      "relative_path": "tractor/heavy_haul_air_tanks.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_air_tanks.png",
+      "category": "tractor",
+      "dimensions": [
+        146,
+        70
+      ],
+      "file_size_bytes": 1119,
+      "sha256": "e98172eb1765099b9bfce4a5d944c2e8ecb72c77d7cba47c134b496ab31d1f8c",
+      "crop_bbox_in_master": [
+        1538,
+        853,
+        1652,
+        891
+      ],
+      "primary_pivot_px": [
+        38.0,
+        72.5
+      ],
+      "local_pivots": {
+        "tractor_rear_axle_1": [
+          38.0,
+          72.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_main_frame.png",
+      "relative_path": "trailer/lowboy_trailer_main_frame.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_main_frame.png",
+      "category": "trailer",
+      "dimensions": [
+        996,
+        96
+      ],
+      "file_size_bytes": 4652,
+      "sha256": "1ddc7296f2f2c374473e5297a8e2760d531e0cc8ff0c1f49971d154f5fefecdc",
+      "crop_bbox_in_master": [
+        258,
+        928,
+        1222,
+        992
+      ],
+      "primary_pivot_px": [
+        538.0,
+        48.0
+      ],
+      "local_pivots": {
+        "lowboy_deck_rear": [
+          538.0,
+          48.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_gooseneck.png",
+      "relative_path": "trailer/lowboy_trailer_gooseneck.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_gooseneck.png",
+      "category": "trailer",
+      "dimensions": [
+        298,
+        219
+      ],
+      "file_size_bytes": 10953,
+      "sha256": "59c7bee4b757d64653b371361fb1cfdc44c31f2ffd6e145e68e7c02860bc3cd5",
+      "crop_bbox_in_master": [
+        1218,
+        775,
+        1484,
+        962
+      ],
+      "primary_pivot_px": [
+        268.0,
+        81.0
+      ],
+      "local_pivots": {
+        "trailer_gooseneck_kingpin": [
+          268.0,
+          81.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_deck.png",
+      "relative_path": "trailer/lowboy_trailer_deck.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_deck.png",
+      "category": "trailer",
+      "dimensions": [
+        476,
+        66
+      ],
+      "file_size_bytes": 4530,
+      "sha256": "a099b027f5be9eed9463f4a9d1748508ca1fbce94cce736278ac12083417e4e4",
+      "crop_bbox_in_master": [
+        778,
+        958,
+        1222,
+        992
+      ],
+      "primary_pivot_px": [
+        238.0,
+        18.0
+      ],
+      "local_pivots": {
+        "cargo_anchor": [
+          238.0,
+          18.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_landing_leg.png",
+      "relative_path": "trailer/lowboy_trailer_landing_leg.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_landing_leg.png",
+      "category": "trailer",
+      "dimensions": [
+        86,
+        152
+      ],
+      "file_size_bytes": 1140,
+      "sha256": "f8325dda3c5478c91ace958267eac1c51829e6c1f5d7a71f758c2b5590d2efd2",
+      "crop_bbox_in_master": [
+        1183,
+        958,
+        1237,
+        1078
+      ],
+      "primary_pivot_px": [
+        43.0,
+        8.0
+      ],
+      "local_pivots": {
+        "trailer_landing_leg_mount": [
+          43.0,
+          8.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_axle_bogie.png",
+      "relative_path": "trailer/lowboy_trailer_axle_bogie.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_axle_bogie.png",
+      "category": "trailer",
+      "dimensions": [
+        556,
+        99
+      ],
+      "file_size_bytes": 6236,
+      "sha256": "69138af282661e92bcce7f128c181f45e3ab1b0a1d4733d9cd3b39f7508111f2",
+      "crop_bbox_in_master": [
+        258,
+        922,
+        782,
+        989
+      ],
+      "primary_pivot_px": [
+        478.0,
+        49.5
+      ],
+      "local_pivots": {
+        "trailer_axle_1": [
+          478.0,
+          49.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_mudguard.png",
+      "relative_path": "trailer/lowboy_trailer_mudguard.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_mudguard.png",
+      "category": "trailer",
+      "dimensions": [
+        596,
+        316
+      ],
+      "file_size_bytes": 20314,
+      "sha256": "52a65721fc8a9338e0114fbaa3412fc7265f688c3735fdf48b57218371fe2cf3",
+      "crop_bbox_in_master": [
+        238,
+        638,
+        802,
+        922
+      ],
+      "primary_pivot_px": [
+        498.0,
+        333.5
+      ],
+      "local_pivots": {
+        "trailer_axle_1": [
+          498.0,
+          333.5
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_ramp_left.png",
+      "relative_path": "trailer/lowboy_trailer_ramp_left.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_left.png",
+      "category": "trailer",
+      "dimensions": [
+        74,
+        276
+      ],
+      "file_size_bytes": 3409,
+      "sha256": "333e101399f1aedf8e894db5b18e0a0f46ddcc7521cfe6f9b609ca4e2117d70b",
+      "crop_bbox_in_master": [
+        234,
+        749,
+        276,
+        993
+      ],
+      "primary_pivot_px": [
+        42.0,
+        247.0
+      ],
+      "local_pivots": {
+        "trailer_ramp_hinge": [
+          42.0,
+          247.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_ramp_right.png",
+      "relative_path": "trailer/lowboy_trailer_ramp_right.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_right.png",
+      "category": "trailer",
+      "dimensions": [
+        74,
+        276
+      ],
+      "file_size_bytes": 3414,
+      "sha256": "d1bb92b52b458736434e0e767f43d60ee72eb8e5969a9c59508897c869c78d62",
+      "crop_bbox_in_master": [
+        244,
+        749,
+        286,
+        993
+      ],
+      "primary_pivot_px": [
+        32.0,
+        247.0
+      ],
+      "local_pivots": {
+        "trailer_ramp_hinge": [
+          32.0,
+          247.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_ramp_cylinder.png",
+      "relative_path": "hydraulics/lowboy_trailer_ramp_cylinder.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_cylinder.png",
+      "category": "hydraulics",
+      "dimensions": [
+        106,
+        60
+      ],
+      "file_size_bytes": 1428,
+      "sha256": "f9470c758f9d5dbc5a58b33d841f4765684b863df0048a6a33905fdb3504a15a",
+      "crop_bbox_in_master": [
+        268,
+        913,
+        342,
+        941
+      ],
+      "primary_pivot_px": [
+        58.0,
+        33.0
+      ],
+      "local_pivots": {
+        "trailer_ramp_cyl_base": [
+          58.0,
+          33.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_ramp_piston.png",
+      "relative_path": "hydraulics/lowboy_trailer_ramp_piston.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_piston.png",
+      "category": "hydraulics",
+      "dimensions": [
+        96,
+        54
+      ],
+      "file_size_bytes": 1191,
+      "sha256": "02a71ef00b6d8cad381a6eddcc7586e8b219aca237de390f0031fcd82eb4e06a",
+      "crop_bbox_in_master": [
+        198,
+        1008,
+        262,
+        1030
+      ],
+      "primary_pivot_px": [
+        28.0,
+        28.0
+      ],
+      "local_pivots": {
+        "trailer_ramp_cyl_head": [
+          28.0,
+          28.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "lowboy_trailer_tail_lights.png",
+      "relative_path": "trailer/lowboy_trailer_tail_lights.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_tail_lights.png",
+      "category": "trailer",
+      "dimensions": [
+        50,
+        72
+      ],
+      "file_size_bytes": 697,
+      "sha256": "df79e7a41c1e104f844565e9f484efec6516ca473f76fb8b5c94dece40006123",
+      "crop_bbox_in_master": [
+        244,
+        939,
+        262,
+        979
+      ],
+      "primary_pivot_px": [
+        32.0,
+        57.0
+      ],
+      "local_pivots": {
+        "trailer_ramp_hinge": [
+          32.0,
+          57.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "cargo_steel_beams.png",
+      "relative_path": "cargo/cargo_steel_beams.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_steel_beams.png",
+      "category": "cargo",
+      "dimensions": [
+        396,
+        146
+      ],
+      "file_size_bytes": 1949,
+      "sha256": "df97a388758139cea10674af6661ba6c8d89fa79f4eb6ed1f67aae5fb7fbf188",
+      "crop_bbox_in_master": [
+        818,
+        846,
+        1182,
+        960
+      ],
+      "primary_pivot_px": [
+        198.0,
+        130.0
+      ],
+      "local_pivots": {
+        "cargo_anchor": [
+          198.0,
+          130.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "cargo_concrete_pipe.png",
+      "relative_path": "cargo/cargo_concrete_pipe.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_concrete_pipe.png",
+      "category": "cargo",
+      "dimensions": [
+        316,
+        210
+      ],
+      "file_size_bytes": 17797,
+      "sha256": "42eac3808a027ce8f005ac82180c769d56fc112e13f9937371fcf667c0b1ea48",
+      "crop_bbox_in_master": [
+        858,
+        783,
+        1142,
+        961
+      ],
+      "primary_pivot_px": [
+        158.0,
+        193.0
+      ],
+      "local_pivots": {
+        "cargo_anchor": [
+          158.0,
+          193.0
+        ]
+      },
+      "status": "PRESENT_AND_CORRECT"
+    },
+    {
+      "filename": "heavy_haul_front_wheel.png",
+      "relative_path": "wheels/heavy_haul_front_wheel.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_front_wheel.png",
+      "category": "wheels",
+      "dimensions": [
+        285,
+        285
+      ],
+      "file_size_bytes": 115379,
+      "sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "crop_bbox_in_master": [
+        2078,
+        813,
+        2362,
+        1098
+      ],
+      "primary_pivot_px": [
+        142.5,
+        142.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          142.5,
+          142.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "heavy_haul_rear_wheel_01.png",
+      "relative_path": "wheels/heavy_haul_rear_wheel_01.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_01.png",
+      "category": "wheels",
+      "dimensions": [
+        378,
+        377
+      ],
+      "file_size_bytes": 204182,
+      "sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "crop_bbox_in_master": [
+        1371,
+        721,
+        1749,
+        1098
+      ],
+      "primary_pivot_px": [
+        189.0,
+        188.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          189.0,
+          188.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "heavy_haul_rear_wheel_02.png",
+      "relative_path": "wheels/heavy_haul_rear_wheel_02.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_02.png",
+      "category": "wheels",
+      "dimensions": [
+        378,
+        377
+      ],
+      "file_size_bytes": 204182,
+      "sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "crop_bbox_in_master": [
+        1191,
+        721,
+        1569,
+        1098
+      ],
+      "primary_pivot_px": [
+        189.0,
+        188.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          189.0,
+          188.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "lowboy_trailer_wheel_01.png",
+      "relative_path": "wheels/lowboy_trailer_wheel_01.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_01.png",
+      "category": "wheels",
+      "dimensions": [
+        285,
+        285
+      ],
+      "file_size_bytes": 115379,
+      "sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "crop_bbox_in_master": [
+        578,
+        813,
+        862,
+        1098
+      ],
+      "primary_pivot_px": [
+        142.5,
+        142.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          142.5,
+          142.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "lowboy_trailer_wheel_02.png",
+      "relative_path": "wheels/lowboy_trailer_wheel_02.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_02.png",
+      "category": "wheels",
+      "dimensions": [
+        285,
+        285
+      ],
+      "file_size_bytes": 115379,
+      "sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "crop_bbox_in_master": [
+        398,
+        813,
+        682,
+        1098
+      ],
+      "primary_pivot_px": [
+        142.5,
+        142.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          142.5,
+          142.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "lowboy_trailer_wheel_03.png",
+      "relative_path": "wheels/lowboy_trailer_wheel_03.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_03.png",
+      "category": "wheels",
+      "dimensions": [
+        285,
+        285
+      ],
+      "file_size_bytes": 115379,
+      "sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "crop_bbox_in_master": [
+        218,
+        813,
+        502,
+        1098
+      ],
+      "primary_pivot_px": [
+        142.5,
+        142.5
+      ],
+      "local_pivots": {
+        "wheel_center": [
+          142.5,
+          142.5
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    },
+    {
+      "filename": "cargo_excavator_compact.png",
+      "relative_path": "cargo/cargo_excavator_compact.png",
+      "full_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_excavator_compact.png",
+      "category": "cargo",
+      "dimensions": [
+        1164,
+        220
+      ],
+      "file_size_bytes": 183095,
+      "sha256": "08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62",
+      "crop_bbox_in_master": [
+        1000,
+        960,
+        2164,
+        1180
+      ],
+      "primary_pivot_px": [
+        582.0,
+        110.0
+      ],
+      "local_pivots": {
+        "cargo_anchor": [
+          582.0,
+          110.0
+        ]
+      },
+      "status": "REUSABLE_EXISTING_ASSET"
+    }
+  ]
+}

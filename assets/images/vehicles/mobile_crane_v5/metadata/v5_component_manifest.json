@@ -1,0 +1,878 @@
+{
+  "components": [
+    {
+      "filename": "v5_wheel_axle_1.png",
+      "width": 266,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 100305,
+      "sha256": "ecaaf6012c292bffede9689ea778238bc185bcce42fd9d6ad68e7d3f378348aa",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png @ axle 1",
+      "world_placement_xy": [
+        476.0,
+        1173.0
+      ],
+      "pivot_local_xy": [
+        133.0,
+        133.0
+      ],
+      "notes": "Axle 1 circular 10-lug crane tyre centered at (608.6, 1305.5)"
+    },
+    {
+      "filename": "v5_wheel_axle_2.png",
+      "width": 266,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 99404,
+      "sha256": "ec06df083bd5991008c20c14459c2220f10135a81cb11698c534cfe54161039d",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png @ axle 2",
+      "world_placement_xy": [
+        740.0,
+        1173.0
+      ],
+      "pivot_local_xy": [
+        133.0,
+        133.0
+      ],
+      "notes": "Axle 2 circular 10-lug crane tyre centered at (872.9, 1305.5)"
+    },
+    {
+      "filename": "v5_wheel_axle_3.png",
+      "width": 266,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 99985,
+      "sha256": "c81df67cefc9cbd61b69da1a1450ec6dd3284ab46c376d790a1cae67877f97c4",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png @ axle 3",
+      "world_placement_xy": [
+        1217.0,
+        1173.0
+      ],
+      "pivot_local_xy": [
+        133.0,
+        133.0
+      ],
+      "notes": "Axle 3 circular 10-lug crane tyre centered at (1349.7, 1305.5)"
+    },
+    {
+      "filename": "v5_wheel_axle_4.png",
+      "width": 266,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 100263,
+      "sha256": "d2c2b6b903a562d3602b95cd3a7e8290e5ef56fee2dcf45008a5e59eda90ae57",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png @ axle 4",
+      "world_placement_xy": [
+        1481.0,
+        1173.0
+      ],
+      "pivot_local_xy": [
+        133.0,
+        133.0
+      ],
+      "notes": "Axle 4 circular 10-lug crane tyre centered at (1614.0, 1305.5)"
+    },
+    {
+      "filename": "v5_wheel_axle_5.png",
+      "width": 266,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 99623,
+      "sha256": "3fb28e1711adacf31a7059decde5c731135ec817f09e2a0dd4fadb918b0e3343",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png @ axle 5",
+      "world_placement_xy": [
+        1913.0,
+        1173.0
+      ],
+      "pivot_local_xy": [
+        133.0,
+        133.0
+      ],
+      "notes": "Axle 5 circular 10-lug crane tyre centered at (2045.7, 1306.5)"
+    },
+    {
+      "filename": "v5_driver_cabin.png",
+      "width": 361,
+      "height": 466,
+      "mode": "RGBA",
+      "bytes": 166920,
+      "sha256": "2bc49b971c615a67495c0b7d621192f86334414cdf01bbe63fa083c8df1a79c1",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [2138..2490, 895..1380]",
+      "world_placement_xy": [
+        2133.0,
+        893.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Front right-facing driver cabin with beacon, mirror, step, tow frame"
+    },
+    {
+      "filename": "v5_carrier_exhaust.png",
+      "width": 176,
+      "height": 101,
+      "mode": "RGBA",
+      "bytes": 11124,
+      "sha256": "f4425047ae3c1ec2a8254e0e28f987b270723107191f67d277c91a1c598ac243",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [1675..1858, 882..977]",
+      "world_placement_xy": [
+        1688.0,
+        882.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Chrome exhaust stack and full air filter canister"
+    },
+    {
+      "filename": "v5_carrier_engine_hood.png",
+      "width": 499,
+      "height": 175,
+      "mode": "RGBA",
+      "bytes": 66498,
+      "sha256": "c93331f23b4a2eea7721dd50c2766cc53e9f4d4bd791c7ade0a9dcc99f7561ba",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [1648..2140, 904..1068]",
+      "world_placement_xy": [
+        1647.0,
+        899.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Orange and dark-grey carrier engine hood & intake pipe"
+    },
+    {
+      "filename": "v5_carrier_fuel_tank.png",
+      "width": 172,
+      "height": 146,
+      "mode": "RGBA",
+      "bytes": 28306,
+      "sha256": "7c4c13ef45820643e6f5a34f8d05e700058dfee356e83718b4f709c94a1d88e6",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [1030..1192, 1210..1346]",
+      "world_placement_xy": [
+        1025.0,
+        1205.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Cylindrical metallic carrier fuel tank with straps"
+    },
+    {
+      "filename": "v5_carrier_ladder.png",
+      "width": 92,
+      "height": 266,
+      "mode": "RGBA",
+      "bytes": 30700,
+      "sha256": "30f3b61fdd2bab088e0f5b050f944f2dba317aeb456b3dd6bcd59ccbf8cf9416",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [373..455, 1072..1328]",
+      "world_placement_xy": [
+        368.0,
+        1067.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Rear-left steel carrier deck access ladder"
+    },
+    {
+      "filename": "v5_carrier_storage_panels.png",
+      "width": 77,
+      "height": 117,
+      "mode": "RGBA",
+      "bytes": 9588,
+      "sha256": "f7ada4d0ed6542cc3160ea518f30a0dacb1f032e611408231ae68582bc7d42e7",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [235..302, 1138..1245]",
+      "world_placement_xy": [
+        230.0,
+        1133.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Carrier rear storage compartment access panel"
+    },
+    {
+      "filename": "v5_carrier_mudguards.png",
+      "width": 1474,
+      "height": 123,
+      "mode": "RGBA",
+      "bytes": 24434,
+      "sha256": "773dd9c1ddebb4d85938960fd80f30d4cef7020853d6c6ad61c3bb8474b37e0d",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png mudflap & arch skirts",
+      "world_placement_xy": [
+        453.0,
+        1250.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Carrier rubber mudflaps and fender vertical skirts"
+    },
+    {
+      "filename": "v5_outrigger_housing.png",
+      "width": 96,
+      "height": 192,
+      "mode": "RGBA",
+      "bytes": 15494,
+      "sha256": "c01559cea60f402cc960c16a46fe97d00acef2c1e22ada8282b5627a4915cf73",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "outrigger",
+      "source": "mobile_crane_v5_master_vehicle.png [290..376, 1080..1262]",
+      "world_placement_xy": [
+        285.0,
+        1075.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Hollowed outrigger carrier pocket housing (leg removed)"
+    },
+    {
+      "filename": "v5_outrigger_leg.png",
+      "width": 71,
+      "height": 232,
+      "mode": "RGBA",
+      "bytes": 17694,
+      "sha256": "a44807e6acd946c9ef1ef86056653772fe89c6a411d3205e482748f9810c3806",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "outrigger",
+      "source": "mobile_crane_v5_master_vehicle.png [301..362, 1118..1340]",
+      "world_placement_xy": [
+        296.0,
+        1113.0
+      ],
+      "pivot_local_xy": [
+        31.0,
+        10.0
+      ],
+      "notes": "Vertical outrigger hydraulic jack barrel & chrome rod"
+    },
+    {
+      "filename": "v5_outrigger_footpad.png",
+      "width": 102,
+      "height": 42,
+      "mode": "RGBA",
+      "bytes": 4848,
+      "sha256": "1de793355dfcf6178b034283d527e43536315f67e49bba81bc439ac7b0c723cc",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "outrigger",
+      "source": "mobile_crane_v5_master_vehicle.png [263..395, 1340..1372]",
+      "world_placement_xy": [
+        280.0,
+        1335.0
+      ],
+      "pivot_local_xy": [
+        66.0,
+        4.0
+      ],
+      "notes": "Articulated stabilizer footpad"
+    },
+    {
+      "filename": "v5_outrigger_beam.png",
+      "width": 249,
+      "height": 92,
+      "mode": "RGBA",
+      "bytes": 17418,
+      "sha256": "ecffc07c5380ce680598c3a14955b0f6c6b517ac9616b78fff9a9b3b4ff03338",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "outrigger",
+      "source": "MODULAR OUTRIGGER AND STABILIZER SYSTEM.png #4 [873..1436, 161..355] scaled 0.423x",
+      "world_placement_xy": [
+        215.0,
+        1126.0
+      ],
+      "pivot_local_xy": [
+        195.0,
+        40.0
+      ],
+      "notes": "Horizontal telescoping outrigger box beam with vertical sleeve collar"
+    },
+    {
+      "filename": "v5_carrier_chassis.png",
+      "width": 2082,
+      "height": 319,
+      "mode": "RGBA",
+      "bytes": 550297,
+      "sha256": "f3f31ebff0989d99f331b3e0312dededc4487c99e97f4f2dd953376ed16f0b8b",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "carrier",
+      "source": "mobile_crane_v5_master_vehicle.png [188..2490, 1064..1372]",
+      "world_placement_xy": [
+        185.0,
+        1059.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Clean carrier chassis frame with hollow wheel arches, tank/ladder bays & outrigger pockets"
+    },
+    {
+      "filename": "v5_slewing_platform.png",
+      "width": 400,
+      "height": 50,
+      "mode": "RGBA",
+      "bytes": 19172,
+      "sha256": "3c80a26c2ae097a193ae97a4f998971e3b15896c761beaf25262fea42c9ec504",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [745..1135, 1028..1068]",
+      "world_placement_xy": [
+        740.0,
+        1023.0
+      ],
+      "pivot_local_xy": [
+        190.0,
+        20.0
+      ],
+      "notes": "Geared turntable slewing ring"
+    },
+    {
+      "filename": "v5_counterweight_tray.png",
+      "width": 347,
+      "height": 85,
+      "mode": "RGBA",
+      "bytes": 24524,
+      "sha256": "f79138ec55e7394e6bc302a76e7f8708a87773fb66c2ea6593c31fae2123c4a6",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [158..496, 956..1030]",
+      "world_placement_xy": [
+        155.0,
+        951.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Rear cast counterweight cradle tray"
+    },
+    {
+      "filename": "v5_counterweight.png",
+      "width": 277,
+      "height": 201,
+      "mode": "RGBA",
+      "bytes": 57694,
+      "sha256": "83a632e0096bfb3ef1946c7a3581b5814d90ccebf22df59affe71cdb4503ccf3",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [160..435, 796..986]",
+      "world_placement_xy": [
+        164.0,
+        791.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "3-tier dark-grey cast counterweight stack (zero orange trim)"
+    },
+    {
+      "filename": "v5_superstructure_handrail.png",
+      "width": 395,
+      "height": 141,
+      "mode": "RGBA",
+      "bytes": 12688,
+      "sha256": "655571ff52c76aaa83f4e9ec6c92fcadee7210ff3216c1046c25d520c91f6270",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [514..942, 714..868]",
+      "world_placement_xy": [
+        513.0,
+        711.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Upper deck tubular safety handrail"
+    },
+    {
+      "filename": "v5_winch_drum.png",
+      "width": 165,
+      "height": 56,
+      "mode": "RGBA",
+      "bytes": 13703,
+      "sha256": "835ab6c19b62270383acc48fb88af85ea5fc234964a1c480c4a6e2cf803e8c03",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "winch",
+      "source": "mobile_crane_v5_master_vehicle.png [526..690, 794..840] (cable-free)",
+      "world_placement_xy": [
+        521.0,
+        789.0
+      ],
+      "pivot_local_xy": [
+        82.0,
+        23.0
+      ],
+      "notes": "Ribbed steel hoist winch drum (cable-free, orange background stripped)"
+    },
+    {
+      "filename": "v5_winch_platform.png",
+      "width": 204,
+      "height": 22,
+      "mode": "RGBA",
+      "bytes": 4616,
+      "sha256": "f66ec348dc26b6ba84e568207f46e50a13e203572b72c03912c8bb71d725daf5",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [514..708, 839..851]",
+      "world_placement_xy": [
+        509.0,
+        834.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Upper deck winch mounting bedplate"
+    },
+    {
+      "filename": "v5_upper_operator_cabin.png",
+      "width": 378,
+      "height": 329,
+      "mode": "RGBA",
+      "bytes": 162760,
+      "sha256": "75e54222e020d92df9f1e8f018d38a29798431d43119e1090e6b34b8a34d8fd9",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [962..1326, 700..1022]",
+      "world_placement_xy": [
+        957.0,
+        698.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        0.0
+      ],
+      "notes": "Upper operator cab (top-left boom sliver removed)"
+    },
+    {
+      "filename": "v5_boom_base.png",
+      "width": 1582,
+      "height": 277,
+      "mode": "RGBA",
+      "bytes": 428328,
+      "sha256": "c66be53dd72d1c7cbd97d51b5fd86d456e1ae52809f9800afa19356c9b143a71",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "mobile_crane_v5_master_vehicle.png derotated -17.29deg [160..1756]",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        70.0,
+        85.0
+      ],
+      "notes": "Main boom base section (clean smudge-free orange heel & pivot eye)"
+    },
+    {
+      "filename": "v5_boom_section_1.png",
+      "width": 316,
+      "height": 246,
+      "mode": "RGBA",
+      "bytes": 70819,
+      "sha256": "7f6f37b2e0bf1a8e4d7eb0d79548628215809141642c0b4303892bd05f7d85f4",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "mobile_crane_v5_master_vehicle.png derotated [1752..1938]",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1377.0,
+        80.0
+      ],
+      "notes": "First telescopic boom section & outer guide collar"
+    },
+    {
+      "filename": "v5_boom_section_2.png",
+      "width": 256,
+      "height": 233,
+      "mode": "RGBA",
+      "bytes": 47968,
+      "sha256": "415720c957851d7e330cab621ace8341dfcf7285cf206de9e418259f4d6d2faf",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "mobile_crane_v5_master_vehicle.png derotated [1934..2070]",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1569.0,
+        75.0
+      ],
+      "notes": "Second stepped telescopic boom section (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed)"
+    },
+    {
+      "filename": "v5_boom_section_3.png",
+      "width": 214,
+      "height": 222,
+      "mode": "RGBA",
+      "bytes": 45474,
+      "sha256": "7aba1746f4da6a6183e013b9921801b5b2ca99de3efdbbd530cc3219ae8655a6",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "mobile_crane_v5_master_vehicle.png derotated [2066..2170]",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1711.0,
+        72.0
+      ],
+      "notes": "Inner stepped telescopic boom sections (3 & 4) (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed) (top wire stub trimmed)"
+    },
+    {
+      "filename": "v5_boom_top_pulley.png",
+      "width": 66,
+      "height": 66,
+      "mode": "RGBA",
+      "bytes": 1846,
+      "sha256": "695004a065c47e2eb09f9f998437a6d5dea90689a8e950b1221ed7bf11949f26",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "Boom head upper wire-rope sheave geometry (r=28.5 px)",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1918.0,
+        78.0
+      ],
+      "notes": "Upper head guide sheave pulley (64x64)"
+    },
+    {
+      "filename": "v5_boom_bottom_pulley.png",
+      "width": 74,
+      "height": 74,
+      "mode": "RGBA",
+      "bytes": 2075,
+      "sha256": "3b123a274c5a4f20cdfe22ad9e904b0bec0f9ae373593b56aa5eaa5caf40daa7",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "Boom head lower load sheave geometry (r=32.5 px)",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1910.0,
+        -135.0
+      ],
+      "notes": "Lower head heavy-duty load sheave pulley (72x72)"
+    },
+    {
+      "filename": "v5_boom_head.png",
+      "width": 115,
+      "height": 293,
+      "mode": "RGBA",
+      "bytes": 50491,
+      "sha256": "2f75b9b48608ed7ad49902704dda7651213cf84f055a54fb5f7380ed452ca8fc",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "boom",
+      "source": "mobile_crane_v5_master_vehicle.png derotated [2166..2270] (sheaves separated)",
+      "world_placement_xy": [
+        548.0,
+        741.9
+      ],
+      "pivot_local_xy": [
+        -1911.0,
+        77.0
+      ],
+      "notes": "Tapered twin-sheave orange boom head fork (pulleys separate)"
+    },
+    {
+      "filename": "v5_luffing_cylinder_barrel.png",
+      "width": 274,
+      "height": 85,
+      "mode": "RGBA",
+      "bytes": 16502,
+      "sha256": "baf27b75fd38bc4f48fb4d12f024e9e523ba57b608f2d35d8789b48f935498ba",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "hydraulics",
+      "source": "mobile_crane_v5_master_vehicle.png derotated -32.87deg cylinder",
+      "world_placement_xy": [
+        1525.0,
+        618.0
+      ],
+      "pivot_local_xy": [
+        265.0,
+        38.0
+      ],
+      "notes": "Seamless luffing hydraulic cylinder barrel & gland collar"
+    },
+    {
+      "filename": "v5_luffing_piston_rod.png",
+      "width": 236,
+      "height": 48,
+      "mode": "RGBA",
+      "bytes": 8046,
+      "sha256": "89ddd3ccb4860257991474dc188245e4698924ab71c870730506375b689d5944",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "hydraulics",
+      "source": "mobile_crane_v5_master_vehicle.png derotated chrome rod",
+      "world_placement_xy": [
+        1525.0,
+        618.0
+      ],
+      "pivot_local_xy": [
+        239.0,
+        23.0
+      ],
+      "notes": "Seamless chrome hydraulic piston rod"
+    },
+    {
+      "filename": "v5_hydraulic_clevis_pin.png",
+      "width": 67,
+      "height": 69,
+      "mode": "RGBA",
+      "bytes": 8042,
+      "sha256": "9c98cef86de0cc5c144d5f9e4753c41c162f133400e64240b5dad7c385ac872e",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "hydraulics",
+      "source": "mobile_crane_v5_master_vehicle.png derotated clevis pin (420, 110)",
+      "world_placement_xy": [
+        1525.0,
+        618.0
+      ],
+      "pivot_local_xy": [
+        30.0,
+        35.0
+      ],
+      "notes": "Boom luffing clevis bracket & silver pivot pin"
+    },
+    {
+      "filename": "v5_cable_attachment.png",
+      "width": 82,
+      "height": 38,
+      "mode": "RGBA",
+      "bytes": 4018,
+      "sha256": "735764d27c2d5fe4d0098839d39d71cb0d025d5f54d83957ec988032de4bdfb4",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "winch",
+      "source": "COMPLETE WINCH AND HOISTING ASSEMBLY.png #13 eye thimble [315..576, 878..984] scaled 0.28x",
+      "world_placement_xy": [
+        2438.0,
+        102.0
+      ],
+      "pivot_local_xy": [
+        0.0,
+        14.0
+      ],
+      "notes": "Wire-rope terminal clevis/thimble socket"
+    },
+    {
+      "filename": "v5_hook_block.png",
+      "width": 125,
+      "height": 171,
+      "mode": "RGBA",
+      "bytes": 30250,
+      "sha256": "414925c7f9a69fee23c9837a135c0deb2d321a3d1fd4bc93e3a5cf26383038ce",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "winch",
+      "source": "mobile_crane_v5_master_vehicle.png [2428..2548, 535..696]",
+      "world_placement_xy": [
+        2426.0,
+        530.0
+      ],
+      "pivot_local_xy": [
+        58.0,
+        12.0
+      ],
+      "notes": "Twin-sheave yellow crane hook block (cables kept separate)"
+    },
+    {
+      "filename": "v5_lifting_hook.png",
+      "width": 74,
+      "height": 118,
+      "mode": "RGBA",
+      "bytes": 11201,
+      "sha256": "d54e471c0244a3d6f0ca49cbbb5583dece267a88063837bfce8ce58d4bb62cd7",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "winch",
+      "source": "mobile_crane_v5_master_vehicle.png [2452..2516, 692..802]",
+      "world_placement_xy": [
+        2447.0,
+        687.0
+      ],
+      "pivot_local_xy": [
+        30.0,
+        8.0
+      ],
+      "notes": "Forged steel lifting hook with swivel shaft socketed into hook block"
+    },
+    {
+      "filename": "v5_rotating_superstructure.png",
+      "width": 730,
+      "height": 385,
+      "mode": "RGBA",
+      "bytes": 194743,
+      "sha256": "c46612a35546bf1c680b848fa1f3955a0b7065a0d2867b87ab49606dcfbb4fc8",
+      "has_alpha_0": true,
+      "has_alpha_255": true,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "category": "upper_structure",
+      "source": "mobile_crane_v5_master_vehicle.png [242..964, 652..1034]",
+      "world_placement_xy": [
+        240.0,
+        655.0
+      ],
+      "pivot_local_xy": [
+        250.0,
+        350.0
+      ],
+      "notes": "Main rotating superstructure & rear turret (boom triangle & cable stub removed)"
+    }
+  ]
+}

@@ -1,0 +1,901 @@
+{
+  "coordinate_system": "pixel_top_left_per_sprite",
+  "master_pins_2400x1250": {
+    "ground_y": 1090.0,
+    "rear_axle": [
+      980.0,
+      909.5
+    ],
+    "front_axle": [
+      1640.0,
+      955.5
+    ],
+    "front_arm_pivot": [
+      1412.0,
+      682.0
+    ],
+    "front_bucket_pivot": [
+      1968.0,
+      982.0
+    ],
+    "front_lift_cyl_base": [
+      1436.0,
+      886.0
+    ],
+    "front_lift_cyl_head": [
+      1732.0,
+      810.0
+    ],
+    "front_bucket_cyl_base": [
+      1588.0,
+      712.0
+    ],
+    "front_bucket_cyl_head": [
+      1952.0,
+      872.0
+    ],
+    "rear_boom_pivot": [
+      654.0,
+      878.0
+    ],
+    "rear_dipper_pivot": [
+      448.0,
+      434.0
+    ],
+    "rear_bucket_pivot": [
+      314.0,
+      784.0
+    ],
+    "rear_boom_cyl_base": [
+      696.0,
+      766.0
+    ],
+    "rear_boom_cyl_head": [
+      520.0,
+      588.0
+    ],
+    "rear_dipper_cyl_base": [
+      572.0,
+      588.0
+    ],
+    "rear_dipper_cyl_head": [
+      464.0,
+      348.0
+    ],
+    "rear_bucket_cyl_base": [
+      384.0,
+      488.0
+    ],
+    "rear_bucket_cyl_head": [
+      362.0,
+      720.0
+    ],
+    "stabilizer_mount": [
+      752.0,
+      770.0
+    ],
+    "stabilizer_cyl_base": [
+      752.0,
+      778.0
+    ],
+    "stabilizer_cyl_head": [
+      752.0,
+      996.0
+    ],
+    "stabilizer_stowed_y_offset": 0.0,
+    "stabilizer_deploy_stroke_px": 60.0,
+    "counterweight_mount": [
+      712.0,
+      840.0
+    ],
+    "cabin_mount": [
+      1108.0,
+      756.0
+    ],
+    "front_mudguard_mount": [
+      1640.0,
+      955.5
+    ],
+    "rear_mudguard_mount": [
+      980.0,
+      909.5
+    ],
+    "headlights_mount": [
+      1828.0,
+      742.0
+    ],
+    "rear_lights_mount": [
+      888.0,
+      718.0
+    ],
+    "roof_beacon_mount": [
+      1268.0,
+      362.0
+    ],
+    "exhaust_pipe_mount": [
+      1515.0,
+      678.0
+    ]
+  },
+  "sprites": {
+    "backhoe_loader_main_chassis.png": {
+      "filename": "backhoe_loader_main_chassis.png",
+      "folder": "body",
+      "width": 1287,
+      "height": 380,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 385.0,
+      "pivot_y": 279.5,
+      "pivot_norm": [
+        0.2991,
+        0.7355
+      ],
+      "attachment_points_local": {
+        "rear_axle": [
+          385.0,
+          279.5
+        ],
+        "front_axle": [
+          1045.0,
+          325.5
+        ],
+        "cabin_mount": [
+          513.0,
+          126.0
+        ],
+        "counterweight_mount": [
+          117.0,
+          210.0
+        ],
+        "front_arm_pivot": [
+          817.0,
+          52.0
+        ],
+        "front_lift_cyl_base": [
+          841.0,
+          256.0
+        ],
+        "rear_boom_pivot": [
+          59.0,
+          248.0
+        ],
+        "rear_boom_cyl_base": [
+          101.0,
+          136.0
+        ],
+        "stabilizer_mount": [
+          157.0,
+          140.0
+        ],
+        "stabilizer_cyl_base": [
+          157.0,
+          148.0
+        ],
+        "exhaust_pipe_mount": [
+          920.0,
+          48.0
+        ],
+        "headlights_mount": [
+          1233.0,
+          112.0
+        ]
+      },
+      "master_placement_world": [
+        980.0,
+        909.5
+      ],
+      "parent_component": "root",
+      "component_reference": "Main chassis frame, rear kingpost, steps/fuel tank & yellow hood"
+    },
+    "backhoe_loader_driver_cabin.png": {
+      "filename": "backhoe_loader_driver_cabin.png",
+      "folder": "cabin",
+      "width": 509,
+      "height": 426,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 240.0,
+      "pivot_y": 389.0,
+      "pivot_norm": [
+        0.4715,
+        0.9131
+      ],
+      "attachment_points_local": {
+        "cabin_mount": [
+          240.0,
+          389.0
+        ],
+        "roof_beacon_mount": [
+          400.0,
+          -5.0
+        ],
+        "rear_lights_mount": [
+          20.0,
+          351.0
+        ]
+      },
+      "master_placement_world": [
+        1108.0,
+        756.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Driver cabin with translucent blue glazing & door"
+    },
+    "backhoe_loader_counterweight.png": {
+      "filename": "backhoe_loader_counterweight.png",
+      "folder": "body",
+      "width": 116,
+      "height": 138,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 76.0,
+      "pivot_y": 24.0,
+      "pivot_norm": [
+        0.6552,
+        0.1739
+      ],
+      "attachment_points_local": {
+        "counterweight_mount": [
+          76.0,
+          24.0
+        ]
+      },
+      "master_placement_world": [
+        712.0,
+        840.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Rear ballast counterweight block mounted at rear frame shoulder"
+    },
+    "backhoe_loader_front_mudguard.png": {
+      "filename": "backhoe_loader_front_mudguard.png",
+      "folder": "mudguards",
+      "width": 362,
+      "height": 225,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 188.0,
+      "pivot_y": 182.5,
+      "pivot_norm": [
+        0.5193,
+        0.8111
+      ],
+      "attachment_points_local": {
+        "front_axle_ref": [
+          188.0,
+          182.5
+        ]
+      },
+      "master_placement_world": [
+        1640.0,
+        955.5
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Concentric front wheel arch mudguard"
+    },
+    "backhoe_loader_rear_mudguard.png": {
+      "filename": "backhoe_loader_rear_mudguard.png",
+      "folder": "mudguards",
+      "width": 488,
+      "height": 294,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 250.0,
+      "pivot_y": 231.5,
+      "pivot_norm": [
+        0.5123,
+        0.7874
+      ],
+      "attachment_points_local": {
+        "rear_axle_ref": [
+          250.0,
+          231.5
+        ]
+      },
+      "master_placement_world": [
+        980.0,
+        909.5
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Concentric rear wheel arch mudguard & mudflap"
+    },
+    "backhoe_loader_front_loader_arm.png": {
+      "filename": "backhoe_loader_front_loader_arm.png",
+      "folder": "front_loader",
+      "width": 642,
+      "height": 390,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 42.0,
+      "pivot_y": 47.0,
+      "pivot_norm": [
+        0.0654,
+        0.1205
+      ],
+      "attachment_points_local": {
+        "front_arm_pivot": [
+          42.0,
+          47.0
+        ],
+        "front_bucket_pivot": [
+          598.0,
+          347.0
+        ],
+        "front_lift_cyl_head": [
+          362.0,
+          175.0
+        ],
+        "front_bucket_cyl_base": [
+          218.0,
+          77.0
+        ]
+      },
+      "master_placement_world": [
+        1412.0,
+        682.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Front loader lift boom arm facing right"
+    },
+    "backhoe_loader_front_loader_bucket.png": {
+      "filename": "backhoe_loader_front_loader_bucket.png",
+      "folder": "front_loader",
+      "width": 404,
+      "height": 246,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 56.0,
+      "pivot_y": 158.0,
+      "pivot_norm": [
+        0.1386,
+        0.6423
+      ],
+      "attachment_points_local": {
+        "front_bucket_pivot": [
+          56.0,
+          158.0
+        ],
+        "front_bucket_cyl_head": [
+          40.0,
+          48.0
+        ],
+        "cutting_edge_tip": [
+          376.0,
+          218.0
+        ]
+      },
+      "master_placement_world": [
+        1968.0,
+        982.0
+      ],
+      "parent_component": "front_loader_arm",
+      "component_reference": "Front loading bucket (2D orthographic profile)"
+    },
+    "backhoe_loader_rear_boom.png": {
+      "filename": "backhoe_loader_rear_boom.png",
+      "folder": "rear_excavator",
+      "width": 292,
+      "height": 531,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 245.0,
+      "pivot_y": 484.0,
+      "pivot_norm": [
+        0.839,
+        0.9115
+      ],
+      "attachment_points_local": {
+        "rear_boom_pivot": [
+          245.0,
+          484.0
+        ],
+        "rear_dipper_pivot": [
+          39.0,
+          40.0
+        ],
+        "rear_boom_cyl_head": [
+          111.0,
+          194.0
+        ],
+        "rear_dipper_cyl_base": [
+          163.0,
+          194.0
+        ]
+      },
+      "master_placement_world": [
+        654.0,
+        878.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Rear excavator gooseneck boom"
+    },
+    "backhoe_loader_rear_dipper.png": {
+      "filename": "backhoe_loader_rear_dipper.png",
+      "folder": "rear_excavator",
+      "width": 226,
+      "height": 513,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 171.0,
+      "pivot_y": 122.0,
+      "pivot_norm": [
+        0.7566,
+        0.2378
+      ],
+      "attachment_points_local": {
+        "rear_dipper_pivot": [
+          171.0,
+          122.0
+        ],
+        "rear_bucket_pivot": [
+          37.0,
+          472.0
+        ],
+        "rear_dipper_cyl_head": [
+          187.0,
+          36.0
+        ],
+        "rear_bucket_cyl_base": [
+          107.0,
+          176.0
+        ]
+      },
+      "master_placement_world": [
+        448.0,
+        434.0
+      ],
+      "parent_component": "rear_boom",
+      "component_reference": "Rear excavator dipper stick arm"
+    },
+    "backhoe_loader_rear_bucket.png": {
+      "filename": "backhoe_loader_rear_bucket.png",
+      "folder": "rear_excavator",
+      "width": 282,
+      "height": 290,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 112.0,
+      "pivot_y": 106.0,
+      "pivot_norm": [
+        0.3972,
+        0.3655
+      ],
+      "attachment_points_local": {
+        "rear_bucket_pivot": [
+          112.0,
+          106.0
+        ],
+        "rear_bucket_cyl_head": [
+          160.0,
+          42.0
+        ],
+        "tooth_tip": [
+          224.0,
+          148.0
+        ]
+      },
+      "master_placement_world": [
+        314.0,
+        784.0
+      ],
+      "parent_component": "rear_dipper",
+      "component_reference": "Rear excavator toothed digging bucket"
+    },
+    "backhoe_loader_stabilizer_leg.png": {
+      "filename": "backhoe_loader_stabilizer_leg.png",
+      "folder": "stabilizers",
+      "width": 132,
+      "height": 198,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 66.0,
+      "pivot_y": -82.0,
+      "pivot_norm": [
+        0.5,
+        -0.4141
+      ],
+      "attachment_points_local": {
+        "stabilizer_mount": [
+          66.0,
+          -82.0
+        ],
+        "stabilizer_cyl_head": [
+          66.0,
+          144.0
+        ],
+        "footpad_bottom": [
+          66.0,
+          178.0
+        ]
+      },
+      "master_placement_world": [
+        752.0,
+        770.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Vertical telescoping rear stabilizer leg & wide footpad"
+    },
+    "backhoe_loader_headlights.png": {
+      "filename": "backhoe_loader_headlights.png",
+      "folder": "details",
+      "width": 74,
+      "height": 82,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 34.0,
+      "pivot_y": 38.0,
+      "pivot_norm": [
+        0.4595,
+        0.4634
+      ],
+      "attachment_points_local": {
+        "headlights_mount": [
+          34.0,
+          38.0
+        ]
+      },
+      "master_placement_world": [
+        1828.0,
+        742.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Front headlight + amber indicator housing"
+    },
+    "backhoe_loader_rear_lights.png": {
+      "filename": "backhoe_loader_rear_lights.png",
+      "folder": "details",
+      "width": 64,
+      "height": 102,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 32.0,
+      "pivot_y": 50.0,
+      "pivot_norm": [
+        0.5,
+        0.4902
+      ],
+      "attachment_points_local": {
+        "rear_lights_mount": [
+          32.0,
+          50.0
+        ]
+      },
+      "master_placement_world": [
+        888.0,
+        718.0
+      ],
+      "parent_component": "driver_cabin",
+      "component_reference": "Rear cab pillar tail & brake lamp unit"
+    },
+    "backhoe_loader_roof_beacon.png": {
+      "filename": "backhoe_loader_roof_beacon.png",
+      "folder": "details",
+      "width": 84,
+      "height": 93,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 42.0,
+      "pivot_y": 41.0,
+      "pivot_norm": [
+        0.5,
+        0.4409
+      ],
+      "attachment_points_local": {
+        "roof_beacon_mount": [
+          42.0,
+          41.0
+        ]
+      },
+      "master_placement_world": [
+        1268.0,
+        362.0
+      ],
+      "parent_component": "driver_cabin",
+      "component_reference": "Roof amber safety beacon"
+    },
+    "backhoe_loader_exhaust_pipe.png": {
+      "filename": "backhoe_loader_exhaust_pipe.png",
+      "folder": "details",
+      "width": 98,
+      "height": 268,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 61.0,
+      "pivot_y": 242.0,
+      "pivot_norm": [
+        0.6224,
+        0.903
+      ],
+      "attachment_points_local": {
+        "exhaust_pipe_mount": [
+          61.0,
+          242.0
+        ]
+      },
+      "master_placement_world": [
+        1515.0,
+        678.0
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Vertical muffled exhaust stack"
+    },
+    "backhoe_loader_front_lift_cylinder.png": {
+      "filename": "backhoe_loader_front_lift_cylinder.png",
+      "folder": "hydraulics",
+      "width": 261,
+      "height": 64,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 26.0,
+      "pivot_y": 32.0,
+      "pivot_norm": [
+        0.0996,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          26.0,
+          32.0
+        ]
+      },
+      "parent_component": "front_lift_mount",
+      "component_reference": "front_lift hydraulic cylinder barrel"
+    },
+    "backhoe_loader_front_lift_piston.png": {
+      "filename": "backhoe_loader_front_lift_piston.png",
+      "folder": "hydraulics",
+      "width": 285,
+      "height": 50,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 260.0,
+      "pivot_y": 25.0,
+      "pivot_norm": [
+        0.9123,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          260.0,
+          25.0
+        ]
+      },
+      "parent_component": "front_lift_mount",
+      "component_reference": "front_lift hydraulic piston rod"
+    },
+    "backhoe_loader_front_bucket_cylinder.png": {
+      "filename": "backhoe_loader_front_bucket_cylinder.png",
+      "folder": "hydraulics",
+      "width": 295,
+      "height": 60,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 25.0,
+      "pivot_y": 30.0,
+      "pivot_norm": [
+        0.0847,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          25.0,
+          30.0
+        ]
+      },
+      "parent_component": "front_bucket_mount",
+      "component_reference": "front_bucket hydraulic cylinder barrel"
+    },
+    "backhoe_loader_front_bucket_piston.png": {
+      "filename": "backhoe_loader_front_bucket_piston.png",
+      "folder": "hydraulics",
+      "width": 299,
+      "height": 48,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 275.0,
+      "pivot_y": 24.0,
+      "pivot_norm": [
+        0.9197,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          275.0,
+          24.0
+        ]
+      },
+      "parent_component": "front_bucket_mount",
+      "component_reference": "front_bucket hydraulic piston rod"
+    },
+    "backhoe_loader_rear_boom_cylinder.png": {
+      "filename": "backhoe_loader_rear_boom_cylinder.png",
+      "folder": "hydraulics",
+      "width": 221,
+      "height": 64,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 26.0,
+      "pivot_y": 32.0,
+      "pivot_norm": [
+        0.1176,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          26.0,
+          32.0
+        ]
+      },
+      "parent_component": "rear_boom_mount",
+      "component_reference": "rear_boom hydraulic cylinder barrel"
+    },
+    "backhoe_loader_rear_boom_piston.png": {
+      "filename": "backhoe_loader_rear_boom_piston.png",
+      "folder": "hydraulics",
+      "width": 260,
+      "height": 50,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 235.0,
+      "pivot_y": 25.0,
+      "pivot_norm": [
+        0.9038,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          235.0,
+          25.0
+        ]
+      },
+      "parent_component": "rear_boom_mount",
+      "component_reference": "rear_boom hydraulic piston rod"
+    },
+    "backhoe_loader_rear_dipper_cylinder.png": {
+      "filename": "backhoe_loader_rear_dipper_cylinder.png",
+      "folder": "hydraulics",
+      "width": 220,
+      "height": 63,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 25.0,
+      "pivot_y": 31.0,
+      "pivot_norm": [
+        0.1136,
+        0.4921
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          25.0,
+          31.0
+        ]
+      },
+      "parent_component": "rear_dipper_mount",
+      "component_reference": "rear_dipper hydraulic cylinder barrel"
+    },
+    "backhoe_loader_rear_dipper_piston.png": {
+      "filename": "backhoe_loader_rear_dipper_piston.png",
+      "folder": "hydraulics",
+      "width": 250,
+      "height": 50,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 225.0,
+      "pivot_y": 25.0,
+      "pivot_norm": [
+        0.9,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          225.0,
+          25.0
+        ]
+      },
+      "parent_component": "rear_dipper_mount",
+      "component_reference": "rear_dipper hydraulic piston rod"
+    },
+    "backhoe_loader_rear_bucket_cylinder.png": {
+      "filename": "backhoe_loader_rear_bucket_cylinder.png",
+      "folder": "hydraulics",
+      "width": 209,
+      "height": 60,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 24.0,
+      "pivot_y": 30.0,
+      "pivot_norm": [
+        0.1148,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          24.0,
+          30.0
+        ]
+      },
+      "parent_component": "rear_bucket_mount",
+      "component_reference": "rear_bucket hydraulic cylinder barrel"
+    },
+    "backhoe_loader_rear_bucket_piston.png": {
+      "filename": "backhoe_loader_rear_bucket_piston.png",
+      "folder": "hydraulics",
+      "width": 249,
+      "height": 48,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 225.0,
+      "pivot_y": 24.0,
+      "pivot_norm": [
+        0.9036,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          225.0,
+          24.0
+        ]
+      },
+      "parent_component": "rear_bucket_mount",
+      "component_reference": "rear_bucket hydraulic piston rod"
+    },
+    "backhoe_loader_stabilizer_cylinder.png": {
+      "filename": "backhoe_loader_stabilizer_cylinder.png",
+      "folder": "stabilizers",
+      "width": 202,
+      "height": 58,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 24.0,
+      "pivot_y": 29.0,
+      "pivot_norm": [
+        0.1188,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          24.0,
+          29.0
+        ]
+      },
+      "parent_component": "stabilizer_mount",
+      "component_reference": "stabilizer hydraulic cylinder barrel"
+    },
+    "backhoe_loader_stabilizer_piston.png": {
+      "filename": "backhoe_loader_stabilizer_piston.png",
+      "folder": "stabilizers",
+      "width": 239,
+      "height": 48,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 215.0,
+      "pivot_y": 24.0,
+      "pivot_norm": [
+        0.8996,
+        0.5
+      ],
+      "attachment_points_local": {
+        "clevis_pin": [
+          215.0,
+          24.0
+        ]
+      },
+      "parent_component": "stabilizer_mount",
+      "component_reference": "stabilizer hydraulic piston rod"
+    },
+    "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png": {
+      "filename": "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png",
+      "folder": "wheels",
+      "width": 378,
+      "height": 377,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 189.0,
+      "pivot_y": 188.5,
+      "pivot_norm": [
+        0.5,
+        0.5
+      ],
+      "tyre_radius_px": 180.5,
+      "master_placement_world": [
+        980.0,
+        909.5
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Reused circular side-view rear wheel (378x377, R=180.5px)"
+    },
+    "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png": {
+      "filename": "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png",
+      "folder": "wheels",
+      "width": 285,
+      "height": 285,
+      "coordinate_origin": "top_left_px",
+      "pivot_x": 142.5,
+      "pivot_y": 142.5,
+      "pivot_norm": [
+        0.5,
+        0.5
+      ],
+      "tyre_radius_px": 134.5,
+      "master_placement_world": [
+        1640.0,
+        955.5
+      ],
+      "parent_component": "main_chassis",
+      "component_reference": "Reused circular side-view front wheel (285x285, R=134.5px)"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "component_count": 38,
+  "nonperfect_components": 0,
+  "nonperfect_list": [],
+  "assembled_rgba_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\mobile_crane_v5\\master\\mobile_crane_v5_reassembled.png",
+  "assembled_bbox": [
+    160,
+    80,
+    2546,
+    1436
+  ],
+  "master_bbox": [
+    160,
+    80,
+    2546,
+    1436
+  ],
+  "silhouette_iou_vs_master": 0.956218,
+  "silhouette_iou_vs_reference": 0.956218,
+  "mean_rgb_diff_inside_mask": 2.372
+}

@@ -1,0 +1,129 @@
+{
+  "vehicle_id": "heavy_haul_lowboy",
+  "pivots": {
+    "heavy_haul_tractor_chassis.png": [
+      328.0,
+      287.5
+    ],
+    "heavy_haul_driver_cabin.png": [
+      303.0,
+      378.0
+    ],
+    "heavy_haul_counterweight.png": [
+      33.0,
+      38.0
+    ],
+    "heavy_haul_front_mudguard.png": [
+      178.0,
+      223.5
+    ],
+    "heavy_haul_rear_mudguard.png": [
+      339.0,
+      224.5
+    ],
+    "heavy_haul_fuel_tank.png": [
+      118.0,
+      43.0
+    ],
+    "heavy_haul_exhaust_stack.png": [
+      29.0,
+      248.0
+    ],
+    "heavy_haul_headlights.png": [
+      28.0,
+      38.0
+    ],
+    "heavy_haul_rear_lights.png": [
+      32.0,
+      37.0
+    ],
+    "heavy_haul_side_mirror.png": [
+      -111.0,
+      323.0
+    ],
+    "heavy_haul_fifth_wheel.png": [
+      93.0,
+      35.0
+    ],
+    "heavy_haul_air_tanks.png": [
+      38.0,
+      72.5
+    ],
+    "lowboy_trailer_main_frame.png": [
+      538.0,
+      48.0
+    ],
+    "lowboy_trailer_gooseneck.png": [
+      268.0,
+      81.0
+    ],
+    "lowboy_trailer_deck.png": [
+      238.0,
+      18.0
+    ],
+    "lowboy_trailer_landing_leg.png": [
+      43.0,
+      8.0
+    ],
+    "lowboy_trailer_axle_bogie.png": [
+      478.0,
+      49.5
+    ],
+    "lowboy_trailer_mudguard.png": [
+      498.0,
+      333.5
+    ],
+    "lowboy_trailer_ramp_left.png": [
+      42.0,
+      247.0
+    ],
+    "lowboy_trailer_ramp_right.png": [
+      32.0,
+      247.0
+    ],
+    "lowboy_trailer_ramp_cylinder.png": [
+      58.0,
+      33.0
+    ],
+    "lowboy_trailer_ramp_piston.png": [
+      28.0,
+      28.0
+    ],
+    "lowboy_trailer_tail_lights.png": [
+      32.0,
+      57.0
+    ],
+    "cargo_steel_beams.png": [
+      198.0,
+      130.0
+    ],
+    "cargo_concrete_pipe.png": [
+      158.0,
+      193.0
+    ],
+    "heavy_haul_front_wheel.png": [
+      142.5,
+      142.5
+    ],
+    "heavy_haul_rear_wheel_01.png": [
+      189.0,
+      188.5
+    ],
+    "heavy_haul_rear_wheel_02.png": [
+      189.0,
+      188.5
+    ],
+    "lowboy_trailer_wheel_01.png": [
+      142.5,
+      142.5
+    ],
+    "lowboy_trailer_wheel_02.png": [
+      142.5,
+      142.5
+    ],
+    "lowboy_trailer_wheel_03.png": [
+      142.5,
+      142.5
+    ]
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "master_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\mobile_crane_v5\\master\\mobile_crane_v5_master_vehicle.png",
+  "master_sha256": "8e1711ccfdf5450c6a8128bd2a1fb38f50ba8ed5b4d09b10b9c04193f531a510",
+  "master_size": [
+    2688,
+    1512
+  ],
+  "reference_size": [
+    2688,
+    1512
+  ],
+  "silhouette_iou": 1.0,
+  "br_sparkle_max_alpha_after_clean": 0,
+  "white_edge_halo_pct": 0.0,
+  "chassis_length_diff_px": 0,
+  "vehicle_height_diff_px": 0,
+  "wheel_center_diffs": [
+    {
+      "axle": 1,
+      "dx": 0.0,
+      "dy": 0.0,
+      "dr": 0.0
+    },
+    {
+      "axle": 2,
+      "dx": 0.0,
+      "dy": 0.0,
+      "dr": 0.0
+    },
+    {
+      "axle": 3,
+      "dx": 0.0,
+      "dy": 0.0,
+      "dr": 0.0
+    },
+    {
+      "axle": 4,
+      "dx": 0.0,
+      "dy": 0.0,
+      "dr": 0.0
+    },
+    {
+      "axle": 5,
+      "dx": 0.0,
+      "dy": 0.0,
+      "dr": 0.0
+    }
+  ],
+  "driver_cab_box_diff_px": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "upper_cab_box_diff_px": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "boom_pivot_diff_px": [
+    0.0,
+    0.0
+  ],
+  "boom_endpoint_diff_px": [
+    0,
+    0
+  ],
+  "boom_angle_diff_deg": 0.0,
+  "superstructure_size_diff_px": [
+    0,
+    0
+  ],
+  "reference_measured": {
+    "overall_bbox": [
+      160,
+      80,
+      2546,
+      1436
+    ],
+    "vehicle_width": 2386,
+    "vehicle_height": 1356,
+    "chassis_bbox": [
+      190,
+      1025,
+      2489,
+      1436
+    ],
+    "chassis_length": 2299,
+    "driver_cab_bbox": [
+      2130,
+      898,
+      2489,
+      1380
+    ],
+    "upper_cab_bbox": [
+      975,
+      695,
+      1335,
+      1010
+    ],
+    "superstructure_bbox": [
+      160,
+      650,
+      1340,
+      1035
+    ],
+    "superstructure_w": 1180,
+    "superstructure_h": 385,
+    "boom_head_bbox": [
+      2350,
+      80,
+      2546,
+      380
+    ],
+    "boom_endpoint_xy": [
+      2546,
+      80
+    ],
+    "boom_pivot_ref_xy": [
+      372.0,
+      728.0
+    ],
+    "boom_top_angle_ccw_deg": 17.138,
+    "hook_block_bbox": [
+      2432,
+      505,
+      2546,
+      800
+    ],
+    "wheels": [
+      {
+        "axle": 1,
+        "cx": 608.6,
+        "cy": 1305.7,
+        "r": 126.76
+      },
+      {
+        "axle": 2,
+        "cx": 872.91,
+        "cy": 1305.61,
+        "r": 126.68
+      },
+      {
+        "axle": 3,
+        "cx": 1349.71,
+        "cy": 1306.29,
+        "r": 126.07
+      },
+      {
+        "axle": 4,
+        "cx": 1613.99,
+        "cy": 1305.54,
+        "r": 126.45
+      },
+      {
+        "axle": 5,
+        "cx": 2045.69,
+        "cy": 1308.65,
+        "r": 124.38
+      }
+    ]
+  },
+  "master_measured": {
+    "overall_bbox": [
+      160,
+      80,
+      2546,
+      1436
+    ],
+    "vehicle_width": 2386,
+    "vehicle_height": 1356,
+    "chassis_bbox": [
+      190,
+      1025,
+      2489,
+      1436
+    ],
+    "chassis_length": 2299,
+    "driver_cab_bbox": [
+      2130,
+      898,
+      2489,
+      1380
+    ],
+    "upper_cab_bbox": [
+      975,
+      695,
+      1335,
+      1010
+    ],
+    "superstructure_bbox": [
+      160,
+      650,
+      1340,
+      1035
+    ],
+    "superstructure_w": 1180,
+    "superstructure_h": 385,
+    "boom_head_bbox": [
+      2350,
+      80,
+      2546,
+      380
+    ],
+    "boom_endpoint_xy": [
+      2546,
+      80
+    ],
+    "boom_pivot_ref_xy": [
+      372.0,
+      728.0
+    ],
+    "boom_top_angle_ccw_deg": 17.138,
+    "hook_block_bbox": [
+      2432,
+      505,
+      2546,
+      800
+    ],
+    "wheels": [
+      {
+        "axle": 1,
+        "cx": 608.6,
+        "cy": 1305.7,
+        "r": 126.76
+      },
+      {
+        "axle": 2,
+        "cx": 872.91,
+        "cy": 1305.61,
+        "r": 126.68
+      },
+      {
+        "axle": 3,
+        "cx": 1349.71,
+        "cy": 1306.29,
+        "r": 126.07
+      },
+      {
+        "axle": 4,
+        "cx": 1613.99,
+        "cy": 1305.54,
+        "r": 126.45
+      },
+      {
+        "axle": 5,
+        "cx": 2045.69,
+        "cy": 1308.65,
+        "r": 124.38
+      }
+    ]
+  },
+  "gate_pass": true
+}

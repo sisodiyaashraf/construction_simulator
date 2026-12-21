@@ -1,0 +1,862 @@
+{
+  "package_name": "phase_14_1_backhoe_loader_modular_package",
+  "generated_at": "2026-12-17T15:32:28",
+  "flutter_modified": false,
+  "master_reference": {
+    "filename": "backhoe_loader_master_reference.png",
+    "relpath": "master/backhoe_loader_master_reference.png",
+    "sha256": "3d7a5a3c738c616d149dff5bcb5434c8eeb02e479ab0c414a590a801f24b4a88",
+    "dimensions": [
+      2146,
+      825
+    ],
+    "file_size_bytes": 764282
+  },
+  "total_modular_sprites": 29,
+  "newly_generated_sprites": 27,
+  "reused_wheel_sprites": 2,
+  "neutral_reassembly_mae": 0.0647,
+  "sprites": [
+    {
+      "filename": "backhoe_loader_main_chassis.png",
+      "relpath": "body/backhoe_loader_main_chassis.png",
+      "category": "body",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "96f4c7768717fcd45932f9ceaea8ed195ef8e6a9f67a442c924bf55289b33369",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 74247,
+        "width": 1287,
+        "height": 380,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 50.13,
+        "opaque_pct": 47.66,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          1271,
+          364
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_driver_cabin.png",
+      "relpath": "cabin/backhoe_loader_driver_cabin.png",
+      "category": "cabin",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "73cd3510eba25f4fafc857476af48fd6c4a75f4ed7886a5f43907d352332e7ce",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 84341,
+        "width": 509,
+        "height": 426,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 27.19,
+        "opaque_pct": 33.79,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          493,
+          410
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_counterweight.png",
+      "relpath": "body/backhoe_loader_counterweight.png",
+      "category": "body",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "f0db1f3f15117cdfcf0c36e20f7b15f713d18b3c6203e2f8994aa5a2f17e7c5b",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 5257,
+        "width": 116,
+        "height": 138,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 49.48,
+        "opaque_pct": 44.03,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          100,
+          122
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_mudguard.png",
+      "relpath": "mudguards/backhoe_loader_front_mudguard.png",
+      "category": "mudguards",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "e5440e79760d93bfa61018ec6e392ab85198d45b0c6e4e7c4db84298be28b9b6",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 22675,
+        "width": 362,
+        "height": 225,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 76.4,
+        "opaque_pct": 19.94,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          346,
+          209
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_mudguard.png",
+      "relpath": "mudguards/backhoe_loader_rear_mudguard.png",
+      "category": "mudguards",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "93c615326afc9f5af15c317eefb3dea167dcc4c5c5518befcf99b0a939ceb6e6",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 23817,
+        "width": 488,
+        "height": 294,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 82.42,
+        "opaque_pct": 14.59,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          472,
+          278
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_loader_arm.png",
+      "relpath": "front_loader/backhoe_loader_front_loader_arm.png",
+      "category": "front_loader",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "97e58d6558e4b6d9c452d90c63178e67f5050acaec6703b1df050f6109f047e5",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 61505,
+        "width": 642,
+        "height": 390,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 80.71,
+        "opaque_pct": 17.49,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          626,
+          374
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_loader_bucket.png",
+      "relpath": "front_loader/backhoe_loader_front_loader_bucket.png",
+      "category": "front_loader",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "296e302a2f9bde1e1075abcc550f217ff3b18b899e5194ef3885897222b34ac8",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 30545,
+        "width": 404,
+        "height": 246,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 57.38,
+        "opaque_pct": 39.45,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          388,
+          230
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_boom.png",
+      "relpath": "rear_excavator/backhoe_loader_rear_boom.png",
+      "category": "rear_excavator",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "3216e2cec6b4c519b231f4e78cb6392064cbaaa5ebef295b4fff343df62a9fcd",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 52481,
+        "width": 292,
+        "height": 531,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 76.16,
+        "opaque_pct": 21.23,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          276,
+          515
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_dipper.png",
+      "relpath": "rear_excavator/backhoe_loader_rear_dipper.png",
+      "category": "rear_excavator",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "e690f2b4d4e821a0003bd1489314701580801c3a99f7179c5d7236e1da5ea635",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 39041,
+        "width": 226,
+        "height": 513,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 72.08,
+        "opaque_pct": 24.79,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          210,
+          497
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_bucket.png",
+      "relpath": "rear_excavator/backhoe_loader_rear_bucket.png",
+      "category": "rear_excavator",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "9e536d67887eb01aeb76179ddf2fd104965d00a9877d9f163d98a7df8ec10664",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 35475,
+        "width": 282,
+        "height": 290,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 61.0,
+        "opaque_pct": 35.55,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          266,
+          274
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_stabilizer_leg.png",
+      "relpath": "stabilizers/backhoe_loader_stabilizer_leg.png",
+      "category": "stabilizers",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "e99e17d9c41e3c2e52bda9182fb7cc9674212f7f4ff2100c52fcb0b266a6c93c",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 8916,
+        "width": 132,
+        "height": 198,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 66.28,
+        "opaque_pct": 27.36,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          116,
+          182
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_headlights.png",
+      "relpath": "details/backhoe_loader_headlights.png",
+      "category": "details",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "aa8ef5fb742974ac428545581a49a9bbce55bb1d246f14bcd52f822686d8df79",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 1995,
+        "width": 74,
+        "height": 82,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 70.45,
+        "opaque_pct": 21.61,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          58,
+          66
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_lights.png",
+      "relpath": "details/backhoe_loader_rear_lights.png",
+      "category": "details",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "d1d69c06ad7dbebdedb68b68d132a02bae365faa10084357a8afcfe0888e2102",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 1244,
+        "width": 64,
+        "height": 102,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 69.67,
+        "opaque_pct": 22.37,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          48,
+          86
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_roof_beacon.png",
+      "relpath": "details/backhoe_loader_roof_beacon.png",
+      "category": "details",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "faebca094a7ff2df021df3816ac81c4096e885365de0b1e1b145da4d8b5a988b",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2854,
+        "width": 84,
+        "height": 93,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 72.3,
+        "opaque_pct": 20.43,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          68,
+          77
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_exhaust_pipe.png",
+      "relpath": "details/backhoe_loader_exhaust_pipe.png",
+      "category": "details",
+      "source_origin": "phase14_1_master_svg",
+      "sha256": "0790305fff089d396dd092fcff9414aedb1650467f1af618b3ebdebd8debde3b",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 4870,
+        "width": 98,
+        "height": 268,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 73.84,
+        "opaque_pct": 19.65,
+        "visible_alpha_bounds": [
+          16,
+          16,
+          82,
+          252
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_lift_cylinder.png",
+      "relpath": "hydraulics/backhoe_loader_front_lift_cylinder.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "7c9e3762486c7eb27a354b0246b702a0f64c698ef9e05123022b2e8f3d0057fb",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 3171,
+        "width": 261,
+        "height": 64,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 53.84,
+        "opaque_pct": 34.72,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          249,
+          52
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_lift_piston.png",
+      "relpath": "hydraulics/backhoe_loader_front_lift_piston.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "87684714d1291491cd8a3b0b1517b9d8817a1cbb6e41f34eec339070b8c8dcd5",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2325,
+        "width": 285,
+        "height": 50,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 66.37,
+        "opaque_pct": 22.08,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          273,
+          38
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_bucket_cylinder.png",
+      "relpath": "hydraulics/backhoe_loader_front_bucket_cylinder.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "742aee65c412356eebb3e81891a0842916d4645a71bb343029f2b391554488a6",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2853,
+        "width": 295,
+        "height": 60,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 55.56,
+        "opaque_pct": 34.65,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          283,
+          48
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_front_bucket_piston.png",
+      "relpath": "hydraulics/backhoe_loader_front_bucket_piston.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "92daadcab45d45c902cc85f085238c7cb4bc5640806ee106cec5c9b8a29817a6",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2102,
+        "width": 299,
+        "height": 48,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 65.35,
+        "opaque_pct": 19.36,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          287,
+          36
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_boom_cylinder.png",
+      "relpath": "hydraulics/backhoe_loader_rear_boom_cylinder.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "3f6cc0f112e17169f921fc5cd8c7454c7f96888a3f5a37e8f1b0431b3ad15ebe",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 3124,
+        "width": 221,
+        "height": 64,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 55.1,
+        "opaque_pct": 33.65,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          209,
+          52
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_boom_piston.png",
+      "relpath": "hydraulics/backhoe_loader_rear_boom_piston.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "61b40bed4da5e36f7d6b25674263d69c63d03b4462ab56062bd6f2a6e90c3c13",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2311,
+        "width": 260,
+        "height": 50,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 66.6,
+        "opaque_pct": 21.89,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          248,
+          38
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_dipper_cylinder.png",
+      "relpath": "hydraulics/backhoe_loader_rear_dipper_cylinder.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "d87d3dcfb992478fc7639bd9e1e371216c79081bdfa91f63033debb19c0be9ad",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 3049,
+        "width": 220,
+        "height": 63,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 56.69,
+        "opaque_pct": 33.94,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          208,
+          51
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_dipper_piston.png",
+      "relpath": "hydraulics/backhoe_loader_rear_dipper_piston.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "8ee200d322cf66ee7f3679604f3040f0084d3c6864887fd56b9ba42f8f4a0427",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2291,
+        "width": 250,
+        "height": 50,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 67.06,
+        "opaque_pct": 21.61,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          238,
+          38
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_bucket_cylinder.png",
+      "relpath": "hydraulics/backhoe_loader_rear_bucket_cylinder.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "110098df2dfce53a3bd1a1b2d6bd45685a8e846cc56c25a25768097c52bd91bd",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2690,
+        "width": 209,
+        "height": 60,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 57.88,
+        "opaque_pct": 30.08,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          197,
+          48
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_rear_bucket_piston.png",
+      "relpath": "hydraulics/backhoe_loader_rear_bucket_piston.png",
+      "category": "hydraulics",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "0120fb723775cbaa0e4c6bbb4f4001d9e571b0d57ddff6e9d1df487fe5fa7f74",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 1957,
+        "width": 249,
+        "height": 48,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 69.43,
+        "opaque_pct": 18.88,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          237,
+          36
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_stabilizer_cylinder.png",
+      "relpath": "stabilizers/backhoe_loader_stabilizer_cylinder.png",
+      "category": "stabilizers",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "ba1d8b826e2431302f64f2b838808c1f2d14a5592e3779267a739bf346755a31",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 2509,
+        "width": 202,
+        "height": 58,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 59.47,
+        "opaque_pct": 30.54,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          190,
+          46
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_stabilizer_piston.png",
+      "relpath": "stabilizers/backhoe_loader_stabilizer_piston.png",
+      "category": "stabilizers",
+      "source_origin": "phase14_1_hydraulic_generator",
+      "sha256": "dde1e892371925f03fc84a0b5c41cfce5ac1a1d9b0bd010fc2f306141566a450",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 1918,
+        "width": 239,
+        "height": 48,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 69.67,
+        "opaque_pct": 18.72,
+        "visible_alpha_bounds": [
+          12,
+          12,
+          227,
+          36
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png",
+      "relpath": "wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png",
+      "category": "wheels",
+      "source_origin": "reused_phase14_0_approved_wheel",
+      "sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 204182,
+        "width": 378,
+        "height": 377,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 28.57,
+        "opaque_pct": 70.32,
+        "visible_alpha_bounds": [
+          7,
+          7,
+          369,
+          368
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    },
+    {
+      "filename": "backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png",
+      "relpath": "wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png",
+      "category": "wheels",
+      "source_origin": "reused_phase14_0_approved_wheel",
+      "sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "validation": {
+        "passed": true,
+        "format": "PNG",
+        "mode": "RGBA",
+        "file_size_bytes": 115379,
+        "width": 285,
+        "height": 285,
+        "alpha_0_present": true,
+        "alpha_255_present": true,
+        "transparent_pct": 30.26,
+        "opaque_pct": 68.41,
+        "visible_alpha_bounds": [
+          7,
+          7,
+          276,
+          276
+        ],
+        "checkerboard_detected": false,
+        "border_clipped": false,
+        "white_halo_pct": 0.0,
+        "stage13_failed_count": 0
+      }
+    }
+  ]
+}

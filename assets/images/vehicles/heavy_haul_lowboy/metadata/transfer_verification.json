@@ -1,0 +1,389 @@
+{
+  "vehicle_id": "heavy_haul_lowboy",
+  "transfer_date": "2026-12-17 16:54:33",
+  "total_transfers_recorded": 38,
+  "passed_transfers": 38,
+  "failed_transfers": 0,
+  "transfers": [
+    {
+      "asset_id": "heavy_haul_lowboy_master_reference",
+      "category": "master",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\master\\heavy_haul_lowboy_master_reference.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\master\\heavy_haul_lowboy_master_reference.png",
+      "source_sha256": "9d28c2fda0335050c177d759ca0112d024dbec119f5fbc4c789231cb2838cc24",
+      "destination_sha256": "9d28c2fda0335050c177d759ca0112d024dbec119f5fbc4c789231cb2838cc24",
+      "file_size_bytes": 423190,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_tractor_chassis.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_tractor_chassis.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_tractor_chassis.png",
+      "source_sha256": "9792941d3c7dfe3a735bf631da01961a1c06abb75ec7d2afebe0e8e61f21713d",
+      "destination_sha256": "9792941d3c7dfe3a735bf631da01961a1c06abb75ec7d2afebe0e8e61f21713d",
+      "file_size_bytes": 16264,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_driver_cabin.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_driver_cabin.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_driver_cabin.png",
+      "source_sha256": "a73c7ffdd64d79296ea1c2c9cb688db90212c4f355ec1b16a5c23608a96f5139",
+      "destination_sha256": "a73c7ffdd64d79296ea1c2c9cb688db90212c4f355ec1b16a5c23608a96f5139",
+      "file_size_bytes": 41045,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_counterweight.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_counterweight.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_counterweight.png",
+      "source_sha256": "9d696231c4f37cf3c5c535018fe2749a99f8d22ad9dc1fbc7a8b508c7357927f",
+      "destination_sha256": "9d696231c4f37cf3c5c535018fe2749a99f8d22ad9dc1fbc7a8b508c7357927f",
+      "file_size_bytes": 1198,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_front_mudguard.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_front_mudguard.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_front_mudguard.png",
+      "source_sha256": "dd8f178216777798e78b2f06716553e7f86e018f545f32a7b4ea24ba4cc48628",
+      "destination_sha256": "dd8f178216777798e78b2f06716553e7f86e018f545f32a7b4ea24ba4cc48628",
+      "file_size_bytes": 11611,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_rear_mudguard.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_mudguard.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_mudguard.png",
+      "source_sha256": "932d08cb007d79360c123bd6a69956d6b20b98a036bd868417ebc45619138d15",
+      "destination_sha256": "932d08cb007d79360c123bd6a69956d6b20b98a036bd868417ebc45619138d15",
+      "file_size_bytes": 14256,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_fuel_tank.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_fuel_tank.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_fuel_tank.png",
+      "source_sha256": "afba81778e03d904729f4171a9ca96a3156d5cd942c018cfa06a4e334fc79540",
+      "destination_sha256": "afba81778e03d904729f4171a9ca96a3156d5cd942c018cfa06a4e334fc79540",
+      "file_size_bytes": 1478,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_exhaust_stack.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_exhaust_stack.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_exhaust_stack.png",
+      "source_sha256": "767e251a5d9764feae944e8267e9262be4256128b55e862c1c3eebe14a59ad09",
+      "destination_sha256": "767e251a5d9764feae944e8267e9262be4256128b55e862c1c3eebe14a59ad09",
+      "file_size_bytes": 2582,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_headlights.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_headlights.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_headlights.png",
+      "source_sha256": "1e106e21eff055f05a237b4641846571bc0c206f6ced4e5f6f14df1bb8163ec3",
+      "destination_sha256": "1e106e21eff055f05a237b4641846571bc0c206f6ced4e5f6f14df1bb8163ec3",
+      "file_size_bytes": 823,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_rear_lights.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_lights.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_rear_lights.png",
+      "source_sha256": "59a40b99ea70ba89ae9f08bf06f1020976460b40ce6ca6e8e92a07574cfed9bf",
+      "destination_sha256": "59a40b99ea70ba89ae9f08bf06f1020976460b40ce6ca6e8e92a07574cfed9bf",
+      "file_size_bytes": 636,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_side_mirror.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_side_mirror.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_side_mirror.png",
+      "source_sha256": "9c029163e37037230335682c687a008fefbace07097ca3ef6715275e311e19ed",
+      "destination_sha256": "9c029163e37037230335682c687a008fefbace07097ca3ef6715275e311e19ed",
+      "file_size_bytes": 1483,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_fifth_wheel.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_fifth_wheel.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_fifth_wheel.png",
+      "source_sha256": "7d35a5b5b76c5643808f066b4fda703c1e4a7011c59b2496b81dad0291511761",
+      "destination_sha256": "7d35a5b5b76c5643808f066b4fda703c1e4a7011c59b2496b81dad0291511761",
+      "file_size_bytes": 2383,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_air_tanks.png",
+      "category": "tractor",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\tractor\\heavy_haul_air_tanks.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\tractor\\heavy_haul_air_tanks.png",
+      "source_sha256": "e98172eb1765099b9bfce4a5d944c2e8ecb72c77d7cba47c134b496ab31d1f8c",
+      "destination_sha256": "e98172eb1765099b9bfce4a5d944c2e8ecb72c77d7cba47c134b496ab31d1f8c",
+      "file_size_bytes": 1119,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_main_frame.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_main_frame.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_main_frame.png",
+      "source_sha256": "1ddc7296f2f2c374473e5297a8e2760d531e0cc8ff0c1f49971d154f5fefecdc",
+      "destination_sha256": "1ddc7296f2f2c374473e5297a8e2760d531e0cc8ff0c1f49971d154f5fefecdc",
+      "file_size_bytes": 4652,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_gooseneck.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_gooseneck.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_gooseneck.png",
+      "source_sha256": "59c7bee4b757d64653b371361fb1cfdc44c31f2ffd6e145e68e7c02860bc3cd5",
+      "destination_sha256": "59c7bee4b757d64653b371361fb1cfdc44c31f2ffd6e145e68e7c02860bc3cd5",
+      "file_size_bytes": 10953,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_deck.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_deck.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_deck.png",
+      "source_sha256": "a099b027f5be9eed9463f4a9d1748508ca1fbce94cce736278ac12083417e4e4",
+      "destination_sha256": "a099b027f5be9eed9463f4a9d1748508ca1fbce94cce736278ac12083417e4e4",
+      "file_size_bytes": 4530,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_landing_leg.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_landing_leg.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_landing_leg.png",
+      "source_sha256": "f8325dda3c5478c91ace958267eac1c51829e6c1f5d7a71f758c2b5590d2efd2",
+      "destination_sha256": "f8325dda3c5478c91ace958267eac1c51829e6c1f5d7a71f758c2b5590d2efd2",
+      "file_size_bytes": 1140,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_axle_bogie.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_axle_bogie.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_axle_bogie.png",
+      "source_sha256": "69138af282661e92bcce7f128c181f45e3ab1b0a1d4733d9cd3b39f7508111f2",
+      "destination_sha256": "69138af282661e92bcce7f128c181f45e3ab1b0a1d4733d9cd3b39f7508111f2",
+      "file_size_bytes": 6236,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_mudguard.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_mudguard.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_mudguard.png",
+      "source_sha256": "52a65721fc8a9338e0114fbaa3412fc7265f688c3735fdf48b57218371fe2cf3",
+      "destination_sha256": "52a65721fc8a9338e0114fbaa3412fc7265f688c3735fdf48b57218371fe2cf3",
+      "file_size_bytes": 20314,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_ramp_left.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_left.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_left.png",
+      "source_sha256": "333e101399f1aedf8e894db5b18e0a0f46ddcc7521cfe6f9b609ca4e2117d70b",
+      "destination_sha256": "333e101399f1aedf8e894db5b18e0a0f46ddcc7521cfe6f9b609ca4e2117d70b",
+      "file_size_bytes": 3409,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_ramp_right.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_right.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_ramp_right.png",
+      "source_sha256": "d1bb92b52b458736434e0e767f43d60ee72eb8e5969a9c59508897c869c78d62",
+      "destination_sha256": "d1bb92b52b458736434e0e767f43d60ee72eb8e5969a9c59508897c869c78d62",
+      "file_size_bytes": 3414,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_ramp_cylinder.png",
+      "category": "hydraulics",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_cylinder.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_cylinder.png",
+      "source_sha256": "f9470c758f9d5dbc5a58b33d841f4765684b863df0048a6a33905fdb3504a15a",
+      "destination_sha256": "f9470c758f9d5dbc5a58b33d841f4765684b863df0048a6a33905fdb3504a15a",
+      "file_size_bytes": 1428,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_ramp_piston.png",
+      "category": "hydraulics",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_piston.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\hydraulics\\lowboy_trailer_ramp_piston.png",
+      "source_sha256": "02a71ef00b6d8cad381a6eddcc7586e8b219aca237de390f0031fcd82eb4e06a",
+      "destination_sha256": "02a71ef00b6d8cad381a6eddcc7586e8b219aca237de390f0031fcd82eb4e06a",
+      "file_size_bytes": 1191,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_tail_lights.png",
+      "category": "trailer",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\trailer\\lowboy_trailer_tail_lights.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\trailer\\lowboy_trailer_tail_lights.png",
+      "source_sha256": "df79e7a41c1e104f844565e9f484efec6516ca473f76fb8b5c94dece40006123",
+      "destination_sha256": "df79e7a41c1e104f844565e9f484efec6516ca473f76fb8b5c94dece40006123",
+      "file_size_bytes": 697,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "cargo_steel_beams.png",
+      "category": "cargo",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_steel_beams.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\cargo\\cargo_steel_beams.png",
+      "source_sha256": "df97a388758139cea10674af6661ba6c8d89fa79f4eb6ed1f67aae5fb7fbf188",
+      "destination_sha256": "df97a388758139cea10674af6661ba6c8d89fa79f4eb6ed1f67aae5fb7fbf188",
+      "file_size_bytes": 1949,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "cargo_concrete_pipe.png",
+      "category": "cargo",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_concrete_pipe.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\cargo\\cargo_concrete_pipe.png",
+      "source_sha256": "42eac3808a027ce8f005ac82180c769d56fc112e13f9937371fcf667c0b1ea48",
+      "destination_sha256": "42eac3808a027ce8f005ac82180c769d56fc112e13f9937371fcf667c0b1ea48",
+      "file_size_bytes": 17797,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_front_wheel.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_front_wheel.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\heavy_haul_front_wheel.png",
+      "source_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "destination_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "file_size_bytes": 115379,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_rear_wheel_01.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_01.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_01.png",
+      "source_sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "destination_sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "file_size_bytes": 204182,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_rear_wheel_02.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_02.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\heavy_haul_rear_wheel_02.png",
+      "source_sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "destination_sha256": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+      "file_size_bytes": 204182,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_wheel_01.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_01.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_01.png",
+      "source_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "destination_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "file_size_bytes": 115379,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_wheel_02.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_02.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_02.png",
+      "source_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "destination_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "file_size_bytes": 115379,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "lowboy_trailer_wheel_03.png",
+      "category": "wheels",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_03.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\wheels\\lowboy_trailer_wheel_03.png",
+      "source_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "destination_sha256": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6",
+      "file_size_bytes": 115379,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "cargo_excavator_compact.png",
+      "category": "cargo",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\cargo\\cargo_excavator_compact.png",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\cargo\\cargo_excavator_compact.png",
+      "source_sha256": "08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62",
+      "destination_sha256": "08a5bf8d409bec7a1bf9cceb684839fcc3483635cfabb554c7a968abc4953b62",
+      "file_size_bytes": 183095,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_lowboy_asset_manifest.json",
+      "category": "metadata",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_asset_manifest.json",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_asset_manifest.json",
+      "source_sha256": "9a163a0ea6d54c8768fc78033b351a5435c50770101bc8b089e1c2cada94a687",
+      "destination_sha256": "9a163a0ea6d54c8768fc78033b351a5435c50770101bc8b089e1c2cada94a687",
+      "file_size_bytes": 26254,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_lowboy_component_relationships.json",
+      "category": "metadata",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_component_relationships.json",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_component_relationships.json",
+      "source_sha256": "ccba03b295937db4dfa7ebbfcafa34b2454f53f504cb81ff648155a81eec6722",
+      "destination_sha256": "ccba03b295937db4dfa7ebbfcafa34b2454f53f504cb81ff648155a81eec6722",
+      "file_size_bytes": 1506,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_lowboy_master_qa.json",
+      "category": "metadata",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_master_qa.json",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_master_qa.json",
+      "source_sha256": "463b85680fbb7a3b17892c411f8c8ae46690d8d4be74db168a7ed858d7f635f7",
+      "destination_sha256": "463b85680fbb7a3b17892c411f8c8ae46690d8d4be74db168a7ed858d7f635f7",
+      "file_size_bytes": 526,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_lowboy_pivots.json",
+      "category": "metadata",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_pivots.json",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_pivots.json",
+      "source_sha256": "0a8989a1eda95f5004b8864f4bcc040b9fdb7022a88d765e72d6c7bb1e44614b",
+      "destination_sha256": "0a8989a1eda95f5004b8864f4bcc040b9fdb7022a88d765e72d6c7bb1e44614b",
+      "file_size_bytes": 2304,
+      "verification_status": "PASS"
+    },
+    {
+      "asset_id": "heavy_haul_lowboy_sha256_inventory.json",
+      "category": "metadata",
+      "source_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_sha256_inventory.json",
+      "destination_path": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\heavy_haul_lowboy\\metadata\\heavy_haul_lowboy_sha256_inventory.json",
+      "source_sha256": "9caf0b41f76bb42f6ed0f87fd77d767b52fabb4f7c6a791d14a90f0efce91f2b",
+      "destination_sha256": "9caf0b41f76bb42f6ed0f87fd77d767b52fabb4f7c6a791d14a90f0efce91f2b",
+      "file_size_bytes": 3171,
+      "verification_status": "PASS"
+    }
+  ]
+}

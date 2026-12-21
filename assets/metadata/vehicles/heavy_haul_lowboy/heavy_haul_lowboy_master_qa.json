@@ -1,0 +1,14 @@
+{
+  "master_path": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\heavy_haul_lowboy\\master\\heavy_haul_lowboy_master_reference.png",
+  "dimensions": [
+    2227,
+    751
+  ],
+  "file_size_bytes": 423190,
+  "sha256": "9d28c2fda0335050c177d759ca0112d024dbec119f5fbc4c789231cb2838cc24",
+  "alpha_0_pct": 61.44,
+  "alpha_255_pct": 33.97,
+  "white_halo_pct": 0.0,
+  "ground_y_in_master": 732.0,
+  "camera_projection": "100% perpendicular 2D orthographic side elevation facing RIGHT"
+}

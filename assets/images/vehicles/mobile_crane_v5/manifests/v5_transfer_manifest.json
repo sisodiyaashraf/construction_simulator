@@ -1,0 +1,591 @@
+{
+  "status": "V5 ASSET TRANSFER: PASS",
+  "source_package": "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\mobile_crane_v5",
+  "destination_package": "C:\\Users\\sk\\Desktop\\ashrafprojects\\construction_simulator\\assets\\images\\vehicles\\mobile_crane_v5",
+  "transferred_source_file_count": 42,
+  "component_png_count": 38,
+  "metadata_json_count": 4,
+  "hash_mismatches": 0,
+  "generated_staging_manifests": [
+    "assets/images/vehicles/mobile_crane_v5/manifests/v5_assembly_and_cable_manifest.json",
+    "assets/images/vehicles/mobile_crane_v5/manifests/v5_transfer_manifest.json"
+  ],
+  "files": [
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_base.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_base.png",
+      "file_size": 428328,
+      "dimensions": [
+        1582,
+        277
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "c66be53dd72d1c7cbd97d51b5fd86d456e1ae52809f9800afa19356c9b143a71",
+      "destination_sha256": "c66be53dd72d1c7cbd97d51b5fd86d456e1ae52809f9800afa19356c9b143a71",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_bottom_pulley.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_bottom_pulley.png",
+      "file_size": 2075,
+      "dimensions": [
+        74,
+        74
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "3b123a274c5a4f20cdfe22ad9e904b0bec0f9ae373593b56aa5eaa5caf40daa7",
+      "destination_sha256": "3b123a274c5a4f20cdfe22ad9e904b0bec0f9ae373593b56aa5eaa5caf40daa7",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_head.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_head.png",
+      "file_size": 50491,
+      "dimensions": [
+        115,
+        293
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "2f75b9b48608ed7ad49902704dda7651213cf84f055a54fb5f7380ed452ca8fc",
+      "destination_sha256": "2f75b9b48608ed7ad49902704dda7651213cf84f055a54fb5f7380ed452ca8fc",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_section_1.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_section_1.png",
+      "file_size": 70819,
+      "dimensions": [
+        316,
+        246
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "7f6f37b2e0bf1a8e4d7eb0d79548628215809141642c0b4303892bd05f7d85f4",
+      "destination_sha256": "7f6f37b2e0bf1a8e4d7eb0d79548628215809141642c0b4303892bd05f7d85f4",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_section_2.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_section_2.png",
+      "file_size": 47968,
+      "dimensions": [
+        256,
+        233
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "415720c957851d7e330cab621ace8341dfcf7285cf206de9e418259f4d6d2faf",
+      "destination_sha256": "415720c957851d7e330cab621ace8341dfcf7285cf206de9e418259f4d6d2faf",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_section_3.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_section_3.png",
+      "file_size": 45474,
+      "dimensions": [
+        214,
+        222
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "7aba1746f4da6a6183e013b9921801b5b2ca99de3efdbbd530cc3219ae8655a6",
+      "destination_sha256": "7aba1746f4da6a6183e013b9921801b5b2ca99de3efdbbd530cc3219ae8655a6",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_boom_top_pulley.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_boom_top_pulley.png",
+      "file_size": 1846,
+      "dimensions": [
+        66,
+        66
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "695004a065c47e2eb09f9f998437a6d5dea90689a8e950b1221ed7bf11949f26",
+      "destination_sha256": "695004a065c47e2eb09f9f998437a6d5dea90689a8e950b1221ed7bf11949f26",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_cable_attachment.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_cable_attachment.png",
+      "file_size": 4018,
+      "dimensions": [
+        82,
+        38
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "735764d27c2d5fe4d0098839d39d71cb0d025d5f54d83957ec988032de4bdfb4",
+      "destination_sha256": "735764d27c2d5fe4d0098839d39d71cb0d025d5f54d83957ec988032de4bdfb4",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_chassis.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_chassis.png",
+      "file_size": 550297,
+      "dimensions": [
+        2082,
+        319
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "f3f31ebff0989d99f331b3e0312dededc4487c99e97f4f2dd953376ed16f0b8b",
+      "destination_sha256": "f3f31ebff0989d99f331b3e0312dededc4487c99e97f4f2dd953376ed16f0b8b",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_engine_hood.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_engine_hood.png",
+      "file_size": 66498,
+      "dimensions": [
+        499,
+        175
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "c93331f23b4a2eea7721dd50c2766cc53e9f4d4bd791c7ade0a9dcc99f7561ba",
+      "destination_sha256": "c93331f23b4a2eea7721dd50c2766cc53e9f4d4bd791c7ade0a9dcc99f7561ba",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_exhaust.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_exhaust.png",
+      "file_size": 11124,
+      "dimensions": [
+        176,
+        101
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "f4425047ae3c1ec2a8254e0e28f987b270723107191f67d277c91a1c598ac243",
+      "destination_sha256": "f4425047ae3c1ec2a8254e0e28f987b270723107191f67d277c91a1c598ac243",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_fuel_tank.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_fuel_tank.png",
+      "file_size": 28306,
+      "dimensions": [
+        172,
+        146
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "7c4c13ef45820643e6f5a34f8d05e700058dfee356e83718b4f709c94a1d88e6",
+      "destination_sha256": "7c4c13ef45820643e6f5a34f8d05e700058dfee356e83718b4f709c94a1d88e6",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_ladder.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_ladder.png",
+      "file_size": 30700,
+      "dimensions": [
+        92,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "30f3b61fdd2bab088e0f5b050f944f2dba317aeb456b3dd6bcd59ccbf8cf9416",
+      "destination_sha256": "30f3b61fdd2bab088e0f5b050f944f2dba317aeb456b3dd6bcd59ccbf8cf9416",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_mudguards.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_mudguards.png",
+      "file_size": 24434,
+      "dimensions": [
+        1474,
+        123
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "773dd9c1ddebb4d85938960fd80f30d4cef7020853d6c6ad61c3bb8474b37e0d",
+      "destination_sha256": "773dd9c1ddebb4d85938960fd80f30d4cef7020853d6c6ad61c3bb8474b37e0d",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_carrier_storage_panels.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_carrier_storage_panels.png",
+      "file_size": 9588,
+      "dimensions": [
+        77,
+        117
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "f7ada4d0ed6542cc3160ea518f30a0dacb1f032e611408231ae68582bc7d42e7",
+      "destination_sha256": "f7ada4d0ed6542cc3160ea518f30a0dacb1f032e611408231ae68582bc7d42e7",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_counterweight.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_counterweight.png",
+      "file_size": 57694,
+      "dimensions": [
+        277,
+        201
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "83a632e0096bfb3ef1946c7a3581b5814d90ccebf22df59affe71cdb4503ccf3",
+      "destination_sha256": "83a632e0096bfb3ef1946c7a3581b5814d90ccebf22df59affe71cdb4503ccf3",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_counterweight_tray.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_counterweight_tray.png",
+      "file_size": 24524,
+      "dimensions": [
+        347,
+        85
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "f79138ec55e7394e6bc302a76e7f8708a87773fb66c2ea6593c31fae2123c4a6",
+      "destination_sha256": "f79138ec55e7394e6bc302a76e7f8708a87773fb66c2ea6593c31fae2123c4a6",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_driver_cabin.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_driver_cabin.png",
+      "file_size": 166920,
+      "dimensions": [
+        361,
+        466
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "2bc49b971c615a67495c0b7d621192f86334414cdf01bbe63fa083c8df1a79c1",
+      "destination_sha256": "2bc49b971c615a67495c0b7d621192f86334414cdf01bbe63fa083c8df1a79c1",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_hook_block.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_hook_block.png",
+      "file_size": 30250,
+      "dimensions": [
+        125,
+        171
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "414925c7f9a69fee23c9837a135c0deb2d321a3d1fd4bc93e3a5cf26383038ce",
+      "destination_sha256": "414925c7f9a69fee23c9837a135c0deb2d321a3d1fd4bc93e3a5cf26383038ce",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_hydraulic_clevis_pin.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_hydraulic_clevis_pin.png",
+      "file_size": 8042,
+      "dimensions": [
+        67,
+        69
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "9c98cef86de0cc5c144d5f9e4753c41c162f133400e64240b5dad7c385ac872e",
+      "destination_sha256": "9c98cef86de0cc5c144d5f9e4753c41c162f133400e64240b5dad7c385ac872e",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_lifting_hook.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_lifting_hook.png",
+      "file_size": 11201,
+      "dimensions": [
+        74,
+        118
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "d54e471c0244a3d6f0ca49cbbb5583dece267a88063837bfce8ce58d4bb62cd7",
+      "destination_sha256": "d54e471c0244a3d6f0ca49cbbb5583dece267a88063837bfce8ce58d4bb62cd7",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_luffing_cylinder_barrel.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_luffing_cylinder_barrel.png",
+      "file_size": 16502,
+      "dimensions": [
+        274,
+        85
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "baf27b75fd38bc4f48fb4d12f024e9e523ba57b608f2d35d8789b48f935498ba",
+      "destination_sha256": "baf27b75fd38bc4f48fb4d12f024e9e523ba57b608f2d35d8789b48f935498ba",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_luffing_piston_rod.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_luffing_piston_rod.png",
+      "file_size": 8046,
+      "dimensions": [
+        236,
+        48
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "89ddd3ccb4860257991474dc188245e4698924ab71c870730506375b689d5944",
+      "destination_sha256": "89ddd3ccb4860257991474dc188245e4698924ab71c870730506375b689d5944",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_outrigger_beam.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_outrigger_beam.png",
+      "file_size": 17418,
+      "dimensions": [
+        249,
+        92
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "ecffc07c5380ce680598c3a14955b0f6c6b517ac9616b78fff9a9b3b4ff03338",
+      "destination_sha256": "ecffc07c5380ce680598c3a14955b0f6c6b517ac9616b78fff9a9b3b4ff03338",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_outrigger_footpad.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_outrigger_footpad.png",
+      "file_size": 4848,
+      "dimensions": [
+        102,
+        42
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "1de793355dfcf6178b034283d527e43536315f67e49bba81bc439ac7b0c723cc",
+      "destination_sha256": "1de793355dfcf6178b034283d527e43536315f67e49bba81bc439ac7b0c723cc",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_outrigger_housing.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_outrigger_housing.png",
+      "file_size": 15494,
+      "dimensions": [
+        96,
+        192
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "c01559cea60f402cc960c16a46fe97d00acef2c1e22ada8282b5627a4915cf73",
+      "destination_sha256": "c01559cea60f402cc960c16a46fe97d00acef2c1e22ada8282b5627a4915cf73",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_outrigger_leg.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_outrigger_leg.png",
+      "file_size": 17694,
+      "dimensions": [
+        71,
+        232
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "a44807e6acd946c9ef1ef86056653772fe89c6a411d3205e482748f9810c3806",
+      "destination_sha256": "a44807e6acd946c9ef1ef86056653772fe89c6a411d3205e482748f9810c3806",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_rotating_superstructure.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_rotating_superstructure.png",
+      "file_size": 194743,
+      "dimensions": [
+        730,
+        385
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "c46612a35546bf1c680b848fa1f3955a0b7065a0d2867b87ab49606dcfbb4fc8",
+      "destination_sha256": "c46612a35546bf1c680b848fa1f3955a0b7065a0d2867b87ab49606dcfbb4fc8",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_slewing_platform.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_slewing_platform.png",
+      "file_size": 19172,
+      "dimensions": [
+        400,
+        50
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "3c80a26c2ae097a193ae97a4f998971e3b15896c761beaf25262fea42c9ec504",
+      "destination_sha256": "3c80a26c2ae097a193ae97a4f998971e3b15896c761beaf25262fea42c9ec504",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_superstructure_handrail.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_superstructure_handrail.png",
+      "file_size": 12688,
+      "dimensions": [
+        395,
+        141
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "655571ff52c76aaa83f4e9ec6c92fcadee7210ff3216c1046c25d520c91f6270",
+      "destination_sha256": "655571ff52c76aaa83f4e9ec6c92fcadee7210ff3216c1046c25d520c91f6270",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_upper_operator_cabin.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_upper_operator_cabin.png",
+      "file_size": 162760,
+      "dimensions": [
+        378,
+        329
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "75e54222e020d92df9f1e8f018d38a29798431d43119e1090e6b34b8a34d8fd9",
+      "destination_sha256": "75e54222e020d92df9f1e8f018d38a29798431d43119e1090e6b34b8a34d8fd9",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_wheel_axle_1.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_wheel_axle_1.png",
+      "file_size": 100305,
+      "dimensions": [
+        266,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "ecaaf6012c292bffede9689ea778238bc185bcce42fd9d6ad68e7d3f378348aa",
+      "destination_sha256": "ecaaf6012c292bffede9689ea778238bc185bcce42fd9d6ad68e7d3f378348aa",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_wheel_axle_2.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_wheel_axle_2.png",
+      "file_size": 99404,
+      "dimensions": [
+        266,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "ec06df083bd5991008c20c14459c2220f10135a81cb11698c534cfe54161039d",
+      "destination_sha256": "ec06df083bd5991008c20c14459c2220f10135a81cb11698c534cfe54161039d",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_wheel_axle_3.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_wheel_axle_3.png",
+      "file_size": 99985,
+      "dimensions": [
+        266,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "c81df67cefc9cbd61b69da1a1450ec6dd3284ab46c376d790a1cae67877f97c4",
+      "destination_sha256": "c81df67cefc9cbd61b69da1a1450ec6dd3284ab46c376d790a1cae67877f97c4",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_wheel_axle_4.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_wheel_axle_4.png",
+      "file_size": 100263,
+      "dimensions": [
+        266,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "d2c2b6b903a562d3602b95cd3a7e8290e5ef56fee2dcf45008a5e59eda90ae57",
+      "destination_sha256": "d2c2b6b903a562d3602b95cd3a7e8290e5ef56fee2dcf45008a5e59eda90ae57",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_wheel_axle_5.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_wheel_axle_5.png",
+      "file_size": 99623,
+      "dimensions": [
+        266,
+        266
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "3fb28e1711adacf31a7059decde5c731135ec817f09e2a0dd4fadb918b0e3343",
+      "destination_sha256": "3fb28e1711adacf31a7059decde5c731135ec817f09e2a0dd4fadb918b0e3343",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_winch_drum.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_winch_drum.png",
+      "file_size": 13703,
+      "dimensions": [
+        165,
+        56
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "835ab6c19b62270383acc48fb88af85ea5fc234964a1c480c4a6e2cf803e8c03",
+      "destination_sha256": "835ab6c19b62270383acc48fb88af85ea5fc234964a1c480c4a6e2cf803e8c03",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "component_png",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/components/v5_winch_platform.png",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/components/v5_winch_platform.png",
+      "file_size": 4616,
+      "dimensions": [
+        204,
+        22
+      ],
+      "image_mode": "RGBA",
+      "source_sha256": "f66ec348dc26b6ba84e568207f46e50a13e203572b72c03912c8bb71d725daf5",
+      "destination_sha256": "f66ec348dc26b6ba84e568207f46e50a13e203572b72c03912c8bb71d725daf5",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "metadata_json",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/metadata/v5_component_manifest.json",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/metadata/v5_component_manifest.json",
+      "file_size": 25887,
+      "dimensions": null,
+      "image_mode": null,
+      "source_sha256": "9744e163d9a9f152300a7d0e9aa6d264acc65a359314e0921775ac5bd8608322",
+      "destination_sha256": "9744e163d9a9f152300a7d0e9aa6d264acc65a359314e0921775ac5bd8608322",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "metadata_json",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/metadata/v5_reference_specification.json",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/metadata/v5_reference_specification.json",
+      "file_size": 1698,
+      "dimensions": null,
+      "image_mode": null,
+      "source_sha256": "47325e30b103cc06d623be3eba8f6b9dc7429c67c34a72467202fca795ead189",
+      "destination_sha256": "47325e30b103cc06d623be3eba8f6b9dc7429c67c34a72467202fca795ead189",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "metadata_json",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/metadata/v5_master_gate_metrics.json",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/metadata/v5_master_gate_metrics.json",
+      "file_size": 4271,
+      "dimensions": null,
+      "image_mode": null,
+      "source_sha256": "a2cb44face6446c2f854497f2b4792fc7ed809e1b3837395953d53c0bfe414c5",
+      "destination_sha256": "a2cb44face6446c2f854497f2b4792fc7ed809e1b3837395953d53c0bfe414c5",
+      "verification_result": "PASS"
+    },
+    {
+      "kind": "metadata_json",
+      "relative_source_path": "output/prepared_sprites/mobile_crane_v5/metadata/v5_reassembly_verification.json",
+      "relative_destination_path": "assets/images/vehicles/mobile_crane_v5/metadata/v5_reassembly_verification.json",
+      "file_size": 511,
+      "dimensions": null,
+      "image_mode": null,
+      "source_sha256": "d338f757d50f0d63cf75f8dfec7e148e7fdb14798045c376a563276ca446f5b3",
+      "destination_sha256": "d338f757d50f0d63cf75f8dfec7e148e7fdb14798045c376a563276ca446f5b3",
+      "verification_result": "PASS"
+    }
+  ]
+}

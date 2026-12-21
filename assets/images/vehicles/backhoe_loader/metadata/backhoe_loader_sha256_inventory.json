@@ -1,0 +1,40 @@
+{
+  "master_reference": {
+    "master/backhoe_loader_master_reference.png": "3d7a5a3c738c616d149dff5bcb5434c8eeb02e479ab0c414a590a801f24b4a88"
+  },
+  "modular_sprites": {
+    "body/backhoe_loader_main_chassis.png": "96f4c7768717fcd45932f9ceaea8ed195ef8e6a9f67a442c924bf55289b33369",
+    "cabin/backhoe_loader_driver_cabin.png": "73cd3510eba25f4fafc857476af48fd6c4a75f4ed7886a5f43907d352332e7ce",
+    "body/backhoe_loader_counterweight.png": "f0db1f3f15117cdfcf0c36e20f7b15f713d18b3c6203e2f8994aa5a2f17e7c5b",
+    "mudguards/backhoe_loader_front_mudguard.png": "e5440e79760d93bfa61018ec6e392ab85198d45b0c6e4e7c4db84298be28b9b6",
+    "mudguards/backhoe_loader_rear_mudguard.png": "93c615326afc9f5af15c317eefb3dea167dcc4c5c5518befcf99b0a939ceb6e6",
+    "front_loader/backhoe_loader_front_loader_arm.png": "97e58d6558e4b6d9c452d90c63178e67f5050acaec6703b1df050f6109f047e5",
+    "front_loader/backhoe_loader_front_loader_bucket.png": "296e302a2f9bde1e1075abcc550f217ff3b18b899e5194ef3885897222b34ac8",
+    "rear_excavator/backhoe_loader_rear_boom.png": "3216e2cec6b4c519b231f4e78cb6392064cbaaa5ebef295b4fff343df62a9fcd",
+    "rear_excavator/backhoe_loader_rear_dipper.png": "e690f2b4d4e821a0003bd1489314701580801c3a99f7179c5d7236e1da5ea635",
+    "rear_excavator/backhoe_loader_rear_bucket.png": "9e536d67887eb01aeb76179ddf2fd104965d00a9877d9f163d98a7df8ec10664",
+    "stabilizers/backhoe_loader_stabilizer_leg.png": "e99e17d9c41e3c2e52bda9182fb7cc9674212f7f4ff2100c52fcb0b266a6c93c",
+    "details/backhoe_loader_headlights.png": "aa8ef5fb742974ac428545581a49a9bbce55bb1d246f14bcd52f822686d8df79",
+    "details/backhoe_loader_rear_lights.png": "d1d69c06ad7dbebdedb68b68d132a02bae365faa10084357a8afcfe0888e2102",
+    "details/backhoe_loader_roof_beacon.png": "faebca094a7ff2df021df3816ac81c4096e885365de0b1e1b145da4d8b5a988b",
+    "details/backhoe_loader_exhaust_pipe.png": "0790305fff089d396dd092fcff9414aedb1650467f1af618b3ebdebd8debde3b",
+    "hydraulics/backhoe_loader_front_lift_cylinder.png": "7c9e3762486c7eb27a354b0246b702a0f64c698ef9e05123022b2e8f3d0057fb",
+    "hydraulics/backhoe_loader_front_lift_piston.png": "87684714d1291491cd8a3b0b1517b9d8817a1cbb6e41f34eec339070b8c8dcd5",
+    "hydraulics/backhoe_loader_front_bucket_cylinder.png": "742aee65c412356eebb3e81891a0842916d4645a71bb343029f2b391554488a6",
+    "hydraulics/backhoe_loader_front_bucket_piston.png": "92daadcab45d45c902cc85f085238c7cb4bc5640806ee106cec5c9b8a29817a6",
+    "hydraulics/backhoe_loader_rear_boom_cylinder.png": "3f6cc0f112e17169f921fc5cd8c7454c7f96888a3f5a37e8f1b0431b3ad15ebe",
+    "hydraulics/backhoe_loader_rear_boom_piston.png": "61b40bed4da5e36f7d6b25674263d69c63d03b4462ab56062bd6f2a6e90c3c13",
+    "hydraulics/backhoe_loader_rear_dipper_cylinder.png": "d87d3dcfb992478fc7639bd9e1e371216c79081bdfa91f63033debb19c0be9ad",
+    "hydraulics/backhoe_loader_rear_dipper_piston.png": "8ee200d322cf66ee7f3679604f3040f0084d3c6864887fd56b9ba42f8f4a0427",
+    "hydraulics/backhoe_loader_rear_bucket_cylinder.png": "110098df2dfce53a3bd1a1b2d6bd45685a8e846cc56c25a25768097c52bd91bd",
+    "hydraulics/backhoe_loader_rear_bucket_piston.png": "0120fb723775cbaa0e4c6bbb4f4001d9e571b0d57ddff6e9d1df487fe5fa7f74",
+    "stabilizers/backhoe_loader_stabilizer_cylinder.png": "ba1d8b826e2431302f64f2b838808c1f2d14a5592e3779267a739bf346755a31",
+    "stabilizers/backhoe_loader_stabilizer_piston.png": "dde1e892371925f03fc84a0b5c41cfce5ac1a1d9b0bd010fc2f306141566a450",
+    "wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+    "wheels/backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6"
+  },
+  "reused_wheel_sources_unchanged": {
+    "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\backhoe_loader\\game_ready\\backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_01.png": "00887693645852d2cfa54141f683575057d7220fe96e0313987028ebfb749962",
+    "C:\\Users\\sk\\Desktop\\construction_asset_processor\\output\\prepared_sprites\\backhoe_loader\\game_ready\\backhoe_loader_backhoe_loader_wheel_tyre_and_driving_animation_system_cutout_08.png": "8102ebfc690a6d8e64331b13f0e16930e51a3ad23a2d2562725123801de825d6"
+  }
+}

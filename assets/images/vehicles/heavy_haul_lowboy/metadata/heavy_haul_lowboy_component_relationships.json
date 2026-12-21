@@ -1,0 +1,69 @@
+{
+  "vehicle_id": "heavy_haul_lowboy",
+  "hierarchy": [
+    {
+      "component": "heavy_haul_tractor_chassis",
+      "parent": null
+    },
+    {
+      "component": "heavy_haul_driver_cabin",
+      "parent": "heavy_haul_tractor_chassis"
+    },
+    {
+      "component": "heavy_haul_counterweight",
+      "parent": "heavy_haul_tractor_chassis"
+    },
+    {
+      "component": "heavy_haul_fifth_wheel",
+      "parent": "heavy_haul_tractor_chassis"
+    },
+    {
+      "component": "lowboy_trailer_gooseneck",
+      "parent": "heavy_haul_fifth_wheel",
+      "hitch_pin": [
+        1470.0,
+        840.0
+      ]
+    },
+    {
+      "component": "lowboy_trailer_deck",
+      "parent": "lowboy_trailer_gooseneck"
+    },
+    {
+      "component": "lowboy_trailer_axle_bogie",
+      "parent": "lowboy_trailer_deck"
+    },
+    {
+      "component": "lowboy_trailer_ramp_left",
+      "parent": "lowboy_trailer_deck",
+      "hinge_pin": [
+        260.0,
+        980.0
+      ]
+    },
+    {
+      "component": "lowboy_trailer_ramp_right",
+      "parent": "lowboy_trailer_deck",
+      "hinge_pin": [
+        260.0,
+        980.0
+      ]
+    },
+    {
+      "component": "cargo_steel_beams",
+      "parent": "lowboy_trailer_deck",
+      "cargo_anchor": [
+        1000.0,
+        960.0
+      ]
+    },
+    {
+      "component": "cargo_concrete_pipe",
+      "parent": "lowboy_trailer_deck",
+      "cargo_anchor": [
+        1000.0,
+        960.0
+      ]
+    }
+  ]
+}
