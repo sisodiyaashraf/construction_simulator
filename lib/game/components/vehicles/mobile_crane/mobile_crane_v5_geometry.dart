@@ -147,10 +147,10 @@ class MobileCraneV5GeometrySpec {
   static const double boomBottomPulleyOffsetX = 1910.0;
   static const double boomBottomPulleyOffsetY = 135.0;
 
-  /// Per-section telescopic extension strokes in reference px (total = 570 px).
-  static const double sec1MaxStrokeMasterPx = 220.0;
-  static const double sec2MaxStrokeMasterPx = 190.0;
-  static const double sec3MaxStrokeMasterPx = 160.0;
+  /// Per-section telescopic extension strokes in reference px (total = 255 px, keeping >=39 px overlap).
+  static const double sec1MaxStrokeMasterPx = 95.0;
+  static const double sec2MaxStrokeMasterPx = 85.0;
+  static const double sec3MaxStrokeMasterPx = 75.0;
   static const double totalMaxStrokeMasterPx =
       sec1MaxStrokeMasterPx + sec2MaxStrokeMasterPx + sec3MaxStrokeMasterPx;
 
@@ -208,15 +208,15 @@ class MobileCraneV5GeometrySpec {
   // Helpers
   // ---------------------------------------------------------------------------
   static Vector2 masterPoint(double mx, double my) => Vector2(
-        (mx - masterOriginX) * worldScale,
-        (my - masterGroundY) * worldScale,
-      );
+    (mx - masterOriginX) * worldScale,
+    (my - masterGroundY) * worldScale,
+  );
 
   static Vector2 masterDelta(double dx, double dy) =>
       Vector2(dx * worldScale, dy * worldScale);
 
   static Vector2 scaledSize(Sprite sprite, [double mult = 1.0]) => Vector2(
-        sprite.srcSize.x * worldScale * mult,
-        sprite.srcSize.y * worldScale * mult,
-      );
+    sprite.srcSize.x * worldScale * mult,
+    sprite.srcSize.y * worldScale * mult,
+  );
 }

@@ -16,13 +16,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Level 8 — Mobile Crane Asset Discovery & Metadata Verification', () {
-    test('Mobile Crane component directory and manifest exist in Flutter asset bundle', () {
-      final compDir = Directory('assets/images/vehicles/mobile_crane/components');
-      final metaFile = File('assets/metadata/vehicles/mobile_crane/mobile_crane_manifest.json');
+    test('Mobile Crane V5 component directory and manifest exist in Flutter asset bundle', () {
+      final compDir = Directory('assets/images/vehicles/mobile_crane_v5/components');
+      final metaFile = File('assets/images/vehicles/mobile_crane_v5/manifests/v5_assembly_and_cable_manifest.json');
 
       expect(compDir.existsSync(), isTrue);
       expect(metaFile.existsSync(), isTrue);
-      expect(compDir.listSync().length, greaterThanOrEqualTo(8));
+      expect(compDir.listSync().length, 38);
     });
 
     test('GameAssetRepository registers all 8 Mobile Crane asset definitions', () {

@@ -801,8 +801,8 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
 
     // Luffing hydraulic cylinder barrel, piston rod, and clevis pin
     final rod = sprites['v5_luffing_piston_rod'];
-    luffingStageBridge = _MobileCraneLuffingStageBridge(priority: 11);
-    upperDeck.add(luffingStageBridge);
+    _luffingStageBridge = _MobileCraneLuffingStageBridge(priority: 11);
+    upperDeck.add(_luffingStageBridge);
     if (rod != null) {
       luffingPiston = SpriteComponent(
         sprite: rod,
@@ -866,7 +866,7 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
   SpriteComponent? luffingBarrel;
   SpriteComponent? luffingPiston;
   SpriteComponent? clevisPin;
-  late final _MobileCraneLuffingStageBridge luffingStageBridge;
+  late final _MobileCraneLuffingStageBridge _luffingStageBridge;
   late final MobileCraneV5WinchCableAndHook winchCableAndHook;
 
   /// Updates slewing offset, boom pitch/extension, luffing hydraulic linkage,
@@ -936,7 +936,7 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
     const barrelReach = 250.0 * s;
     const pistonReach = 225.0 * s;
     final needsBridge = cylLen > barrelReach + pistonReach - 12.0 * s;
-    luffingStageBridge.updateSpan(
+    _luffingStageBridge.updateSpan(
       basePin + cylDir * (barrelReach - 8.0 * s),
       lugPos - cylDir * (pistonReach - 8.0 * s),
       needsBridge,
