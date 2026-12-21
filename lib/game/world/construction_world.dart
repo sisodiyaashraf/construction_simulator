@@ -1156,6 +1156,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       worldX: initialX,
       groundY: initialSupportY,
     );
+    _syncVehicleMountingFor(activeTargetVehicle);
 
     _lastSavedWorldX = initialX;
     _lastSavedCameraX = initialCamX;
@@ -1205,6 +1206,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         worldX: targetComp.position.x,
         groundY: supportY,
       );
+      _syncVehicleMountingFor(expected);
       unawaited(ensureVehicleAssetsReady(expected));
       _soilStateDirty = true;
       _worldStateDirty = true;
@@ -1234,6 +1236,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (!_initialized) return;
     if (developerDebugMode) {
       vehicleManager.toggleVehicle();
+      _syncVehicleMountingFor(vehicleManager.activeVehicleType);
       unawaited(ensureVehicleAssetsReady(vehicleManager.activeVehicleType));
       return;
     }
@@ -1279,6 +1282,48 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       final resolved = _resolveTelehandlerSprites();
       if (resolved != null) {
         telehandler.applyResolvedSprites(resolved);
+      }
+      return;
+    }
+    if (type == VehicleType.mobileCrane) {
+      if (mobileCrane.activeSprites != null) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.mobileCraneAssetIds,
+      );
+      final resolved = _resolveMobileCraneSprites();
+      if (resolved != null) {
+        mobileCrane.applyResolvedSprites(resolved);
+      }
+    }
+  }
+
+  /// Ensures only the Level 8 Mobile Crane is mounted when Level 8 is active,
+  /// and restores fleet mounts if switching back to Levels 1-7 or Dev Debug.
+  void _syncVehicleMountingFor(VehicleType active) {
+    final allVehicles = <PositionComponent>[
+      excavator,
+      dumpTruck,
+      telehandler,
+      backhoeLoader,
+      heavyHaul,
+      mobileCrane,
+    ];
+    if (active == VehicleType.mobileCrane) {
+      for (final v in allVehicles) {
+        if (identical(v, mobileCrane)) {
+          if (!v.isMounted && v.parent == null) {
+            add(v);
+          }
+        } else if (v.parent != null) {
+          v.removeFromParent();
+        }
+      }
+    } else {
+      for (final v in allVehicles) {
+        if (!v.isMounted && v.parent == null) {
+          add(v);
+        }
       }
     }
   }
@@ -1523,35 +1568,68 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   Map<String, Sprite>? _resolveMobileCraneSprites() {
-    if (!game.assetRepository.isLoaded(game.images, GameAssetRepository.idCraneChassis)) {
+    if (!game.assetRepository.isLoaded(
+      game.images,
+      GameAssetRepository.idCraneV5CarrierChassis,
+    )) {
       return null;
     }
     Sprite? s(String id) {
       final img = game.assetRepository.getImage(game.images, id);
       return img != null ? Sprite(img) : null;
     }
-    final ch = s(GameAssetRepository.idCraneChassis);
-    final cab = s(GameAssetRepository.idCraneCab);
-    final sup = s(GameAssetRepository.idCraneSuperstructure);
-    final bb = s(GameAssetRepository.idCraneBoomBase);
-    final bi = s(GameAssetRepository.idCraneBoomInner);
-    final hk = s(GameAssetRepository.idCraneHookBlock);
-    final cw = s(GameAssetRepository.idCraneWheel);
-    final out = s(GameAssetRepository.idCraneOutrigger);
 
-    if (ch == null || cab == null || sup == null || bb == null) {
+    final map = <String, Sprite>{};
+    void put(String key, String assetId) {
+      final sp = s(assetId);
+      if (sp != null) map[key] = sp;
+    }
+
+    put('v5_carrier_chassis', GameAssetRepository.idCraneV5CarrierChassis);
+    put('v5_driver_cabin', GameAssetRepository.idCraneV5DriverCabin);
+    put('v5_carrier_engine_hood', GameAssetRepository.idCraneV5CarrierEngineHood);
+    put('v5_carrier_exhaust', GameAssetRepository.idCraneV5CarrierExhaust);
+    put('v5_carrier_fuel_tank', GameAssetRepository.idCraneV5CarrierFuelTank);
+    put('v5_carrier_ladder', GameAssetRepository.idCraneV5CarrierLadder);
+    put('v5_carrier_mudguards', GameAssetRepository.idCraneV5CarrierMudguards);
+    put('v5_carrier_storage_panels', GameAssetRepository.idCraneV5CarrierStoragePanels);
+    put('v5_wheel_axle_1', GameAssetRepository.idCraneV5WheelAxle1);
+    put('v5_wheel_axle_2', GameAssetRepository.idCraneV5WheelAxle2);
+    put('v5_wheel_axle_3', GameAssetRepository.idCraneV5WheelAxle3);
+    put('v5_wheel_axle_4', GameAssetRepository.idCraneV5WheelAxle4);
+    put('v5_wheel_axle_5', GameAssetRepository.idCraneV5WheelAxle5);
+    put('v5_slewing_platform', GameAssetRepository.idCraneV5SlewingPlatform);
+    put('v5_rotating_superstructure', GameAssetRepository.idCraneV5RotatingSuperstructure);
+    put('v5_upper_operator_cabin', GameAssetRepository.idCraneV5UpperOperatorCabin);
+    put('v5_counterweight', GameAssetRepository.idCraneV5Counterweight);
+    put('v5_counterweight_tray', GameAssetRepository.idCraneV5CounterweightTray);
+    put('v5_superstructure_handrail', GameAssetRepository.idCraneV5SuperstructureHandrail);
+    put('v5_winch_platform', GameAssetRepository.idCraneV5WinchPlatform);
+    put('v5_winch_drum', GameAssetRepository.idCraneV5WinchDrum);
+    put('v5_boom_base', GameAssetRepository.idCraneV5BoomBase);
+    put('v5_boom_section_1', GameAssetRepository.idCraneV5BoomSection1);
+    put('v5_boom_section_2', GameAssetRepository.idCraneV5BoomSection2);
+    put('v5_boom_section_3', GameAssetRepository.idCraneV5BoomSection3);
+    put('v5_boom_head', GameAssetRepository.idCraneV5BoomHead);
+    put('v5_boom_top_pulley', GameAssetRepository.idCraneV5BoomTopPulley);
+    put('v5_boom_bottom_pulley', GameAssetRepository.idCraneV5BoomBottomPulley);
+    put('v5_luffing_cylinder_barrel', GameAssetRepository.idCraneV5LuffingCylinderBarrel);
+    put('v5_luffing_piston_rod', GameAssetRepository.idCraneV5LuffingPistonRod);
+    put('v5_hydraulic_clevis_pin', GameAssetRepository.idCraneV5HydraulicClevisPin);
+    put('v5_cable_attachment', GameAssetRepository.idCraneV5CableAttachment);
+    put('v5_hook_block', GameAssetRepository.idCraneV5HookBlock);
+    put('v5_lifting_hook', GameAssetRepository.idCraneV5LiftingHook);
+    put('v5_outrigger_housing', GameAssetRepository.idCraneV5OutriggerHousing);
+    put('v5_outrigger_beam', GameAssetRepository.idCraneV5OutriggerBeam);
+    put('v5_outrigger_leg', GameAssetRepository.idCraneV5OutriggerLeg);
+    put('v5_outrigger_footpad', GameAssetRepository.idCraneV5OutriggerFootpad);
+
+    if (!map.containsKey('v5_carrier_chassis') ||
+        !map.containsKey('v5_boom_base') ||
+        !map.containsKey('v5_outrigger_leg') ||
+        !map.containsKey('v5_outrigger_footpad')) {
       return null;
     }
-    final map = <String, Sprite>{
-      'crane_chassis': ch,
-      'crane_cab': cab,
-      'crane_superstructure': sup,
-      'crane_boom_base': bb,
-    };
-    if (bi != null) map['crane_boom_inner'] = bi;
-    if (hk != null) map['crane_hook_block'] = hk;
-    if (cw != null) map['crane_wheel'] = cw;
-    if (out != null) map['crane_outrigger'] = out;
     return map;
   }
 
@@ -2303,6 +2381,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       worldX: targetX,
       groundY: supportY,
     );
+    _syncVehicleMountingFor(targetVehicle);
     unawaited(ensureVehicleAssetsReady(targetVehicle));
     if (nextConfig.missionNumber == 4) {
       excavator.position.x = 950.0;

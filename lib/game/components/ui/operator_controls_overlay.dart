@@ -1129,6 +1129,17 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                   ),
                   const SizedBox(width: 3),
                   _HoldControlButton(
+                    key: const ValueKey('mc_btn_brake'),
+                    icon: Icons.stop_circle_outlined,
+                    label: 'BRAKE',
+                    width: 46,
+                    height: 46,
+                    activeColor: Colors.redAccent,
+                    accentColor: Colors.redAccent,
+                    onHoldChanged: (pressed) => mc.input.brake = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  _HoldControlButton(
                     key: const ValueKey('mc_btn_stab'),
                     icon: Icons.vertical_align_bottom,
                     label: mc.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',

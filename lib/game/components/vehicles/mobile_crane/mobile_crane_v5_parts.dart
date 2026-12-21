@@ -682,6 +682,40 @@ class MobileCraneV5WinchCableAndHook extends PositionComponent {
   }
 }
 
+/// Renders an inner telescoping chrome hydraulic stage bridging the luffing
+/// barrel gland and piston rod inner end at high boom elevations (> 30 deg).
+class _MobileCraneLuffingStageBridge extends PositionComponent {
+  _MobileCraneLuffingStageBridge({super.priority = 11})
+      : super(anchor: Anchor.topLeft);
+
+  Offset _start = Offset.zero;
+  Offset _end = Offset.zero;
+  bool _visible = false;
+
+  static final Paint _stagePaint = Paint()
+    ..color = const Color(0xFFB0BEC5)
+    ..strokeWidth = 34.0 * MobileCraneV5GeometrySpec.worldScale
+    ..strokeCap = StrokeCap.butt;
+
+  static final Paint _stageBorder = Paint()
+    ..color = const Color(0xFF263238)
+    ..strokeWidth = 40.0 * MobileCraneV5GeometrySpec.worldScale
+    ..strokeCap = StrokeCap.butt;
+
+  void updateSpan(Vector2 start, Vector2 end, bool visible) {
+    _start = start.toOffset();
+    _end = end.toOffset();
+    _visible = visible;
+  }
+
+  @override
+  void render(Canvas canvas) {
+    if (!_visible) return;
+    canvas.drawLine(_start, _end, _stageBorder);
+    canvas.drawLine(_start, _end, _stagePaint);
+  }
+}
+
 /// Upper rotating structure group mounted at slewing ring `[930.0, 1043.0]`.
 class MobileCraneV5UpperStructureGroup extends PositionComponent {
   MobileCraneV5UpperStructureGroup({
@@ -767,6 +801,8 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
 
     // Luffing hydraulic cylinder barrel, piston rod, and clevis pin
     final rod = sprites['v5_luffing_piston_rod'];
+    luffingStageBridge = _MobileCraneLuffingStageBridge(priority: 11);
+    upperDeck.add(luffingStageBridge);
     if (rod != null) {
       luffingPiston = SpriteComponent(
         sprite: rod,
@@ -830,6 +866,7 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
   SpriteComponent? luffingBarrel;
   SpriteComponent? luffingPiston;
   SpriteComponent? clevisPin;
+  late final _MobileCraneLuffingStageBridge luffingStageBridge;
   late final MobileCraneV5WinchCableAndHook winchCableAndHook;
 
   /// Updates slewing offset, boom pitch/extension, luffing hydraulic linkage,
@@ -884,7 +921,9 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
       MobileCraneV5GeometrySpec.luffingLugBoomLocalY,
     );
     final cylVec = lugPos - basePin;
+    final cylLen = cylVec.length;
     final cylAngle = math.atan2(cylVec.y, cylVec.x);
+    final cylDir = cylLen > 1e-4 ? cylVec / cylLen : Vector2(1, 0);
 
     if (luffingBarrel != null) {
       luffingBarrel!.angle = cylAngle;
@@ -894,6 +933,14 @@ class MobileCraneV5UpperStructureGroup extends PositionComponent {
         ..position = lugPos
         ..angle = cylAngle;
     }
+    const barrelReach = 250.0 * s;
+    const pistonReach = 225.0 * s;
+    final needsBridge = cylLen > barrelReach + pistonReach - 12.0 * s;
+    luffingStageBridge.updateSpan(
+      basePin + cylDir * (barrelReach - 8.0 * s),
+      lugPos - cylDir * (pistonReach - 8.0 * s),
+      needsBridge,
+    );
     if (clevisPin != null) {
       clevisPin!.position = lugPos;
     }

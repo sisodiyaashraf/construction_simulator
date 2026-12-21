@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
@@ -6,15 +7,18 @@ import '../../../../core/constants/game_constants.dart';
 import '../../construction_object/physics/construction_object_physical_state.dart';
 import '../vehicle_scale_config.dart';
 import 'mobile_crane_operator_input.dart';
+import 'mobile_crane_v5_geometry.dart';
+import 'mobile_crane_v5_parts.dart';
 
-/// Modular Mobile Crane vehicle component featuring independent upper superstructure slewing,
-/// telescopic boom pitch & extension, double-acting hydraulic cylinders, winch cable & hook block,
-/// hydraulic outrigger stabilization, and load moment stability calculations.
+/// Modular Mobile Crane V5 vehicle component featuring independent 5-axle
+/// carrier, 4 hydraulic outrigger assemblies, slewing upper superstructure,
+/// multi-section telescopic boom, luffing hydraulic cylinder & piston,
+/// rotating winch drum, dynamic wire rope route, and hook block + lifting hook.
 class MobileCraneComponent extends PositionComponent {
   MobileCraneComponent({
     Vector2? position,
     super.priority = 4,
-    this.componentSprites,
+    Map<String, Sprite>? componentSprites,
     this.maxSpeed = 135.0,
     this.acceleration = 170.0,
     this.deceleration = 250.0,
@@ -23,10 +27,11 @@ class MobileCraneComponent extends PositionComponent {
     double? groundY,
     this.showDebugOverlay = false,
   })  : groundY = groundY ?? position?.y ?? GameConstants.groundSurfaceY,
+        _componentSprites = componentSprites,
         _linearVelocity = 0.0,
         _wheelAngleRad = 0.0,
         _superstructureRotationRad = 0.0,
-        _boomPitchRad = 0.20,
+        _boomPitchRad = 0.30,
         _boomExtensionRatio = 0.0,
         _cableLengthPx = 40.0,
         _outriggerDeployRatio = 0.0,
@@ -37,9 +42,13 @@ class MobileCraneComponent extends PositionComponent {
             VehicleScaleConfig.mobileCrane.componentHeight,
           ),
           anchor: Anchor.bottomCenter,
-        );
+        ) {
+    _rebuildModularRig();
+  }
 
-  final Map<String, Sprite>? componentSprites;
+  Map<String, Sprite>? _componentSprites;
+  Map<String, Sprite>? get componentSprites => _componentSprites;
+  Map<String, Sprite>? get activeSprites => _componentSprites;
 
   final double maxSpeed;
   final double acceleration;
@@ -49,6 +58,12 @@ class MobileCraneComponent extends PositionComponent {
   final double groundY;
   bool showDebugOverlay;
   bool isVisible = true;
+
+  MobileCraneV5AssemblyRoot? _assemblyRoot;
+  MobileCraneV5CarrierGroup? _carrierGroup;
+  MobileCraneV5UpperStructureGroup? _upperGroup;
+
+  bool get hasModularRig => _assemblyRoot != null;
 
   @override
   void renderTree(Canvas canvas) {
@@ -62,9 +77,8 @@ class MobileCraneComponent extends PositionComponent {
 
   // Slewing Superstructure & Boom Kinematics
   double _superstructureRotationRad; // -1.2 rad (left) to +1.2 rad (right)
-  double _boomPitchRad; // 0.10 rad (horizontal) to 1.10 rad (~63° elevated)
-  double
-  _boomExtensionRatio; // 0.0 (retracted) to 1.0 (fully extended, +200px stroke)
+  double _boomPitchRad; // 0.10 rad to 1.10 rad
+  double _boomExtensionRatio; // 0.0 (retracted) to 1.0 (fully extended)
   double _cableLengthPx; // 30.0 px (winch up) to 160.0 px (winch down)
 
   // Outrigger Stabilizer State
@@ -78,7 +92,9 @@ class MobileCraneComponent extends PositionComponent {
 
   static double get wheelRadiusPx =>
       VehicleScaleConfig.mobileCrane.frontWheelRadiusPx;
-  static const double maxBoomExtensionStrokePx = 180.0;
+  static const double maxBoomExtensionStrokePx =
+      MobileCraneV5GeometrySpec.totalMaxStrokeMasterPx *
+      MobileCraneV5GeometrySpec.worldScale;
   static const double maxCableLengthPx = 160.0;
   static const double minCableLengthPx = 30.0;
   static const double slewSpeedRadPerSec = 0.40;
@@ -101,28 +117,105 @@ class MobileCraneComponent extends PositionComponent {
   bool get isOutriggerDeployed => _outriggerDeployRatio > 0.8;
   bool get isCarryingCargo => suspendedCargo != null;
 
-  /// Calculates exact world coordinates of the hook block tip.
+  /// Replaces resolved V5 sprites after deferred on-demand loading.
+  void applyResolvedSprites(Map<String, Sprite> sprites) {
+    _componentSprites = sprites;
+    _rebuildModularRig();
+  }
+
+  void _rebuildModularRig() {
+    _assemblyRoot?.removeFromParent();
+    _assemblyRoot = null;
+    _carrierGroup = null;
+    _upperGroup = null;
+
+    final sprites = _componentSprites;
+    if (sprites == null ||
+        sprites['v5_carrier_chassis'] == null ||
+        sprites['v5_boom_base'] == null ||
+        sprites['v5_outrigger_leg'] == null ||
+        sprites['v5_outrigger_footpad'] == null) {
+      return;
+    }
+
+    final root = MobileCraneV5AssemblyRoot(
+      position: Vector2(size.x / 2.0, size.y),
+    );
+    final carrier = MobileCraneV5CarrierGroup(sprites: sprites, priority: 10);
+    final upper = MobileCraneV5UpperStructureGroup(
+      sprites: sprites,
+      priority: 20,
+    );
+
+    root.addAll([carrier, upper]);
+    add(root);
+
+    _assemblyRoot = root;
+    _carrierGroup = carrier;
+    _upperGroup = upper;
+    _syncVisualRig();
+  }
+
+  void _syncVisualRig() {
+    _carrierGroup?.updatePose(
+      wheelAngleRad: _wheelAngleRad,
+      outriggerDeployRatio: _outriggerDeployRatio,
+    );
+    _upperGroup?.updatePose(
+      slewRad: _superstructureRotationRad,
+      boomPitchRad: _boomPitchRad,
+      boomExtensionRatio: _boomExtensionRatio,
+      cableLengthPx: _cableLengthPx,
+      cargo: suspendedCargo,
+    );
+  }
+
+  /// Calculates exact world coordinates of the lifting hook tip matching
+  /// the V5 boom-head pulley route and slewing deck transform.
   Vector2 computeHookTipWorld() {
-    const cfg = VehicleScaleConfig.mobileCrane;
-    final s = cfg.renderScale;
-    final rootX = position.x + cfg.primaryPivotDesignOffset[0] * s;
-    final rootY = position.y - cfg.frontWheelRadiusPx - 62.0 * s;
+    const s = MobileCraneV5GeometrySpec.worldScale;
+    final slewShiftX =
+        math.sin(_superstructureRotationRad) *
+        MobileCraneV5GeometrySpec.slewMaxVisualShiftMasterPx *
+        s;
+    final boomPivotX =
+        position.x +
+        (MobileCraneV5GeometrySpec.boomPivotMasterX -
+                MobileCraneV5GeometrySpec.masterOriginX) *
+            s +
+        slewShiftX;
+    final boomPivotY =
+        position.y +
+        (MobileCraneV5GeometrySpec.boomPivotMasterY -
+                MobileCraneV5GeometrySpec.masterGroundY) *
+            s;
 
-    // Apply superstructure rotation offset
-    final slewCos = math.cos(_superstructureRotationRad);
+    final totalStroke =
+        _boomExtensionRatio.clamp(0.0, 1.0) *
+        MobileCraneV5GeometrySpec.totalMaxStrokeMasterPx;
+    final headCenterX =
+        ((MobileCraneV5GeometrySpec.headBottomSheaveLeftLocalX +
+                    MobileCraneV5GeometrySpec.headBottomSheaveRightLocalX) *
+                0.5 +
+            totalStroke) *
+        s;
+    final headCenterY =
+        MobileCraneV5GeometrySpec.headBottomSheaveLeftLocalY * s;
 
-    // Total boom length matched to 290*s base reach + inner boom stroke
-    final totalBoomLen = (290.0 * s) + (maxBoomExtensionStrokePx * _boomExtensionRatio);
+    final cosB = math.cos(-_boomPitchRad);
+    final sinB = math.sin(-_boomPitchRad);
+    final sheaveWorldX = boomPivotX + headCenterX * cosB - headCenterY * sinB;
+    final sheaveWorldY = boomPivotY + headCenterX * sinB + headCenterY * cosB;
 
-    // Boom tip relative coordinates
-    final relTipX = totalBoomLen * math.cos(-_boomPitchRad) * slewCos;
-    final relTipY = totalBoomLen * math.sin(-_boomPitchRad);
-
-    // Hook drops vertically down from boom tip
-    final hookX = rootX + relTipX;
-    final hookY = rootY + relTipY + _cableLengthPx;
-
-    return Vector2(hookX, hookY);
+    final hookBottomOffset =
+        (MobileCraneV5GeometrySpec.liftingHookOffsetFromBlockY -
+            MobileCraneV5GeometrySpec.hookBlockPivotLocalY +
+            100.0) *
+        s;
+    return Vector2(
+      sheaveWorldX,
+      sheaveWorldY + _cableLengthPx + hookBottomOffset,
+    );
   }
 
   /// Calculates load moment relative to crane tipping center.
@@ -144,7 +237,7 @@ class MobileCraneComponent extends PositionComponent {
   /// Restores kinematic states for persistence.
   void restoreKinematicState({
     double slewRad = 0.0,
-    double pitchRad = 0.20,
+    double pitchRad = 0.30,
     double extensionRatio = 0.0,
     double cableLen = 40.0,
     double outriggerRatio = 0.0,
@@ -158,6 +251,7 @@ class MobileCraneComponent extends PositionComponent {
     if (cargo != null) {
       suspendedCargo = cargo;
     }
+    _syncVisualRig();
   }
 
   /// Stops motion, releases inputs, clears suspended cargo, and resets crane boom/winch.
@@ -175,8 +269,14 @@ class MobileCraneComponent extends PositionComponent {
     // 1. Outrigger Stabilization Physics
     if (input.deployOutriggers) {
       _outriggerDeployRatio = math.min(1.0, _outriggerDeployRatio + 1.2 * dt);
+      if (_outriggerDeployRatio >= 1.0) {
+        input.deployOutriggers = false;
+      }
     } else if (input.retractOutriggers) {
       _outriggerDeployRatio = math.max(0.0, _outriggerDeployRatio - 1.2 * dt);
+      if (_outriggerDeployRatio <= 0.0) {
+        input.retractOutriggers = false;
+      }
     }
 
     // 2. Drive Locomotion Physics (Locked when outriggers are deployed > 50%)
@@ -266,231 +366,22 @@ class MobileCraneComponent extends PositionComponent {
         _cableLengthPx - winchSpeedPxPerSec * dt,
       );
     }
+
+    _syncVisualRig();
   }
 
   @override
   void render(Canvas canvas) {
-    canvas.save();
+    super.render(canvas);
 
-    // Align canvas origin (0, 0) to bottom-center of vehicle at ground level (y = 0)
-    canvas.translate(size.x / 2.0, size.y);
-
-    const cfg = VehicleScaleConfig.mobileCrane;
-    final scale = cfg.renderScale; // 0.92 calibrated 4-axle crane scale
-    final wRadius = cfg.frontWheelRadiusPx; // 25.76 px -> 51.52 px AT tyre diameter
-    final wheelCenterY = -wRadius;
-
-    final chassisSprite = componentSprites?['crane_chassis'];
-    final cabSprite = componentSprites?['crane_cab'];
-    final superSprite = componentSprites?['crane_superstructure'];
-    final baseBoomSprite = componentSprites?['crane_boom_base'];
-    final innerBoomSprite = componentSprites?['crane_boom_inner'];
-    final hookSprite = componentSprites?['crane_hook_block'];
-    final wheelSprite = componentSprites?['crane_wheel'];
-    final outriggerSprite = componentSprites?['crane_outrigger'];
-
-    if (chassisSprite != null) {
-      // 1. Multi-Axle Truck Wheels - bottoms touching y = 0.0
-      void renderWheel(Sprite s, double offsetX) {
-        canvas.save();
-        canvas.translate(offsetX, wheelCenterY);
-        canvas.rotate(_wheelAngleRad);
-        s.render(
-          canvas,
-          position: Vector2(-wRadius, -wRadius),
-          size: Vector2(wRadius * 2.0, wRadius * 2.0),
-        );
-        canvas.restore();
-      }
-
-      final wSprite = wheelSprite ?? chassisSprite;
-      for (final axleX in cfg.axleOffsetsX) {
-        renderWheel(wSprite, axleX);
-      }
-
-      // 2. Outrigger Beams & Ground Pads (hover cleanly when raised, touch y = 0 when deployed)
-      if (outriggerSprite != null) {
-        canvas.save();
-        final deployY = _outriggerDeployRatio * 14.0 * scale;
-        canvas.translate(154 * scale, wheelCenterY - 6.0 * scale + deployY);
-        outriggerSprite.render(
-          canvas,
-          position: Vector2(-15 * scale, -30.0 * scale),
-          size: Vector2(30 * scale, 50 * scale),
-        );
-        canvas.restore();
-
-        canvas.save();
-        canvas.translate(-154 * scale, wheelCenterY - 6.0 * scale + deployY);
-        outriggerSprite.render(
-          canvas,
-          position: Vector2(-15 * scale, -30.0 * scale),
-          size: Vector2(30 * scale, 50 * scale),
-        );
-        canvas.restore();
-      }
-
-      // 3. Multi-Axle Carrier Chassis Frame (~313 px)
-      chassisSprite.render(
-        canvas,
-        position: Vector2(-168 * scale, wheelCenterY - 40 * scale),
-        size: Vector2(336 * scale, 66 * scale),
-      );
-
-      // 4. Lower Driver Cabin
-      if (cabSprite != null) {
-        cabSprite.render(
-          canvas,
-          position: Vector2(68 * scale, wheelCenterY - 108 * scale),
-          size: Vector2(96 * scale, 96 * scale),
-        );
-      }
-
-      // 5. Slewing Upper Superstructure
-      canvas.save();
-      canvas.translate(cfg.primaryPivotDesignOffset[0] * scale, wheelCenterY - 30 * scale);
-      canvas.rotate(_superstructureRotationRad * 0.15);
-
-      if (superSprite != null) {
-        // Clip stray floating yellow bar in top-right (x > 330/512, y < 65/262)
-        final supLeft = -86.0 * scale;
-        final supTop = -64.0 * scale;
-        final supW = 172.0 * scale;
-        final supH = 80.0 * scale;
-        final supClip = Path()
-          ..addRect(
-            Rect.fromLTWH(
-              supLeft,
-              supTop,
-              supW * (330.0 / 512.0),
-              supH * (65.0 / 262.0),
-            ),
-          )
-          ..addRect(
-            Rect.fromLTWH(
-              supLeft,
-              supTop + supH * (65.0 / 262.0),
-              supW,
-              supH * (197.0 / 262.0) + 1.0,
-            ),
-          );
-        canvas.save();
-        canvas.clipPath(supClip);
-        superSprite.render(
-          canvas,
-          position: Vector2(supLeft, supTop),
-          size: Vector2(supW, supH),
-        );
-        canvas.restore();
-      }
-
-      // Hydraulic Elevation Cylinder & Piston Rod
-      canvas.save();
-      canvas.translate(10 * scale, -20 * scale);
-      canvas.rotate(-_boomPitchRad * 0.7);
-      final cylPaint = Paint()..color = const Color(0xFF2C3038);
-      final rodPaint = Paint()..color = const Color(0xFFE0E0E0);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0, -6 * scale, 70 * scale, 12 * scale),
-          const Radius.circular(3),
-        ),
-        cylPaint,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-            (35 + _boomPitchRad * 40) * scale,
-            -4 * scale,
-            60 * scale,
-            8 * scale,
-          ),
-          const Radius.circular(2),
-        ),
-        rodPaint,
-      );
-      canvas.restore();
-
-      // 6. Telescopic Boom Assembly
-      canvas.save();
-      canvas.translate(-40 * scale, -30 * scale);
-      canvas.rotate(-_boomPitchRad);
-
-      // Main Outer Boom
-      if (baseBoomSprite != null) {
-        baseBoomSprite.render(
-          canvas,
-          position: Vector2(0, -20 * scale),
-          size: Vector2(220 * scale, 40 * scale),
-        );
-      }
-
-      // Inner Telescoping Arm Extension (stays nested inside 220*s outer boom at 100% ext)
-      final extPx = _boomExtensionRatio * maxBoomExtensionStrokePx;
-      if (innerBoomSprite != null) {
-        innerBoomSprite.render(
-          canvas,
-          position: Vector2(10 * scale + extPx, -16 * scale),
-          size: Vector2(265 * scale, 32 * scale),
-        );
-      }
-
-      // Winch Cable & Hook Block (Hanging down from inner boom tip)
-      final tipX = 270 * scale + extPx;
-      final cablePaint = Paint()
-        ..color = Colors.black87
-        ..strokeWidth = 2.0 * scale;
-
-      canvas.drawLine(
-        Offset(tipX, 0),
-        Offset(tipX, _cableLengthPx * scale),
-        cablePaint,
-      );
-
-      // Hook Block
-      canvas.save();
-      canvas.translate(tipX, _cableLengthPx * scale);
-      canvas.rotate(
-        _boomPitchRad,
-      ); // Keep hook block vertical relative to world
-
-      if (hookSprite != null) {
-        // Real yellow pulley hook block (283x477 -> portrait 1:1.685)
-        hookSprite.render(
-          canvas,
-          position: Vector2(-17 * scale, -4 * scale),
-          size: Vector2(34 * scale, 57 * scale),
-        );
-      }
-
-      // Render Suspended Lifted Cargo
-      if (suspendedCargo != null) {
-        final cargoPaint = Paint()..color = const Color(0xFF1565C0);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(-25 * scale, 45 * scale, 50 * scale, 40 * scale),
-            const Radius.circular(4),
-          ),
-          cargoPaint,
-        );
-      }
-
-      canvas.restore(); // Restore Hook Block
-      canvas.restore(); // Restore Boom
-      canvas.restore(); // Restore Superstructure
-    } else {
-      // Procedural Fallback
-      final paint = Paint()..color = Colors.amber;
-      canvas.drawRect(Rect.fromLTWH(-150, -50, 300, 45), paint);
-    }
-
-    // 7. Debug Overlay
     if (showDebugOverlay) {
+      canvas.save();
+      canvas.translate(size.x / 2.0, size.y);
       final hookTip = computeHookTipWorld();
       final textPainter = TextPainter(
         text: TextSpan(
           text:
-              'MOBILE CRANE | Speed: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
+              'MOBILE CRANE V5 | Speed: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
               'Slew: ${superstructureRotationDegrees.toStringAsFixed(1)}° | Pitch: ${boomPitchDegrees.toStringAsFixed(1)}° | Ext: ${(_boomExtensionRatio * 100).toStringAsFixed(0)}%\n'
               'Winch Cable: ${_cableLengthPx.toStringAsFixed(0)} px | HookTip: (${hookTip.x.toStringAsFixed(0)}, ${hookTip.y.toStringAsFixed(0)})\n'
               'Outriggers: ${isOutriggerDeployed ? "DEPLOYED (DRIVE LOCKED)" : "RAISED"} | Cargo: ${suspendedCargo?.id ?? "NONE"}',
@@ -503,9 +394,8 @@ class MobileCraneComponent extends PositionComponent {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(-160, -220));
+      textPainter.paint(canvas, const Offset(-160, -220));
+      canvas.restore();
     }
-
-    canvas.restore();
   }
 }
