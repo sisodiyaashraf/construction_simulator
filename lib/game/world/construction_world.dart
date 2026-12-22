@@ -1289,7 +1289,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       if (mobileCrane.activeSprites != null) return;
       await game.assetRepository.preloadAssets(
         game.images,
-        includeAssetIds: GameAssetRepository.mobileCraneAssetIds,
+        includeAssetIds: MobileCraneComponent.useV611Runtime
+            ? GameAssetRepository.mobileCraneV611AssetIds
+            : GameAssetRepository.mobileCraneAssetIds,
       );
       final resolved = _resolveMobileCraneSprites();
       if (resolved != null) {
@@ -1568,6 +1570,86 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   Map<String, Sprite>? _resolveMobileCraneSprites() {
+    if (MobileCraneComponent.useV611Runtime) {
+      return _resolveMobileCraneV611Sprites();
+    }
+    return _resolveMobileCraneV5Sprites();
+  }
+
+  Map<String, Sprite>? _resolveMobileCraneV611Sprites() {
+    if (!game.assetRepository.isLoaded(
+      game.images,
+      GameAssetRepository.idCraneV611CarrierChassis,
+    )) {
+      return null;
+    }
+    Sprite? s(String id) {
+      final img = game.assetRepository.getImage(game.images, id);
+      return img != null ? Sprite(img) : null;
+    }
+
+    final map = <String, Sprite>{};
+    void put(String key, String assetId) {
+      final sp = s(assetId);
+      if (sp != null) map[key] = sp;
+    }
+
+    put('v6_1_1_wheel_axle_1', GameAssetRepository.idCraneV611WheelAxle1);
+    put('v6_1_1_wheel_axle_2', GameAssetRepository.idCraneV611WheelAxle2);
+    put('v6_1_1_wheel_axle_3', GameAssetRepository.idCraneV611WheelAxle3);
+    put('v6_1_1_wheel_axle_4', GameAssetRepository.idCraneV611WheelAxle4);
+    put('v6_1_1_wheel_axle_5', GameAssetRepository.idCraneV611WheelAxle5);
+    put('v6_1_1_driver_cabin', GameAssetRepository.idCraneV611DriverCabin);
+    put('v6_1_1_carrier_exhaust', GameAssetRepository.idCraneV611CarrierExhaust);
+    put('v6_1_1_carrier_engine_hood', GameAssetRepository.idCraneV611CarrierEngineHood);
+    put('v6_1_1_carrier_fuel_tank', GameAssetRepository.idCraneV611CarrierFuelTank);
+    put('v6_1_1_carrier_ladder', GameAssetRepository.idCraneV611CarrierLadder);
+    put('v6_1_1_carrier_storage_panels', GameAssetRepository.idCraneV611CarrierStoragePanels);
+    put('v6_1_1_carrier_mudguards', GameAssetRepository.idCraneV611CarrierMudguards);
+    put('v6_1_1_slewing_platform', GameAssetRepository.idCraneV611SlewingPlatform);
+    put('v6_1_1_counterweight', GameAssetRepository.idCraneV611Counterweight);
+    put('v6_1_1_rotating_superstructure', GameAssetRepository.idCraneV611RotatingSuperstructure);
+    put('v6_1_1_rear_rope_guide_pulley', GameAssetRepository.idCraneV611RearRopeGuidePulley);
+    put('v6_1_1_rear_rope_guide_bracket', GameAssetRepository.idCraneV611RearRopeGuideBracket);
+    put('v6_1_1_handrail', GameAssetRepository.idCraneV611Handrail);
+    put('v6_1_1_winch_drum', GameAssetRepository.idCraneV611WinchDrum);
+    put('v6_1_1_winch_platform', GameAssetRepository.idCraneV611WinchPlatform);
+    put('v6_1_1_boom_section_1', GameAssetRepository.idCraneV611BoomSection1);
+    put('v6_1_1_boom_section_2', GameAssetRepository.idCraneV611BoomSection2);
+    put('v6_1_1_boom_section_3', GameAssetRepository.idCraneV611BoomSection3);
+    put('v6_1_1_boom_tip_pulley', GameAssetRepository.idCraneV611BoomTipPulley);
+    put('v6_1_1_boom_lower_pulley', GameAssetRepository.idCraneV611BoomLowerPulley);
+    put('v6_1_1_boom_head', GameAssetRepository.idCraneV611BoomHead);
+    put('v6_1_1_hydraulic_clevis_pin', GameAssetRepository.idCraneV611HydraulicClevisPin);
+    put('v6_1_1_cable_attachment', GameAssetRepository.idCraneV611CableAttachment);
+    put('v6_1_1_hook_block', GameAssetRepository.idCraneV611HookBlock);
+    put('v6_1_1_lifting_hook', GameAssetRepository.idCraneV611LiftingHook);
+    put('v6_1_1_mid_outrigger_housing', GameAssetRepository.idCraneV611MidOutriggerHousing);
+    put('v6_1_1_mid_outrigger_footpad', GameAssetRepository.idCraneV611MidOutriggerFootpad);
+    put('v6_1_1_outrigger_leg', GameAssetRepository.idCraneV611OutriggerLeg);
+    put('v6_1_1_outrigger_footpad', GameAssetRepository.idCraneV611OutriggerFootpad);
+    put('v6_1_1_upper_cab_glass', GameAssetRepository.idCraneV611UpperCabGlass);
+    put('v6_1_1_luffing_cylinder_barrel', GameAssetRepository.idCraneV611LuffingCylinderBarrel);
+    put('v6_1_1_luffing_piston_rod', GameAssetRepository.idCraneV611LuffingPistonRod);
+    put('v6_1_1_carrier_chassis', GameAssetRepository.idCraneV611CarrierChassis);
+    put('v6_1_1_outrigger_housing', GameAssetRepository.idCraneV611OutriggerHousing);
+    put('v6_1_1_rear_outrigger_piston', GameAssetRepository.idCraneV611RearOutriggerPiston);
+    put('v6_1_1_mid_outrigger_piston', GameAssetRepository.idCraneV611MidOutriggerPiston);
+    put('v6_1_1_upper_cab_frame', GameAssetRepository.idCraneV611UpperCabFrame);
+    put('v6_1_1_upper_operator_cabin', GameAssetRepository.idCraneV611UpperOperatorCabin);
+    put('v6_1_1_boom_base', GameAssetRepository.idCraneV611BoomBase);
+    put('v6_1_1_outrigger_beam', GameAssetRepository.idCraneV611OutriggerBeam);
+
+    if (!map.containsKey('v6_1_1_carrier_chassis') ||
+        !map.containsKey('v6_1_1_boom_base') ||
+        !map.containsKey('v6_1_1_outrigger_leg') ||
+        !map.containsKey('v6_1_1_outrigger_footpad')) {
+      return null;
+    }
+    return map;
+  }
+
+  Map<String, Sprite>? _resolveMobileCraneV5Sprites() {
     if (!game.assetRepository.isLoaded(
       game.images,
       GameAssetRepository.idCraneV5CarrierChassis,

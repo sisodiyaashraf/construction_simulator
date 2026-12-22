@@ -9,12 +9,16 @@ import '../vehicle_scale_config.dart';
 import 'mobile_crane_operator_input.dart';
 import 'mobile_crane_v5_geometry.dart';
 import 'mobile_crane_v5_parts.dart';
+import 'mobile_crane_v6_1_1_geometry.dart';
+import 'mobile_crane_v6_1_1_parts.dart';
 
-/// Modular Mobile Crane V5 vehicle component featuring independent 5-axle
-/// carrier, 4 hydraulic outrigger assemblies, slewing upper superstructure,
-/// multi-section telescopic boom, luffing hydraulic cylinder & piston,
-/// rotating winch drum, dynamic wire rope route, and hook block + lifting hook.
+/// Modular Mobile Crane vehicle component supporting V6.1.1 (active) and V5
+/// (preserved rollback baseline) with independent 5-axle carrier, hydraulic
+/// outriggers, slewing upper superstructure, telescopic boom, unified luffing
+/// hydraulics visible behind split cab glass, rotating pulleys, dynamic wire
+/// rope route, and hook block + lifting hook.
 class MobileCraneComponent extends PositionComponent {
+  static const bool useV611Runtime = true;
   MobileCraneComponent({
     Vector2? position,
     super.priority = 4,
@@ -63,7 +67,16 @@ class MobileCraneComponent extends PositionComponent {
   MobileCraneV5CarrierGroup? _carrierGroup;
   MobileCraneV5UpperStructureGroup? _upperGroup;
 
-  bool get hasModularRig => _assemblyRoot != null;
+  MobileCraneV611AssemblyRoot? _v611AssemblyRoot;
+  MobileCraneV611CarrierGroup? _v611CarrierGroup;
+  MobileCraneV611UpperStructureGroup? _v611UpperGroup;
+
+  bool get hasModularRig =>
+      _v611AssemblyRoot != null || _assemblyRoot != null;
+  bool get isUsingV611Rig => _v611AssemblyRoot != null;
+  MobileCraneV611AssemblyRoot? get v611AssemblyRoot => _v611AssemblyRoot;
+  MobileCraneV611CarrierGroup? get v611CarrierGroup => _v611CarrierGroup;
+  MobileCraneV611UpperStructureGroup? get v611UpperGroup => _v611UpperGroup;
 
   @override
   void renderTree(Canvas canvas) {
@@ -129,9 +142,44 @@ class MobileCraneComponent extends PositionComponent {
     _carrierGroup = null;
     _upperGroup = null;
 
+    _v611AssemblyRoot?.removeFromParent();
+    _v611AssemblyRoot = null;
+    _v611CarrierGroup = null;
+    _v611UpperGroup = null;
+
     final sprites = _componentSprites;
-    if (sprites == null ||
-        sprites['v5_carrier_chassis'] == null ||
+    if (sprites == null) return;
+
+    if (sprites['v6_1_1_carrier_chassis'] != null &&
+        sprites['v6_1_1_boom_base'] != null &&
+        sprites['v6_1_1_outrigger_leg'] != null &&
+        sprites['v6_1_1_outrigger_footpad'] != null) {
+      final root = MobileCraneV611AssemblyRoot(
+        position: Vector2(size.x / 2.0, size.y),
+      );
+      final carrier = MobileCraneV611CarrierGroup(
+        sprites: sprites,
+        priority: 10,
+      );
+      final upper = MobileCraneV611UpperStructureGroup(
+        sprites: sprites,
+        priority: 20,
+      );
+      root.addAll([carrier, upper]);
+      add(root);
+
+      _v611AssemblyRoot = root;
+      _v611CarrierGroup = carrier;
+      _v611UpperGroup = upper;
+      _boomPitchRad = _boomPitchRad.clamp(
+        MobileCraneV611GeometrySpec.boomMinAngleRad,
+        MobileCraneV611GeometrySpec.boomMaxAngleRad,
+      );
+      _syncVisualRig();
+      return;
+    }
+
+    if (sprites['v5_carrier_chassis'] == null ||
         sprites['v5_boom_base'] == null ||
         sprites['v5_outrigger_leg'] == null ||
         sprites['v5_outrigger_footpad'] == null) {
@@ -168,11 +216,43 @@ class MobileCraneComponent extends PositionComponent {
       cableLengthPx: _cableLengthPx,
       cargo: suspendedCargo,
     );
+
+    _v611CarrierGroup?.updatePose(
+      wheelAngleRad: _wheelAngleRad,
+      outriggerDeployRatio: _outriggerDeployRatio,
+    );
+    _v611UpperGroup?.updatePose(
+      superstructureRotationRad: _superstructureRotationRad,
+      boomPitchRad: _boomPitchRad,
+      boomExtensionRatio: _boomExtensionRatio,
+      cableLengthPx: _cableLengthPx,
+      cargo: suspendedCargo,
+    );
   }
 
   /// Calculates exact world coordinates of the lifting hook tip matching
-  /// the V5 boom-head pulley route and slewing deck transform.
+  /// the active (V6.1.1 or V5) boom-head pulley route and slewing deck transform.
   Vector2 computeHookTipWorld() {
+    if (isUsingV611Rig) {
+      const s = MobileCraneV611GeometrySpec.worldScale;
+      final slewNorm = (_superstructureRotationRad / 1.2).clamp(-1.0, 1.0);
+      final slewShiftMasterPx =
+          slewNorm * MobileCraneV611GeometrySpec.slewMaxVisualShiftMasterPx;
+      final sheaveLocal =
+          MobileCraneV611GeometrySpec.boomHeadLowerSheaveInUpperLocal(
+        pitchRad: _boomPitchRad,
+        extensionRatio: _boomExtensionRatio,
+        slewShiftMasterPx: slewShiftMasterPx,
+      );
+      final hookBottomOffset =
+          (166.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY + 112.0) *
+              s;
+      return Vector2(
+        position.x + sheaveLocal.x,
+        position.y + sheaveLocal.y + _cableLengthPx + hookBottomOffset,
+      );
+    }
+
     const s = MobileCraneV5GeometrySpec.worldScale;
     final slewShiftX =
         math.sin(_superstructureRotationRad) *
@@ -243,8 +323,14 @@ class MobileCraneComponent extends PositionComponent {
     double outriggerRatio = 0.0,
     ConstructionObjectPhysicalState? cargo,
   }) {
+    final minPitch = isUsingV611Rig
+        ? MobileCraneV611GeometrySpec.boomMinAngleRad
+        : 0.10;
+    final maxPitch = isUsingV611Rig
+        ? MobileCraneV611GeometrySpec.boomMaxAngleRad
+        : 1.10;
     _superstructureRotationRad = slewRad.clamp(-1.2, 1.2);
-    _boomPitchRad = pitchRad.clamp(0.10, 1.10);
+    _boomPitchRad = pitchRad.clamp(minPitch, maxPitch);
     _boomExtensionRatio = extensionRatio.clamp(0.0, 1.0);
     _cableLengthPx = cableLen.clamp(minCableLengthPx, maxCableLengthPx);
     _outriggerDeployRatio = outriggerRatio.clamp(0.0, 1.0);
@@ -336,10 +422,16 @@ class MobileCraneComponent extends PositionComponent {
     }
 
     // 4. Telescopic Boom Pitch & Extension Physics
+    final minPitch = isUsingV611Rig
+        ? MobileCraneV611GeometrySpec.boomMinAngleRad
+        : 0.10;
+    final maxPitch = isUsingV611Rig
+        ? MobileCraneV611GeometrySpec.boomMaxAngleRad
+        : 1.10;
     if (input.raiseBoom) {
-      _boomPitchRad = math.min(1.10, _boomPitchRad + pitchSpeedRadPerSec * dt);
+      _boomPitchRad = math.min(maxPitch, _boomPitchRad + pitchSpeedRadPerSec * dt);
     } else if (input.lowerBoom) {
-      _boomPitchRad = math.max(0.10, _boomPitchRad - pitchSpeedRadPerSec * dt);
+      _boomPitchRad = math.max(minPitch, _boomPitchRad - pitchSpeedRadPerSec * dt);
     }
 
     if (input.extendBoom) {
@@ -381,7 +473,7 @@ class MobileCraneComponent extends PositionComponent {
       final textPainter = TextPainter(
         text: TextSpan(
           text:
-              'MOBILE CRANE V5 | Speed: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
+              'MOBILE CRANE ${isUsingV611Rig ? "V6.1.1" : "V5"} | Speed: ${_linearVelocity.toStringAsFixed(1)} px/s\n'
               'Slew: ${superstructureRotationDegrees.toStringAsFixed(1)}° | Pitch: ${boomPitchDegrees.toStringAsFixed(1)}° | Ext: ${(_boomExtensionRatio * 100).toStringAsFixed(0)}%\n'
               'Winch Cable: ${_cableLengthPx.toStringAsFixed(0)} px | HookTip: (${hookTip.x.toStringAsFixed(0)}, ${hookTip.y.toStringAsFixed(0)})\n'
               'Outriggers: ${isOutriggerDeployed ? "DEPLOYED (DRIVE LOCKED)" : "RAISED"} | Cargo: ${suspendedCargo?.id ?? "NONE"}',

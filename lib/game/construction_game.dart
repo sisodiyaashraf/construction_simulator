@@ -9,6 +9,7 @@ import '../data/repositories/game_asset_repository.dart';
 import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
+import 'components/vehicles/mobile_crane/mobile_crane_component.dart';
 import 'missions/campaign_archive.dart';
 import 'missions/campaign_config.dart';
 import 'missions/campaign_manager.dart';
@@ -340,8 +341,13 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
         if (!needsDumpTruckAtStart) ...GameAssetRepository.dumpTruckAssetIds,
         if (!needsTelehandlerAtStart)
           ...GameAssetRepository.telehandlerAssetIds,
-        if (!needsMobileCraneAtStart)
+        if (!needsMobileCraneAtStart) ...[
           ...GameAssetRepository.mobileCraneAssetIds,
+          ...GameAssetRepository.mobileCraneV611AssetIds,
+        ] else if (MobileCraneComponent.useV611Runtime)
+          ...GameAssetRepository.mobileCraneAssetIds
+        else
+          ...GameAssetRepository.mobileCraneV611AssetIds,
       };
       await assetRepository.preloadAssets(
         images,
