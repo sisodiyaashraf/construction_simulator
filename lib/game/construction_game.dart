@@ -332,7 +332,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
           savedMissionId.contains('telehandler') ||
           savedVehicle == 'telehandler' ||
           world.missionManager.config.missionNumber == 5;
-      final needsMobileCraneAtStart = !deferSecondaryVehiclePreload ||
+      final needsMobileCraneAtStart =
           savedMissionId.contains('08') ||
           savedMissionId.contains('mobile_crane') ||
           savedVehicle == 'mobileCrane' ||

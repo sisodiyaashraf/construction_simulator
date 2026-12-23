@@ -30,23 +30,23 @@ class MobileCraneComponent extends PositionComponent {
     this.maxWorldX = GameConstants.worldMaxX,
     double? groundY,
     this.showDebugOverlay = false,
-  })  : groundY = groundY ?? position?.y ?? GameConstants.groundSurfaceY,
-        _componentSprites = componentSprites,
-        _linearVelocity = 0.0,
-        _wheelAngleRad = 0.0,
-        _superstructureRotationRad = 0.0,
-        _boomPitchRad = 0.30,
-        _boomExtensionRatio = 0.0,
-        _cableLengthPx = 40.0,
-        _outriggerDeployRatio = 0.0,
-        super(
-          position: position ?? Vector2(1000.0, GameConstants.groundSurfaceY),
-          size: Vector2(
-            VehicleScaleConfig.mobileCrane.componentWidth,
-            VehicleScaleConfig.mobileCrane.componentHeight,
-          ),
-          anchor: Anchor.bottomCenter,
-        ) {
+  }) : groundY = groundY ?? position?.y ?? GameConstants.groundSurfaceY,
+       _componentSprites = componentSprites,
+       _linearVelocity = 0.0,
+       _wheelAngleRad = 0.0,
+       _superstructureRotationRad = 0.0,
+       _boomPitchRad = 0.30,
+       _boomExtensionRatio = 0.0,
+       _cableLengthPx = 40.0,
+       _outriggerDeployRatio = 0.0,
+       super(
+         position: position ?? Vector2(1000.0, GameConstants.groundSurfaceY),
+         size: Vector2(
+           VehicleScaleConfig.mobileCrane.componentWidth,
+           VehicleScaleConfig.mobileCrane.componentHeight,
+         ),
+         anchor: Anchor.bottomCenter,
+       ) {
     _rebuildModularRig();
   }
 

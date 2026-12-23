@@ -580,13 +580,14 @@ class MobileCraneV611BoomGroup extends PositionComponent {
         ) {
     final sec3 = sprites['v6_1_1_boom_section_3'];
     if (sec3 != null) {
+      final sz3 = MobileCraneV611GeometrySpec.scaledSize(sec3);
       section3 = SpriteComponent(
         sprite: sec3,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec3OffsetX,
           MobileCraneV611GeometrySpec.boomSec3OffsetY,
         ),
-        size: MobileCraneV611GeometrySpec.scaledSize(sec3),
+        size: Vector2(sz3.x, sz3.y * MobileCraneV611GeometrySpec.boomSec3ScaleY),
         anchor: Anchor.topLeft,
         priority: 1,
       );
@@ -595,13 +596,14 @@ class MobileCraneV611BoomGroup extends PositionComponent {
 
     final sec2 = sprites['v6_1_1_boom_section_2'];
     if (sec2 != null) {
+      final sz2 = MobileCraneV611GeometrySpec.scaledSize(sec2);
       section2 = SpriteComponent(
         sprite: sec2,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec2OffsetX,
           MobileCraneV611GeometrySpec.boomSec2OffsetY,
         ),
-        size: MobileCraneV611GeometrySpec.scaledSize(sec2),
+        size: Vector2(sz2.x, sz2.y * MobileCraneV611GeometrySpec.boomSec2ScaleY),
         anchor: Anchor.topLeft,
         priority: 2,
       );
@@ -610,13 +612,14 @@ class MobileCraneV611BoomGroup extends PositionComponent {
 
     final sec1 = sprites['v6_1_1_boom_section_1'];
     if (sec1 != null) {
+      final sz1 = MobileCraneV611GeometrySpec.scaledSize(sec1);
       section1 = SpriteComponent(
         sprite: sec1,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec1OffsetX,
           MobileCraneV611GeometrySpec.boomSec1OffsetY,
         ),
-        size: MobileCraneV611GeometrySpec.scaledSize(sec1),
+        size: Vector2(sz1.x, sz1.y * MobileCraneV611GeometrySpec.boomSec1ScaleY),
         anchor: Anchor.topLeft,
         priority: 3,
       );
@@ -685,21 +688,6 @@ class MobileCraneV611BoomGroup extends PositionComponent {
         priority: 6,
       );
       add(boomHead!);
-    }
-
-    final ca = sprites['v6_1_1_cable_attachment'];
-    if (ca != null) {
-      cableAttachment = SpriteComponent(
-        sprite: ca,
-        position: MobileCraneV611GeometrySpec.masterDelta(
-          MobileCraneV611GeometrySpec.cableAttachLocalX,
-          MobileCraneV611GeometrySpec.cableAttachLocalY,
-        ),
-        size: MobileCraneV611GeometrySpec.scaledSize(ca),
-        anchor: Anchor(0.0, 14.0 / ca.srcSize.y),
-        priority: 7,
-      );
-      add(cableAttachment!);
     }
   }
 
@@ -819,8 +807,6 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
   SpriteComponent? hookBlockPart;
   SpriteComponent? liftingHookPart;
 
-  Vector2 _winchTop = Vector2.zero();
-  Vector2 _rearPulley = Vector2.zero();
   Vector2 _topSheave = Vector2.zero();
   Vector2 _botSheaveLeft = Vector2.zero();
   Vector2 _botSheaveRight = Vector2.zero();
@@ -846,8 +832,6 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
     required double cableLengthPx,
     ConstructionObjectPhysicalState? cargo,
   }) {
-    _winchTop = winchTop;
-    _rearPulley = rearPulley;
     _topSheave = topSheave;
     const s = MobileCraneV611GeometrySpec.worldScale;
     _botSheaveLeft = Vector2(botSheave.x - 16.0 * s, botSheave.y);
@@ -869,14 +853,10 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // Rear hoist cable route: winch drum -> rear rope-guide pulley -> boom-tip pulley -> lower sheave
-    canvas.drawLine(_winchTop.toOffset(), _rearPulley.toOffset(), _cablePaint);
-    canvas.drawLine(_rearPulley.toOffset(), _topSheave.toOffset(), _cablePaint);
-
-    // Multi-part hoist falls descending vertically under boom-head sheaves to hook block
+    // Multi-part hoist falls descending vertically under boom-head lower sheaves to hook block
     canvas.drawLine(
       _topSheave.toOffset(),
-      Offset(_topSheave.x, _hookTop.y),
+      _botSheaveLeft.toOffset(),
       _cablePaint,
     );
     canvas.drawLine(
@@ -994,12 +974,16 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
     // Layer 7: Unified moving luffing hydraulic cylinder (visible behind Layer 8/9 cab glass!)
     final piston = sprites['v6_1_1_luffing_piston_rod'];
     if (piston != null) {
+      final pistonSz = MobileCraneV611GeometrySpec.scaledSize(piston);
       luffingPiston = SpriteComponent(
         sprite: piston,
         position: MobileCraneV611GeometrySpec.boomLugInUpperLocal(
           MobileCraneV611GeometrySpec.boomReferenceAngleRad,
         ),
-        size: MobileCraneV611GeometrySpec.scaledSize(piston),
+        size: Vector2(
+          pistonSz.x,
+          pistonSz.y * MobileCraneV611GeometrySpec.luffingPistonThicknessScale,
+        ),
         anchor: Anchor(
           MobileCraneV611GeometrySpec.luffingPistonPivotLocalX /
               piston.srcSize.x,
