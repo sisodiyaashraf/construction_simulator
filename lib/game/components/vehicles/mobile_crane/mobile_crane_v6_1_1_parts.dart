@@ -580,14 +580,13 @@ class MobileCraneV611BoomGroup extends PositionComponent {
         ) {
     final sec3 = sprites['v6_1_1_boom_section_3'];
     if (sec3 != null) {
-      final sz3 = MobileCraneV611GeometrySpec.scaledSize(sec3);
       section3 = SpriteComponent(
         sprite: sec3,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec3OffsetX,
           MobileCraneV611GeometrySpec.boomSec3OffsetY,
         ),
-        size: Vector2(sz3.x, sz3.y * MobileCraneV611GeometrySpec.boomSec3ScaleY),
+        size: MobileCraneV611GeometrySpec.scaledSize(sec3),
         anchor: Anchor.topLeft,
         priority: 1,
       );
@@ -596,14 +595,13 @@ class MobileCraneV611BoomGroup extends PositionComponent {
 
     final sec2 = sprites['v6_1_1_boom_section_2'];
     if (sec2 != null) {
-      final sz2 = MobileCraneV611GeometrySpec.scaledSize(sec2);
       section2 = SpriteComponent(
         sprite: sec2,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec2OffsetX,
           MobileCraneV611GeometrySpec.boomSec2OffsetY,
         ),
-        size: Vector2(sz2.x, sz2.y * MobileCraneV611GeometrySpec.boomSec2ScaleY),
+        size: MobileCraneV611GeometrySpec.scaledSize(sec2),
         anchor: Anchor.topLeft,
         priority: 2,
       );
@@ -612,14 +610,13 @@ class MobileCraneV611BoomGroup extends PositionComponent {
 
     final sec1 = sprites['v6_1_1_boom_section_1'];
     if (sec1 != null) {
-      final sz1 = MobileCraneV611GeometrySpec.scaledSize(sec1);
       section1 = SpriteComponent(
         sprite: sec1,
         position: MobileCraneV611GeometrySpec.masterDelta(
           MobileCraneV611GeometrySpec.boomSec1OffsetX,
           MobileCraneV611GeometrySpec.boomSec1OffsetY,
         ),
-        size: Vector2(sz1.x, sz1.y * MobileCraneV611GeometrySpec.boomSec1ScaleY),
+        size: MobileCraneV611GeometrySpec.scaledSize(sec1),
         anchor: Anchor.topLeft,
         priority: 3,
       );
@@ -974,16 +971,12 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
     // Layer 7: Unified moving luffing hydraulic cylinder (visible behind Layer 8/9 cab glass!)
     final piston = sprites['v6_1_1_luffing_piston_rod'];
     if (piston != null) {
-      final pistonSz = MobileCraneV611GeometrySpec.scaledSize(piston);
       luffingPiston = SpriteComponent(
         sprite: piston,
         position: MobileCraneV611GeometrySpec.boomLugInUpperLocal(
           MobileCraneV611GeometrySpec.boomReferenceAngleRad,
         ),
-        size: Vector2(
-          pistonSz.x,
-          pistonSz.y * MobileCraneV611GeometrySpec.luffingPistonThicknessScale,
-        ),
+        size: MobileCraneV611GeometrySpec.scaledSize(piston),
         anchor: Anchor(
           MobileCraneV611GeometrySpec.luffingPistonPivotLocalX /
               piston.srcSize.x,

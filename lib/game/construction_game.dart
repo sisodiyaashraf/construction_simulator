@@ -344,10 +344,14 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
         if (!needsMobileCraneAtStart) ...[
           ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
-        ] else if (MobileCraneComponent.useV611Runtime)
-          ...GameAssetRepository.mobileCraneAssetIds
-        else
+          ...GameAssetRepository.mobileCraneV612AssetIds,
+        ] else if (MobileCraneComponent.useV611Runtime) ...[
+          ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
+        ] else ...[
+          ...GameAssetRepository.mobileCraneV611AssetIds,
+          ...GameAssetRepository.mobileCraneV612AssetIds,
+        ],
       };
       await assetRepository.preloadAssets(
         images,

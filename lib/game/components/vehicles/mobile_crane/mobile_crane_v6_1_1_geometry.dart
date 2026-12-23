@@ -162,16 +162,13 @@ class MobileCraneV611GeometrySpec {
   static const double boomBasePivotLocalY = 65.0;
 
   static const double boomSec1OffsetX = 1043.0;
-  static const double boomSec1OffsetY = -70.0;
-  static const double boomSec1ScaleY = 1.16;
+  static const double boomSec1OffsetY = -54.0;
 
   static const double boomSec2OffsetX = 1237.0;
-  static const double boomSec2OffsetY = -77.0;
-  static const double boomSec2ScaleY = 1.24;
+  static const double boomSec2OffsetY = -47.0;
 
   static const double boomSec3OffsetX = 1383.0;
-  static const double boomSec3OffsetY = -83.0;
-  static const double boomSec3ScaleY = 1.32;
+  static const double boomSec3OffsetY = -40.0;
 
   static const double boomHeadOffsetX = 1819.0;
   static const double boomHeadOffsetY = -56.0;
@@ -184,11 +181,10 @@ class MobileCraneV611GeometrySpec {
   static const double boomLowerPulleyOffsetY = 138.5;
   static const double boomLowerPulleyRadiusPx = 47.0;
 
-  /// Balanced telescopic extension strokes in reference px (total = 495 px, >= 190 px overlap).
-  static const double sec1MaxStrokeMasterPx = 180.0;
-  static const double sec2MaxStrokeMasterPx = 165.0;
-  static const double sec3MaxStrokeMasterPx = 150.0;
-  static const double luffingPistonThicknessScale = 1.85;
+  /// Approved V6.1.2 telescopic extension strokes in reference px (total = 660 px, >= 140 px overlap).
+  static const double sec1MaxStrokeMasterPx = 240.0;
+  static const double sec2MaxStrokeMasterPx = 220.0;
+  static const double sec3MaxStrokeMasterPx = 200.0;
   static const double totalMaxStrokeMasterPx =
       sec1MaxStrokeMasterPx + sec2MaxStrokeMasterPx + sec3MaxStrokeMasterPx;
 
@@ -207,7 +203,7 @@ class MobileCraneV611GeometrySpec {
   static const double boomLugLocalY = 174.45;
 
   static const double luffingPistonPivotLocalX = 460.0;
-  static const double luffingPistonPivotLocalY = 18.0;
+  static const double luffingPistonPivotLocalY = 22.0;
   static const double clevisPivotLocalX = 30.0;
   static const double clevisPivotLocalY = 33.0;
 

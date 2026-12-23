@@ -112,7 +112,7 @@ void main() {
       expect(
         game.assetRepository.isLoaded(
           game.images,
-          GameAssetRepository.idCraneV611CarrierChassis,
+          GameAssetRepository.idCraneV612CarrierChassis,
         ),
         isFalse,
       );
@@ -121,7 +121,7 @@ void main() {
       expect(
         game.assetRepository.isLoaded(
           game.images,
-          GameAssetRepository.idCraneV611CarrierChassis,
+          GameAssetRepository.idCraneV612CarrierChassis,
         ),
         isTrue,
       );
@@ -134,7 +134,7 @@ void main() {
       final repo = GameAssetRepository();
       final regCount = repo.getAllDefinitions().length;
       regWatch.stop();
-      expect(regCount, equals(163));
+      expect(regCount, equals(208));
 
       final game = ConstructionGame(
         autoPreload: true,
@@ -150,7 +150,7 @@ void main() {
       expect(
         game.assetRepository.isLoaded(
           game.images,
-          GameAssetRepository.idCraneV611CarrierChassis,
+          GameAssetRepository.idCraneV612CarrierChassis,
         ),
         isFalse,
       );

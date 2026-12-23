@@ -281,6 +281,53 @@ class GameAssetRepository {
   static const String idCraneV611BoomBase = 'crane_v6_1_1_boom_base';
   static const String idCraneV611OutriggerBeam = 'crane_v6_1_1_outrigger_beam';
 
+  // Mobile Crane V6.1.2 (45 corrected modular components)
+  static const String idCraneV612WheelAxle1 = 'crane_v6_1_2_wheel_axle_1';
+  static const String idCraneV612WheelAxle2 = 'crane_v6_1_2_wheel_axle_2';
+  static const String idCraneV612WheelAxle3 = 'crane_v6_1_2_wheel_axle_3';
+  static const String idCraneV612WheelAxle4 = 'crane_v6_1_2_wheel_axle_4';
+  static const String idCraneV612WheelAxle5 = 'crane_v6_1_2_wheel_axle_5';
+  static const String idCraneV612DriverCabin = 'crane_v6_1_2_driver_cabin';
+  static const String idCraneV612CarrierExhaust = 'crane_v6_1_2_carrier_exhaust';
+  static const String idCraneV612CarrierEngineHood = 'crane_v6_1_2_carrier_engine_hood';
+  static const String idCraneV612CarrierFuelTank = 'crane_v6_1_2_carrier_fuel_tank';
+  static const String idCraneV612CarrierLadder = 'crane_v6_1_2_carrier_ladder';
+  static const String idCraneV612CarrierStoragePanels = 'crane_v6_1_2_carrier_storage_panels';
+  static const String idCraneV612CarrierMudguards = 'crane_v6_1_2_carrier_mudguards';
+  static const String idCraneV612SlewingPlatform = 'crane_v6_1_2_slewing_platform';
+  static const String idCraneV612Counterweight = 'crane_v6_1_2_counterweight';
+  static const String idCraneV612RotatingSuperstructure = 'crane_v6_1_2_rotating_superstructure';
+  static const String idCraneV612RearRopeGuidePulley = 'crane_v6_1_2_rear_rope_guide_pulley';
+  static const String idCraneV612RearRopeGuideBracket = 'crane_v6_1_2_rear_rope_guide_bracket';
+  static const String idCraneV612Handrail = 'crane_v6_1_2_handrail';
+  static const String idCraneV612WinchDrum = 'crane_v6_1_2_winch_drum';
+  static const String idCraneV612WinchPlatform = 'crane_v6_1_2_winch_platform';
+  static const String idCraneV612BoomSection1 = 'crane_v6_1_2_boom_section_1';
+  static const String idCraneV612BoomSection2 = 'crane_v6_1_2_boom_section_2';
+  static const String idCraneV612BoomSection3 = 'crane_v6_1_2_boom_section_3';
+  static const String idCraneV612BoomTipPulley = 'crane_v6_1_2_boom_tip_pulley';
+  static const String idCraneV612BoomLowerPulley = 'crane_v6_1_2_boom_lower_pulley';
+  static const String idCraneV612BoomHead = 'crane_v6_1_2_boom_head';
+  static const String idCraneV612HydraulicClevisPin = 'crane_v6_1_2_hydraulic_clevis_pin';
+  static const String idCraneV612CableAttachment = 'crane_v6_1_2_cable_attachment';
+  static const String idCraneV612HookBlock = 'crane_v6_1_2_hook_block';
+  static const String idCraneV612LiftingHook = 'crane_v6_1_2_lifting_hook';
+  static const String idCraneV612MidOutriggerHousing = 'crane_v6_1_2_mid_outrigger_housing';
+  static const String idCraneV612MidOutriggerFootpad = 'crane_v6_1_2_mid_outrigger_footpad';
+  static const String idCraneV612OutriggerLeg = 'crane_v6_1_2_outrigger_leg';
+  static const String idCraneV612OutriggerFootpad = 'crane_v6_1_2_outrigger_footpad';
+  static const String idCraneV612UpperCabGlass = 'crane_v6_1_2_upper_cab_glass';
+  static const String idCraneV612LuffingCylinderBarrel = 'crane_v6_1_2_luffing_cylinder_barrel';
+  static const String idCraneV612LuffingPistonRod = 'crane_v6_1_2_luffing_piston_rod';
+  static const String idCraneV612CarrierChassis = 'crane_v6_1_2_carrier_chassis';
+  static const String idCraneV612OutriggerHousing = 'crane_v6_1_2_outrigger_housing';
+  static const String idCraneV612RearOutriggerPiston = 'crane_v6_1_2_rear_outrigger_piston';
+  static const String idCraneV612MidOutriggerPiston = 'crane_v6_1_2_mid_outrigger_piston';
+  static const String idCraneV612UpperCabFrame = 'crane_v6_1_2_upper_cab_frame';
+  static const String idCraneV612UpperOperatorCabin = 'crane_v6_1_2_upper_operator_cabin';
+  static const String idCraneV612BoomBase = 'crane_v6_1_2_boom_base';
+  static const String idCraneV612OutriggerBeam = 'crane_v6_1_2_outrigger_beam';
+
   // Compatibility aliases pointing strictly to V5 assets (no old artwork fallback)
   static const String idCraneChassis = idCraneV5CarrierChassis;
   static const String idCraneCab = idCraneV5DriverCabin;
@@ -461,6 +508,55 @@ class GameAssetRepository {
     idCraneV611UpperOperatorCabin,
     idCraneV611BoomBase,
     idCraneV611OutriggerBeam,
+  };
+
+  /// Asset IDs belonging to Phase 16.6.3.1 Mobile Crane V6.1.2 (45 modular PNGs).
+  static const Set<String> mobileCraneV612AssetIds = {
+    idCraneV612WheelAxle1,
+    idCraneV612WheelAxle2,
+    idCraneV612WheelAxle3,
+    idCraneV612WheelAxle4,
+    idCraneV612WheelAxle5,
+    idCraneV612DriverCabin,
+    idCraneV612CarrierExhaust,
+    idCraneV612CarrierEngineHood,
+    idCraneV612CarrierFuelTank,
+    idCraneV612CarrierLadder,
+    idCraneV612CarrierStoragePanels,
+    idCraneV612CarrierMudguards,
+    idCraneV612SlewingPlatform,
+    idCraneV612Counterweight,
+    idCraneV612RotatingSuperstructure,
+    idCraneV612RearRopeGuidePulley,
+    idCraneV612RearRopeGuideBracket,
+    idCraneV612Handrail,
+    idCraneV612WinchDrum,
+    idCraneV612WinchPlatform,
+    idCraneV612BoomSection1,
+    idCraneV612BoomSection2,
+    idCraneV612BoomSection3,
+    idCraneV612BoomTipPulley,
+    idCraneV612BoomLowerPulley,
+    idCraneV612BoomHead,
+    idCraneV612HydraulicClevisPin,
+    idCraneV612CableAttachment,
+    idCraneV612HookBlock,
+    idCraneV612LiftingHook,
+    idCraneV612MidOutriggerHousing,
+    idCraneV612MidOutriggerFootpad,
+    idCraneV612OutriggerLeg,
+    idCraneV612OutriggerFootpad,
+    idCraneV612UpperCabGlass,
+    idCraneV612LuffingCylinderBarrel,
+    idCraneV612LuffingPistonRod,
+    idCraneV612CarrierChassis,
+    idCraneV612OutriggerHousing,
+    idCraneV612RearOutriggerPiston,
+    idCraneV612MidOutriggerPiston,
+    idCraneV612UpperCabFrame,
+    idCraneV612UpperOperatorCabin,
+    idCraneV612BoomBase,
+    idCraneV612OutriggerBeam,
   };
 
   final Map<String, GameAssetDefinition> _activeManifest;
@@ -2865,6 +2961,726 @@ class GameAssetRepository {
       qaTier: 'clean',
       metadata: {
         'asset_identity_status': 'mobile_crane_v6_1_1_approved_sprite',
+        'sha256':
+            '73cb795ad03adda843fb7cf9553b749c5cd92f308bab70e6a3f748c764330837',
+      },
+    ),
+    idCraneV612WheelAxle1: const GameAssetDefinition(
+      id: idCraneV612WheelAxle1,
+      sourceFilename: 'v6_1_2_wheel_axle_1.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_wheel_axle_1.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '6c37a9983b4bedc015a3619621e9bb798a494a5ff647d65e2c5b9c483cfc142f',
+      },
+    ),
+    idCraneV612WheelAxle2: const GameAssetDefinition(
+      id: idCraneV612WheelAxle2,
+      sourceFilename: 'v6_1_2_wheel_axle_2.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_wheel_axle_2.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '47ef16a86cfa12809d9b874b436a89e05da710608e73a0ea838fde3f461e45cc',
+      },
+    ),
+    idCraneV612WheelAxle3: const GameAssetDefinition(
+      id: idCraneV612WheelAxle3,
+      sourceFilename: 'v6_1_2_wheel_axle_3.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_wheel_axle_3.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '1392d96d3316669115c508298d5b739a05edee6485fc5ddc8f3219d2241d19a5',
+      },
+    ),
+    idCraneV612WheelAxle4: const GameAssetDefinition(
+      id: idCraneV612WheelAxle4,
+      sourceFilename: 'v6_1_2_wheel_axle_4.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_wheel_axle_4.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '13f5864ad996501e1c1672e0869c154c16f59a81ac03c619231184f707bdefcb',
+      },
+    ),
+    idCraneV612WheelAxle5: const GameAssetDefinition(
+      id: idCraneV612WheelAxle5,
+      sourceFilename: 'v6_1_2_wheel_axle_5.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_wheel_axle_5.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 250,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'bd778c74f2ffd9be96530d93e9bd33cc182330de80a191a8864b4fc721617de6',
+      },
+    ),
+    idCraneV612DriverCabin: const GameAssetDefinition(
+      id: idCraneV612DriverCabin,
+      sourceFilename: 'v6_1_2_driver_cabin.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_driver_cabin.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 338,
+      height: 443,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '4122fc5751d4d2a9499a9aaac360389ad9c8c35aed64c087548ca0b21558d2d9',
+      },
+    ),
+    idCraneV612CarrierExhaust: const GameAssetDefinition(
+      id: idCraneV612CarrierExhaust,
+      sourceFilename: 'v6_1_2_carrier_exhaust.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_exhaust.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 168,
+      height: 95,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '90b2740f1e03bd5c43146083627bfd9c5a0f220eab79096ded634ad6d0c8062f',
+      },
+    ),
+    idCraneV612CarrierEngineHood: const GameAssetDefinition(
+      id: idCraneV612CarrierEngineHood,
+      sourceFilename: 'v6_1_2_carrier_engine_hood.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_engine_hood.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 480,
+      height: 174,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'edddc53e4e99161cee51bddcc2419f74849bb43a9b7210b977db60c3c40ab2cb',
+      },
+    ),
+    idCraneV612CarrierFuelTank: const GameAssetDefinition(
+      id: idCraneV612CarrierFuelTank,
+      sourceFilename: 'v6_1_2_carrier_fuel_tank.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_fuel_tank.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 168,
+      height: 144,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '2ffd7589896f9029e1020703e9d27fe2ab2d51f943b2b200e84d798b897a9a34',
+      },
+    ),
+    idCraneV612CarrierLadder: const GameAssetDefinition(
+      id: idCraneV612CarrierLadder,
+      sourceFilename: 'v6_1_2_carrier_ladder.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_ladder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 90,
+      height: 250,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '9c4061830e0dd1cb5eb298afa6c4b65e2634c93ae85f84ea3e90778d7004f298',
+      },
+    ),
+    idCraneV612CarrierStoragePanels: const GameAssetDefinition(
+      id: idCraneV612CarrierStoragePanels,
+      sourceFilename: 'v6_1_2_carrier_storage_panels.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_storage_panels.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 78,
+      height: 114,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'acd0a1f964a40e06d0cbe3ece2772e8b5196c3f04a6aa342594bafd1585e04d0',
+      },
+    ),
+    idCraneV612CarrierMudguards: const GameAssetDefinition(
+      id: idCraneV612CarrierMudguards,
+      sourceFilename: 'v6_1_2_carrier_mudguards.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_mudguards.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1397,
+      height: 117,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '6cdb48793c30d797c3bfcab67fef63910459adc951f5a65e5a09b5410d9a1fd0',
+      },
+    ),
+    idCraneV612SlewingPlatform: const GameAssetDefinition(
+      id: idCraneV612SlewingPlatform,
+      sourceFilename: 'v6_1_2_slewing_platform.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_slewing_platform.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 380,
+      height: 50,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '855f43a5d4eea9583d42e89f96aff1e82adadcc8aa0f881878da9df2496000dd',
+      },
+    ),
+    idCraneV612Counterweight: const GameAssetDefinition(
+      id: idCraneV612Counterweight,
+      sourceFilename: 'v6_1_2_counterweight.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_counterweight.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 265,
+      height: 218,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '2ac3bb1ae75ab02ad7ee91187612aabc485b2a515728e015be573c2a869ce781',
+      },
+    ),
+    idCraneV612RotatingSuperstructure: const GameAssetDefinition(
+      id: idCraneV612RotatingSuperstructure,
+      sourceFilename: 'v6_1_2_rotating_superstructure.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_rotating_superstructure.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 715,
+      height: 366,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '4c0a740c541b9a8d2e67393c39ef421f0b6bfb04d5c39f796646730c44fc721d',
+      },
+    ),
+    idCraneV612RearRopeGuidePulley: const GameAssetDefinition(
+      id: idCraneV612RearRopeGuidePulley,
+      sourceFilename: 'v6_1_2_rear_rope_guide_pulley.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_rear_rope_guide_pulley.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 132,
+      height: 132,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '98b5c9ed5be343776ea870af87111660ffec51dd180f838bbe789236cab8caa4',
+      },
+    ),
+    idCraneV612RearRopeGuideBracket: const GameAssetDefinition(
+      id: idCraneV612RearRopeGuideBracket,
+      sourceFilename: 'v6_1_2_rear_rope_guide_bracket.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_rear_rope_guide_bracket.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 126,
+      height: 104,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'dc5c325c4212125b66507189d4c492a4c588c1cb3d15f3ab8896533caa3e09c2',
+      },
+    ),
+    idCraneV612Handrail: const GameAssetDefinition(
+      id: idCraneV612Handrail,
+      sourceFilename: 'v6_1_2_handrail.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_handrail.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 157,
+      height: 23,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '837b3f24b7fffca59070fd995bc7e203afe00a0cf0a0a6c3d8f0473c50f02786',
+      },
+    ),
+    idCraneV612WinchDrum: const GameAssetDefinition(
+      id: idCraneV612WinchDrum,
+      sourceFilename: 'v6_1_2_winch_drum.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_winch_drum.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 155,
+      height: 53,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '4414277484e6e777404f65c66fcf3f11f8170687353d32d913bdc3ff8e53c91a',
+      },
+    ),
+    idCraneV612WinchPlatform: const GameAssetDefinition(
+      id: idCraneV612WinchPlatform,
+      sourceFilename: 'v6_1_2_winch_platform.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_winch_platform.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 192,
+      height: 21,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '26b82dc846f8dff7bb8268e30ae16951310336ef38b595951d21c6d47be35821',
+      },
+    ),
+    idCraneV612BoomSection1: const GameAssetDefinition(
+      id: idCraneV612BoomSection1,
+      sourceFilename: 'v6_1_2_boom_section_1.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_section_1.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 568,
+      height: 216,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '9a17f3c009ac9658fbddb93555e2cdd14d8826598a47cb09d4263b05647d48aa',
+      },
+    ),
+    idCraneV612BoomSection2: const GameAssetDefinition(
+      id: idCraneV612BoomSection2,
+      sourceFilename: 'v6_1_2_boom_section_2.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_section_2.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 500,
+      height: 202,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '10fd796f2cd5e944dc0814bbc0b55d25dd2b0e2c33ec1faad499e75039b8d18c',
+      },
+    ),
+    idCraneV612BoomSection3: const GameAssetDefinition(
+      id: idCraneV612BoomSection3,
+      sourceFilename: 'v6_1_2_boom_section_3.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_section_3.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 450,
+      height: 188,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '4d0ddd365aa69ad5453f0b50aa835406d61d55eae74484641c508b416491fb47',
+      },
+    ),
+    idCraneV612BoomTipPulley: const GameAssetDefinition(
+      id: idCraneV612BoomTipPulley,
+      sourceFilename: 'v6_1_2_boom_tip_pulley.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_tip_pulley.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 96,
+      height: 96,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '713e403a3fd0a067fac6ee4a80c3987bdcfb6e411afd26e9517ee0466d72b445',
+      },
+    ),
+    idCraneV612BoomLowerPulley: const GameAssetDefinition(
+      id: idCraneV612BoomLowerPulley,
+      sourceFilename: 'v6_1_2_boom_lower_pulley.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_lower_pulley.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 94,
+      height: 94,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '0e67a03529556f7c7475025447fe2f442b9d0c05156ab6df0a8569fec8e983a4',
+      },
+    ),
+    idCraneV612BoomHead: const GameAssetDefinition(
+      id: idCraneV612BoomHead,
+      sourceFilename: 'v6_1_2_boom_head.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_head.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 114,
+      height: 269,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'cb6967595dd4e713523c2f657ed5f3163c484ffa99cfce29d789ad5c1cb50229',
+      },
+    ),
+    idCraneV612HydraulicClevisPin: const GameAssetDefinition(
+      id: idCraneV612HydraulicClevisPin,
+      sourceFilename: 'v6_1_2_hydraulic_clevis_pin.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_hydraulic_clevis_pin.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 67,
+      height: 67,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '9e09d347e957a8cfa77d3405f31095e0836ef4de7f40668fdcb214941cccd205',
+      },
+    ),
+    idCraneV612CableAttachment: const GameAssetDefinition(
+      id: idCraneV612CableAttachment,
+      sourceFilename: 'v6_1_2_cable_attachment.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_cable_attachment.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 79,
+      height: 37,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '95f626aff3afc006b9531c7eeafcd0c7e74ce4d296fbbfd9272b22b12258724c',
+      },
+    ),
+    idCraneV612HookBlock: const GameAssetDefinition(
+      id: idCraneV612HookBlock,
+      sourceFilename: 'v6_1_2_hook_block.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_hook_block.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 116,
+      height: 166,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '2d505525cc58a32530da4c05262f7a2356063591dc77e1752891d12558887ea0',
+      },
+    ),
+    idCraneV612LiftingHook: const GameAssetDefinition(
+      id: idCraneV612LiftingHook,
+      sourceFilename: 'v6_1_2_lifting_hook.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_lifting_hook.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 70,
+      height: 120,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '1d7c56833b355ed653ba74f2e7ad24befb63b3406039523d8e4e19dcb677ba94',
+      },
+    ),
+    idCraneV612MidOutriggerHousing: const GameAssetDefinition(
+      id: idCraneV612MidOutriggerHousing,
+      sourceFilename: 'v6_1_2_mid_outrigger_housing.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_mid_outrigger_housing.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 73,
+      height: 155,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '1e58e4cc037fc798e3343ee6047043b89334126e2dcc9a4ad0b27d3692ec0f29',
+      },
+    ),
+    idCraneV612MidOutriggerFootpad: const GameAssetDefinition(
+      id: idCraneV612MidOutriggerFootpad,
+      sourceFilename: 'v6_1_2_mid_outrigger_footpad.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_mid_outrigger_footpad.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 95,
+      height: 40,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '999af7e6caa4760775146a12db860284250e579008691be7333d161da32f454f',
+      },
+    ),
+    idCraneV612OutriggerLeg: const GameAssetDefinition(
+      id: idCraneV612OutriggerLeg,
+      sourceFilename: 'v6_1_2_outrigger_leg.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_outrigger_leg.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 69,
+      height: 165,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '519f440f3cb46302fb7188199a632d1d90c54f944345e227a81023bc97f56993',
+      },
+    ),
+    idCraneV612OutriggerFootpad: const GameAssetDefinition(
+      id: idCraneV612OutriggerFootpad,
+      sourceFilename: 'v6_1_2_outrigger_footpad.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_outrigger_footpad.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 95,
+      height: 43,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '3a5258a072432d72ff67ab121406f8cee6235ec1156257d14da5b06b13d0bbe8',
+      },
+    ),
+    idCraneV612UpperCabGlass: const GameAssetDefinition(
+      id: idCraneV612UpperCabGlass,
+      sourceFilename: 'v6_1_2_upper_cab_glass.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_upper_cab_glass.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 337,
+      height: 315,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'e816dd7f5666edc3dd7ed1456b72788b2b2f8f332b0a88857485900d14cba9ae',
+      },
+    ),
+    idCraneV612LuffingCylinderBarrel: const GameAssetDefinition(
+      id: idCraneV612LuffingCylinderBarrel,
+      sourceFilename: 'v6_1_2_luffing_cylinder_barrel.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_luffing_cylinder_barrel.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 408,
+      height: 61,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '340aca39202449dad4eed7a4f2828533566b5fed4b38e02d24001438c0100a43',
+      },
+    ),
+    idCraneV612LuffingPistonRod: const GameAssetDefinition(
+      id: idCraneV612LuffingPistonRod,
+      sourceFilename: 'v6_1_2_luffing_piston_rod.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_luffing_piston_rod.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 436,
+      height: 44,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'aaa8fc1d15ed4247a5aa96053793c2e9484dd9aa1c1e0c4eb9f046f5118aea8a',
+      },
+    ),
+    idCraneV612CarrierChassis: const GameAssetDefinition(
+      id: idCraneV612CarrierChassis,
+      sourceFilename: 'v6_1_2_carrier_chassis.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_carrier_chassis.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1988,
+      height: 313,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '271bb58477c5532bb3b056a56cfa3720a21293e4b9f172334c0aa420647f3c91',
+      },
+    ),
+    idCraneV612OutriggerHousing: const GameAssetDefinition(
+      id: idCraneV612OutriggerHousing,
+      sourceFilename: 'v6_1_2_outrigger_housing.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_outrigger_housing.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 94,
+      height: 186,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '4b5b1c25dbd49dc010295ef8474d79a7e810f7f3d8a1b9de8cc9a71f45819602',
+      },
+    ),
+    idCraneV612RearOutriggerPiston: const GameAssetDefinition(
+      id: idCraneV612RearOutriggerPiston,
+      sourceFilename: 'v6_1_2_rear_outrigger_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_rear_outrigger_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 32,
+      height: 148,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'f09fa7dd851f3a112e802957871b6fd28b0d4445247827ff5da8002b011f66b6',
+      },
+    ),
+    idCraneV612MidOutriggerPiston: const GameAssetDefinition(
+      id: idCraneV612MidOutriggerPiston,
+      sourceFilename: 'v6_1_2_mid_outrigger_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_mid_outrigger_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 29,
+      height: 148,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            '76df7eaec9804488ba2cf0dc7c7afb6e515c6028296ce2b6d9a0a79a9c2fcf17',
+      },
+    ),
+    idCraneV612UpperCabFrame: const GameAssetDefinition(
+      id: idCraneV612UpperCabFrame,
+      sourceFilename: 'v6_1_2_upper_cab_frame.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_upper_cab_frame.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 337,
+      height: 315,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'afde5eeea27598931ee41e5219c8bded88bf2c91392a6644217e97989a288a67',
+      },
+    ),
+    idCraneV612UpperOperatorCabin: const GameAssetDefinition(
+      id: idCraneV612UpperOperatorCabin,
+      sourceFilename: 'v6_1_2_upper_operator_cabin.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_upper_operator_cabin.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 337,
+      height: 315,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'c81ab3c98a0d060a51ddb42c3de13d2bbf688d3a0496d2445f9becd817410a3e',
+      },
+    ),
+    idCraneV612BoomBase: const GameAssetDefinition(
+      id: idCraneV612BoomBase,
+      sourceFilename: 'v6_1_2_boom_base.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_boom_base.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1479,
+      height: 257,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
+        'sha256':
+            'd608c6d53461c9b9cfab1c34066fa553ceabd6814a40b09dd1a19ce91363f002',
+      },
+    ),
+    idCraneV612OutriggerBeam: const GameAssetDefinition(
+      id: idCraneV612OutriggerBeam,
+      sourceFilename: 'v6_1_2_outrigger_beam.png',
+      targetAssetPath:
+          'assets/images/vehicles/mobile_crane_v6_1_2/components/v6_1_2_outrigger_beam.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 96,
+      height: 54,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'mobile_crane_v6_1_2_approved_sprite',
         'sha256':
             '73cb795ad03adda843fb7cf9553b749c5cd92f308bab70e6a3f748c764330837',
       },
