@@ -1,0 +1,437 @@
+{
+  "package_version": "mobile_crane_v6_1_3",
+  "reference_image": "C:\\Users\\sk\\Downloads\\construction vehicle\\new Mobile Crane\\full crane new.png",
+  "reference_canvas": [
+    2560,
+    1566
+  ],
+  "render_layer_order": [
+    {
+      "layer": 1,
+      "part": "v6_1_3_carrier_chassis",
+      "notes": "Stationary lower frame with sealed outrigger pockets"
+    },
+    {
+      "layer": 2,
+      "part": "v6_1_3_outrigger_beam + rear_piston + outrigger_leg + footpad",
+      "notes": "Rear outrigger: horizontal slide + vertical drop"
+    },
+    {
+      "layer": 3,
+      "part": "v6_1_3_mid_outrigger_piston + housing + footpad",
+      "notes": "Tyre-side mid-front outrigger: FIXED housing + vertical chrome drop ONLY"
+    },
+    {
+      "layer": 4,
+      "part": "v6_1_3_wheel_axle_1..5 + driver_cabin + carrier subsystems",
+      "notes": "Wheels rotate independently around [125,125]; chassis brackets stay stationary"
+    },
+    {
+      "layer": 5,
+      "part": "v6_1_3_slewing_platform -> rotating_superstructure + counterweight + winch + rear_pulley",
+      "notes": "Upper rotating deck"
+    },
+    {
+      "layer": 6,
+      "part": "v6_1_3_boom_section_3..1 + boom_base + tip/lower pulleys + head",
+      "notes": "Articulated boom (9.5..50 deg, +660px extension)"
+    },
+    {
+      "layer": 7,
+      "part": "v6_1_3_luffing_piston_rod + v6_1_3_luffing_cylinder_barrel + clevis_pin",
+      "notes": "UNIFIED moving hydraulic behind cab frame/glass -> ZERO baked static window ghost"
+    },
+    {
+      "layer": 8,
+      "part": "v6_1_3_upper_cab_frame",
+      "notes": "Opaque cab body, mullions, interior seat/armrest/wheel; open window cutouts"
+    },
+    {
+      "layer": 9,
+      "part": "v6_1_3_upper_cab_glass + handrail",
+      "notes": "Semi-translucent blue-tinted glass on top -> shows live moving Layer 7 cylinder behind glass"
+    },
+    {
+      "layer": 10,
+      "part": "Dynamic steel hoist cables + v6_1_3_hook_block + v6_1_3_lifting_hook",
+      "notes": "Always vertical gravity drop under lower head sheave"
+    }
+  ],
+  "upper_operator_cabin": {
+    "frame_file": "v6_1_3_upper_cab_frame.png",
+    "glass_file": "v6_1_3_upper_cab_glass.png",
+    "unified_file": "v6_1_3_upper_operator_cabin.png",
+    "world_placement_xy": [
+      928.0,
+      739.0
+    ],
+    "size_px": [
+      337,
+      315
+    ],
+    "reuses_driver_cabin": false,
+    "baked_static_hydraulic_present": false
+  },
+  "driver_cabin": {
+    "file": "v6_1_3_driver_cabin.png",
+    "world_placement_xy": [
+      2037.0,
+      924.0
+    ],
+    "size_px": [
+      338,
+      443
+    ]
+  },
+  "wheel_centres_and_rotation_pivots": [
+    {
+      "axle": 1,
+      "world_center_xy": [
+        577.5,
+        1322.0
+      ],
+      "rotation_pivot_local_xy": [
+        125,
+        125
+      ],
+      "tyre_diam_px": 243.0
+    },
+    {
+      "axle": 2,
+      "world_center_xy": [
+        832.5,
+        1322.0
+      ],
+      "rotation_pivot_local_xy": [
+        125,
+        125
+      ],
+      "tyre_diam_px": 243.0
+    },
+    {
+      "axle": 3,
+      "world_center_xy": [
+        1283.5,
+        1322.0
+      ],
+      "rotation_pivot_local_xy": [
+        125,
+        125
+      ],
+      "tyre_diam_px": 243.0
+    },
+    {
+      "axle": 4,
+      "world_center_xy": [
+        1539.5,
+        1322.0
+      ],
+      "rotation_pivot_local_xy": [
+        125,
+        125
+      ],
+      "tyre_diam_px": 243.0
+    },
+    {
+      "axle": 5,
+      "world_center_xy": [
+        1948.5,
+        1322.0
+      ],
+      "rotation_pivot_local_xy": [
+        125,
+        125
+      ],
+      "tyre_diam_px": 243.0
+    }
+  ],
+  "boom_pivot": {
+    "world_xy": [
+      520.0,
+      764.0
+    ],
+    "baseline_angle_ccw_deg": 17.2393,
+    "min_angle_deg": 9.5,
+    "max_angle_deg": 50.0,
+    "telescopic_extension": {
+      "sections": [
+        {
+          "file": "v6_1_3_boom_section_1.png",
+          "tongue_px": 380,
+          "max_extension_px": 240,
+          "min_overlap_px": 140
+        },
+        {
+          "file": "v6_1_3_boom_section_2.png",
+          "tongue_px": 360,
+          "max_extension_px": 220,
+          "min_overlap_px": 140
+        },
+        {
+          "file": "v6_1_3_boom_section_3.png",
+          "tongue_px": 340,
+          "max_extension_px": 200,
+          "min_overlap_px": 140
+        }
+      ],
+      "total_additional_reach_px": 660,
+      "minimum_structural_overlap_px": 140
+    }
+  },
+  "hydraulic_linkage": {
+    "barrel_file": "v6_1_3_luffing_cylinder_barrel.png",
+    "barrel_base_world_xy": [
+      1014.5,
+      929.85
+    ],
+    "barrel_base_local_pivot": [
+      22.0,
+      32.0
+    ],
+    "piston_file": "v6_1_3_luffing_piston_rod.png",
+    "boom_lug_local_xy": [
+      931.66,
+      174.45
+    ],
+    "boom_lug_baseline_world_xy": [
+      1461.5,
+      654.5
+    ],
+    "piston_tip_local_pivot": [
+      470.0,
+      27.0
+    ],
+    "visible_through_cab_glass": true,
+    "pose_verification": [
+      {
+        "boom_angle_deg": 9.5,
+        "boom_ext_ratio": 0.0,
+        "ext_tot_px": 0.0,
+        "slew_shift_px": 0.0,
+        "outrigger_ratio": 0.0,
+        "cyl_len_px": 476.59,
+        "cyl_ang_deg": 18.04,
+        "hyd_overlap_px": 350.41,
+        "base_pin_world": [
+          1014.5,
+          1189.8
+        ],
+        "lug_world": [
+          1467.7,
+          1042.3
+        ],
+        "y_off": 260
+      },
+      {
+        "boom_angle_deg": 17.24,
+        "boom_ext_ratio": 0.0,
+        "ext_tot_px": 0.0,
+        "slew_shift_px": 0.0,
+        "outrigger_ratio": 0.0,
+        "cyl_len_px": 525.0,
+        "cyl_ang_deg": 31.63,
+        "hyd_overlap_px": 302.0,
+        "base_pin_world": [
+          1014.5,
+          929.8
+        ],
+        "lug_world": [
+          1461.5,
+          654.5
+        ],
+        "y_off": 0
+      },
+      {
+        "boom_angle_deg": 34.0,
+        "boom_ext_ratio": 0.45,
+        "ext_tot_px": 297.0,
+        "slew_shift_px": 0.0,
+        "outrigger_ratio": 1.0,
+        "cyl_len_px": 659.49,
+        "cyl_ang_deg": 55.3,
+        "hyd_overlap_px": 167.51,
+        "base_pin_world": [
+          1014.5,
+          1189.8
+        ],
+        "lug_world": [
+          1389.9,
+          647.6
+        ],
+        "y_off": 260
+      },
+      {
+        "boom_angle_deg": 50.0,
+        "boom_ext_ratio": 0.0,
+        "ext_tot_px": 0.0,
+        "slew_shift_px": 0.0,
+        "outrigger_ratio": 1.0,
+        "cyl_len_px": 803.46,
+        "cyl_ang_deg": 72.77,
+        "hyd_overlap_px": 23.54,
+        "base_pin_world": [
+          1014.5,
+          1749.8
+        ],
+        "lug_world": [
+          1252.5,
+          982.4
+        ],
+        "y_off": 820
+      }
+    ]
+  },
+  "tyre_side_and_rear_hydraulics": {
+    "tandem_axle_suspension_brackets": "stationary on chassis (verified non-articulating in full crane new.png)",
+    "rear_outrigger": {
+      "housing": "v6_1_3_outrigger_housing.png",
+      "beam": "v6_1_3_outrigger_beam.png (dark-steel structural girder, slide_x -52px)",
+      "sleeve": "v6_1_3_outrigger_leg.png",
+      "piston": "v6_1_3_rear_outrigger_piston.png (drop_y +68px)",
+      "footpad": "v6_1_3_outrigger_footpad.png"
+    },
+    "mid_front_tyre_side_outrigger": {
+      "housing": "v6_1_3_mid_outrigger_housing.png (FIXED X/Y)",
+      "piston": "v6_1_3_mid_outrigger_piston.png (vertical drop_y +68px ONLY)",
+      "footpad": "v6_1_3_mid_outrigger_footpad.png"
+    }
+  },
+  "connections": [
+    {
+      "id": 1,
+      "parent": "v6_1_3_carrier_chassis.png",
+      "child": "v6_1_3_wheel_axle_1..5.png",
+      "pivot_xy": [
+        577.5,
+        1322.0
+      ],
+      "status": "PASS",
+      "notes": "5 independent circular tyres (no attached struts/brackets rotate)"
+    },
+    {
+      "id": 2,
+      "parent": "v6_1_3_carrier_chassis.png",
+      "child": "v6_1_3_driver_cabin + hood + exhaust + tank + ladder + mudguards",
+      "pivot_xy": [
+        2042,
+        1145
+      ],
+      "status": "PASS",
+      "notes": "Forward driver cab distinct from rear operator cab"
+    },
+    {
+      "id": 3,
+      "parent": "v6_1_3_carrier_chassis.png",
+      "child": "v6_1_3_outrigger_housing + beam + leg + rear_piston + footpad",
+      "pivot_xy": [
+        324,
+        1140
+      ],
+      "status": "PASS",
+      "notes": "Rear outrigger: fixed housing, -52px dark-steel structural beam (stowed invisible), +68px vertical chrome piston"
+    },
+    {
+      "id": 4,
+      "parent": "v6_1_3_carrier_chassis.png",
+      "child": "v6_1_3_mid_outrigger_housing + piston + footpad",
+      "pivot_xy": [
+        1750,
+        1152
+      ],
+      "status": "PASS",
+      "notes": "Tyre-side mid-front outrigger: FIXED housing (zero X slide!), +68px vertical chrome piston"
+    },
+    {
+      "id": 5,
+      "parent": "v6_1_3_carrier_chassis.png",
+      "child": "v6_1_3_slewing_platform.png -> v6_1_3_rotating_superstructure.png",
+      "pivot_xy": [
+        900,
+        1080
+      ],
+      "status": "PASS",
+      "notes": "Upper deck slews cleanly atop carrier turntable"
+    },
+    {
+      "id": 6,
+      "parent": "v6_1_3_rotating_superstructure.png",
+      "child": "v6_1_3_counterweight.png",
+      "pivot_xy": [
+        240,
+        826
+      ],
+      "status": "PASS",
+      "notes": "Counterweight mounted cleanly under rear turret (no tray)"
+    },
+    {
+      "id": 7,
+      "parent": "v6_1_3_rotating_superstructure.png",
+      "child": "v6_1_3_rear_rope_guide_pulley + bracket",
+      "pivot_xy": [
+        393.5,
+        787.5
+      ],
+      "status": "PASS",
+      "notes": "Separate circular rotating rear guide pulley"
+    },
+    {
+      "id": 8,
+      "parent": "v6_1_3_rotating_superstructure.png",
+      "child": "v6_1_3_boom_base + section_1..3 + head + pulleys",
+      "pivot_xy": [
+        520.0,
+        764.0
+      ],
+      "status": "PASS",
+      "notes": "Articulated boom (5.7..50 deg, +660px extension) + separated sheaves"
+    },
+    {
+      "id": 9,
+      "parent": "v6_1_3_rotating_superstructure.png (rear turret spine)",
+      "child": "v6_1_3_luffing_cylinder_barrel.png",
+      "pivot_xy": [
+        1014.5,
+        929.8
+      ],
+      "status": "PASS",
+      "notes": "True rear turret base pin behind cab -> continuous barrel visible through cab glass"
+    },
+    {
+      "id": 10,
+      "parent": "v6_1_3_luffing_cylinder_barrel.png",
+      "child": "v6_1_3_luffing_piston_rod.png + v6_1_3_hydraulic_clevis_pin.png",
+      "pivot_xy": [
+        1461.5,
+        654.5
+      ],
+      "status": "PASS",
+      "notes": "250px internal chrome stroke stays connected across entire 5.7..50 deg range"
+    },
+    {
+      "id": 11,
+      "parent": "v6_1_3_rotating_superstructure.png",
+      "child": "v6_1_3_upper_cab_frame + v6_1_3_upper_cab_glass + handrail",
+      "pivot_xy": [
+        928,
+        739
+      ],
+      "status": "PASS",
+      "notes": "2-layer cab rendered over live cylinder; translucent glass has ZERO baked cylinder"
+    },
+    {
+      "id": 12,
+      "parent": "v6_1_3_winch_drum -> head -> hook_block -> lifting_hook",
+      "child": "Dynamic wire ropes + hook",
+      "pivot_xy": [
+        2370,
+        580
+      ],
+      "status": "PASS",
+      "notes": "Continuous hoist falls centered cleanly below lower head sheave"
+    }
+  ],
+  "reassembly_iou_vs_master": 0.949613,
+  "mean_rgb_diff_inside_mask": 2.787,
+  "yellow_side_hydraulic_pixels_stowed_x_ge_215": 6,
+  "yellow_side_hydraulic_pixels_deployed_non_lamp": 6
+}

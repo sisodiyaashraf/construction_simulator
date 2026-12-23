@@ -345,12 +345,15 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
           ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
           ...GameAssetRepository.mobileCraneV612AssetIds,
+          ...GameAssetRepository.mobileCraneV613AssetIds,
         ] else if (MobileCraneComponent.useV611Runtime) ...[
           ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
+          ...GameAssetRepository.mobileCraneV612AssetIds,
         ] else ...[
           ...GameAssetRepository.mobileCraneV611AssetIds,
           ...GameAssetRepository.mobileCraneV612AssetIds,
+          ...GameAssetRepository.mobileCraneV613AssetIds,
         ],
       };
       await assetRepository.preloadAssets(

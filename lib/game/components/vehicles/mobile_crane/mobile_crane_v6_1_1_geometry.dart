@@ -158,27 +158,27 @@ class MobileCraneV611GeometrySpec {
   static const double boomReferenceAngleRad = 17.2393 * math.pi / 180.0;
   static const double boomMaxAngleRad = 50.0 * math.pi / 180.0;
 
-  static const double boomBasePivotLocalX = 41.0;
-  static const double boomBasePivotLocalY = 65.0;
+  static const double boomBasePivotLocalX = 37.72;
+  static const double boomBasePivotLocalY = 72.80;
 
-  static const double boomSec1OffsetX = 1043.0;
-  static const double boomSec1OffsetY = -54.0;
+  static const double boomSec1OffsetX = 960.0;
+  static const double boomSec1OffsetY = -61.0;
 
-  static const double boomSec2OffsetX = 1237.0;
-  static const double boomSec2OffsetY = -47.0;
+  static const double boomSec2OffsetX = 1138.0;
+  static const double boomSec2OffsetY = -53.0;
 
-  static const double boomSec3OffsetX = 1383.0;
-  static const double boomSec3OffsetY = -40.0;
+  static const double boomSec3OffsetX = 1272.0;
+  static const double boomSec3OffsetY = -45.0;
 
-  static const double boomHeadOffsetX = 1819.0;
-  static const double boomHeadOffsetY = -56.0;
+  static const double boomHeadOffsetX = 1673.0;
+  static const double boomHeadOffsetY = -63.0;
 
-  static const double boomTopPulleyOffsetX = 1829.0;
-  static const double boomTopPulleyOffsetY = -49.0;
+  static const double boomTopPulleyOffsetX = 1683.0;
+  static const double boomTopPulleyOffsetY = -55.0;
   static const double boomTopPulleyRadiusPx = 48.0;
 
-  static const double boomLowerPulleyOffsetX = 1832.5;
-  static const double boomLowerPulleyOffsetY = 138.5;
+  static const double boomLowerPulleyOffsetX = 1686.0;
+  static const double boomLowerPulleyOffsetY = 155.0;
   static const double boomLowerPulleyRadiusPx = 47.0;
 
   /// Approved V6.1.2 telescopic extension strokes in reference px (total = 660 px, >= 140 px overlap).
@@ -193,30 +193,28 @@ class MobileCraneV611GeometrySpec {
   // ---------------------------------------------------------------------------
   static const double luffingBasePinMasterX = 1014.5;
   static const double luffingBasePinMasterY = 929.85;
-  static const double luffingBarrelPivotLocalX = 15.0;
-  static const double luffingBarrelPivotLocalY = 24.0;
+  static const double luffingBarrelPivotLocalX = 22.0;
+  static const double luffingBarrelPivotLocalY = 32.0;
 
-  /// World offset of boom lug from boom heel pivot at baseline angle (17.2393 deg):
-  /// [1461.5, 654.5] - [520.0, 764.0] = [941.5, -109.5].
-  /// In boom-local horizontal (0 deg) coordinates:
-  static const double boomLugLocalX = 931.66;
-  static const double boomLugLocalY = 174.45;
+  /// World offset of boom lug in V6.1.3 boom-local (0.92x W, 1.12x H) coordinates:
+  static const double boomLugLocalX = 857.13;
+  static const double boomLugLocalY = 195.38;
 
-  static const double luffingPistonPivotLocalX = 460.0;
-  static const double luffingPistonPivotLocalY = 22.0;
-  static const double clevisPivotLocalX = 30.0;
-  static const double clevisPivotLocalY = 33.0;
+  static const double luffingPistonPivotLocalX = 470.0;
+  static const double luffingPistonPivotLocalY = 27.0;
+  static const double clevisPivotLocalX = 34.0;
+  static const double clevisPivotLocalY = 38.0;
 
   // ---------------------------------------------------------------------------
   // Cable Route & Hook Block / Lifting Hook
   // ---------------------------------------------------------------------------
-  static const double cableAttachLocalX = 1916.0;
-  static const double cableAttachLocalY = -58.0;
+  static const double cableAttachLocalX = 1762.0;
+  static const double cableAttachLocalY = -65.0;
 
-  static const double hookBlockPivotLocalX = 55.0;
-  static const double hookBlockPivotLocalY = 12.0;
-  static const double liftingHookPivotLocalX = 28.0;
-  static const double liftingHookPivotLocalY = 8.0;
+  static const double hookBlockPivotLocalX = 64.0;
+  static const double hookBlockPivotLocalY = 18.0;
+  static const double liftingHookPivotLocalX = 42.0;
+  static const double liftingHookPivotLocalY = 10.0;
 
   /// Converts a reference canvas point `(x, y)` into world-scaled coordinates
   /// relative to the crane's bottom-center anchor `(masterOriginX, masterGroundY)`.

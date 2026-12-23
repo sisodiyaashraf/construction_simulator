@@ -843,7 +843,7 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
       liftingHookPart!.position = Vector2(
         _hookTop.x,
         _hookTop.y +
-            (166.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY) * s,
+            (176.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY - 6.0) * s,
       );
     }
   }
