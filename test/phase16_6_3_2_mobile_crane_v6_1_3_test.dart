@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:construction_simulator/data/repositories/game_asset_repository.dart';
 import 'package:construction_simulator/game/components/vehicles/mobile_crane/mobile_crane_component.dart';
-import 'package:construction_simulator/game/components/vehicles/mobile_crane/mobile_crane_v6_1_1_geometry.dart';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';

@@ -1,0 +1,9 @@
+{
+  "package": "mobile_crane_v6_1_1",
+  "components": 45,
+  "connections_passed": 12,
+  "reassembly_iou": 0.949613,
+  "mean_rgb_diff": 2.787,
+  "yellow_side_hydraulic_pixels_stowed": 6,
+  "yellow_side_hydraulic_pixels_deployed": 6
+}
