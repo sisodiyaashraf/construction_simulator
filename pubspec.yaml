@@ -122,6 +122,9 @@ flutter:
     - assets/images/vehicles/mobile_crane_v6_1_3/components/
     - assets/images/vehicles/mobile_crane_v6_1_3/manifests/
     - assets/images/vehicles/mobile_crane_v6_1_3/metadata/
+    - assets/images/vehicles/mobile_crane_v6_1_4/components/
+    - assets/images/vehicles/mobile_crane_v6_1_4/manifests/
+    - assets/images/vehicles/mobile_crane_v6_1_4/metadata/
     - assets/images/environment/construction_site_panoramic_background_15.png
     - assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png
     - assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png

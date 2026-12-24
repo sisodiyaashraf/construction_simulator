@@ -804,16 +804,10 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
   SpriteComponent? hookBlockPart;
   SpriteComponent? liftingHookPart;
 
-  Vector2 _topSheave = Vector2.zero();
   Vector2 _botSheaveLeft = Vector2.zero();
   Vector2 _botSheaveRight = Vector2.zero();
   Vector2 _hookTop = Vector2.zero();
   ConstructionObjectPhysicalState? _cargo;
-
-  static final Paint _cablePaint = Paint()
-    ..color = const Color(0xFF263238)
-    ..strokeWidth = 1.65
-    ..strokeCap = StrokeCap.round;
 
   static final Paint _cargoPaint = Paint()..color = const Color(0xFF1565C0);
   static final Paint _cargoBorder = Paint()
@@ -829,7 +823,6 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
     required double cableLengthPx,
     ConstructionObjectPhysicalState? cargo,
   }) {
-    _topSheave = topSheave;
     const s = MobileCraneV611GeometrySpec.worldScale;
     _botSheaveLeft = Vector2(botSheave.x - 16.0 * s, botSheave.y);
     _botSheaveRight = Vector2(botSheave.x + 14.0 * s, botSheave.y);
@@ -850,23 +843,9 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // Multi-part hoist falls descending vertically under boom-head lower sheaves to hook block
-    canvas.drawLine(
-      _topSheave.toOffset(),
-      _botSheaveLeft.toOffset(),
-      _cablePaint,
-    );
-    canvas.drawLine(
-      _botSheaveLeft.toOffset(),
-      Offset(_botSheaveLeft.x, _hookTop.y),
-      _cablePaint,
-    );
-    canvas.drawLine(
-      _botSheaveRight.toOffset(),
-      Offset(_botSheaveRight.x, _hookTop.y),
-      _cablePaint,
-    );
-
+    // Phase 16.6.3.3 (V6.1.4): Vertical hoisting rope strands removed;
+    // circular boom-tip & rear counterweight pulleys, yellow hook block,
+    // and lifting hook remain preserved.
     if (_cargo != null) {
       const s = MobileCraneV611GeometrySpec.worldScale;
       final hookCenterX = (_botSheaveLeft.x + _botSheaveRight.x) * 0.5;
@@ -941,14 +920,8 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
       MobileCraneV611GeometrySpec.winchPlatformMasterY,
       9,
     );
-    addPart(
-      'v6_1_1_winch_drum',
-      MobileCraneV611GeometrySpec.winchDrumCenterMasterX,
-      MobileCraneV611GeometrySpec.winchDrumCenterMasterY,
-      10,
-      anchor: Anchor.center,
-      assign: (c) => winchDrum = c,
-    );
+    // Vertical/coiled winchDrum sprite removed per V6.1.4 user request;
+    // circular rearPulley on the left is preserved.
     addPart(
       'v6_1_1_rear_rope_guide_bracket',
       MobileCraneV611GeometrySpec.rearRopeGuideBracketMasterX,

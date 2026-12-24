@@ -112,7 +112,7 @@ void main() {
       expect(
         game.assetRepository.isLoaded(
           game.images,
-          GameAssetRepository.idCraneV613CarrierChassis,
+          GameAssetRepository.idCraneV614CarrierChassis,
         ),
         isFalse,
       );
@@ -121,7 +121,7 @@ void main() {
       expect(
         game.assetRepository.isLoaded(
           game.images,
-          GameAssetRepository.idCraneV613CarrierChassis,
+          GameAssetRepository.idCraneV614CarrierChassis,
         ),
         isTrue,
       );
@@ -134,7 +134,7 @@ void main() {
       final repo = GameAssetRepository();
       final regCount = repo.getAllDefinitions().length;
       regWatch.stop();
-      expect(regCount, equals(253));
+      expect(regCount, equals(298));
 
       final game = ConstructionGame(
         autoPreload: true,
@@ -252,7 +252,7 @@ void main() {
       final tipAngle0 = upper.boomGroup.tipPulley!.angle;
       final lowerAngle0 = upper.boomGroup.lowerPulley!.angle;
       final rearAngle0 = upper.rearPulley!.angle;
-      final drumAngle0 = upper.winchDrum!.angle;
+      expect(upper.winchDrum, isNull);
       final headX0 = upper.boomGroup.boomHead!.position.x;
 
       crane.restoreKinematicState(
@@ -263,7 +263,6 @@ void main() {
       expect(upper.boomGroup.tipPulley!.angle, isNot(closeTo(tipAngle0, 1e-2)));
       expect(upper.boomGroup.lowerPulley!.angle, isNot(closeTo(lowerAngle0, 1e-2)));
       expect(upper.rearPulley!.angle, isNot(closeTo(rearAngle0, 1e-2)));
-      expect(upper.winchDrum!.angle, isNot(closeTo(drumAngle0, 1e-2)));
 
       crane.restoreKinematicState(
         pitchRad: 17.24 * math.pi / 180.0,
