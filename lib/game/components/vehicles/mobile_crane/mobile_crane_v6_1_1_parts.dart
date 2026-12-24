@@ -804,16 +804,51 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
   SpriteComponent? hookBlockPart;
   SpriteComponent? liftingHookPart;
 
-  Vector2 _botSheaveLeft = Vector2.zero();
-  Vector2 _botSheaveRight = Vector2.zero();
+  /// V6.1.5 continuous wire rope toggle (set false for V6.1.4 zero-rope rollback).
+  static bool enableContinuousWireRope = true;
+
+  Vector2 _rearPulleyCenter = Vector2.zero();
+  Vector2 _topSheaveCenter = Vector2.zero();
+  Vector2 _botSheaveCenter = Vector2.zero();
   Vector2 _hookTop = Vector2.zero();
   ConstructionObjectPhysicalState? _cargo;
+
+  static final Paint _cablePaint = Paint()
+    ..color = const Color(0xFF263238)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.65
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
 
   static final Paint _cargoPaint = Paint()..color = const Color(0xFF1565C0);
   static final Paint _cargoBorder = Paint()
     ..color = const Color(0xFF90CAF9)
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.5;
+
+  /// Returns the exact continuous 4-point wire rope path in upper-structure
+  /// local space: rear counterweight pulley -> boom-tip pulley -> lower pulley
+  /// -> yellow hanger attachment.
+  List<Vector2> computeCableWaypoints() {
+    const s = MobileCraneV611GeometrySpec.worldScale;
+    final rearRadius = 52.0 * s;
+    final topRadius =
+        (MobileCraneV611GeometrySpec.boomTopPulleyRadiusPx - 10.0) * s;
+
+    final span = _topSheaveCenter - _rearPulleyCenter;
+    final len = span.length;
+    final normal = len > 1e-4
+        ? Vector2(span.y / len, -span.x / len)
+        : Vector2(0.0, -1.0);
+    // Ensure normal points upward (-y) along the top of the boom
+    final upNormal = normal.y <= 0 ? normal : -normal;
+
+    final p0 = _rearPulleyCenter + upNormal * rearRadius;
+    final p1 = _topSheaveCenter + upNormal * topRadius;
+    final p2 = Vector2(_botSheaveCenter.x, _botSheaveCenter.y);
+    final p3 = Vector2(_hookTop.x, _hookTop.y);
+    return [p0, p1, p2, p3];
+  }
 
   void updateCableRoute({
     required Vector2 winchTop,
@@ -824,8 +859,9 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
     ConstructionObjectPhysicalState? cargo,
   }) {
     const s = MobileCraneV611GeometrySpec.worldScale;
-    _botSheaveLeft = Vector2(botSheave.x - 16.0 * s, botSheave.y);
-    _botSheaveRight = Vector2(botSheave.x + 14.0 * s, botSheave.y);
+    _rearPulleyCenter = rearPulley.clone();
+    _topSheaveCenter = topSheave.clone();
+    _botSheaveCenter = botSheave.clone();
     _hookTop = Vector2(botSheave.x, botSheave.y + cableLengthPx);
     _cargo = cargo;
 
@@ -843,12 +879,19 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // Phase 16.6.3.3 (V6.1.4): Vertical hoisting rope strands removed;
-    // circular boom-tip & rear counterweight pulleys, yellow hook block,
-    // and lifting hook remain preserved.
+    if (enableContinuousWireRope) {
+      final pts = computeCableWaypoints();
+      final path = Path()
+        ..moveTo(pts[0].x, pts[0].y)
+        ..lineTo(pts[1].x, pts[1].y)
+        ..lineTo(pts[2].x, pts[2].y)
+        ..lineTo(pts[3].x, pts[3].y);
+      canvas.drawPath(path, _cablePaint);
+    }
+
     if (_cargo != null) {
       const s = MobileCraneV611GeometrySpec.worldScale;
-      final hookCenterX = (_botSheaveLeft.x + _botSheaveRight.x) * 0.5;
+      final hookCenterX = _hookTop.x;
       final cargoRect = RRect.fromRectAndRadius(
         Rect.fromLTWH(
           hookCenterX - 110 * s,
@@ -1102,7 +1145,7 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
     );
     final rearPulleyPos = MobileCraneV611GeometrySpec.masterPoint(
       MobileCraneV611GeometrySpec.rearRopeGuidePulleyCenterX,
-      MobileCraneV611GeometrySpec.rearRopeGuidePulleyCenterY - 40.0,
+      MobileCraneV611GeometrySpec.rearRopeGuidePulleyCenterY,
     );
     final topSheave = MobileCraneV611GeometrySpec.boomHeadTopSheaveInUpperLocal(
       pitchRad: boomPitchRad,

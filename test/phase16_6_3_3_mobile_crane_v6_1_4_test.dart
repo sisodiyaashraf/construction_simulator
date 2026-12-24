@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:construction_simulator/data/repositories/game_asset_repository.dart';
 import 'package:construction_simulator/game/components/vehicles/mobile_crane/mobile_crane_component.dart';
+import 'package:construction_simulator/game/components/vehicles/mobile_crane/mobile_crane_v6_1_1_parts.dart';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +86,12 @@ void main() {
     });
 
     setUp(() {
+      MobileCraneV611WinchCableAndHook.enableContinuousWireRope = false;
       crane = MobileCraneComponent(componentSprites: sprites);
+    });
+
+    tearDown(() {
+      MobileCraneV611WinchCableAndHook.enableContinuousWireRope = true;
     });
 
     test('all 45 V6.1.4 assets decode cleanly and V5/V6.1.1/V6.1.2/V6.1.3 remain preserved', () {
