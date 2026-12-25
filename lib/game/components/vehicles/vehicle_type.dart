@@ -6,4 +6,5 @@ enum VehicleType {
   backhoeLoader,
   heavyHaul,
   mobileCrane,
+  cementMixer,
 }

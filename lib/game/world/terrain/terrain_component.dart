@@ -112,10 +112,12 @@ class TerrainComponent extends PositionComponent {
     this.showSegmentDebug = false,
     this.showDiggingDebug = false,
     TerrainSurfaceProfileProvider? surfaceProfileProvider,
+    TerrainTextureResolver? terrainTextureResolver,
     super.priority = 1,
   }) : generator = TerrainGenerator(
          config: config,
          surfaceProfileProvider: surfaceProfileProvider,
+         terrainTextureResolver: terrainTextureResolver,
        ),
        deformationStore =
            deformationStore ??

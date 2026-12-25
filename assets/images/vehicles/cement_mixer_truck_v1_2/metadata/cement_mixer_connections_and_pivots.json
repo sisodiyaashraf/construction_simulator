@@ -1,0 +1,129 @@
+{
+  "package_version": "cement_mixer_truck_v1_2",
+  "facing_direction": "RIGHT",
+  "projection": "strict_90_deg_orthographic_side_elevation",
+  "wheel_checks": [
+    {
+      "id": "cmx_wheel_axle_1",
+      "bbox_w": 289,
+      "bbox_h": 289,
+      "circularity_ratio": 1.0
+    },
+    {
+      "id": "cmx_wheel_axle_2",
+      "bbox_w": 289,
+      "bbox_h": 289,
+      "circularity_ratio": 1.0
+    },
+    {
+      "id": "cmx_wheel_axle_3",
+      "bbox_w": 289,
+      "bbox_h": 289,
+      "circularity_ratio": 1.0
+    },
+    {
+      "id": "cmx_wheel_axle_4",
+      "bbox_w": 289,
+      "bbox_h": 289,
+      "circularity_ratio": 1.0
+    }
+  ],
+  "reassembly_iou_vs_master": 0.98417,
+  "mean_rgb_diff_inside_mask": 0.0731,
+  "parent_child_connections": [
+    {
+      "id": 1,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_wheel_axle_1..4",
+      "pivots": [
+        [
+          677,
+          1133
+        ],
+        [
+          1010,
+          1133
+        ],
+        [
+          1646,
+          1133
+        ],
+        [
+          2128,
+          1133
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_suspension_tandem + wheel_arches + tanks + steps + bumpers",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_cabin_body -> interior, side_windows, windshield, door, mirrors, beacon",
+      "pivot": [
+        2215,
+        760
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_drum_front_support -> mixing_drum, water_tank, drive_motor",
+      "pivot": [
+        1612,
+        916
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_drum_rear_support -> mixing_drum",
+      "pivot": [
+        645,
+        916
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": 6,
+      "parent": "cmx_chassis_frame",
+      "child": "cmx_rear_frame_and_railings -> loading_hopper, access_ladder",
+      "status": "PASS"
+    },
+    {
+      "id": 7,
+      "parent": "cmx_rear_frame_and_railings",
+      "child": "cmx_chute_pivot_assembly -> discharge_chute_main -> discharge_chute_extension",
+      "pivot": [
+        435,
+        705
+      ],
+      "ext_hinge": [
+        254,
+        807
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": 8,
+      "parent": "cmx_rear_frame_and_railings",
+      "child": "cmx_chute_hydraulic_barrel -> cmx_chute_hydraulic_piston -> discharge_chute_main",
+      "base_pin": [
+        418,
+        910
+      ],
+      "rod_pin": [
+        318,
+        859
+      ],
+      "status": "PASS"
+    }
+  ]
+}

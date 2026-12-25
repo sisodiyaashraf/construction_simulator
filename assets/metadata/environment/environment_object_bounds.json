@@ -1,0 +1,1622 @@
+{
+  "assets/images/environment/backgrounds/bg_layer_a_sky_atmosphere.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      0,
+      3840,
+      1080
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_b_distant_hills_mountains.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      395,
+      3840,
+      685
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_c_far_industrial_skyline.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      650,
+      3840,
+      430
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_d_distant_buildings_and_cranes.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      339,
+      3840,
+      553
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_e_midground_industrial_structures.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      131,
+      614,
+      3479,
+      280
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_f_near_construction_environment.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      579,
+      3840,
+      313
+    ]
+  },
+  "assets/images/environment/backgrounds/bg_layer_g_ground_horizon_transition.png": {
+    "width": 3840,
+    "height": 1080,
+    "opaque_bbox": [
+      0,
+      843,
+      3840,
+      237
+    ]
+  },
+  "assets/images/environment/ground/Asphalt terrain texture.png": {
+    "width": 2720,
+    "height": 830,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      830
+    ]
+  },
+  "assets/images/environment/ground/Brick terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Clay terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Concrete terrain texture.png": {
+    "width": 2720,
+    "height": 1115,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1115
+    ]
+  },
+  "assets/images/environment/ground/Crushed stone terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Four ice asset variations.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      135,
+      160,
+      2439,
+      1295
+    ]
+  },
+  "assets/images/environment/ground/Four snow asset variations.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      100,
+      144,
+      2520,
+      1303
+    ]
+  },
+  "assets/images/environment/ground/Gravel terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Limestone terrain texture.png": {
+    "width": 2720,
+    "height": 1155,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1155
+    ]
+  },
+  "assets/images/environment/ground/Marble terrain texture.png": {
+    "width": 2720,
+    "height": 1215,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1215
+    ]
+  },
+  "assets/images/environment/ground/Metal pipe terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Mud terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Rebar terrain texture.png": {
+    "width": 2720,
+    "height": 810,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      810
+    ]
+  },
+  "assets/images/environment/ground/Reinforced concrete terrain.png": {
+    "width": 2720,
+    "height": 980,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      980
+    ]
+  },
+  "assets/images/environment/ground/Rubble terrain texture.png": {
+    "width": 2720,
+    "height": 1105,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1105
+    ]
+  },
+  "assets/images/environment/ground/sand terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Soil terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Steel surface texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Stone terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Timber surface texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/Topsoil terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/ground/water texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      100,
+      98,
+      2519,
+      1361
+    ]
+  },
+  "assets/images/environment/ground/Wet concrete terrain texture.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      0,
+      0,
+      2720,
+      1530
+    ]
+  },
+  "assets/images/environment/soil/Clay pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      278,
+      364,
+      2163,
+      802
+    ]
+  },
+  "assets/images/environment/soil/Excavator Digging, Soil Scoop & Dump Effects1.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      85,
+      164,
+      2556,
+      1281
+    ]
+  },
+  "assets/images/environment/soil/Excavator Digging, Soil Scoop & Dump Effects2.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      83,
+      85,
+      2554,
+      1376
+    ]
+  },
+  "assets/images/environment/soil/Falling clay particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      146,
+      135,
+      2429,
+      1274
+    ]
+  },
+  "assets/images/environment/soil/Falling topsoil particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      460,
+      158,
+      1843,
+      1157
+    ]
+  },
+  "assets/images/environment/soil/Individual clay chunks.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      159,
+      131,
+      2401,
+      1284
+    ]
+  },
+  "assets/images/environment/soil/Individual mud clumps.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      100,
+      98,
+      2515,
+      1333
+    ]
+  },
+  "assets/images/environment/soil/Individual topsoil clumps.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      146,
+      118,
+      2430,
+      1303
+    ]
+  },
+  "assets/images/environment/soil/Loose soil pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      207,
+      435,
+      2306,
+      706
+    ]
+  },
+  "assets/images/environment/soil/Mud particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      148,
+      135,
+      2425,
+      1263
+    ]
+  },
+  "assets/images/environment/soil/Mud pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      196,
+      398,
+      2328,
+      765
+    ]
+  },
+  "assets/images/environment/soil/sand clumps.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      122,
+      147,
+      2476,
+      1234
+    ]
+  },
+  "assets/images/environment/soil/sand particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      638,
+      101,
+      1394,
+      1336
+    ]
+  },
+  "assets/images/environment/soil/sand pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      207,
+      436,
+      2306,
+      704
+    ]
+  },
+  "assets/images/environment/soil/Sand.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      291,
+      458,
+      2138,
+      615
+    ]
+  },
+  "assets/images/environment/soil/Topsoil pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      199,
+      419,
+      2323,
+      798
+    ]
+  },
+  "assets/images/environment/rocks/Concrete rubble pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      198,
+      414,
+      2326,
+      746
+    ]
+  },
+  "assets/images/environment/rocks/Concrete rubble.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      288,
+      435,
+      2143,
+      637
+    ]
+  },
+  "assets/images/environment/rocks/Crushed stone pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      268,
+      363,
+      2184,
+      805
+    ]
+  },
+  "assets/images/environment/rocks/Falling granite particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      170,
+      141,
+      2323,
+      1242
+    ]
+  },
+  "assets/images/environment/rocks/Falling gravel particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      219,
+      174,
+      2283,
+      1181
+    ]
+  },
+  "assets/images/environment/rocks/Falling limestone particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      179,
+      159,
+      2541,
+      1368
+    ]
+  },
+  "assets/images/environment/rocks/Falling marble particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      183,
+      191,
+      2536,
+      1336
+    ]
+  },
+  "assets/images/environment/rocks/Falling rubble particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      163,
+      143,
+      2554,
+      1384
+    ]
+  },
+  "assets/images/environment/rocks/Falling stone fragments.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      230,
+      172,
+      2210,
+      1168
+    ]
+  },
+  "assets/images/environment/rocks/Falling stone particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      144,
+      144,
+      2431,
+      1254
+    ]
+  },
+  "assets/images/environment/rocks/Granite pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      163,
+      375,
+      2394,
+      784
+    ]
+  },
+  "assets/images/environment/rocks/Gravel pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      185,
+      448,
+      2320,
+      747
+    ]
+  },
+  "assets/images/environment/rocks/gravel.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      288,
+      435,
+      2143,
+      637
+    ]
+  },
+  "assets/images/environment/rocks/Individual granite pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      100,
+      87,
+      2520,
+      1369
+    ]
+  },
+  "assets/images/environment/rocks/Individual gravel stones.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      107,
+      103,
+      2506,
+      1331
+    ]
+  },
+  "assets/images/environment/rocks/Individual limestone pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      101,
+      105,
+      2519,
+      1337
+    ]
+  },
+  "assets/images/environment/rocks/Individual marble pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      241,
+      206,
+      2181,
+      1112
+    ]
+  },
+  "assets/images/environment/rocks/Individual rubble pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      101,
+      99,
+      2519,
+      1332
+    ]
+  },
+  "assets/images/environment/rocks/Individual stone pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      155,
+      150,
+      2410,
+      1239
+    ]
+  },
+  "assets/images/environment/rocks/Individual stones.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      99,
+      96,
+      2621,
+      1431
+    ]
+  },
+  "assets/images/environment/rocks/Limestone pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      209,
+      339,
+      2302,
+      913
+    ]
+  },
+  "assets/images/environment/rocks/Marble pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      185,
+      351,
+      2351,
+      873
+    ]
+  },
+  "assets/images/environment/rocks/Rubble pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      252,
+      414,
+      2216,
+      762
+    ]
+  },
+  "assets/images/environment/rocks/Stone pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      271,
+      441,
+      2178,
+      700
+    ]
+  },
+  "assets/images/environment/construction_materials/Brick pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      234,
+      361,
+      2486,
+      1164
+    ]
+  },
+  "assets/images/environment/construction_materials/Broken asphalt pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      229,
+      375,
+      2260,
+      880
+    ]
+  },
+  "assets/images/environment/construction_materials/Concrete clumps and splashes.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      94,
+      125,
+      2527,
+      1307
+    ]
+  },
+  "assets/images/environment/construction_materials/Construction Debris & Waste.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      233,
+      238,
+      2245,
+      1080
+    ]
+  },
+  "assets/images/environment/construction_materials/DRAINAGE & UNDERGROUND UTILITIES.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      243,
+      229,
+      2199,
+      1083
+    ]
+  },
+  "assets/images/environment/construction_materials/Falling asphalt particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      257,
+      166,
+      2132,
+      1238
+    ]
+  },
+  "assets/images/environment/construction_materials/Falling brick particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      175,
+      168,
+      2373,
+      1220
+    ]
+  },
+  "assets/images/environment/construction_materials/Falling concrete particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      197,
+      181,
+      2285,
+      1191
+    ]
+  },
+  "assets/images/environment/construction_materials/Falling debris.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      171,
+      160,
+      2348,
+      1204
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual asphalt pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      257,
+      239,
+      2187,
+      1057
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual bricks.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      258,
+      231,
+      2144,
+      1048
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual concrete pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      99,
+      107,
+      2522,
+      1343
+    ]
+  },
+  "assets/images/environment/construction_materials/individual pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      217,
+      237,
+      2206,
+      1072
+    ]
+  },
+  "assets/images/environment/construction_materials/individual Pipe.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      146,
+      105,
+      2428,
+      1321
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual rebar pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      100,
+      103,
+      2520,
+      1327
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual steel pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      259,
+      239,
+      2133,
+      1035
+    ]
+  },
+  "assets/images/environment/construction_materials/Individual timber pieces.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      206,
+      256,
+      2264,
+      1028
+    ]
+  },
+  "assets/images/environment/construction_materials/Metal particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      254,
+      214,
+      2200,
+      1138
+    ]
+  },
+  "assets/images/environment/construction_materials/Metal particles2.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      341,
+      289,
+      1975,
+      1058
+    ]
+  },
+  "assets/images/environment/construction_materials/Pipe pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      248,
+      371,
+      2224,
+      788
+    ]
+  },
+  "assets/images/environment/construction_materials/Pouring particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      124,
+      118,
+      2458,
+      1308
+    ]
+  },
+  "assets/images/environment/construction_materials/Rebar bundle.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      206,
+      457,
+      2309,
+      582
+    ]
+  },
+  "assets/images/environment/construction_materials/Rebar particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      224,
+      150,
+      2166,
+      1250
+    ]
+  },
+  "assets/images/environment/construction_materials/Reinforced concrete pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      155,
+      365,
+      2410,
+      796
+    ]
+  },
+  "assets/images/environment/construction_materials/Steel beam pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      359,
+      584,
+      2002,
+      653
+    ]
+  },
+  "assets/images/environment/construction_materials/Timber pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      271,
+      447,
+      2178,
+      637
+    ]
+  },
+  "assets/images/environment/construction_materials/Wet concrete pile.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      228,
+      419,
+      2264,
+      742
+    ]
+  },
+  "assets/images/environment/construction_materials/Wood particles.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      247,
+      165,
+      2110,
+      1214
+    ]
+  },
+  "assets/images/environment/other_materials/BUILDING STRUCTURES.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      70,
+      209,
+      2590,
+      1110
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE CONTAINERS & STORAGE.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      70,
+      65,
+      2575,
+      1428
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE DECORATION & BACKGROUND OBJECTS.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      258,
+      198,
+      2174,
+      1166
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE LIGHTING & WARNING SIGNS.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      101,
+      87,
+      2518,
+      1373
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE SAFETY STRUCTURES.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      71,
+      88,
+      2593,
+      1366
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE TOOLS.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      74,
+      103,
+      2546,
+      1349
+    ]
+  },
+  "assets/images/environment/other_materials/CONSTRUCTION SITE UTILITY EQUIPMENT.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      56,
+      45,
+      2603,
+      1452
+    ]
+  },
+  "assets/images/environment/other_materials/INDIVIDUAL BUILDING STRUCTURES.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      238,
+      237,
+      2189,
+      1086
+    ]
+  },
+  "assets/images/environment/other_materials/INDUSTRIAL BUILDING DETAILS.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      318,
+      168,
+      2044,
+      1139
+    ]
+  },
+  "assets/images/environment/other_materials/LADDERS, RAMPS & ACCESS EQUIPMENT.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      216,
+      169,
+      2239,
+      1212
+    ]
+  },
+  "assets/images/environment/other_materials/SCAFFOLDING SYSTEMS & CONSTRUCTION PLATFORMS.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      70,
+      34,
+      2593,
+      1468
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_01.png": {
+    "width": 138,
+    "height": 209,
+    "opaque_bbox": [
+      4,
+      4,
+      130,
+      201
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_02.png": {
+    "width": 217,
+    "height": 290,
+    "opaque_bbox": [
+      4,
+      4,
+      209,
+      282
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_03.png": {
+    "width": 283,
+    "height": 343,
+    "opaque_bbox": [
+      4,
+      4,
+      275,
+      335
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_04.png": {
+    "width": 151,
+    "height": 271,
+    "opaque_bbox": [
+      4,
+      4,
+      143,
+      263
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_05.png": {
+    "width": 272,
+    "height": 351,
+    "opaque_bbox": [
+      4,
+      4,
+      264,
+      343
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_06.png": {
+    "width": 119,
+    "height": 314,
+    "opaque_bbox": [
+      4,
+      4,
+      111,
+      306
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_07.png": {
+    "width": 236,
+    "height": 134,
+    "opaque_bbox": [
+      4,
+      4,
+      228,
+      126
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_08.png": {
+    "width": 208,
+    "height": 134,
+    "opaque_bbox": [
+      4,
+      4,
+      200,
+      126
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_09.png": {
+    "width": 316,
+    "height": 176,
+    "opaque_bbox": [
+      4,
+      4,
+      308,
+      168
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_10.png": {
+    "width": 256,
+    "height": 138,
+    "opaque_bbox": [
+      4,
+      4,
+      248,
+      130
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_11.png": {
+    "width": 252,
+    "height": 142,
+    "opaque_bbox": [
+      4,
+      4,
+      244,
+      134
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_12.png": {
+    "width": 210,
+    "height": 160,
+    "opaque_bbox": [
+      4,
+      4,
+      202,
+      152
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_13.png": {
+    "width": 283,
+    "height": 130,
+    "opaque_bbox": [
+      4,
+      4,
+      275,
+      122
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_14.png": {
+    "width": 268,
+    "height": 136,
+    "opaque_bbox": [
+      4,
+      4,
+      260,
+      128
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_15.png": {
+    "width": 170,
+    "height": 143,
+    "opaque_bbox": [
+      4,
+      4,
+      162,
+      135
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_16.png": {
+    "width": 212,
+    "height": 131,
+    "opaque_bbox": [
+      4,
+      4,
+      204,
+      123
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_17.png": {
+    "width": 252,
+    "height": 211,
+    "opaque_bbox": [
+      4,
+      4,
+      244,
+      203
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_18.png": {
+    "width": 152,
+    "height": 160,
+    "opaque_bbox": [
+      4,
+      4,
+      144,
+      152
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_19.png": {
+    "width": 156,
+    "height": 167,
+    "opaque_bbox": [
+      4,
+      4,
+      148,
+      159
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_20.png": {
+    "width": 109,
+    "height": 132,
+    "opaque_bbox": [
+      4,
+      4,
+      101,
+      124
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_21.png": {
+    "width": 151,
+    "height": 153,
+    "opaque_bbox": [
+      4,
+      4,
+      143,
+      145
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_22.png": {
+    "width": 143,
+    "height": 147,
+    "opaque_bbox": [
+      4,
+      4,
+      135,
+      139
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_23.png": {
+    "width": 249,
+    "height": 181,
+    "opaque_bbox": [
+      4,
+      4,
+      241,
+      173
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_24.png": {
+    "width": 255,
+    "height": 148,
+    "opaque_bbox": [
+      4,
+      4,
+      247,
+      140
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_25.png": {
+    "width": 229,
+    "height": 286,
+    "opaque_bbox": [
+      4,
+      4,
+      221,
+      278
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_26.png": {
+    "width": 192,
+    "height": 155,
+    "opaque_bbox": [
+      4,
+      4,
+      184,
+      147
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_27.png": {
+    "width": 413,
+    "height": 143,
+    "opaque_bbox": [
+      4,
+      4,
+      405,
+      135
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_28.png": {
+    "width": 218,
+    "height": 147,
+    "opaque_bbox": [
+      4,
+      4,
+      210,
+      139
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_29.png": {
+    "width": 301,
+    "height": 135,
+    "opaque_bbox": [
+      4,
+      4,
+      293,
+      127
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_30.png": {
+    "width": 423,
+    "height": 224,
+    "opaque_bbox": [
+      4,
+      4,
+      415,
+      216
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_31.png": {
+    "width": 93,
+    "height": 85,
+    "opaque_bbox": [
+      4,
+      4,
+      85,
+      77
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_01.png": {
+    "width": 226,
+    "height": 376,
+    "opaque_bbox": [
+      4,
+      4,
+      218,
+      368
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_02.png": {
+    "width": 353,
+    "height": 439,
+    "opaque_bbox": [
+      4,
+      4,
+      345,
+      431
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_03.png": {
+    "width": 494,
+    "height": 520,
+    "opaque_bbox": [
+      4,
+      4,
+      486,
+      512
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_04.png": {
+    "width": 317,
+    "height": 475,
+    "opaque_bbox": [
+      4,
+      4,
+      309,
+      467
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_05.png": {
+    "width": 353,
+    "height": 476,
+    "opaque_bbox": [
+      4,
+      4,
+      345,
+      468
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_06.png": {
+    "width": 404,
+    "height": 485,
+    "opaque_bbox": [
+      4,
+      4,
+      396,
+      477
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_07.png": {
+    "width": 345,
+    "height": 166,
+    "opaque_bbox": [
+      4,
+      4,
+      337,
+      158
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_08.png": {
+    "width": 341,
+    "height": 181,
+    "opaque_bbox": [
+      4,
+      4,
+      333,
+      173
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_09.png": {
+    "width": 369,
+    "height": 109,
+    "opaque_bbox": [
+      4,
+      4,
+      361,
+      101
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_10.png": {
+    "width": 379,
+    "height": 183,
+    "opaque_bbox": [
+      4,
+      4,
+      371,
+      175
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_11.png": {
+    "width": 338,
+    "height": 199,
+    "opaque_bbox": [
+      4,
+      4,
+      330,
+      191
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_12.png": {
+    "width": 355,
+    "height": 131,
+    "opaque_bbox": [
+      4,
+      4,
+      347,
+      123
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_13.png": {
+    "width": 368,
+    "height": 175,
+    "opaque_bbox": [
+      4,
+      4,
+      360,
+      167
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_14.png": {
+    "width": 331,
+    "height": 211,
+    "opaque_bbox": [
+      4,
+      4,
+      323,
+      203
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_15.png": {
+    "width": 351,
+    "height": 154,
+    "opaque_bbox": [
+      4,
+      4,
+      343,
+      146
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_16.png": {
+    "width": 403,
+    "height": 115,
+    "opaque_bbox": [
+      4,
+      4,
+      395,
+      107
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_17.png": {
+    "width": 384,
+    "height": 95,
+    "opaque_bbox": [
+      4,
+      4,
+      376,
+      87
+    ]
+  },
+  "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_18.png": {
+    "width": 398,
+    "height": 91,
+    "opaque_bbox": [
+      4,
+      4,
+      390,
+      83
+    ]
+  },
+  "assets/images/environment/vegetation/LANDSCAPING & VEGETATION.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      80,
+      82,
+      2573,
+      1376
+    ]
+  },
+  "assets/images/environment/vegetation/Rocks, Trees & Environmental Objects for a realistic.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      92,
+      141,
+      2526,
+      1276
+    ]
+  },
+  "assets/images/environment/other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects1.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      96,
+      119,
+      2540,
+      1310
+    ]
+  },
+  "assets/images/environment/other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects2.png": {
+    "width": 2720,
+    "height": 1530,
+    "opaque_bbox": [
+      127,
+      120,
+      2494,
+      1315
+    ]
+  }
+}

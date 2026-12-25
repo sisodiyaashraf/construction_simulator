@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:construction_simulator/core/utils/asset_path_resolver.dart';
@@ -111,7 +112,7 @@ void main() {
       final repo = GameAssetRepository();
       final allDefs = repo.getAllDefinitions();
 
-      expect(allDefs.length, 298);
+      expect(allDefs.length, 337);
 
       final componentIds = [
         GameAssetRepository.idUndercarriage,
@@ -177,7 +178,7 @@ void main() {
       final repo = GameAssetRepository();
       final images = Images();
       final firstLoad = await repo.preloadAssets(images);
-      expect(firstLoad.length, 298);
+      expect(firstLoad.length, 337);
 
       final spriteSet = repo.getComponentSprites(images);
       expect(spriteSet.hasAllEightComponents, isTrue);
@@ -354,6 +355,19 @@ void main() {
             reason: 'Expected spritesheet $p to be tracked in manifest');
       }
 
+      // Group E: Approved Phase 17.6 Environment V2.1 Assets (162 files)
+      final envTransferFile = File(
+        'assets/metadata/environment/flutter_environment_v2_1_transfer_manifest.json',
+      );
+      expect(envTransferFile.existsSync(), isTrue);
+      final envTransferDoc =
+          jsonDecode(envTransferFile.readAsStringSync()) as Map<String, dynamic>;
+      final envV21Paths = ((envTransferDoc['files'] as List<dynamic>)
+              .cast<Map<String, dynamic>>())
+          .map((e) => e['flutter_asset_path'] as String)
+          .toSet();
+      expect(envV21Paths.length, 162);
+
       // Audit untracked PNGs on disk without modifying or deleting anything
       final allDiskPngs = Directory('assets')
           .listSync(recursive: true)
@@ -366,6 +380,7 @@ void main() {
           allDiskPngs.where((p) => !groupAPaths.contains(p)).toList();
       final outsideManifestAndComponents = outsideMainManifest
           .where((p) => !groupBPaths.contains(p))
+          .where((p) => !envV21Paths.contains(p))
           .where((p) => !p.startsWith('assets/images/vehicles/'))
           .toList();
 

@@ -4,6 +4,9 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/foundation.dart';
 import '../../core/utils/asset_path_resolver.dart';
+import '../../game/environment/environment_parallax_controller.dart';
+import '../../game/environment/environment_v2_1_catalog.dart';
+import '../../game/environment/terrain_surface_profile.dart';
 import '../models/excavator_component_metadata.dart';
 import '../models/game_asset_definition.dart';
 import '../models/game_manifest_validation.dart';
@@ -103,6 +106,11 @@ class GameAssetRepository {
   GameAssetRepository({
     Map<String, GameAssetDefinition>? customManifest,
   }) : _activeManifest = customManifest ?? _defaultManifest;
+
+  /// Dedicated texture cache for Environment V2.1 parallax layers, ground
+  /// textures, and world objects so background environment decoding never races
+  /// with vehicle sprite decode accounting in `game.images`.
+  final Images environmentImages = Images();
 
   static const String componentManifestAssetPath =
       'assets/metadata/excavator_components/excavator_components_manifest.json';
@@ -421,6 +429,47 @@ class GameAssetRepository {
   static const String idCraneV614UpperOperatorCabin = 'crane_v6_1_4_upper_operator_cabin';
   static const String idCraneV614BoomBase = 'crane_v6_1_4_boom_base';
   static const String idCraneV614OutriggerBeam = 'crane_v6_1_4_outrigger_beam';
+
+  // Cement Mixer Truck V1.2 (39 modular components)
+  static const String idCmxChassisFrame = 'cmx_chassis_frame';
+  static const String idCmxSuspensionTandem = 'cmx_suspension_tandem';
+  static const String idCmxRearBumper = 'cmx_rear_bumper';
+  static const String idCmxRearLights = 'cmx_rear_lights';
+  static const String idCmxFuelTank = 'cmx_fuel_tank';
+  static const String idCmxAirTanks = 'cmx_air_tanks';
+  static const String idCmxBatteryToolbox = 'cmx_battery_toolbox';
+  static const String idCmxRearWheelArches = 'cmx_rear_wheel_arches';
+  static const String idCmxMidWheelArch = 'cmx_mid_wheel_arch';
+  static const String idCmxFrontWheelArch = 'cmx_front_wheel_arch';
+  static const String idCmxFrontBumper = 'cmx_front_bumper';
+  static const String idCmxFrontLights = 'cmx_front_lights';
+  static const String idCmxSideSteps = 'cmx_side_steps';
+  static const String idCmxWheelAxle1 = 'cmx_wheel_axle_1';
+  static const String idCmxWheelAxle2 = 'cmx_wheel_axle_2';
+  static const String idCmxWheelAxle3 = 'cmx_wheel_axle_3';
+  static const String idCmxWheelAxle4 = 'cmx_wheel_axle_4';
+  static const String idCmxMixingDrum = 'cmx_mixing_drum';
+  static const String idCmxDrumFrontSupport = 'cmx_drum_front_support';
+  static const String idCmxDrumDriveMotor = 'cmx_drum_drive_motor';
+  static const String idCmxWaterTank = 'cmx_water_tank';
+  static const String idCmxDrumRearSupport = 'cmx_drum_rear_support';
+  static const String idCmxExhaustStack = 'cmx_exhaust_stack';
+  static const String idCmxLoadingHopper = 'cmx_loading_hopper';
+  static const String idCmxRearFrameAndRailings = 'cmx_rear_frame_and_railings';
+  static const String idCmxChutePivotAssembly = 'cmx_chute_pivot_assembly';
+  static const String idCmxChuteHydraulicPiston = 'cmx_chute_hydraulic_piston';
+  static const String idCmxChuteHydraulicBarrel = 'cmx_chute_hydraulic_barrel';
+  static const String idCmxChuteSupportArm = 'cmx_chute_support_arm';
+  static const String idCmxDischargeChuteMain = 'cmx_discharge_chute_main';
+  static const String idCmxDischargeChuteExtension = 'cmx_discharge_chute_extension';
+  static const String idCmxAccessLadder = 'cmx_access_ladder';
+  static const String idCmxCabinBody = 'cmx_cabin_body';
+  static const String idCmxCabinInterior = 'cmx_cabin_interior';
+  static const String idCmxSideWindows = 'cmx_side_windows';
+  static const String idCmxWindshield = 'cmx_windshield';
+  static const String idCmxCabinDoor = 'cmx_cabin_door';
+  static const String idCmxSideMirrors = 'cmx_side_mirrors';
+  static const String idCmxRoofBeacon = 'cmx_roof_beacon';
 
   // Compatibility aliases pointing strictly to V5 assets (no old artwork fallback)
   static const String idCraneChassis = idCraneV5CarrierChassis;
@@ -749,6 +798,50 @@ class GameAssetRepository {
     idCraneV614UpperOperatorCabin,
     idCraneV614BoomBase,
     idCraneV614OutriggerBeam,
+  };
+
+
+  /// Asset IDs belonging to Phase 17.8/17.9 Cement Mixer Truck V1.2 (39 modular PNGs).
+  static const Set<String> cementMixerV12AssetIds = {
+    idCmxChassisFrame,
+    idCmxSuspensionTandem,
+    idCmxRearBumper,
+    idCmxRearLights,
+    idCmxFuelTank,
+    idCmxAirTanks,
+    idCmxBatteryToolbox,
+    idCmxRearWheelArches,
+    idCmxMidWheelArch,
+    idCmxFrontWheelArch,
+    idCmxFrontBumper,
+    idCmxFrontLights,
+    idCmxSideSteps,
+    idCmxWheelAxle1,
+    idCmxWheelAxle2,
+    idCmxWheelAxle3,
+    idCmxWheelAxle4,
+    idCmxMixingDrum,
+    idCmxDrumFrontSupport,
+    idCmxDrumDriveMotor,
+    idCmxWaterTank,
+    idCmxDrumRearSupport,
+    idCmxExhaustStack,
+    idCmxLoadingHopper,
+    idCmxRearFrameAndRailings,
+    idCmxChutePivotAssembly,
+    idCmxChuteHydraulicPiston,
+    idCmxChuteHydraulicBarrel,
+    idCmxChuteSupportArm,
+    idCmxDischargeChuteMain,
+    idCmxDischargeChuteExtension,
+    idCmxAccessLadder,
+    idCmxCabinBody,
+    idCmxCabinInterior,
+    idCmxSideWindows,
+    idCmxWindshield,
+    idCmxCabinDoor,
+    idCmxSideMirrors,
+    idCmxRoofBeacon,
   };
 
   final Map<String, GameAssetDefinition> _activeManifest;
@@ -5317,6 +5410,591 @@ class GameAssetRepository {
             '73cb795ad03adda843fb7cf9553b749c5cd92f308bab70e6a3f748c764330837',
       },
     ),
+    idCmxChassisFrame: const GameAssetDefinition(
+      id: idCmxChassisFrame,
+      sourceFilename: 'cmx_chassis_frame.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_chassis_frame.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 2074,
+      height: 378,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '78f96a2df0a2d9bcd679e8b66bff6f79e0cd2045bf51e3dae97d2c655bbf09c4',
+      },
+    ),
+    idCmxSuspensionTandem: const GameAssetDefinition(
+      id: idCmxSuspensionTandem,
+      sourceFilename: 'cmx_suspension_tandem.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_suspension_tandem.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 115,
+      height: 181,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '6224569ecb397a2dcfc869b13995536b1f4c99ce5bf5ed66b36e20a405333b6a',
+      },
+    ),
+    idCmxRearBumper: const GameAssetDefinition(
+      id: idCmxRearBumper,
+      sourceFilename: 'cmx_rear_bumper.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_rear_bumper.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 132,
+      height: 163,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '6aefc410c381fdba1b27293151434e41d72c68a0838e3dd80554c3a3f64e0f7f',
+      },
+    ),
+    idCmxRearLights: const GameAssetDefinition(
+      id: idCmxRearLights,
+      sourceFilename: 'cmx_rear_lights.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_rear_lights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 51,
+      height: 33,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '7bdb6ca21e50062d101517f1a56e07e1c5e19f90755c6cbd0547ef46512f4160',
+      },
+    ),
+    idCmxFuelTank: const GameAssetDefinition(
+      id: idCmxFuelTank,
+      sourceFilename: 'cmx_fuel_tank.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_fuel_tank.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 311,
+      height: 169,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'c7103ffa2ecda4031a86fbd5e0068a51bb6cc315a5d94fc0f98a8023321a79be',
+      },
+    ),
+    idCmxAirTanks: const GameAssetDefinition(
+      id: idCmxAirTanks,
+      sourceFilename: 'cmx_air_tanks.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_air_tanks.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 229,
+      height: 109,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'c3a30cd7b5484930bc0966b2ba436b864f1ccb2f9c87fb353be11e5729d877c4',
+      },
+    ),
+    idCmxBatteryToolbox: const GameAssetDefinition(
+      id: idCmxBatteryToolbox,
+      sourceFilename: 'cmx_battery_toolbox.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_battery_toolbox.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 151,
+      height: 183,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'c935ddffaa16bf87fce70c5cdb0e680012e90a11a15ac6ef6af0ea25bfa39395',
+      },
+    ),
+    idCmxRearWheelArches: const GameAssetDefinition(
+      id: idCmxRearWheelArches,
+      sourceFilename: 'cmx_rear_wheel_arches.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_rear_wheel_arches.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 701,
+      height: 159,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '8ccf0fd5cfb9ffb67e3428c86f3b8eb00a6fa15240324a09bd71038673af8c6a',
+      },
+    ),
+    idCmxMidWheelArch: const GameAssetDefinition(
+      id: idCmxMidWheelArch,
+      sourceFilename: 'cmx_mid_wheel_arch.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_mid_wheel_arch.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 321,
+      height: 143,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'c00a17085f942576c982cb148b47ee36171e10f72787bea3b844ff3d4b29b3e7',
+      },
+    ),
+    idCmxFrontWheelArch: const GameAssetDefinition(
+      id: idCmxFrontWheelArch,
+      sourceFilename: 'cmx_front_wheel_arch.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_front_wheel_arch.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 329,
+      height: 282,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '727f05e29431a89b8bea5d41f3b30b8f4268ca8477381ba0c596c548a1a29662',
+      },
+    ),
+    idCmxFrontBumper: const GameAssetDefinition(
+      id: idCmxFrontBumper,
+      sourceFilename: 'cmx_front_bumper.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_front_bumper.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 249,
+      height: 177,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '5b509636527094f4f5eb306f76faf9fa5c4bf49885d5548ba2231ae0426ecd04',
+      },
+    ),
+    idCmxFrontLights: const GameAssetDefinition(
+      id: idCmxFrontLights,
+      sourceFilename: 'cmx_front_lights.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_front_lights.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 101,
+      height: 85,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '51c7f4d0492bccca0a3a376367315a134860f8cb1eff20b0ddac9aafd5ad69bc',
+      },
+    ),
+    idCmxSideSteps: const GameAssetDefinition(
+      id: idCmxSideSteps,
+      sourceFilename: 'cmx_side_steps.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_side_steps.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 201,
+      height: 221,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '172ccbf7a541ef49b6e5fd1a9f1279ad27be6035d1b59696f41fce7bf75df980',
+      },
+    ),
+    idCmxWheelAxle1: const GameAssetDefinition(
+      id: idCmxWheelAxle1,
+      sourceFilename: 'cmx_wheel_axle_1.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_wheel_axle_1.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 297,
+      height: 297,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'de7f15584bcd96614d4740a72a837b5d9e831e02e29d74895b6e4e6bdd66ec76',
+      },
+    ),
+    idCmxWheelAxle2: const GameAssetDefinition(
+      id: idCmxWheelAxle2,
+      sourceFilename: 'cmx_wheel_axle_2.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_wheel_axle_2.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 297,
+      height: 297,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '184bbe1dd9877da061469c109b512572aca0cb837e4decc8783b3d47ad69f1eb',
+      },
+    ),
+    idCmxWheelAxle3: const GameAssetDefinition(
+      id: idCmxWheelAxle3,
+      sourceFilename: 'cmx_wheel_axle_3.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_wheel_axle_3.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 297,
+      height: 297,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '68693bc340f9be50fbc90b48eaa7648e482eb1954a7b0f4070ca8971eb58853d',
+      },
+    ),
+    idCmxWheelAxle4: const GameAssetDefinition(
+      id: idCmxWheelAxle4,
+      sourceFilename: 'cmx_wheel_axle_4.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_wheel_axle_4.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 297,
+      height: 297,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '5e829d6fabb2c453d5724c6c32c01870e15a244c55cdc951e0612ff68d03a91b',
+      },
+    ),
+    idCmxMixingDrum: const GameAssetDefinition(
+      id: idCmxMixingDrum,
+      sourceFilename: 'cmx_mixing_drum.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_mixing_drum.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 1070,
+      height: 618,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '772b4ca933e2369750dece9867789c2bcfd6c737888b7863dd89451d4ccab1f2',
+      },
+    ),
+    idCmxDrumFrontSupport: const GameAssetDefinition(
+      id: idCmxDrumFrontSupport,
+      sourceFilename: 'cmx_drum_front_support.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_drum_front_support.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 210,
+      height: 283,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '16c8e50741308cd189a2c316cf09224beecd16239bd1f4c993fdcc5c87672e6f',
+      },
+    ),
+    idCmxDrumDriveMotor: const GameAssetDefinition(
+      id: idCmxDrumDriveMotor,
+      sourceFilename: 'cmx_drum_drive_motor.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_drum_drive_motor.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 176,
+      height: 280,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '23792e5d102fb62005d1daf2d509262228d0b4d7dd2b41c6776c0372aa134148',
+      },
+    ),
+    idCmxWaterTank: const GameAssetDefinition(
+      id: idCmxWaterTank,
+      sourceFilename: 'cmx_water_tank.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_water_tank.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 191,
+      height: 195,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'c995495cd234a67a92d455b1c7701ed78d3314bc2299ccdf27d41802164b2dba',
+      },
+    ),
+    idCmxDrumRearSupport: const GameAssetDefinition(
+      id: idCmxDrumRearSupport,
+      sourceFilename: 'cmx_drum_rear_support.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_drum_rear_support.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 184,
+      height: 352,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '583c4bafc9333b228d45f53124de859071f6558750bdc5dba103b5ada72ea567',
+      },
+    ),
+    idCmxExhaustStack: const GameAssetDefinition(
+      id: idCmxExhaustStack,
+      sourceFilename: 'cmx_exhaust_stack.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_exhaust_stack.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 137,
+      height: 520,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '44f86e7404094a57113e560a4db0ffc3f809e6fa1c91561d88d1a76031f49a5f',
+      },
+    ),
+    idCmxLoadingHopper: const GameAssetDefinition(
+      id: idCmxLoadingHopper,
+      sourceFilename: 'cmx_loading_hopper.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_loading_hopper.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 243,
+      height: 208,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '823a450af8e398b9cef10dd45f93fc010296856518a44097574b4c597d205955',
+      },
+    ),
+    idCmxRearFrameAndRailings: const GameAssetDefinition(
+      id: idCmxRearFrameAndRailings,
+      sourceFilename: 'cmx_rear_frame_and_railings.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_rear_frame_and_railings.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 226,
+      height: 483,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'd64e31d9d706f282344dc665f64007db2f26a1cbba9a62c27f7bfb6a79e6765b',
+      },
+    ),
+    idCmxChutePivotAssembly: const GameAssetDefinition(
+      id: idCmxChutePivotAssembly,
+      sourceFilename: 'cmx_chute_pivot_assembly.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_chute_pivot_assembly.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 151,
+      height: 119,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '29918b0b02af041da3d428f4bcad7c4255056aba01d0604677a1741aefc397d6',
+      },
+    ),
+    idCmxChuteHydraulicPiston: const GameAssetDefinition(
+      id: idCmxChuteHydraulicPiston,
+      sourceFilename: 'cmx_chute_hydraulic_piston.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_chute_hydraulic_piston.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 57,
+      height: 44,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'e6bfde9a0941acb9f702fd9107011af551387ab22341f43a713c99111d996e12',
+      },
+    ),
+    idCmxChuteHydraulicBarrel: const GameAssetDefinition(
+      id: idCmxChuteHydraulicBarrel,
+      sourceFilename: 'cmx_chute_hydraulic_barrel.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_chute_hydraulic_barrel.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 101,
+      height: 68,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '6bd7b095a9a07121854898a3935214ac8184959ec2b0e91efd94d28a17bea794',
+      },
+    ),
+    idCmxChuteSupportArm: const GameAssetDefinition(
+      id: idCmxChuteSupportArm,
+      sourceFilename: 'cmx_chute_support_arm.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_chute_support_arm.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 64,
+      height: 82,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '6d15a826221684813fabd67e2d7eda2a3dcbe3f61d797ad434350685f0cadb78',
+      },
+    ),
+    idCmxDischargeChuteMain: const GameAssetDefinition(
+      id: idCmxDischargeChuteMain,
+      sourceFilename: 'cmx_discharge_chute_main.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_discharge_chute_main.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 266,
+      height: 213,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'e04deecf384ce976096d90bedbaf12da6aa76f004cc911d766aef1e701e970c0',
+      },
+    ),
+    idCmxDischargeChuteExtension: const GameAssetDefinition(
+      id: idCmxDischargeChuteExtension,
+      sourceFilename: 'cmx_discharge_chute_extension.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_discharge_chute_extension.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 133,
+      height: 114,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '440dad974cda36bdc6fac5e50002c2615b772139a5b3e9c5de111f6ead6eb750',
+      },
+    ),
+    idCmxAccessLadder: const GameAssetDefinition(
+      id: idCmxAccessLadder,
+      sourceFilename: 'cmx_access_ladder.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_access_ladder.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 235,
+      height: 542,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '9e6ad9b2ef61063a156195ce9594a3fd3a846148cc9c2c5b00a4983fae6fc458',
+      },
+    ),
+    idCmxCabinBody: const GameAssetDefinition(
+      id: idCmxCabinBody,
+      sourceFilename: 'cmx_cabin_body.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_cabin_body.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 540,
+      height: 458,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '116f6013d8263a6a27d91cbcf41c0ef50e5c127c7b9e3628bcab131a27924c15',
+      },
+    ),
+    idCmxCabinInterior: const GameAssetDefinition(
+      id: idCmxCabinInterior,
+      sourceFilename: 'cmx_cabin_interior.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_cabin_interior.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 278,
+      height: 137,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '7623be21b82aa9713716bc5680df603f26d4eeabe79dccf5dc6cddbdc7565edf',
+      },
+    ),
+    idCmxSideWindows: const GameAssetDefinition(
+      id: idCmxSideWindows,
+      sourceFilename: 'cmx_side_windows.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_side_windows.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 294,
+      height: 179,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '072f4e2eb425d4f40d298551d330770b470f6492c11ff16242aee0e1ef4330ac',
+      },
+    ),
+    idCmxWindshield: const GameAssetDefinition(
+      id: idCmxWindshield,
+      sourceFilename: 'cmx_windshield.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_windshield.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 91,
+      height: 181,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '7c12e3e148f1aefd34681fe95c8d17beecd62658778c5a22192e552312b8ab23',
+      },
+    ),
+    idCmxCabinDoor: const GameAssetDefinition(
+      id: idCmxCabinDoor,
+      sourceFilename: 'cmx_cabin_door.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_cabin_door.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 261,
+      height: 231,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': 'f21965e6485bd7bfe40e59a18d5bc60c5b3d5040d1b2aa45092d569409b234a7',
+      },
+    ),
+    idCmxSideMirrors: const GameAssetDefinition(
+      id: idCmxSideMirrors,
+      sourceFilename: 'cmx_side_mirrors.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_side_mirrors.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 254,
+      height: 230,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '81d44d87822c502220deeb5addd41c4dc00c6b58a07e5b813a54cd4f74bfb46f',
+      },
+    ),
+    idCmxRoofBeacon: const GameAssetDefinition(
+      id: idCmxRoofBeacon,
+      sourceFilename: 'cmx_roof_beacon.png',
+      targetAssetPath:
+          'assets/images/vehicles/cement_mixer_truck_v1_2/components/cmx_roof_beacon.png',
+      assetType: GameAssetType.excavatorComponent,
+      width: 86,
+      height: 52,
+      hasAlpha: true,
+      qaTier: 'clean',
+      metadata: {
+        'asset_identity_status': 'cement_mixer_v1_2_approved_sprite',
+        'sha256': '5c9c77d9acb660bf7a3ccabf791f2b8260e02084ac4b0e8370127608012ab494',
+      },
+    ),
     'excavator_full_illustration': const GameAssetDefinition(
       id: 'excavator_full_illustration',
       sourceFilename: 'excavator_custom_manual_name.png',
@@ -5555,5 +6233,77 @@ class GameAssetRepository {
       pistonRod: spriteFor(idPistonRod),
       fallbackIllustration: spriteFor('excavator_full_illustration'),
     );
+  }
+
+  /// Preloads approved Environment V2.1 parallax layers (A–G), modular
+  /// ground/soil textures, and standalone world-object sprites on demand.
+  /// Never loads [excludedGraniteTerrainAssetPath].
+  Future<Map<String, ui.Image>> preloadEnvironmentV21CoreAssets(
+    Images images, {
+    bool includeExtraGroundTextures = false,
+  }) async {
+    final loaded = <String, ui.Image>{};
+    final paths = <String>{
+      ...EnvironmentV21Catalog.coreRuntimeAssetPaths,
+      if (includeExtraGroundTextures)
+        'assets/images/environment/ground/Clay terrain texture.png',
+    };
+    for (final fullPath in paths) {
+      if (fullPath == excludedGraniteTerrainAssetPath) continue;
+      final key = AssetPathResolver.resolveFlameImageKey(fullPath);
+      if (images.containsKey(key)) {
+        try {
+          loaded[fullPath] = images.fromCache(key);
+          continue;
+        } catch (_) {}
+      }
+      try {
+        await Flame.bundle.load(fullPath);
+        loaded[fullPath] = await images.load(key);
+      } catch (e) {
+        debugPrint('Warning: Environment V2.1 asset "$fullPath" skipped: $e');
+      }
+    }
+    return loaded;
+  }
+
+  ui.Image? _cachedImageByPath(Images images, String assetPath) {
+    if (assetPath == excludedGraniteTerrainAssetPath) return null;
+    final key = AssetPathResolver.resolveFlameImageKey(assetPath);
+    if (!images.containsKey(key)) return null;
+    try {
+      return images.fromCache(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Returns loaded seven-layer parallax images keyed by `layer_a`..`layer_g`.
+  Map<String, ui.Image> getParallaxImages(Images images) {
+    final out = <String, ui.Image>{};
+    for (final layer in EnvironmentParallaxController.defaultLayers) {
+      final img = _cachedImageByPath(images, layer.assetPath);
+      if (img != null) out[layer.id] = img;
+    }
+    return out;
+  }
+
+  /// Resolves the modular V2.1 ground/soil texture image for [profile].
+  ui.Image? getEnvironmentGroundImage(
+    Images images,
+    TerrainSurfaceProfile profile,
+  ) {
+    final spec = EnvironmentV21Catalog.groundSpecForProfile(profile);
+    return _cachedImageByPath(images, spec.primaryGroundAsset);
+  }
+
+  /// Returns loaded V2.1 world-object sprites keyed by asset path.
+  Map<String, ui.Image> getEnvironmentObjectImages(Images images) {
+    final out = <String, ui.Image>{};
+    for (final spec in EnvironmentV21Catalog.worldObjects.values) {
+      final img = _cachedImageByPath(images, spec.assetPath);
+      if (img != null) out[spec.assetPath] = img;
+    }
+    return out;
   }
 }

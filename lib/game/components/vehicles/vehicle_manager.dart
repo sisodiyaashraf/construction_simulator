@@ -2,6 +2,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 import '../excavator/excavator_component.dart';
 import 'backhoe_loader/backhoe_loader_component.dart';
+import 'cement_mixer/cement_mixer_component.dart';
 import 'dump_truck/dump_truck_component.dart';
 import 'heavy_haul/heavy_haul_component.dart';
 import 'mobile_crane/mobile_crane_component.dart';
@@ -18,6 +19,7 @@ class VehicleManager {
     this.backhoeLoader,
     this.heavyHaul,
     this.mobileCrane,
+    this.cementMixer,
     VehicleType activeVehicleType = VehicleType.excavator,
   })  : _activeVehicleType = activeVehicleType,
         activeVehicleNotifier = ValueNotifier<VehicleType>(activeVehicleType);
@@ -28,6 +30,7 @@ class VehicleManager {
   final BackhoeLoaderComponent? backhoeLoader;
   final HeavyHaulComponent? heavyHaul;
   final MobileCraneComponent? mobileCrane;
+  final CementMixerComponent? cementMixer;
 
   final ValueNotifier<VehicleType> activeVehicleNotifier;
   VehicleType _activeVehicleType;
@@ -39,6 +42,7 @@ class VehicleManager {
   bool get isBackhoeLoaderActive => _activeVehicleType == VehicleType.backhoeLoader;
   bool get isHeavyHaulActive => _activeVehicleType == VehicleType.heavyHaul;
   bool get isMobileCraneActive => _activeVehicleType == VehicleType.mobileCrane;
+  bool get isCementMixerActive => _activeVehicleType == VehicleType.cementMixer;
 
   PositionComponent get activeVehicleComponent {
     switch (_activeVehicleType) {
@@ -54,6 +58,8 @@ class VehicleManager {
         return heavyHaul ?? excavator;
       case VehicleType.mobileCrane:
         return mobileCrane ?? excavator;
+      case VehicleType.cementMixer:
+        return cementMixer ?? excavator;
     }
   }
 
@@ -73,6 +79,7 @@ class VehicleManager {
     backhoeLoader?.input.releaseAll();
     heavyHaul?.input.releaseAll();
     mobileCrane?.input.releaseAll();
+    cementMixer?.input.releaseAll();
   }
 
   /// Resolves a [VehicleType] from persisted string name safely.
@@ -107,6 +114,7 @@ class VehicleManager {
     if (backhoeLoader != null) backhoeLoader!.isVisible = (_activeVehicleType == VehicleType.backhoeLoader);
     if (heavyHaul != null) heavyHaul!.isVisible = (_activeVehicleType == VehicleType.heavyHaul);
     if (mobileCrane != null) mobileCrane!.isVisible = (_activeVehicleType == VehicleType.mobileCrane);
+    if (cementMixer != null) cementMixer!.isVisible = (_activeVehicleType == VehicleType.cementMixer);
   }
 
   /// Cycles between Excavator -> Dump Truck -> Telehandler -> Backhoe Loader -> Heavy Haul -> Mobile Crane -> Excavator.
@@ -126,6 +134,8 @@ class VehicleManager {
       case VehicleType.heavyHaul:
         nextType = mobileCrane != null ? VehicleType.mobileCrane : VehicleType.excavator;
       case VehicleType.mobileCrane:
+        nextType = cementMixer != null ? VehicleType.cementMixer : VehicleType.excavator;
+      case VehicleType.cementMixer:
         nextType = VehicleType.excavator;
     }
     selectVehicle(

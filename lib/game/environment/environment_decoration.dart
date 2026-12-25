@@ -44,6 +44,10 @@ enum EnvironmentDecorationKind {
   debrisScatter,
   materialStorage,
   siteFence,
+
+  // V2.1 Side-View Vegetation
+  vegetationTree,
+  vegetationShrub,
 }
 
 /// One deterministic decoration placed at an absolute world coordinate.
@@ -98,6 +102,64 @@ class EnvironmentDecorationDefinition {
       Object.hash(kind, layer, worldX, groundY, width, height, variant, seed);
 }
 
+/// Configurable visual density presets for world decoration placement.
+enum EnvironmentDensityPreset {
+  sparse,
+  moderate,
+  dense,
+}
+
+/// Rules governing object density, minimum spacing, and duplicate suppression.
+class EnvironmentDensityConfig {
+  const EnvironmentDensityConfig({
+    required this.preset,
+    required this.maxSitePropsPerCell,
+    required this.maxForegroundPerCell,
+    required this.minPropGapPx,
+    required this.minTreeCellStride,
+    required this.minLargeLandmarkCellStride,
+    required this.preventAdjacentDuplicates,
+  });
+
+  final EnvironmentDensityPreset preset;
+  final int maxSitePropsPerCell;
+  final int maxForegroundPerCell;
+  final double minPropGapPx;
+  final int minTreeCellStride;
+  final int minLargeLandmarkCellStride;
+  final bool preventAdjacentDuplicates;
+
+  static const EnvironmentDensityConfig sparse = EnvironmentDensityConfig(
+    preset: EnvironmentDensityPreset.sparse,
+    maxSitePropsPerCell: 2,
+    maxForegroundPerCell: 0,
+    minPropGapPx: 140.0,
+    minTreeCellStride: 3,
+    minLargeLandmarkCellStride: 4,
+    preventAdjacentDuplicates: true,
+  );
+
+  static const EnvironmentDensityConfig moderate = EnvironmentDensityConfig(
+    preset: EnvironmentDensityPreset.moderate,
+    maxSitePropsPerCell: 3,
+    maxForegroundPerCell: 1,
+    minPropGapPx: 95.0,
+    minTreeCellStride: 2,
+    minLargeLandmarkCellStride: 3,
+    preventAdjacentDuplicates: true,
+  );
+
+  static const EnvironmentDensityConfig dense = EnvironmentDensityConfig(
+    preset: EnvironmentDensityPreset.dense,
+    maxSitePropsPerCell: 5,
+    maxForegroundPerCell: 1,
+    minPropGapPx: 42.0,
+    minTreeCellStride: 1,
+    minLargeLandmarkCellStride: 1,
+    preventAdjacentDuplicates: false,
+  );
+}
+
 /// Deterministic, infinite world-space decoration layout for one environment.
 ///
 /// Decorations are generated per 800px world cell (aligned with terrain
@@ -106,9 +168,13 @@ class EnvironmentDecorationDefinition {
 /// duplication. [decorationsForView] only materialises cells intersecting the
 /// requested view, which is how the renderer culls off-screen scenery.
 class EnvironmentDecorationLayout {
-  EnvironmentDecorationLayout(this.environment);
+  EnvironmentDecorationLayout(
+    this.environment, {
+    this.densityConfig = EnvironmentDensityConfig.moderate,
+  });
 
   final ConstructionEnvironmentConfig environment;
+  final EnvironmentDensityConfig densityConfig;
 
   /// Width of one deterministic decoration cell in world units.
   static const double cellWidth = 800.0;
@@ -153,12 +219,47 @@ class EnvironmentDecorationLayout {
       double height, {
       int? variant,
       double? groundY,
+      bool preventOverlap = false,
     }) {
+      final wx = cellStartX + offsetInCell;
+      if (layer == DecorationLayer.siteProps &&
+          kind != EnvironmentDecorationKind.foundationOutline &&
+          kind != EnvironmentDecorationKind.siteFence) {
+        final propCount = out
+            .where((d) =>
+                d.layer == DecorationLayer.siteProps &&
+                d.kind != EnvironmentDecorationKind.foundationOutline &&
+                d.kind != EnvironmentDecorationKind.siteFence)
+            .length;
+        if (propCount >= densityConfig.maxSitePropsPerCell) return;
+      }
+      if (layer == DecorationLayer.foreground) {
+        final fgCount =
+            out.where((d) => d.layer == DecorationLayer.foreground).length;
+        if (fgCount >= densityConfig.maxForegroundPerCell) return;
+      }
+      if (preventOverlap && layer == DecorationLayer.siteProps) {
+        final minAllowedGap = width * 0.5 + densityConfig.minPropGapPx;
+        for (final existing in out) {
+          if (existing.layer != DecorationLayer.siteProps) continue;
+          if (existing.kind == EnvironmentDecorationKind.foundationOutline ||
+              existing.kind == EnvironmentDecorationKind.siteFence) {
+            continue;
+          }
+          if (densityConfig.preventAdjacentDuplicates &&
+              existing.kind == kind) {
+            return;
+          }
+          if ((existing.worldX - wx).abs() < existing.width * 0.5 + minAllowedGap) {
+            return;
+          }
+        }
+      }
       out.add(
         EnvironmentDecorationDefinition(
           kind: kind,
           layer: layer,
-          worldX: cellStartX + offsetInCell,
+          worldX: wx,
           groundY: groundY ?? gy,
           width: width,
           height: height,
@@ -168,65 +269,101 @@ class EnvironmentDecorationLayout {
       );
     }
 
+    final slot = (cell % 3).abs();
+    final allowTree = (cell % densityConfig.minTreeCellStride) == 0;
+    final allowLandmark = (cell % densityConfig.minLargeLandmarkCellStride) == 0;
+
     switch (environment.type) {
       case ConstructionEnvironmentType.foundationSite:
-        // Foundation outlines sit on the lot; props stay clear of the
-        // excavated pit visually by being low profile site furniture.
         add(EnvironmentDecorationKind.foundationOutline, DecorationLayer.siteProps,
-            120 + rng.nextDouble() * 560, 150 + rng.nextDouble() * 90, 12);
-        add(EnvironmentDecorationKind.rebarBundle, DecorationLayer.siteProps,
-            60 + rng.nextDouble() * 680, 70, 22);
-        add(EnvironmentDecorationKind.brickStack, DecorationLayer.siteProps,
-            60 + rng.nextDouble() * 680, 56, 30);
-        add(EnvironmentDecorationKind.materialPallet, DecorationLayer.siteProps,
-            60 + rng.nextDouble() * 680, 84, 44);
-        add(EnvironmentDecorationKind.safetyBarrier, DecorationLayer.siteProps,
-            60 + rng.nextDouble() * 680, 96, 34);
-        add(EnvironmentDecorationKind.soilPile, DecorationLayer.siteProps,
-            60 + rng.nextDouble() * 680, 86, 30);
-        if (rng.nextDouble() < 0.55) {
-          add(EnvironmentDecorationKind.distantCrane, DecorationLayer.siteProps,
-              100 + rng.nextDouble() * 600, 210, 150);
+            140 + rng.nextDouble() * 520, 150 + rng.nextDouble() * 90, 12);
+        // Intentional work-zone groupings with clean open ground between them
+        if (slot == 0) {
+          add(EnvironmentDecorationKind.rebarBundle, DecorationLayer.siteProps,
+              90 + rng.nextDouble() * 140, 130, 34, preventOverlap: true);
+          add(EnvironmentDecorationKind.brickStack, DecorationLayer.siteProps,
+              420 + rng.nextDouble() * 160, 115, 54, preventOverlap: true);
+        } else if (slot == 1) {
+          add(EnvironmentDecorationKind.materialPallet, DecorationLayer.siteProps,
+              140 + rng.nextDouble() * 160, 185, 62, preventOverlap: true);
+          add(EnvironmentDecorationKind.safetyBarrier, DecorationLayer.siteProps,
+              520 + rng.nextDouble() * 120, 96, 34, preventOverlap: true);
+        } else {
+          add(EnvironmentDecorationKind.soilPile, DecorationLayer.siteProps,
+              220 + rng.nextDouble() * 200, 145, 50, preventOverlap: true);
         }
-        if (rng.nextDouble() < 0.5) {
+        if (allowTree && rng.nextDouble() < 0.6) {
+          add(EnvironmentDecorationKind.vegetationTree, DecorationLayer.siteProps,
+              45 + rng.nextDouble() * 75, 105, 170);
+        } else if (!allowTree && rng.nextDouble() < 0.35) {
+          add(EnvironmentDecorationKind.vegetationShrub, DecorationLayer.siteProps,
+              640 + rng.nextDouble() * 90, 92, 44);
+        }
+        if (allowLandmark && rng.nextDouble() < 0.5) {
           add(EnvironmentDecorationKind.distantMachinery, DecorationLayer.siteProps,
-              80 + rng.nextDouble() * 640, 130, 62);
+              140 + rng.nextDouble() * 520, 130, 62);
         }
-        add(EnvironmentDecorationKind.brickStack, DecorationLayer.foreground,
-            40 + rng.nextDouble() * 720, 34, 16);
+        if (cell.isEven) {
+          add(EnvironmentDecorationKind.brickStack, DecorationLayer.foreground,
+              120 + rng.nextDouble() * 560, 34, 16);
+        }
         break;
       case ConstructionEnvironmentType.roadside:
-        add(EnvironmentDecorationKind.trafficCone, DecorationLayer.siteProps,
-            70 + rng.nextDouble() * 660, 20, 30);
-        add(EnvironmentDecorationKind.trafficCone, DecorationLayer.siteProps,
-            70 + rng.nextDouble() * 660, 20, 30);
-        add(EnvironmentDecorationKind.roadBarrier, DecorationLayer.siteProps,
-            120 + rng.nextDouble() * 560, 120, 40);
-        add(EnvironmentDecorationKind.roadSign, DecorationLayer.siteProps,
-            80 + rng.nextDouble() * 640, 44, 66);
-        add(EnvironmentDecorationKind.utilityPipe, DecorationLayer.siteProps,
-            140 + rng.nextDouble() * 520, 110, 26);
-        if (rng.nextDouble() < 0.6) {
+        if (slot == 0) {
+          add(EnvironmentDecorationKind.trafficCone, DecorationLayer.siteProps,
+              110 + rng.nextDouble() * 120, 20, 30, preventOverlap: true);
+          add(EnvironmentDecorationKind.roadBarrier, DecorationLayer.siteProps,
+              430 + rng.nextDouble() * 140, 120, 40, preventOverlap: true);
+        } else if (slot == 1) {
+          add(EnvironmentDecorationKind.roadSign, DecorationLayer.siteProps,
+              180 + rng.nextDouble() * 120, 44, 66, preventOverlap: true);
+          add(EnvironmentDecorationKind.utilityPipe, DecorationLayer.siteProps,
+              500 + rng.nextDouble() * 140, 145, 52, preventOverlap: true);
+        } else {
+          add(EnvironmentDecorationKind.trafficCone, DecorationLayer.siteProps,
+              320 + rng.nextDouble() * 160, 20, 30, preventOverlap: true);
+        }
+        if (allowTree && rng.nextDouble() < 0.55) {
+          add(EnvironmentDecorationKind.vegetationTree, DecorationLayer.siteProps,
+              45 + rng.nextDouble() * 75, 105, 168);
+        }
+        if (allowLandmark && rng.nextDouble() < 0.45) {
           add(EnvironmentDecorationKind.distantBuilding, DecorationLayer.siteProps,
-              120 + rng.nextDouble() * 560, 150, 120,
+              140 + rng.nextDouble() * 520, 150, 120,
               groundY: gy - 6);
         }
-        add(EnvironmentDecorationKind.trafficCone, DecorationLayer.foreground,
-            40 + rng.nextDouble() * 720, 14, 20);
+        if (cell.isEven) {
+          add(EnvironmentDecorationKind.trafficCone, DecorationLayer.foreground,
+              120 + rng.nextDouble() * 560, 14, 20);
+        }
         break;
       case ConstructionEnvironmentType.clearanceSite:
-        add(EnvironmentDecorationKind.rubblePile, DecorationLayer.siteProps,
-            90 + rng.nextDouble() * 620, 110, 42);
-        add(EnvironmentDecorationKind.brokenConcrete, DecorationLayer.siteProps,
-            70 + rng.nextDouble() * 660, 72, 30);
-        add(EnvironmentDecorationKind.debrisScatter, DecorationLayer.siteProps,
-            70 + rng.nextDouble() * 660, 96, 24);
-        add(EnvironmentDecorationKind.materialStorage, DecorationLayer.siteProps,
-            120 + rng.nextDouble() * 560, 120, 54);
-        add(EnvironmentDecorationKind.siteFence, DecorationLayer.siteProps,
-            cellStartX + 0 - cellStartX + 400, 800, 46);
-        add(EnvironmentDecorationKind.rubblePile, DecorationLayer.foreground,
-            60 + rng.nextDouble() * 680, 54, 20);
+        if (slot == 0) {
+          add(EnvironmentDecorationKind.rubblePile, DecorationLayer.siteProps,
+              120 + rng.nextDouble() * 150, 150, 52, preventOverlap: true);
+          add(EnvironmentDecorationKind.brokenConcrete, DecorationLayer.siteProps,
+              460 + rng.nextDouble() * 150, 170, 58, preventOverlap: true);
+        } else if (slot == 1) {
+          add(EnvironmentDecorationKind.debrisScatter, DecorationLayer.siteProps,
+              160 + rng.nextDouble() * 160, 145, 48, preventOverlap: true);
+          add(EnvironmentDecorationKind.materialStorage, DecorationLayer.siteProps,
+              500 + rng.nextDouble() * 140, 185, 62, preventOverlap: true);
+        } else {
+          add(EnvironmentDecorationKind.rubblePile, DecorationLayer.siteProps,
+              280 + rng.nextDouble() * 200, 150, 52, preventOverlap: true);
+        }
+        if (!allowTree && rng.nextDouble() < 0.4) {
+          add(EnvironmentDecorationKind.vegetationShrub, DecorationLayer.siteProps,
+              640 + rng.nextDouble() * 80, 92, 44);
+        }
+        if (cell.isEven) {
+          add(EnvironmentDecorationKind.siteFence, DecorationLayer.siteProps,
+              400, 800, 46);
+        }
+        if (cell % 3 == 0) {
+          add(EnvironmentDecorationKind.rubblePile, DecorationLayer.foreground,
+              120 + rng.nextDouble() * 560, 54, 20);
+        }
         break;
     }
     return out;

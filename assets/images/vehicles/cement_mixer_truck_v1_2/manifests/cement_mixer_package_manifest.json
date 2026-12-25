@@ -1,0 +1,20 @@
+{
+  "package": "cement_mixer_truck_v1_2",
+  "based_on": "cement_mixer_truck_v1_1",
+  "components": 39,
+  "modified_components": [
+    "cmx_chute_hydraulic_piston",
+    "cmx_discharge_chute_extension",
+    "cmx_drum_rear_support"
+  ],
+  "preserved_v1_1_bit_exact_components": 36,
+  "connections_passed": 8,
+  "reassembly_iou": 0.98417,
+  "mean_rgb_diff": 0.0731,
+  "wheel_count": 4,
+  "all_rgba": true,
+  "any_clipped": false,
+  "max_white_halo_pct": 0.0,
+  "total_tiny_stray_cc": 0,
+  "max_tiny_stray_cc": 0
+}

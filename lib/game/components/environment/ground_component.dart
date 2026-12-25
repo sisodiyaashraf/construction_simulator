@@ -6,7 +6,8 @@ import '../../../core/constants/game_constants.dart';
 ///
 /// When [backdropProvidesGround] is true and no separate [groundSprite] is set,
 /// leaves the panoramic scene's native soil strata unobstructed while still
-/// providing an optional debug ground-contact line.
+/// providing an optional debug ground-contact line. When a [groundSprite] is
+/// provided, tiles it horizontally with aspect preservation (never stretched).
 class GroundComponent extends PositionComponent {
   GroundComponent({
     this.groundSprite,
@@ -28,6 +29,8 @@ class GroundComponent extends PositionComponent {
   final bool backdropProvidesGround;
   final bool showGroundContactLine;
 
+  static final Paint _tilePaint = Paint()..filterQuality = FilterQuality.medium;
+
   @override
   void render(Canvas canvas) {
     super.render(canvas);
@@ -35,7 +38,18 @@ class GroundComponent extends PositionComponent {
     final groundRect = Rect.fromLTWH(0, 0, size.x, size.y);
 
     if (groundSprite != null) {
-      groundSprite!.renderRect(canvas, groundRect);
+      final img = groundSprite!.image;
+      final tileW =
+          size.y * (img.width.toDouble() / img.height.toDouble()).clamp(0.1, 10.0);
+      final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+      for (double x = 0; x < size.x; x += tileW) {
+        canvas.drawImageRect(
+          img,
+          src,
+          Rect.fromLTWH(x, 0, tileW, size.y),
+          _tilePaint,
+        );
+      }
     } else if (!backdropProvidesGround) {
       // Procedural Fallback Terrain Strata
       final dirtPaint = Paint()

@@ -1,0 +1,1476 @@
+{
+  "package": "environment_assets_v2_1",
+  "based_on": "environment_assets_v2",
+  "total_assets": 163,
+  "unchanged_v2_assets": 160,
+  "modified_assets_count": 3,
+  "assets": [
+    {
+      "rel_path": "backgrounds/bg_layer_a_sky_atmosphere.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 179215,
+      "sha256": "fd67ac5d7f0a357756027a69f9c3776cbe4cab817e2d8626147641f8af8b3aa4",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_b_distant_hills_mountains.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 384658,
+      "sha256": "766bcb0c746f8949d80e0a9547ce8aaad1d08be3da6602ff692b04595512f10c",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_c_far_industrial_skyline.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 253823,
+      "sha256": "dc04e6c60022926d4ba82981cdf4e1335013e6ed9cff3d2922b62811f0bdafe4",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_d_distant_buildings_and_cranes.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 37205,
+      "sha256": "f642226ceed99fb6ca65829cb42bf9c9de2e28da5bd92d28018b1c170605d85b",
+      "modified_from_v2": true
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_e_midground_industrial_structures.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 197459,
+      "sha256": "53ba8a26c476e2eb646a59ae47ef0ad21b9366d51ef4611abb27a533a4119d4f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_f_near_construction_environment.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 147179,
+      "sha256": "6d5f385786fbce3cf38fe46c733247d3aef987f242fc504362dc889dcf015b2a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "backgrounds/bg_layer_g_ground_horizon_transition.png",
+      "width": 3840,
+      "height": 1080,
+      "mode": "RGBA",
+      "bytes": 203686,
+      "sha256": "8451ae4541c78f47028024eeb7221bbb21b5c422fcf0317c72da40943abc684e",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Asphalt terrain texture.png",
+      "width": 2720,
+      "height": 830,
+      "mode": "RGBA",
+      "bytes": 3889506,
+      "sha256": "e9c4184d7dc08e93e572718a1b18debcc09101c818681b3b3fff62bcd74029a1",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Brick terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 6861294,
+      "sha256": "60adefe9d9d34574aacdebcaea296859e6c6ab3700e60ff644599e61ec49a453",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Clay terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 4179104,
+      "sha256": "2a3206ffa131d54b4f661c6f4261e59975d0b1dbee64b797d4bf56ed99d94563",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Concrete terrain texture.png",
+      "width": 2720,
+      "height": 1115,
+      "mode": "RGBA",
+      "bytes": 5176266,
+      "sha256": "65b2d9f52bc7b5dbf69607da7694c7c88e93b01fd9c1d33a2f4e584ad3374531",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Crushed stone terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 7595530,
+      "sha256": "ca0d7d07772b732084f3c915795cf1e5135df6e4ae4472bc3ff4f62b21fafb30",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Four ice asset variations.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3152954,
+      "sha256": "804a4200698dae93db9edcffc75b74dfaf2657987ce8bdfbd84b46059bf54ef7",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Four snow asset variations.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3100558,
+      "sha256": "102009a825052264a9c68744bde3f14fd5290040d8e11158c9ba699454add842",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Gravel terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 8138745,
+      "sha256": "d2184731fa5e2c3f165ac62c7b1b45d8e627f8543406406ef4a90e60a12b83cf",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Limestone terrain texture.png",
+      "width": 2720,
+      "height": 1155,
+      "mode": "RGBA",
+      "bytes": 5103385,
+      "sha256": "0b57807ce9e35e903f173328e3d36f13b1c18af4c0c3a324ed9e083321adcb20",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Marble terrain texture.png",
+      "width": 2720,
+      "height": 1215,
+      "mode": "RGBA",
+      "bytes": 4653560,
+      "sha256": "9caa2e4221eb677651a4af33c0cf5e97b77d91645463aea0e7393e2f4784f8e0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Metal pipe terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5373010,
+      "sha256": "7cb82fc9d15714894e3eb587cc914b0f029fc063a1d1850f6638868b0c1cdb91",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Mud terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5137948,
+      "sha256": "01fc9229dfd2685ca880ebf6e0e4d3e2f6603d9665be3979b6a45c3f73b3888c",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Rebar terrain texture.png",
+      "width": 2720,
+      "height": 810,
+      "mode": "RGBA",
+      "bytes": 3781190,
+      "sha256": "6adc52ea086f147fa6e9c583913161661c70e1b25d9e026fdaff9e5fc61a2356",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Reinforced concrete terrain.png",
+      "width": 2720,
+      "height": 980,
+      "mode": "RGBA",
+      "bytes": 4154999,
+      "sha256": "29ad24aab0c49dd794132475529894661d81a04faa3270e63f0001a4c92dea4e",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Rubble terrain texture.png",
+      "width": 2720,
+      "height": 1105,
+      "mode": "RGBA",
+      "bytes": 5519296,
+      "sha256": "7b43503dd29f99618f291580702bee1376057c00e7070829b62d583c424a2131",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/sand terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5832907,
+      "sha256": "020ceff7215dd44e1da4eb50f955fe7dc224368f5372cc923a1185ed93c5f19a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Soil terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5100612,
+      "sha256": "66fe6ee18ad0c87fdd748c9248564b49a62b42a4d3537958dbfcf6432159ad18",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Steel surface texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 6378537,
+      "sha256": "5977191a9d465a4ec1d38bd1621dd2213a91ca281e5d6b0d7f568dd350550f65",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Stone terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 6911206,
+      "sha256": "fb3a1c1f135e0b1b5d8198ce4554fcbc9a2265cb27feeec989340a6664165dbf",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Timber surface texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5763494,
+      "sha256": "19c8f8b02134b718ddaccdb1772468baa4606cae2022e2a00e372a139e3f8ff4",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Topsoil terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 6959788,
+      "sha256": "51c9b92824162820f710ffdbc888939c435908abbc6686978e778b7441ec730a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/water texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2804345,
+      "sha256": "663c42a70d012701d6bd609efc7d8578534b8965065196abe9e7de4d50db09b3",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "ground/Wet concrete terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 5024832,
+      "sha256": "778b77006846effb673709716a1bb95fa09a3447c372d37435649e47bd9af557",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Clay pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1468436,
+      "sha256": "9ed2eff4c6eee4ebbdc249c422e58ba7d0837a89ad5efc787079843838fb16f0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Excavator Digging, Soil Scoop & Dump Effects1.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2417464,
+      "sha256": "62073ed796d06689e212ac8f44f1966dcbfa02567ead1fea311d47f9ad5eae37",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Excavator Digging, Soil Scoop & Dump Effects2.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2614558,
+      "sha256": "b1fd3533f5df3bbfa7f27dde34c63d48baa49e4e66daf3ac69adba3d6804fa25",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Falling clay particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1143452,
+      "sha256": "9b721d167ef72f35491bd49a5d326a392aad106e0ed9fd175529485e212650a6",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Falling topsoil particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 149356,
+      "sha256": "b1db28f4ad74e8942fad172d22903ff8846aec98712085ce5c6bfa05a466351a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Individual clay chunks.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2553818,
+      "sha256": "62962d743f380f8690e37d0aab35097fa01dee04145a0f4df3b8da49d5b32b5b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Individual mud clumps.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2048887,
+      "sha256": "29b498eed4ec3a3dab39f00a972c5fe0e30a8e2b3382033c43ee1f254405db1f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Individual topsoil clumps.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1953869,
+      "sha256": "fe8ebf2fe7e624a0899c9f68731f13d7ec1b38ea6da4974562b0fbc6c0664759",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Loose soil pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 978609,
+      "sha256": "663d1054a2ae8cce8cc9cb88b1bfe76752ed416fb1ff4207355e5830fd43ee4d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Mud particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1115890,
+      "sha256": "88a0e52e002d0aae15f219c2eefb6f2ed7255dfc5ce6fe039ae34c2f300864e7",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Mud pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1291824,
+      "sha256": "7aaeec65fb67a4104f9310b8de3d7d080df51a52e7460dce6ca4ae6b5c72297d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/sand clumps.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2388131,
+      "sha256": "ba684fd7c42f988ddd3099815acc23675c0fd59c9e851ee7f77c9030562a1356",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/sand particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 565762,
+      "sha256": "50210d7f2292af3dba465efa11b972cadcdd82f776ab10ffd5b3fbda0b6fe5c5",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/sand pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1774580,
+      "sha256": "b9983690ae6868c4037933c59245f1d5d718178ec38aa83e2545d151ce288b52",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Sand.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1505949,
+      "sha256": "6f1a1ed9184d145af05d54802a4ef1c6e10f71f6d67cf275eb3a0f5ad81ef737",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "soil/Topsoil pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1330731,
+      "sha256": "0b8401056c216ba70563d3939def80b0d061bbe393d471a07e4cf8206754b1f4",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Concrete rubble pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1996301,
+      "sha256": "cd3838072b5aa4950dfe7adf524287c8efe3cde5f65b8f3d34d4e20b90a45674",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Concrete rubble.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1601708,
+      "sha256": "6f7c59012c84e6646512b698f53030f0b740d646e7d00fd706332aac33061854",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Crushed stone pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1662874,
+      "sha256": "8e008f3d4a7c89a8ed484a041fb0193dae5efd589f244b609f5d48af5d2ce07f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling granite particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1435161,
+      "sha256": "7bf0a834d69ad7c42d669a4c1d7c61b2b65a93afbfbcf71f3decf4b2b87edd7d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling gravel particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 643055,
+      "sha256": "0747f1850b40525734dc851c22a0cfdfce1011ab2031b4fd5719fa57846c5728",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling limestone particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1828248,
+      "sha256": "ad45ec8124aa81a16941a51a8eeff6fbe25f330b679ccc24d8609bc567f14841",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling marble particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1739684,
+      "sha256": "79a4d632886168c836ec9954fd77a79ffca77f8d4a1e6cc23455115812c322f4",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling rubble particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 950873,
+      "sha256": "9c4bcea712d90bbe58ec66cda88e444cfe646eddc7597c64d757797797e27959",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling stone fragments.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 969893,
+      "sha256": "a51bc0ed3664edf61bf668cfb39ae80560c1547afd478e21505a95905a61007d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Falling stone particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1341832,
+      "sha256": "4133040d83f34cf01d48917e62dbdfdcfea8c85bc4b73aa064dd0f398d819138",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Granite pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2224693,
+      "sha256": "a4fd861992e879922bea0d5b73d19563bd57d34737095febe2eada25d4b6e86d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Granite terrain texture.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2224693,
+      "sha256": "a4fd861992e879922bea0d5b73d19563bd57d34737095febe2eada25d4b6e86d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Gravel pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1986995,
+      "sha256": "78fc12925971ce9c33125bebbdfc1caa1db7c698f16d38df83d4672bac434dd0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/gravel.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1237977,
+      "sha256": "c4f40af2567d343b42840f614f182bd45dcca3b3b37a1e5fcdf55f9df59772d8",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual granite pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 4371260,
+      "sha256": "ec750c3c7c775a407b139c282c042a737d343d71a17442034a3593fb91671a02",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual gravel stones.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3140133,
+      "sha256": "903b7d5d23e462c8ad54e924d83ab74e6beefaee22963d7242345ede4e61f834",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual limestone pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3722929,
+      "sha256": "c65e990be916259f45ae5b8d3b9427fe40fa1736699dc30cdd64ee080245f4cb",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual marble pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1059338,
+      "sha256": "bbe199680039d092119bb301d34c628fcc8605c2502043dcf0c78dff6c994176",
+      "modified_from_v2": true
+    },
+    {
+      "rel_path": "rocks/Individual rubble pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3133002,
+      "sha256": "0b2dd9fdb48477687668be2271a521be2340e13d1f6679d141707a15d13af67a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual stone pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2730294,
+      "sha256": "18e5452bdc55f688465f41025c5ea155448774d15ba2402463c3af8876ec56bf",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Individual stones.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3771191,
+      "sha256": "0d7e841fc58245b5751a05accf0014cd43a7d8235acd8bbccd04e85acb79100d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Limestone pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2380432,
+      "sha256": "5a509dc26946b3258734a25436a1e68c8341c2199661623c21413b489758581b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Marble pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2374550,
+      "sha256": "822c66cced4805a39c7956b1e8aed58d71f862b852254dc572a21ee1fbdf2dde",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Rubble pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1988248,
+      "sha256": "aa955fccbd61d9d2d5e5ac5469d2ee9095cb8cab42c0b3244e0a9c820122501e",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "rocks/Stone pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1732985,
+      "sha256": "5270eca650c5bc09c455a3e266412a7d4b0b6c206626f2c965fba7d3cc32a0f6",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Brick pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2249845,
+      "sha256": "ada47dec0de9c3340f1457344f54ea65dc6e3d7048f8effc3f71916f3c9d2360",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Broken asphalt pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2113689,
+      "sha256": "7a7f46df8aa162e55285c427c131a0c0a91f325b51b856115b04dd9424e8becd",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Concrete clumps and splashes.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2419046,
+      "sha256": "40c9a3c32581152566a603c4cf859a4342d8b25057b14a0063a188f276593de2",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Construction Debris & Waste.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 774100,
+      "sha256": "7f8d284114af1d6647e7f087f8466adb8ebaa12251aab28425adc3b3624a0760",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/DRAINAGE & UNDERGROUND UTILITIES.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 769876,
+      "sha256": "4815697eb48d7674456c7a108cca062d0e0f890b74fa3c1b27d87864e402612b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Falling asphalt particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 482691,
+      "sha256": "83edce426e2d900019d428c18320793498932905d28bc8550feaccc126458752",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Falling brick particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1278500,
+      "sha256": "87008ebd05608d3e6eda0d3ccdfa187f974110c0cf300952292d5cd4ba01a0da",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Falling concrete particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 853738,
+      "sha256": "e0627175fe3364b0223bd753e20a1c1d763b650b11bb4fa15fd4958f45e85e58",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Falling debris.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1616457,
+      "sha256": "b4bc23c8fcf0d92b5d2af0c55c977f39090609583fa9f621974989ea7fe45fe7",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Individual asphalt pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 702742,
+      "sha256": "a13954be3679ed9acd9c70bdc82588736edb9448bf1859dca1a924961fc5d130",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Individual bricks.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 778583,
+      "sha256": "bcbedae858175c3ecf28ba75bdb7ecce755627dcaca1e2ce7e3b906c97d61893",
+      "modified_from_v2": true
+    },
+    {
+      "rel_path": "construction_materials/Individual concrete pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3592375,
+      "sha256": "e6017d550a1fdba6b2b225b05d5d226903bfcd77bcab5fbc1e1d6843b937d4b0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/individual pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 735388,
+      "sha256": "d38320930051d2d8d9c88ca28cab528c0200c6761c568f6ab84c3c2e210caef8",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/individual Pipe.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2652809,
+      "sha256": "2180ce60eacb269fe9b3dfa8ea9205ae78753234b163a4d9797d25eff10a857d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Individual rebar pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2629057,
+      "sha256": "fe0f94b2c04a694bb7acfcf75f7a0a946a2b33600b91297947dd112fb6b50254",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Individual steel pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 521069,
+      "sha256": "cf8c2e8fbc3525d2ace77292d1c03c9e2aea7eb76a0ff9cb73365bde9e8383bd",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Individual timber pieces.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 770807,
+      "sha256": "2b3f9f2208582218a85baef4fb3b63cb50bcf1e372ff9dd392bc00a86a8e4b16",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Metal particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 305190,
+      "sha256": "e8e9ea76b26387cbbeb0a4d882f8b65ee5e49bcd69425355fc571131354023c0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Metal particles2.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 144530,
+      "sha256": "7b026fdb1366cbeb688e07a32399397e400e083231ac419ce037fc65334779de",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Pipe pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2210124,
+      "sha256": "a7ed40b3ec2444afa81fd0340c3c20342c57246fddd2d1ad8e933986517ccf5d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Pouring particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1654826,
+      "sha256": "33aa42d201ca5262f47bd74af31d48ebf8f5538686de4ff9c858749514d7108d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Rebar bundle.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2290331,
+      "sha256": "86db6207ce5a63b1c04f51a4805494b675b7385e76057059e78d3baefdf6bdd1",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Rebar particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 511726,
+      "sha256": "4d9f30bf533340d670fa5b39289d6958131f4d8926ec5f85e2e3ed554ca7bcb0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Reinforced concrete pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2195435,
+      "sha256": "fdf1c21e8ba1532e9758da82792e4aaa82039eaa53b78e49a05d5def68d80345",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Steel beam pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1185484,
+      "sha256": "4053d5ab8e79c7b4c5d1136ca5190f06ef8599f0cde482feedaee2095d473a1a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Timber pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2093599,
+      "sha256": "136dd80fe853143a1d1c9ccdbf198e605718bddbb6aaf0b94e91c223b065ab23",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Wet concrete pile.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1692306,
+      "sha256": "50afdb9ce0822c2fd931b6014149029551a16009887bce351416e19ee6530d36",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "construction_materials/Wood particles.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 300403,
+      "sha256": "253696b95c8521b84359348a46e972a7ca1afd66d7b46b962229bc569414b67b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/BUILDING STRUCTURES.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2617193,
+      "sha256": "636f87dcf4124ecc6f384496ac30038fc569d2d1e688bf3c37f9be9c1a9b3d6d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE CONTAINERS & STORAGE.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2876106,
+      "sha256": "e61d2962f7f65c309b754a5fc3a448685c003079d42adc599ac9fee82d7be27a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE DECORATION & BACKGROUND OBJECTS.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 696561,
+      "sha256": "310276713837c39be867c27eb4d8c5ca46dd4d0a414aee74e98e31e8c74f1893",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE LIGHTING & WARNING SIGNS.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2223647,
+      "sha256": "3c192522e45b7e20caa8f01f3dc4078201e33511e62bf54ae1d9176a79d4953b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE SAFETY STRUCTURES.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2130420,
+      "sha256": "9dcf9ad74c5c8532a3d12a505a51432ef1157edc86bebe4a7f8350a48ca74684",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE TOOLS.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1762279,
+      "sha256": "7432b00a4821c45eeab2c0db1c9ee125bfb75f42f1233a663bdea26d4b9126ac",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/CONSTRUCTION SITE UTILITY EQUIPMENT.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 3160719,
+      "sha256": "45025b11e2945f64b8979b3514c68ece31b927ed37cd81d7b7a91608ad6d9f71",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/INDIVIDUAL BUILDING STRUCTURES.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 682996,
+      "sha256": "0ea798f30966d8944eb9dac8a418d21600c9c8bfadb628d9bfdeab516d5f237d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/INDUSTRIAL BUILDING DETAILS.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 923341,
+      "sha256": "1cbe1c1b6cf08b2a630f2e72821fb5684ad1e3fdcd37035934d3f3d8080ae10f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/LADDERS, RAMPS & ACCESS EQUIPMENT.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 498319,
+      "sha256": "f38432bbbc2c2b77a9c678f1a153b808ced6c5eae9128d496b8b0d793fd05be0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "environment/SCAFFOLDING SYSTEMS & CONSTRUCTION PLATFORMS.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1863401,
+      "sha256": "6841ee286face8786c34a79384c6b743e03c6c198cae727a34f6a434b159fdad",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_01.png",
+      "width": 138,
+      "height": 209,
+      "mode": "RGBA",
+      "bytes": 32399,
+      "sha256": "c02b75a9651281ec59d7a3e71ceae59fd0a9f3a80b9f926e8adda268251a0664",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_02.png",
+      "width": 217,
+      "height": 290,
+      "mode": "RGBA",
+      "bytes": 72355,
+      "sha256": "9c7f6dd3467f72db9673753b769c5a18481414d7d2afcae80c802d9820f39390",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_03.png",
+      "width": 283,
+      "height": 343,
+      "mode": "RGBA",
+      "bytes": 108930,
+      "sha256": "fcd1c3745687bc5c6999366f2fa0da34a80b8fcf3d8b7d80f0fd2df7c9010301",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_04.png",
+      "width": 151,
+      "height": 271,
+      "mode": "RGBA",
+      "bytes": 28737,
+      "sha256": "583ba6da738bbf323cedf19d7a6d317b2d8ad67250cf0df8abe63b3d2bf32947",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_05.png",
+      "width": 272,
+      "height": 351,
+      "mode": "RGBA",
+      "bytes": 58793,
+      "sha256": "f5568ce6bdad93c8f0da7b2cb3eb28d6987d99644f63ac194b5ceb332f30501a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_06.png",
+      "width": 119,
+      "height": 314,
+      "mode": "RGBA",
+      "bytes": 23863,
+      "sha256": "c87e96ec6f5369948edb30af8940268bc2c72a7dfb9ba7e817e2e0ac96f4c66f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_07.png",
+      "width": 236,
+      "height": 134,
+      "mode": "RGBA",
+      "bytes": 38069,
+      "sha256": "c01e82433590b9e9e3f198b2bcb914128adf30ea30472c7ae7d70cb9894b71b2",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_08.png",
+      "width": 208,
+      "height": 134,
+      "mode": "RGBA",
+      "bytes": 33997,
+      "sha256": "9839a2942690c620594ea759ab0c7b500cf74e2a9a62a912777e32d350dcd8ea",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_09.png",
+      "width": 316,
+      "height": 176,
+      "mode": "RGBA",
+      "bytes": 74856,
+      "sha256": "f1398c7544290b4699767b9687b6274dc787b639805d29992f068a61c7ebb77f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_10.png",
+      "width": 256,
+      "height": 138,
+      "mode": "RGBA",
+      "bytes": 44547,
+      "sha256": "35e9c7e8ddd69b894a31e654f162c3b85ae9f2a53bb4a4c653b582d75cd61964",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_11.png",
+      "width": 252,
+      "height": 142,
+      "mode": "RGBA",
+      "bytes": 47302,
+      "sha256": "b90382f3d894fd26861c559bac55ce49dca46ca0155e730402a384794a982c7d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_12.png",
+      "width": 210,
+      "height": 160,
+      "mode": "RGBA",
+      "bytes": 39424,
+      "sha256": "9639fbdf6e2038a126f614a7f3618143359a7456e7ffe9d1ed4128751745dbff",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_13.png",
+      "width": 283,
+      "height": 130,
+      "mode": "RGBA",
+      "bytes": 47873,
+      "sha256": "f8d1d111bdf31486837d958524bd78836cff3b888b6afeab39b2e20867923582",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_14.png",
+      "width": 268,
+      "height": 136,
+      "mode": "RGBA",
+      "bytes": 44932,
+      "sha256": "6d3d57484c75170e0680109e8de30bc1caa66623581832cf5c97ba3e726cf511",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_15.png",
+      "width": 170,
+      "height": 143,
+      "mode": "RGBA",
+      "bytes": 36019,
+      "sha256": "7b5ba444d57e0a4faeb4402d4fb153b39fc01558b8fad77f4c29e00a6d3721ac",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_16.png",
+      "width": 212,
+      "height": 131,
+      "mode": "RGBA",
+      "bytes": 38079,
+      "sha256": "aae5736b67e3583fcedccbb1cb3e2ccb15ea7d0e41acad03cd788dcb8e48aec1",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_17.png",
+      "width": 252,
+      "height": 211,
+      "mode": "RGBA",
+      "bytes": 78547,
+      "sha256": "185baaf6a645339b58f895d4dc2f27673fb98be58222442275f4ac159f675486",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_18.png",
+      "width": 152,
+      "height": 160,
+      "mode": "RGBA",
+      "bytes": 27134,
+      "sha256": "f10e62cda7e062a1a30ed96a4a4049b3e746226583d8eb0fc617d2bcec415910",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_19.png",
+      "width": 156,
+      "height": 167,
+      "mode": "RGBA",
+      "bytes": 32194,
+      "sha256": "033f9076f1d08d9b1d724bbbeaa8deaef09b967846630d60fa6a782dfbfc0d5b",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_20.png",
+      "width": 109,
+      "height": 132,
+      "mode": "RGBA",
+      "bytes": 16229,
+      "sha256": "5a5c7b408526cf57417d33c554fd1d43099e18b8fbce4796dc488038090d4f32",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_21.png",
+      "width": 151,
+      "height": 153,
+      "mode": "RGBA",
+      "bytes": 29808,
+      "sha256": "5e7a6cdc3ab8350b2f3a76e2dfce5c7c663a27f183b1cbfda5c214732b6be29f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_22.png",
+      "width": 143,
+      "height": 147,
+      "mode": "RGBA",
+      "bytes": 25986,
+      "sha256": "cc6b60875eed086ae5a8706e66f0d70fa0d60c7916021fb05e733e769df4c0e2",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_23.png",
+      "width": 249,
+      "height": 181,
+      "mode": "RGBA",
+      "bytes": 36209,
+      "sha256": "ecfd9c1127982f6ddffb98f9c785118229e21b4fc74818da15fadbb6e159b1bd",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_24.png",
+      "width": 255,
+      "height": 148,
+      "mode": "RGBA",
+      "bytes": 29450,
+      "sha256": "55d7105cb2427fe18c7571e895bab3188efc4f1c3e1e45e3b7acb9c61d459610",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_25.png",
+      "width": 229,
+      "height": 286,
+      "mode": "RGBA",
+      "bytes": 45259,
+      "sha256": "1658d439d89c6c5dd19403fee330e21944b95dc0f7e91e509a5f9bd5ada3476a",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_26.png",
+      "width": 192,
+      "height": 155,
+      "mode": "RGBA",
+      "bytes": 35612,
+      "sha256": "c4b827124dd0a3918195afbefa0530dcacf035b3260605378cdeea5cf7879895",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_27.png",
+      "width": 413,
+      "height": 143,
+      "mode": "RGBA",
+      "bytes": 78596,
+      "sha256": "169d25cfe1c6abbecb50d9cdf9a5a68860304b6a30a042951237a476b7fac01d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_28.png",
+      "width": 218,
+      "height": 147,
+      "mode": "RGBA",
+      "bytes": 38487,
+      "sha256": "a2e9dd11ecd95cdd10c0f7b343871a58dc205c2c68fd814b9f1137d514a741dc",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_29.png",
+      "width": 301,
+      "height": 135,
+      "mode": "RGBA",
+      "bytes": 45204,
+      "sha256": "b5244cf8b7d34ba30bf0e18f2ef321b2aaff557134a6efdf8072175c552973cc",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_30.png",
+      "width": 423,
+      "height": 224,
+      "mode": "RGBA",
+      "bytes": 92946,
+      "sha256": "b579a9cff47da0a23575e8d127872a6dd7625c3da5bf8c0eed92704df55f9145",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_and_soil_side_31.png",
+      "width": 93,
+      "height": 85,
+      "mode": "RGBA",
+      "bytes": 9674,
+      "sha256": "30dbe3c01f5e76e121c2fe9e4ff338956f4410914c1c4a6fa33a00c2225001ed",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_01.png",
+      "width": 226,
+      "height": 376,
+      "mode": "RGBA",
+      "bytes": 84831,
+      "sha256": "129492e03d78932e2a46a9c237056b0d0fcb52514d024b221a8f0c9bcd903d53",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_02.png",
+      "width": 353,
+      "height": 439,
+      "mode": "RGBA",
+      "bytes": 169694,
+      "sha256": "b3339b9e45c6685a3eebcf0e6c5407f1dd21b626b2153eb2b02096b7886daa58",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_03.png",
+      "width": 494,
+      "height": 520,
+      "mode": "RGBA",
+      "bytes": 299524,
+      "sha256": "c3c181af59586cb7e774556ee9aa62d10549ae7b0dd96839cbcadc85639b5e63",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_04.png",
+      "width": 317,
+      "height": 475,
+      "mode": "RGBA",
+      "bytes": 146234,
+      "sha256": "6e8ff71d0a8c55fd5e44632f950050a489d144a83d573771c08b3cbe47ac7ba2",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_05.png",
+      "width": 353,
+      "height": 476,
+      "mode": "RGBA",
+      "bytes": 148073,
+      "sha256": "32c7839ab24cff27b4ee8f94cdbb4036df2ad618a870fbc99ff48b17fa779b91",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_06.png",
+      "width": 404,
+      "height": 485,
+      "mode": "RGBA",
+      "bytes": 128637,
+      "sha256": "82c6a9d7b0461838c2f3568a6ea064d22081ce8243b48733b646cb2f701ddad5",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_07.png",
+      "width": 345,
+      "height": 166,
+      "mode": "RGBA",
+      "bytes": 70200,
+      "sha256": "ced9c5a11cfa050e9b19763431166a5e383cf0bf22f2d1e7f1a6c49492d677d7",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_08.png",
+      "width": 341,
+      "height": 181,
+      "mode": "RGBA",
+      "bytes": 91322,
+      "sha256": "8ae8209aa4c97c8b8c4b19e1506afbf32b858d51d9a88c66542e4a795ee5cff6",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_09.png",
+      "width": 369,
+      "height": 109,
+      "mode": "RGBA",
+      "bytes": 50466,
+      "sha256": "8a34dd876c923194ae70204b3437dbcb2881061acd957912f95622f5882672f0",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_10.png",
+      "width": 379,
+      "height": 183,
+      "mode": "RGBA",
+      "bytes": 86562,
+      "sha256": "11782e13af06a452228c31b01dae16abea8632dfdc11e7ec06d75c2a4101a386",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_11.png",
+      "width": 338,
+      "height": 199,
+      "mode": "RGBA",
+      "bytes": 106882,
+      "sha256": "c91cf8d68f707c4ea1849ddf582d715cd2735f7efbc9537ecdee975c9c181e85",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_12.png",
+      "width": 355,
+      "height": 131,
+      "mode": "RGBA",
+      "bytes": 65376,
+      "sha256": "40d84552082ed407759197ac9203e4e6a09e56bf9433c62fa1de510aaf1d162f",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_13.png",
+      "width": 368,
+      "height": 175,
+      "mode": "RGBA",
+      "bytes": 96326,
+      "sha256": "20729b10922a24e4f413cba7de9a579f5aa2be16a13a7e66204d6d331d849192",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_14.png",
+      "width": 331,
+      "height": 211,
+      "mode": "RGBA",
+      "bytes": 100942,
+      "sha256": "73fb10ebcacef9865cb372be95d5a5f8e1926c9c1b7e4d1436a18d88f154263d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_15.png",
+      "width": 351,
+      "height": 154,
+      "mode": "RGBA",
+      "bytes": 62250,
+      "sha256": "f9847f16d63f5c6881a2782678bb13e7efe037bd018cb5fd650bee33705200da",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_16.png",
+      "width": 403,
+      "height": 115,
+      "mode": "RGBA",
+      "bytes": 69459,
+      "sha256": "bef625d6380ff600039f66ae59370937910361f5cd63197eee93afb7fe2c4694",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_17.png",
+      "width": 384,
+      "height": 95,
+      "mode": "RGBA",
+      "bytes": 63923,
+      "sha256": "1d145de627047f21637ac90b45c705925dd9c86850d7c58ac977ad5bfbd3ae64",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/extracted_side_view/veg_landscaping_18.png",
+      "width": 398,
+      "height": 91,
+      "mode": "RGBA",
+      "bytes": 46473,
+      "sha256": "37f02b981f55ccff3ac4a538e3d171948f8975bb52226e56e775790dccd47a94",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/LANDSCAPING & VEGETATION.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2399587,
+      "sha256": "18d53f360c75ffd4d2d1126c60196a021222ec6163fcf192362b38da3a32005d",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "vegetation/Rocks, Trees & Environmental Objects for a realistic.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 2205278,
+      "sha256": "6d5c3df4425e143c1bf3e9efe5bb8db8e6ad7d2c24d583c01103dd91fe75872c",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects1.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1641005,
+      "sha256": "9abcfefdb412a217e202c0933da20e4683b0e396b64098f46bc4226d87892189",
+      "modified_from_v2": false
+    },
+    {
+      "rel_path": "other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects2.png",
+      "width": 2720,
+      "height": 1530,
+      "mode": "RGBA",
+      "bytes": 1368761,
+      "sha256": "66da8a6d29034562944ddfae4396fc5f3a5221902f325612f65604f795357670",
+      "modified_from_v2": false
+    }
+  ]
+}

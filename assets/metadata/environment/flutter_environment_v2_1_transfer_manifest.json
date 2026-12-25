@@ -1,0 +1,2774 @@
+{
+  "phase": "17.6",
+  "source_package": "environment_assets_v2_1",
+  "transferred_count": 162,
+  "excluded_files": [
+    "rocks/Granite terrain texture.png"
+  ],
+  "bucket_counts": {
+    "backgrounds": 7,
+    "ground": 23,
+    "soil": 16,
+    "rocks": 24,
+    "construction_materials": 28,
+    "other_materials": 13,
+    "vegetation": 51
+  },
+  "all_sha256_matched": true,
+  "files": [
+    {
+      "source_rel": "backgrounds/bg_layer_a_sky_atmosphere.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_a_sky_atmosphere.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        3840,
+        1080
+      ],
+      "bytes": 179215,
+      "source_sha256": "fd67ac5d7f0a357756027a69f9c3776cbe4cab817e2d8626147641f8af8b3aa4",
+      "dest_sha256": "fd67ac5d7f0a357756027a69f9c3776cbe4cab817e2d8626147641f8af8b3aa4",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_b_distant_hills_mountains.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_b_distant_hills_mountains.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        395,
+        3840,
+        685
+      ],
+      "bytes": 384658,
+      "source_sha256": "766bcb0c746f8949d80e0a9547ce8aaad1d08be3da6602ff692b04595512f10c",
+      "dest_sha256": "766bcb0c746f8949d80e0a9547ce8aaad1d08be3da6602ff692b04595512f10c",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_c_far_industrial_skyline.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_c_far_industrial_skyline.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        650,
+        3840,
+        430
+      ],
+      "bytes": 253823,
+      "source_sha256": "dc04e6c60022926d4ba82981cdf4e1335013e6ed9cff3d2922b62811f0bdafe4",
+      "dest_sha256": "dc04e6c60022926d4ba82981cdf4e1335013e6ed9cff3d2922b62811f0bdafe4",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_d_distant_buildings_and_cranes.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_d_distant_buildings_and_cranes.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        339,
+        3840,
+        553
+      ],
+      "bytes": 37205,
+      "source_sha256": "f642226ceed99fb6ca65829cb42bf9c9de2e28da5bd92d28018b1c170605d85b",
+      "dest_sha256": "f642226ceed99fb6ca65829cb42bf9c9de2e28da5bd92d28018b1c170605d85b",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_e_midground_industrial_structures.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_e_midground_industrial_structures.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        131,
+        614,
+        3479,
+        280
+      ],
+      "bytes": 197459,
+      "source_sha256": "53ba8a26c476e2eb646a59ae47ef0ad21b9366d51ef4611abb27a533a4119d4f",
+      "dest_sha256": "53ba8a26c476e2eb646a59ae47ef0ad21b9366d51ef4611abb27a533a4119d4f",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_f_near_construction_environment.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_f_near_construction_environment.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        579,
+        3840,
+        313
+      ],
+      "bytes": 147179,
+      "source_sha256": "6d5f385786fbce3cf38fe46c733247d3aef987f242fc504362dc889dcf015b2a",
+      "dest_sha256": "6d5f385786fbce3cf38fe46c733247d3aef987f242fc504362dc889dcf015b2a",
+      "verified": true
+    },
+    {
+      "source_rel": "backgrounds/bg_layer_g_ground_horizon_transition.png",
+      "flutter_asset_path": "assets/images/environment/backgrounds/bg_layer_g_ground_horizon_transition.png",
+      "category_folder": "backgrounds",
+      "width": 3840,
+      "height": 1080,
+      "tight_opaque_bbox_xywh": [
+        0,
+        843,
+        3840,
+        237
+      ],
+      "bytes": 203686,
+      "source_sha256": "8451ae4541c78f47028024eeb7221bbb21b5c422fcf0317c72da40943abc684e",
+      "dest_sha256": "8451ae4541c78f47028024eeb7221bbb21b5c422fcf0317c72da40943abc684e",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Asphalt terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Asphalt terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 830,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        830
+      ],
+      "bytes": 3889506,
+      "source_sha256": "e9c4184d7dc08e93e572718a1b18debcc09101c818681b3b3fff62bcd74029a1",
+      "dest_sha256": "e9c4184d7dc08e93e572718a1b18debcc09101c818681b3b3fff62bcd74029a1",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Brick terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Brick terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 6861294,
+      "source_sha256": "60adefe9d9d34574aacdebcaea296859e6c6ab3700e60ff644599e61ec49a453",
+      "dest_sha256": "60adefe9d9d34574aacdebcaea296859e6c6ab3700e60ff644599e61ec49a453",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Clay terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Clay terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 4179104,
+      "source_sha256": "2a3206ffa131d54b4f661c6f4261e59975d0b1dbee64b797d4bf56ed99d94563",
+      "dest_sha256": "2a3206ffa131d54b4f661c6f4261e59975d0b1dbee64b797d4bf56ed99d94563",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Concrete terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Concrete terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1115,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1115
+      ],
+      "bytes": 5176266,
+      "source_sha256": "65b2d9f52bc7b5dbf69607da7694c7c88e93b01fd9c1d33a2f4e584ad3374531",
+      "dest_sha256": "65b2d9f52bc7b5dbf69607da7694c7c88e93b01fd9c1d33a2f4e584ad3374531",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Crushed stone terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Crushed stone terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 7595530,
+      "source_sha256": "ca0d7d07772b732084f3c915795cf1e5135df6e4ae4472bc3ff4f62b21fafb30",
+      "dest_sha256": "ca0d7d07772b732084f3c915795cf1e5135df6e4ae4472bc3ff4f62b21fafb30",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Four ice asset variations.png",
+      "flutter_asset_path": "assets/images/environment/ground/Four ice asset variations.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        135,
+        160,
+        2439,
+        1295
+      ],
+      "bytes": 3152954,
+      "source_sha256": "804a4200698dae93db9edcffc75b74dfaf2657987ce8bdfbd84b46059bf54ef7",
+      "dest_sha256": "804a4200698dae93db9edcffc75b74dfaf2657987ce8bdfbd84b46059bf54ef7",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Four snow asset variations.png",
+      "flutter_asset_path": "assets/images/environment/ground/Four snow asset variations.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        100,
+        144,
+        2520,
+        1303
+      ],
+      "bytes": 3100558,
+      "source_sha256": "102009a825052264a9c68744bde3f14fd5290040d8e11158c9ba699454add842",
+      "dest_sha256": "102009a825052264a9c68744bde3f14fd5290040d8e11158c9ba699454add842",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Gravel terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Gravel terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 8138745,
+      "source_sha256": "d2184731fa5e2c3f165ac62c7b1b45d8e627f8543406406ef4a90e60a12b83cf",
+      "dest_sha256": "d2184731fa5e2c3f165ac62c7b1b45d8e627f8543406406ef4a90e60a12b83cf",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Limestone terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Limestone terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1155,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1155
+      ],
+      "bytes": 5103385,
+      "source_sha256": "0b57807ce9e35e903f173328e3d36f13b1c18af4c0c3a324ed9e083321adcb20",
+      "dest_sha256": "0b57807ce9e35e903f173328e3d36f13b1c18af4c0c3a324ed9e083321adcb20",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Marble terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Marble terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1215,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1215
+      ],
+      "bytes": 4653560,
+      "source_sha256": "9caa2e4221eb677651a4af33c0cf5e97b77d91645463aea0e7393e2f4784f8e0",
+      "dest_sha256": "9caa2e4221eb677651a4af33c0cf5e97b77d91645463aea0e7393e2f4784f8e0",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Metal pipe terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Metal pipe terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5373010,
+      "source_sha256": "7cb82fc9d15714894e3eb587cc914b0f029fc063a1d1850f6638868b0c1cdb91",
+      "dest_sha256": "7cb82fc9d15714894e3eb587cc914b0f029fc063a1d1850f6638868b0c1cdb91",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Mud terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Mud terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5137948,
+      "source_sha256": "01fc9229dfd2685ca880ebf6e0e4d3e2f6603d9665be3979b6a45c3f73b3888c",
+      "dest_sha256": "01fc9229dfd2685ca880ebf6e0e4d3e2f6603d9665be3979b6a45c3f73b3888c",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Rebar terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Rebar terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 810,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        810
+      ],
+      "bytes": 3781190,
+      "source_sha256": "6adc52ea086f147fa6e9c583913161661c70e1b25d9e026fdaff9e5fc61a2356",
+      "dest_sha256": "6adc52ea086f147fa6e9c583913161661c70e1b25d9e026fdaff9e5fc61a2356",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Reinforced concrete terrain.png",
+      "flutter_asset_path": "assets/images/environment/ground/Reinforced concrete terrain.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 980,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        980
+      ],
+      "bytes": 4154999,
+      "source_sha256": "29ad24aab0c49dd794132475529894661d81a04faa3270e63f0001a4c92dea4e",
+      "dest_sha256": "29ad24aab0c49dd794132475529894661d81a04faa3270e63f0001a4c92dea4e",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Rubble terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Rubble terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1105,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1105
+      ],
+      "bytes": 5519296,
+      "source_sha256": "7b43503dd29f99618f291580702bee1376057c00e7070829b62d583c424a2131",
+      "dest_sha256": "7b43503dd29f99618f291580702bee1376057c00e7070829b62d583c424a2131",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/sand terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/sand terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5832907,
+      "source_sha256": "020ceff7215dd44e1da4eb50f955fe7dc224368f5372cc923a1185ed93c5f19a",
+      "dest_sha256": "020ceff7215dd44e1da4eb50f955fe7dc224368f5372cc923a1185ed93c5f19a",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Soil terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Soil terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5100612,
+      "source_sha256": "66fe6ee18ad0c87fdd748c9248564b49a62b42a4d3537958dbfcf6432159ad18",
+      "dest_sha256": "66fe6ee18ad0c87fdd748c9248564b49a62b42a4d3537958dbfcf6432159ad18",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Steel surface texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Steel surface texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 6378537,
+      "source_sha256": "5977191a9d465a4ec1d38bd1621dd2213a91ca281e5d6b0d7f568dd350550f65",
+      "dest_sha256": "5977191a9d465a4ec1d38bd1621dd2213a91ca281e5d6b0d7f568dd350550f65",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Stone terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Stone terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 6911206,
+      "source_sha256": "fb3a1c1f135e0b1b5d8198ce4554fcbc9a2265cb27feeec989340a6664165dbf",
+      "dest_sha256": "fb3a1c1f135e0b1b5d8198ce4554fcbc9a2265cb27feeec989340a6664165dbf",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Timber surface texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Timber surface texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5763494,
+      "source_sha256": "19c8f8b02134b718ddaccdb1772468baa4606cae2022e2a00e372a139e3f8ff4",
+      "dest_sha256": "19c8f8b02134b718ddaccdb1772468baa4606cae2022e2a00e372a139e3f8ff4",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Topsoil terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Topsoil terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 6959788,
+      "source_sha256": "51c9b92824162820f710ffdbc888939c435908abbc6686978e778b7441ec730a",
+      "dest_sha256": "51c9b92824162820f710ffdbc888939c435908abbc6686978e778b7441ec730a",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/water texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/water texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        100,
+        98,
+        2519,
+        1361
+      ],
+      "bytes": 2804345,
+      "source_sha256": "663c42a70d012701d6bd609efc7d8578534b8965065196abe9e7de4d50db09b3",
+      "dest_sha256": "663c42a70d012701d6bd609efc7d8578534b8965065196abe9e7de4d50db09b3",
+      "verified": true
+    },
+    {
+      "source_rel": "ground/Wet concrete terrain texture.png",
+      "flutter_asset_path": "assets/images/environment/ground/Wet concrete terrain texture.png",
+      "category_folder": "ground",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        0,
+        0,
+        2720,
+        1530
+      ],
+      "bytes": 5024832,
+      "source_sha256": "778b77006846effb673709716a1bb95fa09a3447c372d37435649e47bd9af557",
+      "dest_sha256": "778b77006846effb673709716a1bb95fa09a3447c372d37435649e47bd9af557",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Clay pile.png",
+      "flutter_asset_path": "assets/images/environment/soil/Clay pile.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        278,
+        364,
+        2163,
+        802
+      ],
+      "bytes": 1468436,
+      "source_sha256": "9ed2eff4c6eee4ebbdc249c422e58ba7d0837a89ad5efc787079843838fb16f0",
+      "dest_sha256": "9ed2eff4c6eee4ebbdc249c422e58ba7d0837a89ad5efc787079843838fb16f0",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Excavator Digging, Soil Scoop & Dump Effects1.png",
+      "flutter_asset_path": "assets/images/environment/soil/Excavator Digging, Soil Scoop & Dump Effects1.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        85,
+        164,
+        2556,
+        1281
+      ],
+      "bytes": 2417464,
+      "source_sha256": "62073ed796d06689e212ac8f44f1966dcbfa02567ead1fea311d47f9ad5eae37",
+      "dest_sha256": "62073ed796d06689e212ac8f44f1966dcbfa02567ead1fea311d47f9ad5eae37",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Excavator Digging, Soil Scoop & Dump Effects2.png",
+      "flutter_asset_path": "assets/images/environment/soil/Excavator Digging, Soil Scoop & Dump Effects2.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        83,
+        85,
+        2554,
+        1376
+      ],
+      "bytes": 2614558,
+      "source_sha256": "b1fd3533f5df3bbfa7f27dde34c63d48baa49e4e66daf3ac69adba3d6804fa25",
+      "dest_sha256": "b1fd3533f5df3bbfa7f27dde34c63d48baa49e4e66daf3ac69adba3d6804fa25",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Falling clay particles.png",
+      "flutter_asset_path": "assets/images/environment/soil/Falling clay particles.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        146,
+        135,
+        2429,
+        1274
+      ],
+      "bytes": 1143452,
+      "source_sha256": "9b721d167ef72f35491bd49a5d326a392aad106e0ed9fd175529485e212650a6",
+      "dest_sha256": "9b721d167ef72f35491bd49a5d326a392aad106e0ed9fd175529485e212650a6",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Falling topsoil particles.png",
+      "flutter_asset_path": "assets/images/environment/soil/Falling topsoil particles.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        460,
+        158,
+        1843,
+        1157
+      ],
+      "bytes": 149356,
+      "source_sha256": "b1db28f4ad74e8942fad172d22903ff8846aec98712085ce5c6bfa05a466351a",
+      "dest_sha256": "b1db28f4ad74e8942fad172d22903ff8846aec98712085ce5c6bfa05a466351a",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Individual clay chunks.png",
+      "flutter_asset_path": "assets/images/environment/soil/Individual clay chunks.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        159,
+        131,
+        2401,
+        1284
+      ],
+      "bytes": 2553818,
+      "source_sha256": "62962d743f380f8690e37d0aab35097fa01dee04145a0f4df3b8da49d5b32b5b",
+      "dest_sha256": "62962d743f380f8690e37d0aab35097fa01dee04145a0f4df3b8da49d5b32b5b",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Individual mud clumps.png",
+      "flutter_asset_path": "assets/images/environment/soil/Individual mud clumps.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        100,
+        98,
+        2515,
+        1333
+      ],
+      "bytes": 2048887,
+      "source_sha256": "29b498eed4ec3a3dab39f00a972c5fe0e30a8e2b3382033c43ee1f254405db1f",
+      "dest_sha256": "29b498eed4ec3a3dab39f00a972c5fe0e30a8e2b3382033c43ee1f254405db1f",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Individual topsoil clumps.png",
+      "flutter_asset_path": "assets/images/environment/soil/Individual topsoil clumps.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        146,
+        118,
+        2430,
+        1303
+      ],
+      "bytes": 1953869,
+      "source_sha256": "fe8ebf2fe7e624a0899c9f68731f13d7ec1b38ea6da4974562b0fbc6c0664759",
+      "dest_sha256": "fe8ebf2fe7e624a0899c9f68731f13d7ec1b38ea6da4974562b0fbc6c0664759",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Loose soil pile.png",
+      "flutter_asset_path": "assets/images/environment/soil/Loose soil pile.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        207,
+        435,
+        2306,
+        706
+      ],
+      "bytes": 978609,
+      "source_sha256": "663d1054a2ae8cce8cc9cb88b1bfe76752ed416fb1ff4207355e5830fd43ee4d",
+      "dest_sha256": "663d1054a2ae8cce8cc9cb88b1bfe76752ed416fb1ff4207355e5830fd43ee4d",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Mud particles.png",
+      "flutter_asset_path": "assets/images/environment/soil/Mud particles.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        148,
+        135,
+        2425,
+        1263
+      ],
+      "bytes": 1115890,
+      "source_sha256": "88a0e52e002d0aae15f219c2eefb6f2ed7255dfc5ce6fe039ae34c2f300864e7",
+      "dest_sha256": "88a0e52e002d0aae15f219c2eefb6f2ed7255dfc5ce6fe039ae34c2f300864e7",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Mud pile.png",
+      "flutter_asset_path": "assets/images/environment/soil/Mud pile.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        196,
+        398,
+        2328,
+        765
+      ],
+      "bytes": 1291824,
+      "source_sha256": "7aaeec65fb67a4104f9310b8de3d7d080df51a52e7460dce6ca4ae6b5c72297d",
+      "dest_sha256": "7aaeec65fb67a4104f9310b8de3d7d080df51a52e7460dce6ca4ae6b5c72297d",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/sand clumps.png",
+      "flutter_asset_path": "assets/images/environment/soil/sand clumps.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        122,
+        147,
+        2476,
+        1234
+      ],
+      "bytes": 2388131,
+      "source_sha256": "ba684fd7c42f988ddd3099815acc23675c0fd59c9e851ee7f77c9030562a1356",
+      "dest_sha256": "ba684fd7c42f988ddd3099815acc23675c0fd59c9e851ee7f77c9030562a1356",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/sand particles.png",
+      "flutter_asset_path": "assets/images/environment/soil/sand particles.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        638,
+        101,
+        1394,
+        1336
+      ],
+      "bytes": 565762,
+      "source_sha256": "50210d7f2292af3dba465efa11b972cadcdd82f776ab10ffd5b3fbda0b6fe5c5",
+      "dest_sha256": "50210d7f2292af3dba465efa11b972cadcdd82f776ab10ffd5b3fbda0b6fe5c5",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/sand pile.png",
+      "flutter_asset_path": "assets/images/environment/soil/sand pile.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        207,
+        436,
+        2306,
+        704
+      ],
+      "bytes": 1774580,
+      "source_sha256": "b9983690ae6868c4037933c59245f1d5d718178ec38aa83e2545d151ce288b52",
+      "dest_sha256": "b9983690ae6868c4037933c59245f1d5d718178ec38aa83e2545d151ce288b52",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Sand.png",
+      "flutter_asset_path": "assets/images/environment/soil/Sand.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        291,
+        458,
+        2138,
+        615
+      ],
+      "bytes": 1505949,
+      "source_sha256": "6f1a1ed9184d145af05d54802a4ef1c6e10f71f6d67cf275eb3a0f5ad81ef737",
+      "dest_sha256": "6f1a1ed9184d145af05d54802a4ef1c6e10f71f6d67cf275eb3a0f5ad81ef737",
+      "verified": true
+    },
+    {
+      "source_rel": "soil/Topsoil pile.png",
+      "flutter_asset_path": "assets/images/environment/soil/Topsoil pile.png",
+      "category_folder": "soil",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        199,
+        419,
+        2323,
+        798
+      ],
+      "bytes": 1330731,
+      "source_sha256": "0b8401056c216ba70563d3939def80b0d061bbe393d471a07e4cf8206754b1f4",
+      "dest_sha256": "0b8401056c216ba70563d3939def80b0d061bbe393d471a07e4cf8206754b1f4",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Concrete rubble pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Concrete rubble pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        198,
+        414,
+        2326,
+        746
+      ],
+      "bytes": 1996301,
+      "source_sha256": "cd3838072b5aa4950dfe7adf524287c8efe3cde5f65b8f3d34d4e20b90a45674",
+      "dest_sha256": "cd3838072b5aa4950dfe7adf524287c8efe3cde5f65b8f3d34d4e20b90a45674",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Concrete rubble.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Concrete rubble.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        288,
+        435,
+        2143,
+        637
+      ],
+      "bytes": 1601708,
+      "source_sha256": "6f7c59012c84e6646512b698f53030f0b740d646e7d00fd706332aac33061854",
+      "dest_sha256": "6f7c59012c84e6646512b698f53030f0b740d646e7d00fd706332aac33061854",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Crushed stone pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Crushed stone pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        268,
+        363,
+        2184,
+        805
+      ],
+      "bytes": 1662874,
+      "source_sha256": "8e008f3d4a7c89a8ed484a041fb0193dae5efd589f244b609f5d48af5d2ce07f",
+      "dest_sha256": "8e008f3d4a7c89a8ed484a041fb0193dae5efd589f244b609f5d48af5d2ce07f",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling granite particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling granite particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        170,
+        141,
+        2323,
+        1242
+      ],
+      "bytes": 1435161,
+      "source_sha256": "7bf0a834d69ad7c42d669a4c1d7c61b2b65a93afbfbcf71f3decf4b2b87edd7d",
+      "dest_sha256": "7bf0a834d69ad7c42d669a4c1d7c61b2b65a93afbfbcf71f3decf4b2b87edd7d",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling gravel particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling gravel particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        219,
+        174,
+        2283,
+        1181
+      ],
+      "bytes": 643055,
+      "source_sha256": "0747f1850b40525734dc851c22a0cfdfce1011ab2031b4fd5719fa57846c5728",
+      "dest_sha256": "0747f1850b40525734dc851c22a0cfdfce1011ab2031b4fd5719fa57846c5728",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling limestone particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling limestone particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        179,
+        159,
+        2541,
+        1368
+      ],
+      "bytes": 1828248,
+      "source_sha256": "ad45ec8124aa81a16941a51a8eeff6fbe25f330b679ccc24d8609bc567f14841",
+      "dest_sha256": "ad45ec8124aa81a16941a51a8eeff6fbe25f330b679ccc24d8609bc567f14841",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling marble particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling marble particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        183,
+        191,
+        2536,
+        1336
+      ],
+      "bytes": 1739684,
+      "source_sha256": "79a4d632886168c836ec9954fd77a79ffca77f8d4a1e6cc23455115812c322f4",
+      "dest_sha256": "79a4d632886168c836ec9954fd77a79ffca77f8d4a1e6cc23455115812c322f4",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling rubble particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling rubble particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        163,
+        143,
+        2554,
+        1384
+      ],
+      "bytes": 950873,
+      "source_sha256": "9c4bcea712d90bbe58ec66cda88e444cfe646eddc7597c64d757797797e27959",
+      "dest_sha256": "9c4bcea712d90bbe58ec66cda88e444cfe646eddc7597c64d757797797e27959",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling stone fragments.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling stone fragments.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        230,
+        172,
+        2210,
+        1168
+      ],
+      "bytes": 969893,
+      "source_sha256": "a51bc0ed3664edf61bf668cfb39ae80560c1547afd478e21505a95905a61007d",
+      "dest_sha256": "a51bc0ed3664edf61bf668cfb39ae80560c1547afd478e21505a95905a61007d",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Falling stone particles.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Falling stone particles.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        144,
+        144,
+        2431,
+        1254
+      ],
+      "bytes": 1341832,
+      "source_sha256": "4133040d83f34cf01d48917e62dbdfdcfea8c85bc4b73aa064dd0f398d819138",
+      "dest_sha256": "4133040d83f34cf01d48917e62dbdfdcfea8c85bc4b73aa064dd0f398d819138",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Granite pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Granite pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        163,
+        375,
+        2394,
+        784
+      ],
+      "bytes": 2224693,
+      "source_sha256": "a4fd861992e879922bea0d5b73d19563bd57d34737095febe2eada25d4b6e86d",
+      "dest_sha256": "a4fd861992e879922bea0d5b73d19563bd57d34737095febe2eada25d4b6e86d",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Gravel pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Gravel pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        185,
+        448,
+        2320,
+        747
+      ],
+      "bytes": 1986995,
+      "source_sha256": "78fc12925971ce9c33125bebbdfc1caa1db7c698f16d38df83d4672bac434dd0",
+      "dest_sha256": "78fc12925971ce9c33125bebbdfc1caa1db7c698f16d38df83d4672bac434dd0",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/gravel.png",
+      "flutter_asset_path": "assets/images/environment/rocks/gravel.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        288,
+        435,
+        2143,
+        637
+      ],
+      "bytes": 1237977,
+      "source_sha256": "c4f40af2567d343b42840f614f182bd45dcca3b3b37a1e5fcdf55f9df59772d8",
+      "dest_sha256": "c4f40af2567d343b42840f614f182bd45dcca3b3b37a1e5fcdf55f9df59772d8",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual granite pieces.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual granite pieces.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        100,
+        87,
+        2520,
+        1369
+      ],
+      "bytes": 4371260,
+      "source_sha256": "ec750c3c7c775a407b139c282c042a737d343d71a17442034a3593fb91671a02",
+      "dest_sha256": "ec750c3c7c775a407b139c282c042a737d343d71a17442034a3593fb91671a02",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual gravel stones.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual gravel stones.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        107,
+        103,
+        2506,
+        1331
+      ],
+      "bytes": 3140133,
+      "source_sha256": "903b7d5d23e462c8ad54e924d83ab74e6beefaee22963d7242345ede4e61f834",
+      "dest_sha256": "903b7d5d23e462c8ad54e924d83ab74e6beefaee22963d7242345ede4e61f834",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual limestone pieces.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual limestone pieces.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        101,
+        105,
+        2519,
+        1337
+      ],
+      "bytes": 3722929,
+      "source_sha256": "c65e990be916259f45ae5b8d3b9427fe40fa1736699dc30cdd64ee080245f4cb",
+      "dest_sha256": "c65e990be916259f45ae5b8d3b9427fe40fa1736699dc30cdd64ee080245f4cb",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual marble pieces.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual marble pieces.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        241,
+        206,
+        2181,
+        1112
+      ],
+      "bytes": 1059338,
+      "source_sha256": "bbe199680039d092119bb301d34c628fcc8605c2502043dcf0c78dff6c994176",
+      "dest_sha256": "bbe199680039d092119bb301d34c628fcc8605c2502043dcf0c78dff6c994176",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual rubble pieces.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual rubble pieces.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        101,
+        99,
+        2519,
+        1332
+      ],
+      "bytes": 3133002,
+      "source_sha256": "0b2dd9fdb48477687668be2271a521be2340e13d1f6679d141707a15d13af67a",
+      "dest_sha256": "0b2dd9fdb48477687668be2271a521be2340e13d1f6679d141707a15d13af67a",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual stone pieces.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual stone pieces.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        155,
+        150,
+        2410,
+        1239
+      ],
+      "bytes": 2730294,
+      "source_sha256": "18e5452bdc55f688465f41025c5ea155448774d15ba2402463c3af8876ec56bf",
+      "dest_sha256": "18e5452bdc55f688465f41025c5ea155448774d15ba2402463c3af8876ec56bf",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Individual stones.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Individual stones.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        99,
+        96,
+        2621,
+        1431
+      ],
+      "bytes": 3771191,
+      "source_sha256": "0d7e841fc58245b5751a05accf0014cd43a7d8235acd8bbccd04e85acb79100d",
+      "dest_sha256": "0d7e841fc58245b5751a05accf0014cd43a7d8235acd8bbccd04e85acb79100d",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Limestone pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Limestone pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        209,
+        339,
+        2302,
+        913
+      ],
+      "bytes": 2380432,
+      "source_sha256": "5a509dc26946b3258734a25436a1e68c8341c2199661623c21413b489758581b",
+      "dest_sha256": "5a509dc26946b3258734a25436a1e68c8341c2199661623c21413b489758581b",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Marble pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Marble pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        185,
+        351,
+        2351,
+        873
+      ],
+      "bytes": 2374550,
+      "source_sha256": "822c66cced4805a39c7956b1e8aed58d71f862b852254dc572a21ee1fbdf2dde",
+      "dest_sha256": "822c66cced4805a39c7956b1e8aed58d71f862b852254dc572a21ee1fbdf2dde",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Rubble pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Rubble pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        252,
+        414,
+        2216,
+        762
+      ],
+      "bytes": 1988248,
+      "source_sha256": "aa955fccbd61d9d2d5e5ac5469d2ee9095cb8cab42c0b3244e0a9c820122501e",
+      "dest_sha256": "aa955fccbd61d9d2d5e5ac5469d2ee9095cb8cab42c0b3244e0a9c820122501e",
+      "verified": true
+    },
+    {
+      "source_rel": "rocks/Stone pile.png",
+      "flutter_asset_path": "assets/images/environment/rocks/Stone pile.png",
+      "category_folder": "rocks",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        271,
+        441,
+        2178,
+        700
+      ],
+      "bytes": 1732985,
+      "source_sha256": "5270eca650c5bc09c455a3e266412a7d4b0b6c206626f2c965fba7d3cc32a0f6",
+      "dest_sha256": "5270eca650c5bc09c455a3e266412a7d4b0b6c206626f2c965fba7d3cc32a0f6",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Brick pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Brick pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        234,
+        361,
+        2486,
+        1164
+      ],
+      "bytes": 2249845,
+      "source_sha256": "ada47dec0de9c3340f1457344f54ea65dc6e3d7048f8effc3f71916f3c9d2360",
+      "dest_sha256": "ada47dec0de9c3340f1457344f54ea65dc6e3d7048f8effc3f71916f3c9d2360",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Broken asphalt pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Broken asphalt pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        229,
+        375,
+        2260,
+        880
+      ],
+      "bytes": 2113689,
+      "source_sha256": "7a7f46df8aa162e55285c427c131a0c0a91f325b51b856115b04dd9424e8becd",
+      "dest_sha256": "7a7f46df8aa162e55285c427c131a0c0a91f325b51b856115b04dd9424e8becd",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Concrete clumps and splashes.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Concrete clumps and splashes.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        94,
+        125,
+        2527,
+        1307
+      ],
+      "bytes": 2419046,
+      "source_sha256": "40c9a3c32581152566a603c4cf859a4342d8b25057b14a0063a188f276593de2",
+      "dest_sha256": "40c9a3c32581152566a603c4cf859a4342d8b25057b14a0063a188f276593de2",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Construction Debris & Waste.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Construction Debris & Waste.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        233,
+        238,
+        2245,
+        1080
+      ],
+      "bytes": 774100,
+      "source_sha256": "7f8d284114af1d6647e7f087f8466adb8ebaa12251aab28425adc3b3624a0760",
+      "dest_sha256": "7f8d284114af1d6647e7f087f8466adb8ebaa12251aab28425adc3b3624a0760",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/DRAINAGE & UNDERGROUND UTILITIES.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/DRAINAGE & UNDERGROUND UTILITIES.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        243,
+        229,
+        2199,
+        1083
+      ],
+      "bytes": 769876,
+      "source_sha256": "4815697eb48d7674456c7a108cca062d0e0f890b74fa3c1b27d87864e402612b",
+      "dest_sha256": "4815697eb48d7674456c7a108cca062d0e0f890b74fa3c1b27d87864e402612b",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Falling asphalt particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Falling asphalt particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        257,
+        166,
+        2132,
+        1238
+      ],
+      "bytes": 482691,
+      "source_sha256": "83edce426e2d900019d428c18320793498932905d28bc8550feaccc126458752",
+      "dest_sha256": "83edce426e2d900019d428c18320793498932905d28bc8550feaccc126458752",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Falling brick particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Falling brick particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        175,
+        168,
+        2373,
+        1220
+      ],
+      "bytes": 1278500,
+      "source_sha256": "87008ebd05608d3e6eda0d3ccdfa187f974110c0cf300952292d5cd4ba01a0da",
+      "dest_sha256": "87008ebd05608d3e6eda0d3ccdfa187f974110c0cf300952292d5cd4ba01a0da",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Falling concrete particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Falling concrete particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        197,
+        181,
+        2285,
+        1191
+      ],
+      "bytes": 853738,
+      "source_sha256": "e0627175fe3364b0223bd753e20a1c1d763b650b11bb4fa15fd4958f45e85e58",
+      "dest_sha256": "e0627175fe3364b0223bd753e20a1c1d763b650b11bb4fa15fd4958f45e85e58",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Falling debris.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Falling debris.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        171,
+        160,
+        2348,
+        1204
+      ],
+      "bytes": 1616457,
+      "source_sha256": "b4bc23c8fcf0d92b5d2af0c55c977f39090609583fa9f621974989ea7fe45fe7",
+      "dest_sha256": "b4bc23c8fcf0d92b5d2af0c55c977f39090609583fa9f621974989ea7fe45fe7",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual asphalt pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual asphalt pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        257,
+        239,
+        2187,
+        1057
+      ],
+      "bytes": 702742,
+      "source_sha256": "a13954be3679ed9acd9c70bdc82588736edb9448bf1859dca1a924961fc5d130",
+      "dest_sha256": "a13954be3679ed9acd9c70bdc82588736edb9448bf1859dca1a924961fc5d130",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual bricks.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual bricks.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        258,
+        231,
+        2144,
+        1048
+      ],
+      "bytes": 778583,
+      "source_sha256": "bcbedae858175c3ecf28ba75bdb7ecce755627dcaca1e2ce7e3b906c97d61893",
+      "dest_sha256": "bcbedae858175c3ecf28ba75bdb7ecce755627dcaca1e2ce7e3b906c97d61893",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual concrete pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual concrete pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        99,
+        107,
+        2522,
+        1343
+      ],
+      "bytes": 3592375,
+      "source_sha256": "e6017d550a1fdba6b2b225b05d5d226903bfcd77bcab5fbc1e1d6843b937d4b0",
+      "dest_sha256": "e6017d550a1fdba6b2b225b05d5d226903bfcd77bcab5fbc1e1d6843b937d4b0",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/individual pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/individual pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        217,
+        237,
+        2206,
+        1072
+      ],
+      "bytes": 735388,
+      "source_sha256": "d38320930051d2d8d9c88ca28cab528c0200c6761c568f6ab84c3c2e210caef8",
+      "dest_sha256": "d38320930051d2d8d9c88ca28cab528c0200c6761c568f6ab84c3c2e210caef8",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/individual Pipe.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/individual Pipe.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        146,
+        105,
+        2428,
+        1321
+      ],
+      "bytes": 2652809,
+      "source_sha256": "2180ce60eacb269fe9b3dfa8ea9205ae78753234b163a4d9797d25eff10a857d",
+      "dest_sha256": "2180ce60eacb269fe9b3dfa8ea9205ae78753234b163a4d9797d25eff10a857d",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual rebar pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual rebar pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        100,
+        103,
+        2520,
+        1327
+      ],
+      "bytes": 2629057,
+      "source_sha256": "fe0f94b2c04a694bb7acfcf75f7a0a946a2b33600b91297947dd112fb6b50254",
+      "dest_sha256": "fe0f94b2c04a694bb7acfcf75f7a0a946a2b33600b91297947dd112fb6b50254",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual steel pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual steel pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        259,
+        239,
+        2133,
+        1035
+      ],
+      "bytes": 521069,
+      "source_sha256": "cf8c2e8fbc3525d2ace77292d1c03c9e2aea7eb76a0ff9cb73365bde9e8383bd",
+      "dest_sha256": "cf8c2e8fbc3525d2ace77292d1c03c9e2aea7eb76a0ff9cb73365bde9e8383bd",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Individual timber pieces.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Individual timber pieces.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        206,
+        256,
+        2264,
+        1028
+      ],
+      "bytes": 770807,
+      "source_sha256": "2b3f9f2208582218a85baef4fb3b63cb50bcf1e372ff9dd392bc00a86a8e4b16",
+      "dest_sha256": "2b3f9f2208582218a85baef4fb3b63cb50bcf1e372ff9dd392bc00a86a8e4b16",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Metal particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Metal particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        254,
+        214,
+        2200,
+        1138
+      ],
+      "bytes": 305190,
+      "source_sha256": "e8e9ea76b26387cbbeb0a4d882f8b65ee5e49bcd69425355fc571131354023c0",
+      "dest_sha256": "e8e9ea76b26387cbbeb0a4d882f8b65ee5e49bcd69425355fc571131354023c0",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Metal particles2.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Metal particles2.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        341,
+        289,
+        1975,
+        1058
+      ],
+      "bytes": 144530,
+      "source_sha256": "7b026fdb1366cbeb688e07a32399397e400e083231ac419ce037fc65334779de",
+      "dest_sha256": "7b026fdb1366cbeb688e07a32399397e400e083231ac419ce037fc65334779de",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Pipe pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Pipe pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        248,
+        371,
+        2224,
+        788
+      ],
+      "bytes": 2210124,
+      "source_sha256": "a7ed40b3ec2444afa81fd0340c3c20342c57246fddd2d1ad8e933986517ccf5d",
+      "dest_sha256": "a7ed40b3ec2444afa81fd0340c3c20342c57246fddd2d1ad8e933986517ccf5d",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Pouring particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Pouring particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        124,
+        118,
+        2458,
+        1308
+      ],
+      "bytes": 1654826,
+      "source_sha256": "33aa42d201ca5262f47bd74af31d48ebf8f5538686de4ff9c858749514d7108d",
+      "dest_sha256": "33aa42d201ca5262f47bd74af31d48ebf8f5538686de4ff9c858749514d7108d",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Rebar bundle.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Rebar bundle.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        206,
+        457,
+        2309,
+        582
+      ],
+      "bytes": 2290331,
+      "source_sha256": "86db6207ce5a63b1c04f51a4805494b675b7385e76057059e78d3baefdf6bdd1",
+      "dest_sha256": "86db6207ce5a63b1c04f51a4805494b675b7385e76057059e78d3baefdf6bdd1",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Rebar particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Rebar particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        224,
+        150,
+        2166,
+        1250
+      ],
+      "bytes": 511726,
+      "source_sha256": "4d9f30bf533340d670fa5b39289d6958131f4d8926ec5f85e2e3ed554ca7bcb0",
+      "dest_sha256": "4d9f30bf533340d670fa5b39289d6958131f4d8926ec5f85e2e3ed554ca7bcb0",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Reinforced concrete pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Reinforced concrete pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        155,
+        365,
+        2410,
+        796
+      ],
+      "bytes": 2195435,
+      "source_sha256": "fdf1c21e8ba1532e9758da82792e4aaa82039eaa53b78e49a05d5def68d80345",
+      "dest_sha256": "fdf1c21e8ba1532e9758da82792e4aaa82039eaa53b78e49a05d5def68d80345",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Steel beam pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Steel beam pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        359,
+        584,
+        2002,
+        653
+      ],
+      "bytes": 1185484,
+      "source_sha256": "4053d5ab8e79c7b4c5d1136ca5190f06ef8599f0cde482feedaee2095d473a1a",
+      "dest_sha256": "4053d5ab8e79c7b4c5d1136ca5190f06ef8599f0cde482feedaee2095d473a1a",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Timber pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Timber pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        271,
+        447,
+        2178,
+        637
+      ],
+      "bytes": 2093599,
+      "source_sha256": "136dd80fe853143a1d1c9ccdbf198e605718bddbb6aaf0b94e91c223b065ab23",
+      "dest_sha256": "136dd80fe853143a1d1c9ccdbf198e605718bddbb6aaf0b94e91c223b065ab23",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Wet concrete pile.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Wet concrete pile.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        228,
+        419,
+        2264,
+        742
+      ],
+      "bytes": 1692306,
+      "source_sha256": "50afdb9ce0822c2fd931b6014149029551a16009887bce351416e19ee6530d36",
+      "dest_sha256": "50afdb9ce0822c2fd931b6014149029551a16009887bce351416e19ee6530d36",
+      "verified": true
+    },
+    {
+      "source_rel": "construction_materials/Wood particles.png",
+      "flutter_asset_path": "assets/images/environment/construction_materials/Wood particles.png",
+      "category_folder": "construction_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        247,
+        165,
+        2110,
+        1214
+      ],
+      "bytes": 300403,
+      "source_sha256": "253696b95c8521b84359348a46e972a7ca1afd66d7b46b962229bc569414b67b",
+      "dest_sha256": "253696b95c8521b84359348a46e972a7ca1afd66d7b46b962229bc569414b67b",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/BUILDING STRUCTURES.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/BUILDING STRUCTURES.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        70,
+        209,
+        2590,
+        1110
+      ],
+      "bytes": 2617193,
+      "source_sha256": "636f87dcf4124ecc6f384496ac30038fc569d2d1e688bf3c37f9be9c1a9b3d6d",
+      "dest_sha256": "636f87dcf4124ecc6f384496ac30038fc569d2d1e688bf3c37f9be9c1a9b3d6d",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE CONTAINERS & STORAGE.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE CONTAINERS & STORAGE.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        70,
+        65,
+        2575,
+        1428
+      ],
+      "bytes": 2876106,
+      "source_sha256": "e61d2962f7f65c309b754a5fc3a448685c003079d42adc599ac9fee82d7be27a",
+      "dest_sha256": "e61d2962f7f65c309b754a5fc3a448685c003079d42adc599ac9fee82d7be27a",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE DECORATION & BACKGROUND OBJECTS.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE DECORATION & BACKGROUND OBJECTS.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        258,
+        198,
+        2174,
+        1166
+      ],
+      "bytes": 696561,
+      "source_sha256": "310276713837c39be867c27eb4d8c5ca46dd4d0a414aee74e98e31e8c74f1893",
+      "dest_sha256": "310276713837c39be867c27eb4d8c5ca46dd4d0a414aee74e98e31e8c74f1893",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE LIGHTING & WARNING SIGNS.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE LIGHTING & WARNING SIGNS.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        101,
+        87,
+        2518,
+        1373
+      ],
+      "bytes": 2223647,
+      "source_sha256": "3c192522e45b7e20caa8f01f3dc4078201e33511e62bf54ae1d9176a79d4953b",
+      "dest_sha256": "3c192522e45b7e20caa8f01f3dc4078201e33511e62bf54ae1d9176a79d4953b",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE SAFETY STRUCTURES.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE SAFETY STRUCTURES.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        71,
+        88,
+        2593,
+        1366
+      ],
+      "bytes": 2130420,
+      "source_sha256": "9dcf9ad74c5c8532a3d12a505a51432ef1157edc86bebe4a7f8350a48ca74684",
+      "dest_sha256": "9dcf9ad74c5c8532a3d12a505a51432ef1157edc86bebe4a7f8350a48ca74684",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE TOOLS.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE TOOLS.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        74,
+        103,
+        2546,
+        1349
+      ],
+      "bytes": 1762279,
+      "source_sha256": "7432b00a4821c45eeab2c0db1c9ee125bfb75f42f1233a663bdea26d4b9126ac",
+      "dest_sha256": "7432b00a4821c45eeab2c0db1c9ee125bfb75f42f1233a663bdea26d4b9126ac",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/CONSTRUCTION SITE UTILITY EQUIPMENT.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/CONSTRUCTION SITE UTILITY EQUIPMENT.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        56,
+        45,
+        2603,
+        1452
+      ],
+      "bytes": 3160719,
+      "source_sha256": "45025b11e2945f64b8979b3514c68ece31b927ed37cd81d7b7a91608ad6d9f71",
+      "dest_sha256": "45025b11e2945f64b8979b3514c68ece31b927ed37cd81d7b7a91608ad6d9f71",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/INDIVIDUAL BUILDING STRUCTURES.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/INDIVIDUAL BUILDING STRUCTURES.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        238,
+        237,
+        2189,
+        1086
+      ],
+      "bytes": 682996,
+      "source_sha256": "0ea798f30966d8944eb9dac8a418d21600c9c8bfadb628d9bfdeab516d5f237d",
+      "dest_sha256": "0ea798f30966d8944eb9dac8a418d21600c9c8bfadb628d9bfdeab516d5f237d",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/INDUSTRIAL BUILDING DETAILS.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/INDUSTRIAL BUILDING DETAILS.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        318,
+        168,
+        2044,
+        1139
+      ],
+      "bytes": 923341,
+      "source_sha256": "1cbe1c1b6cf08b2a630f2e72821fb5684ad1e3fdcd37035934d3f3d8080ae10f",
+      "dest_sha256": "1cbe1c1b6cf08b2a630f2e72821fb5684ad1e3fdcd37035934d3f3d8080ae10f",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/LADDERS, RAMPS & ACCESS EQUIPMENT.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/LADDERS, RAMPS & ACCESS EQUIPMENT.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        216,
+        169,
+        2239,
+        1212
+      ],
+      "bytes": 498319,
+      "source_sha256": "f38432bbbc2c2b77a9c678f1a153b808ced6c5eae9128d496b8b0d793fd05be0",
+      "dest_sha256": "f38432bbbc2c2b77a9c678f1a153b808ced6c5eae9128d496b8b0d793fd05be0",
+      "verified": true
+    },
+    {
+      "source_rel": "environment/SCAFFOLDING SYSTEMS & CONSTRUCTION PLATFORMS.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/SCAFFOLDING SYSTEMS & CONSTRUCTION PLATFORMS.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        70,
+        34,
+        2593,
+        1468
+      ],
+      "bytes": 1863401,
+      "source_sha256": "6841ee286face8786c34a79384c6b743e03c6c198cae727a34f6a434b159fdad",
+      "dest_sha256": "6841ee286face8786c34a79384c6b743e03c6c198cae727a34f6a434b159fdad",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_01.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_01.png",
+      "category_folder": "vegetation",
+      "width": 138,
+      "height": 209,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        130,
+        201
+      ],
+      "bytes": 32399,
+      "source_sha256": "c02b75a9651281ec59d7a3e71ceae59fd0a9f3a80b9f926e8adda268251a0664",
+      "dest_sha256": "c02b75a9651281ec59d7a3e71ceae59fd0a9f3a80b9f926e8adda268251a0664",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_02.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_02.png",
+      "category_folder": "vegetation",
+      "width": 217,
+      "height": 290,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        209,
+        282
+      ],
+      "bytes": 72355,
+      "source_sha256": "9c7f6dd3467f72db9673753b769c5a18481414d7d2afcae80c802d9820f39390",
+      "dest_sha256": "9c7f6dd3467f72db9673753b769c5a18481414d7d2afcae80c802d9820f39390",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_03.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_03.png",
+      "category_folder": "vegetation",
+      "width": 283,
+      "height": 343,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        275,
+        335
+      ],
+      "bytes": 108930,
+      "source_sha256": "fcd1c3745687bc5c6999366f2fa0da34a80b8fcf3d8b7d80f0fd2df7c9010301",
+      "dest_sha256": "fcd1c3745687bc5c6999366f2fa0da34a80b8fcf3d8b7d80f0fd2df7c9010301",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_04.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_04.png",
+      "category_folder": "vegetation",
+      "width": 151,
+      "height": 271,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        143,
+        263
+      ],
+      "bytes": 28737,
+      "source_sha256": "583ba6da738bbf323cedf19d7a6d317b2d8ad67250cf0df8abe63b3d2bf32947",
+      "dest_sha256": "583ba6da738bbf323cedf19d7a6d317b2d8ad67250cf0df8abe63b3d2bf32947",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_05.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_05.png",
+      "category_folder": "vegetation",
+      "width": 272,
+      "height": 351,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        264,
+        343
+      ],
+      "bytes": 58793,
+      "source_sha256": "f5568ce6bdad93c8f0da7b2cb3eb28d6987d99644f63ac194b5ceb332f30501a",
+      "dest_sha256": "f5568ce6bdad93c8f0da7b2cb3eb28d6987d99644f63ac194b5ceb332f30501a",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_06.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_06.png",
+      "category_folder": "vegetation",
+      "width": 119,
+      "height": 314,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        111,
+        306
+      ],
+      "bytes": 23863,
+      "source_sha256": "c87e96ec6f5369948edb30af8940268bc2c72a7dfb9ba7e817e2e0ac96f4c66f",
+      "dest_sha256": "c87e96ec6f5369948edb30af8940268bc2c72a7dfb9ba7e817e2e0ac96f4c66f",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_07.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_07.png",
+      "category_folder": "vegetation",
+      "width": 236,
+      "height": 134,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        228,
+        126
+      ],
+      "bytes": 38069,
+      "source_sha256": "c01e82433590b9e9e3f198b2bcb914128adf30ea30472c7ae7d70cb9894b71b2",
+      "dest_sha256": "c01e82433590b9e9e3f198b2bcb914128adf30ea30472c7ae7d70cb9894b71b2",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_08.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_08.png",
+      "category_folder": "vegetation",
+      "width": 208,
+      "height": 134,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        200,
+        126
+      ],
+      "bytes": 33997,
+      "source_sha256": "9839a2942690c620594ea759ab0c7b500cf74e2a9a62a912777e32d350dcd8ea",
+      "dest_sha256": "9839a2942690c620594ea759ab0c7b500cf74e2a9a62a912777e32d350dcd8ea",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_09.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_09.png",
+      "category_folder": "vegetation",
+      "width": 316,
+      "height": 176,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        308,
+        168
+      ],
+      "bytes": 74856,
+      "source_sha256": "f1398c7544290b4699767b9687b6274dc787b639805d29992f068a61c7ebb77f",
+      "dest_sha256": "f1398c7544290b4699767b9687b6274dc787b639805d29992f068a61c7ebb77f",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_10.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_10.png",
+      "category_folder": "vegetation",
+      "width": 256,
+      "height": 138,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        248,
+        130
+      ],
+      "bytes": 44547,
+      "source_sha256": "35e9c7e8ddd69b894a31e654f162c3b85ae9f2a53bb4a4c653b582d75cd61964",
+      "dest_sha256": "35e9c7e8ddd69b894a31e654f162c3b85ae9f2a53bb4a4c653b582d75cd61964",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_11.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_11.png",
+      "category_folder": "vegetation",
+      "width": 252,
+      "height": 142,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        244,
+        134
+      ],
+      "bytes": 47302,
+      "source_sha256": "b90382f3d894fd26861c559bac55ce49dca46ca0155e730402a384794a982c7d",
+      "dest_sha256": "b90382f3d894fd26861c559bac55ce49dca46ca0155e730402a384794a982c7d",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_12.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_12.png",
+      "category_folder": "vegetation",
+      "width": 210,
+      "height": 160,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        202,
+        152
+      ],
+      "bytes": 39424,
+      "source_sha256": "9639fbdf6e2038a126f614a7f3618143359a7456e7ffe9d1ed4128751745dbff",
+      "dest_sha256": "9639fbdf6e2038a126f614a7f3618143359a7456e7ffe9d1ed4128751745dbff",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_13.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_13.png",
+      "category_folder": "vegetation",
+      "width": 283,
+      "height": 130,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        275,
+        122
+      ],
+      "bytes": 47873,
+      "source_sha256": "f8d1d111bdf31486837d958524bd78836cff3b888b6afeab39b2e20867923582",
+      "dest_sha256": "f8d1d111bdf31486837d958524bd78836cff3b888b6afeab39b2e20867923582",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_14.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_14.png",
+      "category_folder": "vegetation",
+      "width": 268,
+      "height": 136,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        260,
+        128
+      ],
+      "bytes": 44932,
+      "source_sha256": "6d3d57484c75170e0680109e8de30bc1caa66623581832cf5c97ba3e726cf511",
+      "dest_sha256": "6d3d57484c75170e0680109e8de30bc1caa66623581832cf5c97ba3e726cf511",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_15.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_15.png",
+      "category_folder": "vegetation",
+      "width": 170,
+      "height": 143,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        162,
+        135
+      ],
+      "bytes": 36019,
+      "source_sha256": "7b5ba444d57e0a4faeb4402d4fb153b39fc01558b8fad77f4c29e00a6d3721ac",
+      "dest_sha256": "7b5ba444d57e0a4faeb4402d4fb153b39fc01558b8fad77f4c29e00a6d3721ac",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_16.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_16.png",
+      "category_folder": "vegetation",
+      "width": 212,
+      "height": 131,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        204,
+        123
+      ],
+      "bytes": 38079,
+      "source_sha256": "aae5736b67e3583fcedccbb1cb3e2ccb15ea7d0e41acad03cd788dcb8e48aec1",
+      "dest_sha256": "aae5736b67e3583fcedccbb1cb3e2ccb15ea7d0e41acad03cd788dcb8e48aec1",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_17.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_17.png",
+      "category_folder": "vegetation",
+      "width": 252,
+      "height": 211,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        244,
+        203
+      ],
+      "bytes": 78547,
+      "source_sha256": "185baaf6a645339b58f895d4dc2f27673fb98be58222442275f4ac159f675486",
+      "dest_sha256": "185baaf6a645339b58f895d4dc2f27673fb98be58222442275f4ac159f675486",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_18.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_18.png",
+      "category_folder": "vegetation",
+      "width": 152,
+      "height": 160,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        144,
+        152
+      ],
+      "bytes": 27134,
+      "source_sha256": "f10e62cda7e062a1a30ed96a4a4049b3e746226583d8eb0fc617d2bcec415910",
+      "dest_sha256": "f10e62cda7e062a1a30ed96a4a4049b3e746226583d8eb0fc617d2bcec415910",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_19.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_19.png",
+      "category_folder": "vegetation",
+      "width": 156,
+      "height": 167,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        148,
+        159
+      ],
+      "bytes": 32194,
+      "source_sha256": "033f9076f1d08d9b1d724bbbeaa8deaef09b967846630d60fa6a782dfbfc0d5b",
+      "dest_sha256": "033f9076f1d08d9b1d724bbbeaa8deaef09b967846630d60fa6a782dfbfc0d5b",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_20.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_20.png",
+      "category_folder": "vegetation",
+      "width": 109,
+      "height": 132,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        101,
+        124
+      ],
+      "bytes": 16229,
+      "source_sha256": "5a5c7b408526cf57417d33c554fd1d43099e18b8fbce4796dc488038090d4f32",
+      "dest_sha256": "5a5c7b408526cf57417d33c554fd1d43099e18b8fbce4796dc488038090d4f32",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_21.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_21.png",
+      "category_folder": "vegetation",
+      "width": 151,
+      "height": 153,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        143,
+        145
+      ],
+      "bytes": 29808,
+      "source_sha256": "5e7a6cdc3ab8350b2f3a76e2dfce5c7c663a27f183b1cbfda5c214732b6be29f",
+      "dest_sha256": "5e7a6cdc3ab8350b2f3a76e2dfce5c7c663a27f183b1cbfda5c214732b6be29f",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_22.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_22.png",
+      "category_folder": "vegetation",
+      "width": 143,
+      "height": 147,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        135,
+        139
+      ],
+      "bytes": 25986,
+      "source_sha256": "cc6b60875eed086ae5a8706e66f0d70fa0d60c7916021fb05e733e769df4c0e2",
+      "dest_sha256": "cc6b60875eed086ae5a8706e66f0d70fa0d60c7916021fb05e733e769df4c0e2",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_23.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_23.png",
+      "category_folder": "vegetation",
+      "width": 249,
+      "height": 181,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        241,
+        173
+      ],
+      "bytes": 36209,
+      "source_sha256": "ecfd9c1127982f6ddffb98f9c785118229e21b4fc74818da15fadbb6e159b1bd",
+      "dest_sha256": "ecfd9c1127982f6ddffb98f9c785118229e21b4fc74818da15fadbb6e159b1bd",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_24.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_24.png",
+      "category_folder": "vegetation",
+      "width": 255,
+      "height": 148,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        247,
+        140
+      ],
+      "bytes": 29450,
+      "source_sha256": "55d7105cb2427fe18c7571e895bab3188efc4f1c3e1e45e3b7acb9c61d459610",
+      "dest_sha256": "55d7105cb2427fe18c7571e895bab3188efc4f1c3e1e45e3b7acb9c61d459610",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_25.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_25.png",
+      "category_folder": "vegetation",
+      "width": 229,
+      "height": 286,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        221,
+        278
+      ],
+      "bytes": 45259,
+      "source_sha256": "1658d439d89c6c5dd19403fee330e21944b95dc0f7e91e509a5f9bd5ada3476a",
+      "dest_sha256": "1658d439d89c6c5dd19403fee330e21944b95dc0f7e91e509a5f9bd5ada3476a",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_26.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_26.png",
+      "category_folder": "vegetation",
+      "width": 192,
+      "height": 155,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        184,
+        147
+      ],
+      "bytes": 35612,
+      "source_sha256": "c4b827124dd0a3918195afbefa0530dcacf035b3260605378cdeea5cf7879895",
+      "dest_sha256": "c4b827124dd0a3918195afbefa0530dcacf035b3260605378cdeea5cf7879895",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_27.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_27.png",
+      "category_folder": "vegetation",
+      "width": 413,
+      "height": 143,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        405,
+        135
+      ],
+      "bytes": 78596,
+      "source_sha256": "169d25cfe1c6abbecb50d9cdf9a5a68860304b6a30a042951237a476b7fac01d",
+      "dest_sha256": "169d25cfe1c6abbecb50d9cdf9a5a68860304b6a30a042951237a476b7fac01d",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_28.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_28.png",
+      "category_folder": "vegetation",
+      "width": 218,
+      "height": 147,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        210,
+        139
+      ],
+      "bytes": 38487,
+      "source_sha256": "a2e9dd11ecd95cdd10c0f7b343871a58dc205c2c68fd814b9f1137d514a741dc",
+      "dest_sha256": "a2e9dd11ecd95cdd10c0f7b343871a58dc205c2c68fd814b9f1137d514a741dc",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_29.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_29.png",
+      "category_folder": "vegetation",
+      "width": 301,
+      "height": 135,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        293,
+        127
+      ],
+      "bytes": 45204,
+      "source_sha256": "b5244cf8b7d34ba30bf0e18f2ef321b2aaff557134a6efdf8072175c552973cc",
+      "dest_sha256": "b5244cf8b7d34ba30bf0e18f2ef321b2aaff557134a6efdf8072175c552973cc",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_30.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_30.png",
+      "category_folder": "vegetation",
+      "width": 423,
+      "height": 224,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        415,
+        216
+      ],
+      "bytes": 92946,
+      "source_sha256": "b579a9cff47da0a23575e8d127872a6dd7625c3da5bf8c0eed92704df55f9145",
+      "dest_sha256": "b579a9cff47da0a23575e8d127872a6dd7625c3da5bf8c0eed92704df55f9145",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_and_soil_side_31.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_and_soil_side_31.png",
+      "category_folder": "vegetation",
+      "width": 93,
+      "height": 85,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        85,
+        77
+      ],
+      "bytes": 9674,
+      "source_sha256": "30dbe3c01f5e76e121c2fe9e4ff338956f4410914c1c4a6fa33a00c2225001ed",
+      "dest_sha256": "30dbe3c01f5e76e121c2fe9e4ff338956f4410914c1c4a6fa33a00c2225001ed",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_01.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_01.png",
+      "category_folder": "vegetation",
+      "width": 226,
+      "height": 376,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        218,
+        368
+      ],
+      "bytes": 84831,
+      "source_sha256": "129492e03d78932e2a46a9c237056b0d0fcb52514d024b221a8f0c9bcd903d53",
+      "dest_sha256": "129492e03d78932e2a46a9c237056b0d0fcb52514d024b221a8f0c9bcd903d53",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_02.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_02.png",
+      "category_folder": "vegetation",
+      "width": 353,
+      "height": 439,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        345,
+        431
+      ],
+      "bytes": 169694,
+      "source_sha256": "b3339b9e45c6685a3eebcf0e6c5407f1dd21b626b2153eb2b02096b7886daa58",
+      "dest_sha256": "b3339b9e45c6685a3eebcf0e6c5407f1dd21b626b2153eb2b02096b7886daa58",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_03.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_03.png",
+      "category_folder": "vegetation",
+      "width": 494,
+      "height": 520,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        486,
+        512
+      ],
+      "bytes": 299524,
+      "source_sha256": "c3c181af59586cb7e774556ee9aa62d10549ae7b0dd96839cbcadc85639b5e63",
+      "dest_sha256": "c3c181af59586cb7e774556ee9aa62d10549ae7b0dd96839cbcadc85639b5e63",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_04.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_04.png",
+      "category_folder": "vegetation",
+      "width": 317,
+      "height": 475,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        309,
+        467
+      ],
+      "bytes": 146234,
+      "source_sha256": "6e8ff71d0a8c55fd5e44632f950050a489d144a83d573771c08b3cbe47ac7ba2",
+      "dest_sha256": "6e8ff71d0a8c55fd5e44632f950050a489d144a83d573771c08b3cbe47ac7ba2",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_05.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_05.png",
+      "category_folder": "vegetation",
+      "width": 353,
+      "height": 476,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        345,
+        468
+      ],
+      "bytes": 148073,
+      "source_sha256": "32c7839ab24cff27b4ee8f94cdbb4036df2ad618a870fbc99ff48b17fa779b91",
+      "dest_sha256": "32c7839ab24cff27b4ee8f94cdbb4036df2ad618a870fbc99ff48b17fa779b91",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_06.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_06.png",
+      "category_folder": "vegetation",
+      "width": 404,
+      "height": 485,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        396,
+        477
+      ],
+      "bytes": 128637,
+      "source_sha256": "82c6a9d7b0461838c2f3568a6ea064d22081ce8243b48733b646cb2f701ddad5",
+      "dest_sha256": "82c6a9d7b0461838c2f3568a6ea064d22081ce8243b48733b646cb2f701ddad5",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_07.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_07.png",
+      "category_folder": "vegetation",
+      "width": 345,
+      "height": 166,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        337,
+        158
+      ],
+      "bytes": 70200,
+      "source_sha256": "ced9c5a11cfa050e9b19763431166a5e383cf0bf22f2d1e7f1a6c49492d677d7",
+      "dest_sha256": "ced9c5a11cfa050e9b19763431166a5e383cf0bf22f2d1e7f1a6c49492d677d7",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_08.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_08.png",
+      "category_folder": "vegetation",
+      "width": 341,
+      "height": 181,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        333,
+        173
+      ],
+      "bytes": 91322,
+      "source_sha256": "8ae8209aa4c97c8b8c4b19e1506afbf32b858d51d9a88c66542e4a795ee5cff6",
+      "dest_sha256": "8ae8209aa4c97c8b8c4b19e1506afbf32b858d51d9a88c66542e4a795ee5cff6",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_09.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_09.png",
+      "category_folder": "vegetation",
+      "width": 369,
+      "height": 109,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        361,
+        101
+      ],
+      "bytes": 50466,
+      "source_sha256": "8a34dd876c923194ae70204b3437dbcb2881061acd957912f95622f5882672f0",
+      "dest_sha256": "8a34dd876c923194ae70204b3437dbcb2881061acd957912f95622f5882672f0",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_10.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_10.png",
+      "category_folder": "vegetation",
+      "width": 379,
+      "height": 183,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        371,
+        175
+      ],
+      "bytes": 86562,
+      "source_sha256": "11782e13af06a452228c31b01dae16abea8632dfdc11e7ec06d75c2a4101a386",
+      "dest_sha256": "11782e13af06a452228c31b01dae16abea8632dfdc11e7ec06d75c2a4101a386",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_11.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_11.png",
+      "category_folder": "vegetation",
+      "width": 338,
+      "height": 199,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        330,
+        191
+      ],
+      "bytes": 106882,
+      "source_sha256": "c91cf8d68f707c4ea1849ddf582d715cd2735f7efbc9537ecdee975c9c181e85",
+      "dest_sha256": "c91cf8d68f707c4ea1849ddf582d715cd2735f7efbc9537ecdee975c9c181e85",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_12.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_12.png",
+      "category_folder": "vegetation",
+      "width": 355,
+      "height": 131,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        347,
+        123
+      ],
+      "bytes": 65376,
+      "source_sha256": "40d84552082ed407759197ac9203e4e6a09e56bf9433c62fa1de510aaf1d162f",
+      "dest_sha256": "40d84552082ed407759197ac9203e4e6a09e56bf9433c62fa1de510aaf1d162f",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_13.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_13.png",
+      "category_folder": "vegetation",
+      "width": 368,
+      "height": 175,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        360,
+        167
+      ],
+      "bytes": 96326,
+      "source_sha256": "20729b10922a24e4f413cba7de9a579f5aa2be16a13a7e66204d6d331d849192",
+      "dest_sha256": "20729b10922a24e4f413cba7de9a579f5aa2be16a13a7e66204d6d331d849192",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_14.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_14.png",
+      "category_folder": "vegetation",
+      "width": 331,
+      "height": 211,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        323,
+        203
+      ],
+      "bytes": 100942,
+      "source_sha256": "73fb10ebcacef9865cb372be95d5a5f8e1926c9c1b7e4d1436a18d88f154263d",
+      "dest_sha256": "73fb10ebcacef9865cb372be95d5a5f8e1926c9c1b7e4d1436a18d88f154263d",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_15.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_15.png",
+      "category_folder": "vegetation",
+      "width": 351,
+      "height": 154,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        343,
+        146
+      ],
+      "bytes": 62250,
+      "source_sha256": "f9847f16d63f5c6881a2782678bb13e7efe037bd018cb5fd650bee33705200da",
+      "dest_sha256": "f9847f16d63f5c6881a2782678bb13e7efe037bd018cb5fd650bee33705200da",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_16.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_16.png",
+      "category_folder": "vegetation",
+      "width": 403,
+      "height": 115,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        395,
+        107
+      ],
+      "bytes": 69459,
+      "source_sha256": "bef625d6380ff600039f66ae59370937910361f5cd63197eee93afb7fe2c4694",
+      "dest_sha256": "bef625d6380ff600039f66ae59370937910361f5cd63197eee93afb7fe2c4694",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_17.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_17.png",
+      "category_folder": "vegetation",
+      "width": 384,
+      "height": 95,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        376,
+        87
+      ],
+      "bytes": 63923,
+      "source_sha256": "1d145de627047f21637ac90b45c705925dd9c86850d7c58ac977ad5bfbd3ae64",
+      "dest_sha256": "1d145de627047f21637ac90b45c705925dd9c86850d7c58ac977ad5bfbd3ae64",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/extracted_side_view/veg_landscaping_18.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/extracted_side_view/veg_landscaping_18.png",
+      "category_folder": "vegetation",
+      "width": 398,
+      "height": 91,
+      "tight_opaque_bbox_xywh": [
+        4,
+        4,
+        390,
+        83
+      ],
+      "bytes": 46473,
+      "source_sha256": "37f02b981f55ccff3ac4a538e3d171948f8975bb52226e56e775790dccd47a94",
+      "dest_sha256": "37f02b981f55ccff3ac4a538e3d171948f8975bb52226e56e775790dccd47a94",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/LANDSCAPING & VEGETATION.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/LANDSCAPING & VEGETATION.png",
+      "category_folder": "vegetation",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        80,
+        82,
+        2573,
+        1376
+      ],
+      "bytes": 2399587,
+      "source_sha256": "18d53f360c75ffd4d2d1126c60196a021222ec6163fcf192362b38da3a32005d",
+      "dest_sha256": "18d53f360c75ffd4d2d1126c60196a021222ec6163fcf192362b38da3a32005d",
+      "verified": true
+    },
+    {
+      "source_rel": "vegetation/Rocks, Trees & Environmental Objects for a realistic.png",
+      "flutter_asset_path": "assets/images/environment/vegetation/Rocks, Trees & Environmental Objects for a realistic.png",
+      "category_folder": "vegetation",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        92,
+        141,
+        2526,
+        1276
+      ],
+      "bytes": 2205278,
+      "source_sha256": "6d5c3df4425e143c1bf3e9efe5bb8db8e6ad7d2c24d583c01103dd91fe75872c",
+      "dest_sha256": "6d5c3df4425e143c1bf3e9efe5bb8db8e6ad7d2c24d583c01103dd91fe75872c",
+      "verified": true
+    },
+    {
+      "source_rel": "other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects1.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects1.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        96,
+        119,
+        2540,
+        1310
+      ],
+      "bytes": 1641005,
+      "source_sha256": "9abcfefdb412a217e202c0933da20e4683b0e396b64098f46bc4226d87892189",
+      "dest_sha256": "9abcfefdb412a217e202c0933da20e4683b0e396b64098f46bc4226d87892189",
+      "verified": true
+    },
+    {
+      "source_rel": "other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects2.png",
+      "flutter_asset_path": "assets/images/environment/other_materials/Construction Vehicle Smoke, Dust & Exhaust Effects2.png",
+      "category_folder": "other_materials",
+      "width": 2720,
+      "height": 1530,
+      "tight_opaque_bbox_xywh": [
+        127,
+        120,
+        2494,
+        1315
+      ],
+      "bytes": 1368761,
+      "source_sha256": "66da8a6d29034562944ddfae4396fc5f3a5221902f325612f65604f795357670",
+      "dest_sha256": "66da8a6d29034562944ddfae4396fc5f3a5221902f325612f65604f795357670",
+      "verified": true
+    }
+  ]
+}

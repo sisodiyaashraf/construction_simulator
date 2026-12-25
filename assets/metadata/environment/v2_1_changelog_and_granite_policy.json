@@ -1,0 +1,47 @@
+{
+  "from_version": "environment_assets_v2",
+  "to_version": "environment_assets_v2_1",
+  "repaired_files": [
+    {
+      "rel_path": "backgrounds/bg_layer_d_distant_buildings_and_cranes.png",
+      "v2_sha256": "134bb0e7a484be5c455c84fb1674d94fd8de60a2980eb5493734c68208997fcb",
+      "v2_1_sha256": "f642226ceed99fb6ca65829cb42bf9c9de2e28da5bd92d28018b1c170605d85b"
+    },
+    {
+      "rel_path": "rocks/Individual marble pieces.png",
+      "v2_sha256": "271f25646fee4f80f973604cdf5bb05f1a94dda8276d91e2a046b2cbeccf0f1f",
+      "v2_1_sha256": "bbe199680039d092119bb301d34c628fcc8605c2502043dcf0c78dff6c994176"
+    },
+    {
+      "rel_path": "construction_materials/Individual bricks.png",
+      "v2_sha256": "61763a93746f131514cc4ff6539c2d05844e7367b1828fc068aaa25098e15e08",
+      "v2_1_sha256": "bcbedae858175c3ecf28ba75bdb7ecce755627dcaca1e2ce7e3b906c97d61893"
+    }
+  ],
+  "brick_repaired_boxes_count": 7,
+  "marble_repaired_boxes_count": 8,
+  "background_wrap_mae": {
+    "bg_layer_a_sky_atmosphere.png": 0.0,
+    "bg_layer_b_distant_hills_mountains.png": 1.2139,
+    "bg_layer_c_far_industrial_skyline.png": 0.4403,
+    "bg_layer_d_distant_buildings_and_cranes.png": 0.4218,
+    "bg_layer_e_midground_industrial_structures.png": 0.0,
+    "bg_layer_f_near_construction_environment.png": 0.1178,
+    "bg_layer_g_ground_horizon_transition.png": 0.6368
+  },
+  "granite_duplicate_policy": {
+    "retained_in_processor": [
+      "rocks/Granite pile.png",
+      "rocks/Granite terrain texture.png"
+    ],
+    "identical_sha256": "aea48e52249b58089c0b9a438376085664a3bc4b504869ab80969be7e16ac23a",
+    "seamless_terrain_tile": false,
+    "flutter_integration_rule": "Include rocks/Granite pile.png as standalone boulder prop only; EXCLUDE rocks/Granite terrain texture.png from Flutter integration."
+  },
+  "preservation": {
+    "v2_173_files_untouched": true,
+    "v1_107_outputs_untouched": true,
+    "sources_116_untouched": true,
+    "flutter_git_status_porcelain": ""
+  }
+}

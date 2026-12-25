@@ -1,0 +1,1576 @@
+{
+  "package": "cement_mixer_truck_v1_2",
+  "based_on": "cement_mixer_truck_v1_1",
+  "reference_image": "C:\\Users\\sk\\Downloads\\construction vehicle\\Cement Mixer Truck.png",
+  "master_image": "master/cement_mixer_truck_master.png",
+  "master_sha256": "382f439a832acc7b525b43652164b3234622769f6394fd11da60b364395e4aee",
+  "canvas_size": [
+    2720,
+    1530
+  ],
+  "component_count": 39,
+  "modified_count": 3,
+  "preserved_v1_1_bit_exact_count": 36,
+  "components": [
+    {
+      "component_id": "cmx_chassis_frame",
+      "filename": "cmx_chassis_frame.png",
+      "group": "A_chassis",
+      "description": "Main longitudinal truck chassis frame & wheel well backing",
+      "parent": null,
+      "render_order": 1,
+      "animation_capability": "root",
+      "world_placement_xy": [
+        416,
+        908
+      ],
+      "pivot_local_xy": [
+        1037.0,
+        189.0
+      ],
+      "attachment_world_xy": [
+        1453.0,
+        1097.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        2070,
+        374
+      ],
+      "width": 2074,
+      "height": 378,
+      "mode": "RGBA",
+      "bytes": 118118,
+      "sha256": "78f96a2df0a2d9bcd679e8b66bff6f79e0cd2045bf51e3dae97d2c655bbf09c4",
+      "alpha_0_pct": 44.94,
+      "alpha_255_pct": 54.56,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 15,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_suspension_tandem",
+      "filename": "cmx_suspension_tandem.png",
+      "group": "F_wheels_suspension",
+      "description": "Rear tandem axle leaf-spring & trunnion suspension",
+      "parent": "cmx_chassis_frame",
+      "render_order": 2,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        788,
+        1008
+      ],
+      "pivot_local_xy": [
+        57.5,
+        90.5
+      ],
+      "attachment_world_xy": [
+        845.5,
+        1098.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        111,
+        177
+      ],
+      "width": 115,
+      "height": 181,
+      "mode": "RGBA",
+      "bytes": 22070,
+      "sha256": "6224569ecb397a2dcfc869b13995536b1f4c99ce5bf5ed66b36e20a405333b6a",
+      "alpha_0_pct": 46.03,
+      "alpha_255_pct": 53.61,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_rear_bumper",
+      "filename": "cmx_rear_bumper.png",
+      "group": "A_chassis",
+      "description": "Rear underride bumper guard",
+      "parent": "cmx_chassis_frame",
+      "render_order": 3,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        369,
+        968
+      ],
+      "pivot_local_xy": [
+        66.0,
+        81.5
+      ],
+      "attachment_world_xy": [
+        435.0,
+        1049.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        128,
+        159
+      ],
+      "width": 132,
+      "height": 163,
+      "mode": "RGBA",
+      "bytes": 18176,
+      "sha256": "6aefc410c381fdba1b27293151434e41d72c68a0838e3dd80554c3a3f64e0f7f",
+      "alpha_0_pct": 61.46,
+      "alpha_255_pct": 36.57,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_rear_lights",
+      "filename": "cmx_rear_lights.png",
+      "group": "G_mechanical",
+      "description": "Rear red/amber safety taillight assembly",
+      "parent": "cmx_chassis_frame",
+      "render_order": 4,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        442,
+        912
+      ],
+      "pivot_local_xy": [
+        25.5,
+        16.5
+      ],
+      "attachment_world_xy": [
+        467.5,
+        928.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        47,
+        29
+      ],
+      "width": 51,
+      "height": 33,
+      "mode": "RGBA",
+      "bytes": 1842,
+      "sha256": "7bdb6ca21e50062d101517f1a56e07e1c5e19f90755c6cbd0547ef46512f4160",
+      "alpha_0_pct": 55.02,
+      "alpha_255_pct": 39.87,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_fuel_tank",
+      "filename": "cmx_fuel_tank.png",
+      "group": "A_chassis",
+      "description": "Mid-chassis cylindrical fuel tank & guard rails",
+      "parent": "cmx_chassis_frame",
+      "render_order": 5,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1180,
+        952
+      ],
+      "pivot_local_xy": [
+        155.5,
+        84.5
+      ],
+      "attachment_world_xy": [
+        1335.5,
+        1036.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        307,
+        165
+      ],
+      "width": 311,
+      "height": 169,
+      "mode": "RGBA",
+      "bytes": 79639,
+      "sha256": "c7103ffa2ecda4031a86fbd5e0068a51bb6cc315a5d94fc0f98a8023321a79be",
+      "alpha_0_pct": 9.12,
+      "alpha_255_pct": 90.09,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_air_tanks",
+      "filename": "cmx_air_tanks.png",
+      "group": "A_chassis",
+      "description": "Rear frame compressed air reservoir tank",
+      "parent": "cmx_chassis_frame",
+      "render_order": 6,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        720,
+        818
+      ],
+      "pivot_local_xy": [
+        114.5,
+        54.5
+      ],
+      "attachment_world_xy": [
+        834.5,
+        872.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        225,
+        105
+      ],
+      "width": 229,
+      "height": 109,
+      "mode": "RGBA",
+      "bytes": 35137,
+      "sha256": "c3a30cd7b5484930bc0966b2ba436b864f1ccb2f9c87fb353be11e5729d877c4",
+      "alpha_0_pct": 26.35,
+      "alpha_255_pct": 72.79,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 4,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_battery_toolbox",
+      "filename": "cmx_battery_toolbox.png",
+      "group": "A_chassis",
+      "description": "Vertical silver battery/toolbox compartment",
+      "parent": "cmx_chassis_frame",
+      "render_order": 7,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1804,
+        954
+      ],
+      "pivot_local_xy": [
+        75.5,
+        91.5
+      ],
+      "attachment_world_xy": [
+        1879.5,
+        1045.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        147,
+        179
+      ],
+      "width": 151,
+      "height": 183,
+      "mode": "RGBA",
+      "bytes": 46997,
+      "sha256": "c935ddffaa16bf87fce70c5cdb0e680012e90a11a15ac6ef6af0ea25bfa39395",
+      "alpha_0_pct": 9.47,
+      "alpha_255_pct": 90.41,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_rear_wheel_arches",
+      "filename": "cmx_rear_wheel_arches.png",
+      "group": "F_wheels_suspension",
+      "description": "Yellow tandem rear wheel mudguards + marker light",
+      "parent": "cmx_chassis_frame",
+      "render_order": 8,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        496,
+        916
+      ],
+      "pivot_local_xy": [
+        350.5,
+        79.5
+      ],
+      "attachment_world_xy": [
+        846.5,
+        995.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        697,
+        155
+      ],
+      "width": 701,
+      "height": 159,
+      "mode": "RGBA",
+      "bytes": 113640,
+      "sha256": "8ccf0fd5cfb9ffb67e3428c86f3b8eb00a6fa15240324a09bd71038673af8c6a",
+      "alpha_0_pct": 43.4,
+      "alpha_255_pct": 55.93,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 2,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_mid_wheel_arch",
+      "filename": "cmx_mid_wheel_arch.png",
+      "group": "F_wheels_suspension",
+      "description": "Axle 3 dark-grey wheel arch",
+      "parent": "cmx_chassis_frame",
+      "render_order": 9,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1476,
+        934
+      ],
+      "pivot_local_xy": [
+        160.5,
+        71.5
+      ],
+      "attachment_world_xy": [
+        1636.5,
+        1005.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        317,
+        139
+      ],
+      "width": 321,
+      "height": 143,
+      "mode": "RGBA",
+      "bytes": 48567,
+      "sha256": "c00a17085f942576c982cb148b47ee36171e10f72787bea3b844ff3d4b29b3e7",
+      "alpha_0_pct": 43.49,
+      "alpha_255_pct": 56.22,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_front_wheel_arch",
+      "filename": "cmx_front_wheel_arch.png",
+      "group": "F_wheels_suspension",
+      "description": "Axle 4 front steering wheel arch & mudflap",
+      "parent": "cmx_chassis_frame",
+      "render_order": 10,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1938,
+        888
+      ],
+      "pivot_local_xy": [
+        164.5,
+        141.0
+      ],
+      "attachment_world_xy": [
+        2102.5,
+        1029.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        325,
+        278
+      ],
+      "width": 329,
+      "height": 282,
+      "mode": "RGBA",
+      "bytes": 77686,
+      "sha256": "727f05e29431a89b8bea5d41f3b30b8f4268ca8477381ba0c596c548a1a29662",
+      "alpha_0_pct": 51.74,
+      "alpha_255_pct": 48.17,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_front_bumper",
+      "filename": "cmx_front_bumper.png",
+      "group": "A_chassis",
+      "description": "Front steel bumper & lower cooling grille",
+      "parent": "cmx_chassis_frame",
+      "render_order": 11,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2242,
+        912
+      ],
+      "pivot_local_xy": [
+        124.5,
+        88.5
+      ],
+      "attachment_world_xy": [
+        2366.5,
+        1000.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        245,
+        173
+      ],
+      "width": 249,
+      "height": 177,
+      "mode": "RGBA",
+      "bytes": 22653,
+      "sha256": "5b509636527094f4f5eb306f76faf9fa5c4bf49885d5548ba2231ae0426ecd04",
+      "alpha_0_pct": 75.41,
+      "alpha_255_pct": 24.34,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 3,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_front_lights",
+      "filename": "cmx_front_lights.png",
+      "group": "B_driver_cabin",
+      "description": "Front headlight & amber turn indicator",
+      "parent": "cmx_front_bumper",
+      "render_order": 12,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2390,
+        944
+      ],
+      "pivot_local_xy": [
+        50.5,
+        42.5
+      ],
+      "attachment_world_xy": [
+        2440.5,
+        986.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        97,
+        81
+      ],
+      "width": 101,
+      "height": 85,
+      "mode": "RGBA",
+      "bytes": 12973,
+      "sha256": "51c7f4d0492bccca0a3a376367315a134860f8cb1eff20b0ddac9aafd5ad69bc",
+      "alpha_0_pct": 22.36,
+      "alpha_255_pct": 76.1,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_side_steps",
+      "filename": "cmx_side_steps.png",
+      "group": "A_chassis",
+      "description": "Driver cab entry boarding steps & lower stirrup",
+      "parent": "cmx_chassis_frame",
+      "render_order": 13,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2248,
+        952
+      ],
+      "pivot_local_xy": [
+        100.5,
+        110.5
+      ],
+      "attachment_world_xy": [
+        2348.5,
+        1062.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        197,
+        217
+      ],
+      "width": 201,
+      "height": 221,
+      "mode": "RGBA",
+      "bytes": 53173,
+      "sha256": "172ccbf7a541ef49b6e5fd1a9f1279ad27be6035d1b59696f41fce7bf75df980",
+      "alpha_0_pct": 33.69,
+      "alpha_255_pct": 65.21,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_wheel_axle_1",
+      "filename": "cmx_wheel_axle_1.png",
+      "group": "F_wheels_suspension",
+      "description": "Rear axle 1 wheel",
+      "parent": "cmx_chassis_frame",
+      "render_order": 14,
+      "animation_capability": "rotate_360",
+      "world_placement_xy": [
+        529,
+        985
+      ],
+      "pivot_local_xy": [
+        148.0,
+        148.0
+      ],
+      "attachment_world_xy": [
+        677,
+        1133
+      ],
+      "local_bounds": [
+        4,
+        4,
+        293,
+        293
+      ],
+      "width": 297,
+      "height": 297,
+      "mode": "RGBA",
+      "bytes": 137040,
+      "sha256": "de7f15584bcd96614d4740a72a837b5d9e831e02e29d74895b6e4e6bdd66ec76",
+      "alpha_0_pct": 25.57,
+      "alpha_255_pct": 73.97,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_wheel_axle_2",
+      "filename": "cmx_wheel_axle_2.png",
+      "group": "F_wheels_suspension",
+      "description": "Rear axle 2 wheel",
+      "parent": "cmx_chassis_frame",
+      "render_order": 15,
+      "animation_capability": "rotate_360",
+      "world_placement_xy": [
+        862,
+        985
+      ],
+      "pivot_local_xy": [
+        148.0,
+        148.0
+      ],
+      "attachment_world_xy": [
+        1010,
+        1133
+      ],
+      "local_bounds": [
+        4,
+        4,
+        293,
+        293
+      ],
+      "width": 297,
+      "height": 297,
+      "mode": "RGBA",
+      "bytes": 136777,
+      "sha256": "184bbe1dd9877da061469c109b512572aca0cb837e4decc8783b3d47ad69f1eb",
+      "alpha_0_pct": 25.57,
+      "alpha_255_pct": 73.93,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_wheel_axle_3",
+      "filename": "cmx_wheel_axle_3.png",
+      "group": "F_wheels_suspension",
+      "description": "Mid steering/drive axle 3 wheel",
+      "parent": "cmx_chassis_frame",
+      "render_order": 16,
+      "animation_capability": "rotate_360",
+      "world_placement_xy": [
+        1498,
+        985
+      ],
+      "pivot_local_xy": [
+        148.0,
+        148.0
+      ],
+      "attachment_world_xy": [
+        1646,
+        1133
+      ],
+      "local_bounds": [
+        4,
+        4,
+        293,
+        293
+      ],
+      "width": 297,
+      "height": 297,
+      "mode": "RGBA",
+      "bytes": 136940,
+      "sha256": "68693bc340f9be50fbc90b48eaa7648e482eb1954a7b0f4070ca8971eb58853d",
+      "alpha_0_pct": 25.59,
+      "alpha_255_pct": 73.88,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_wheel_axle_4",
+      "filename": "cmx_wheel_axle_4.png",
+      "group": "F_wheels_suspension",
+      "description": "Front steering axle 4 wheel",
+      "parent": "cmx_chassis_frame",
+      "render_order": 17,
+      "animation_capability": "rotate_360",
+      "world_placement_xy": [
+        1980,
+        985
+      ],
+      "pivot_local_xy": [
+        148.0,
+        148.0
+      ],
+      "attachment_world_xy": [
+        2128,
+        1133
+      ],
+      "local_bounds": [
+        4,
+        4,
+        293,
+        293
+      ],
+      "width": 297,
+      "height": 297,
+      "mode": "RGBA",
+      "bytes": 136835,
+      "sha256": "5e829d6fabb2c453d5724c6c32c01870e15a244c55cdc951e0612ff68d03a91b",
+      "alpha_0_pct": 25.56,
+      "alpha_255_pct": 73.98,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_mixing_drum",
+      "filename": "cmx_mixing_drum.png",
+      "group": "C_mixing_drum",
+      "description": "Rotating cylindrical grey concrete mixing drum",
+      "parent": "cmx_drum_front_support",
+      "render_order": 18,
+      "animation_capability": "rotate_band_spin",
+      "world_placement_xy": [
+        530,
+        301
+      ],
+      "pivot_local_xy": [
+        525.0,
+        294.0
+      ],
+      "attachment_world_xy": [
+        1055.0,
+        595.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        1066,
+        614
+      ],
+      "width": 1070,
+      "height": 618,
+      "mode": "RGBA",
+      "bytes": 829893,
+      "sha256": "772b4ca933e2369750dece9867789c2bcfd6c737888b7863dd89451d4ccab1f2",
+      "alpha_0_pct": 22.97,
+      "alpha_255_pct": 76.71,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_drum_front_support",
+      "filename": "cmx_drum_front_support.png",
+      "group": "C_mixing_drum",
+      "description": "Front yellow drum pedestal & gearbox trunnion support",
+      "parent": "cmx_chassis_frame",
+      "render_order": 19,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1506,
+        644
+      ],
+      "pivot_local_xy": [
+        106.0,
+        272.0
+      ],
+      "attachment_world_xy": [
+        1612,
+        916
+      ],
+      "local_bounds": [
+        4,
+        4,
+        206,
+        279
+      ],
+      "width": 210,
+      "height": 283,
+      "mode": "RGBA",
+      "bytes": 96821,
+      "sha256": "16c8e50741308cd189a2c316cf09224beecd16239bd1f4c993fdcc5c87672e6f",
+      "alpha_0_pct": 23.0,
+      "alpha_255_pct": 75.15,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_drum_drive_motor",
+      "filename": "cmx_drum_drive_motor.png",
+      "group": "C_mixing_drum",
+      "description": "Hydraulic drum drive motor & high-pressure hoses",
+      "parent": "cmx_drum_front_support",
+      "render_order": 20,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1668,
+        647
+      ],
+      "pivot_local_xy": [
+        88.0,
+        140.0
+      ],
+      "attachment_world_xy": [
+        1756.0,
+        787.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        172,
+        276
+      ],
+      "width": 176,
+      "height": 280,
+      "mode": "RGBA",
+      "bytes": 44112,
+      "sha256": "23792e5d102fb62005d1daf2d509262228d0b4d7dd2b41c6776c0372aa134148",
+      "alpha_0_pct": 61.47,
+      "alpha_255_pct": 35.88,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 2,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_water_tank",
+      "filename": "cmx_water_tank.png",
+      "group": "C_mixing_drum",
+      "description": "Spherical yellow pressurized wash-down water tank",
+      "parent": "cmx_drum_front_support",
+      "render_order": 21,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1616,
+        460
+      ],
+      "pivot_local_xy": [
+        95.5,
+        97.5
+      ],
+      "attachment_world_xy": [
+        1711.5,
+        557.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        187,
+        191
+      ],
+      "width": 191,
+      "height": 195,
+      "mode": "RGBA",
+      "bytes": 60287,
+      "sha256": "c995495cd234a67a92d455b1c7701ed78d3314bc2299ccdf27d41802164b2dba",
+      "alpha_0_pct": 22.07,
+      "alpha_255_pct": 76.25,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_drum_rear_support",
+      "filename": "cmx_drum_rear_support.png",
+      "group": "C_mixing_drum",
+      "description": "Rear angled yellow A-frame drum support tower & roller",
+      "parent": "cmx_chassis_frame",
+      "render_order": 22,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        548,
+        575
+      ],
+      "pivot_local_xy": [
+        97.0,
+        341.0
+      ],
+      "attachment_world_xy": [
+        645.0,
+        916.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        180,
+        348
+      ],
+      "width": 184,
+      "height": 352,
+      "mode": "RGBA",
+      "bytes": 76765,
+      "sha256": "583c4bafc9333b228d45f53124de859071f6558750bdc5dba103b5ada72ea567",
+      "alpha_0_pct": 42.26,
+      "alpha_255_pct": 57.74,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": false
+    },
+    {
+      "component_id": "cmx_exhaust_stack",
+      "filename": "cmx_exhaust_stack.png",
+      "group": "A_chassis",
+      "description": "Vertical exhaust stack with perforated heat shield",
+      "parent": "cmx_chassis_frame",
+      "render_order": 23,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1836,
+        433
+      ],
+      "pivot_local_xy": [
+        68.5,
+        260.0
+      ],
+      "attachment_world_xy": [
+        1904.5,
+        693.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        133,
+        516
+      ],
+      "width": 137,
+      "height": 520,
+      "mode": "RGBA",
+      "bytes": 83291,
+      "sha256": "44f86e7404094a57113e560a4db0ffc3f809e6fa1c91561d88d1a76031f49a5f",
+      "alpha_0_pct": 48.62,
+      "alpha_255_pct": 49.99,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_loading_hopper",
+      "filename": "cmx_loading_hopper.png",
+      "group": "D_rear_loading",
+      "description": "Upper conical yellow concrete feed hopper",
+      "parent": "cmx_rear_frame_and_railings",
+      "render_order": 24,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        333,
+        253
+      ],
+      "pivot_local_xy": [
+        112.0,
+        124.0
+      ],
+      "attachment_world_xy": [
+        445.0,
+        377.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        239,
+        204
+      ],
+      "width": 243,
+      "height": 208,
+      "mode": "RGBA",
+      "bytes": 60126,
+      "sha256": "823a450af8e398b9cef10dd45f93fc010296856518a44097574b4c597d205955",
+      "alpha_0_pct": 44.87,
+      "alpha_255_pct": 54.33,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_rear_frame_and_railings",
+      "filename": "cmx_rear_frame_and_railings.png",
+      "group": "D_rear_loading",
+      "description": "Rear structural frame & safety guard railings",
+      "parent": "cmx_chassis_frame",
+      "render_order": 25,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        331,
+        440
+      ],
+      "pivot_local_xy": [
+        76.5,
+        149.0
+      ],
+      "attachment_world_xy": [
+        407.5,
+        589.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        222,
+        479
+      ],
+      "width": 226,
+      "height": 483,
+      "mode": "RGBA",
+      "bytes": 102172,
+      "sha256": "d64e31d9d706f282344dc665f64007db2f26a1cbba9a62c27f7bfb6a79e6765b",
+      "alpha_0_pct": 55.52,
+      "alpha_255_pct": 43.16,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 5,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_chute_pivot_assembly",
+      "filename": "cmx_chute_pivot_assembly.png",
+      "group": "E_discharge_chute",
+      "description": "Upper swivel discharge collar & hopper elbow",
+      "parent": "cmx_rear_frame_and_railings",
+      "render_order": 26,
+      "animation_capability": "swivel",
+      "world_placement_xy": [
+        330,
+        618
+      ],
+      "pivot_local_xy": [
+        95.0,
+        70.0
+      ],
+      "attachment_world_xy": [
+        425.0,
+        688.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        147,
+        115
+      ],
+      "width": 151,
+      "height": 119,
+      "mode": "RGBA",
+      "bytes": 21795,
+      "sha256": "29918b0b02af041da3d428f4bcad7c4255056aba01d0604677a1741aefc397d6",
+      "alpha_0_pct": 34.81,
+      "alpha_255_pct": 64.23,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 2,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_chute_hydraulic_piston",
+      "filename": "cmx_chute_hydraulic_piston.png",
+      "group": "E_discharge_chute",
+      "description": "Chute hydraulic chrome piston rod & clevis",
+      "parent": "cmx_chute_hydraulic_barrel",
+      "render_order": 27,
+      "animation_capability": "slide_stroke",
+      "world_placement_xy": [
+        311,
+        847
+      ],
+      "pivot_local_xy": [
+        7.0,
+        12.0
+      ],
+      "attachment_world_xy": [
+        318.0,
+        859.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        53,
+        40
+      ],
+      "width": 57,
+      "height": 44,
+      "mode": "RGBA",
+      "bytes": 432,
+      "sha256": "e6bfde9a0941acb9f702fd9107011af551387ab22341f43a713c99111d996e12",
+      "alpha_0_pct": 78.71,
+      "alpha_255_pct": 21.01,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": false
+    },
+    {
+      "component_id": "cmx_chute_hydraulic_barrel",
+      "filename": "cmx_chute_hydraulic_barrel.png",
+      "group": "E_discharge_chute",
+      "description": "Chute tilt hydraulic cylinder barrel",
+      "parent": "cmx_rear_frame_and_railings",
+      "render_order": 28,
+      "animation_capability": "tilt_link",
+      "world_placement_xy": [
+        336,
+        859
+      ],
+      "pivot_local_xy": [
+        82.0,
+        51.0
+      ],
+      "attachment_world_xy": [
+        418.0,
+        910.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        97,
+        64
+      ],
+      "width": 101,
+      "height": 68,
+      "mode": "RGBA",
+      "bytes": 6778,
+      "sha256": "6bd7b095a9a07121854898a3935214ac8184959ec2b0e91efd94d28a17bea794",
+      "alpha_0_pct": 67.25,
+      "alpha_255_pct": 30.62,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_chute_support_arm",
+      "filename": "cmx_chute_support_arm.png",
+      "group": "E_discharge_chute",
+      "description": "Horizontal chute support bracket arm",
+      "parent": "cmx_rear_frame_and_railings",
+      "render_order": 29,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        387,
+        791
+      ],
+      "pivot_local_xy": [
+        45.0,
+        45.0
+      ],
+      "attachment_world_xy": [
+        432.0,
+        836.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        60,
+        78
+      ],
+      "width": 64,
+      "height": 82,
+      "mode": "RGBA",
+      "bytes": 7697,
+      "sha256": "6d15a826221684813fabd67e2d7eda2a3dcbe3f61d797ad434350685f0cadb78",
+      "alpha_0_pct": 29.04,
+      "alpha_255_pct": 68.39,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_discharge_chute_main",
+      "filename": "cmx_discharge_chute_main.png",
+      "group": "E_discharge_chute",
+      "description": "Articulated primary yellow discharge chute trough",
+      "parent": "cmx_chute_pivot_assembly",
+      "render_order": 30,
+      "animation_capability": "tilt_pitch",
+      "world_placement_xy": [
+        223,
+        678
+      ],
+      "pivot_local_xy": [
+        212.0,
+        27.0
+      ],
+      "attachment_world_xy": [
+        435.0,
+        705.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        262,
+        209
+      ],
+      "width": 266,
+      "height": 213,
+      "mode": "RGBA",
+      "bytes": 53235,
+      "sha256": "e04deecf384ce976096d90bedbaf12da6aa76f004cc911d766aef1e701e970c0",
+      "alpha_0_pct": 61.69,
+      "alpha_255_pct": 37.94,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_discharge_chute_extension",
+      "filename": "cmx_discharge_chute_extension.png",
+      "group": "E_discharge_chute",
+      "description": "Foldable grey secondary chute extension section",
+      "parent": "cmx_discharge_chute_main",
+      "render_order": 31,
+      "animation_capability": "unfold_extend",
+      "world_placement_xy": [
+        213,
+        707
+      ],
+      "pivot_local_xy": [
+        41.0,
+        100.0
+      ],
+      "attachment_world_xy": [
+        254.0,
+        807.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        129,
+        110
+      ],
+      "width": 133,
+      "height": 114,
+      "mode": "RGBA",
+      "bytes": 13485,
+      "sha256": "440dad974cda36bdc6fac5e50002c2615b772139a5b3e9c5de111f6ead6eb750",
+      "alpha_0_pct": 65.97,
+      "alpha_255_pct": 32.88,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": false
+    },
+    {
+      "component_id": "cmx_access_ladder",
+      "filename": "cmx_access_ladder.png",
+      "group": "D_rear_loading",
+      "description": "Steel vertical rear access ladder with 7 rungs",
+      "parent": "cmx_rear_frame_and_railings",
+      "render_order": 32,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        363,
+        397
+      ],
+      "pivot_local_xy": [
+        131.5,
+        255.5
+      ],
+      "attachment_world_xy": [
+        494.5,
+        652.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        231,
+        538
+      ],
+      "width": 235,
+      "height": 542,
+      "mode": "RGBA",
+      "bytes": 44104,
+      "sha256": "9e6ad9b2ef61063a156195ce9594a3fd3a846148cc9c2c5b00a4983fae6fc458",
+      "alpha_0_pct": 86.11,
+      "alpha_255_pct": 13.04,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": false,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_cabin_body",
+      "filename": "cmx_cabin_body.png",
+      "group": "B_driver_cabin",
+      "description": "Main yellow/orange right-facing driver cabin body",
+      "parent": "cmx_chassis_frame",
+      "render_order": 33,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        1948,
+        462
+      ],
+      "pivot_local_xy": [
+        267.0,
+        298.0
+      ],
+      "attachment_world_xy": [
+        2215,
+        760
+      ],
+      "local_bounds": [
+        4,
+        4,
+        536,
+        454
+      ],
+      "width": 540,
+      "height": 458,
+      "mode": "RGBA",
+      "bytes": 201379,
+      "sha256": "116f6013d8263a6a27d91cbcf41c0ef50e5c127c7b9e3628bcab131a27924c15",
+      "alpha_0_pct": 44.89,
+      "alpha_255_pct": 54.56,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 2,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_cabin_interior",
+      "filename": "cmx_cabin_interior.png",
+      "group": "B_driver_cabin",
+      "description": "Driver seat, headrest, steering wheel & dashboard",
+      "parent": "cmx_cabin_body",
+      "render_order": 34,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2084,
+        560
+      ],
+      "pivot_local_xy": [
+        139.0,
+        68.5
+      ],
+      "attachment_world_xy": [
+        2223.0,
+        628.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        274,
+        133
+      ],
+      "width": 278,
+      "height": 137,
+      "mode": "RGBA",
+      "bytes": 14958,
+      "sha256": "7623be21b82aa9713716bc5680df603f26d4eeabe79dccf5dc6cddbdc7565edf",
+      "alpha_0_pct": 83.09,
+      "alpha_255_pct": 16.91,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 10,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_side_windows",
+      "filename": "cmx_side_windows.png",
+      "group": "B_driver_cabin",
+      "description": "Side windows with dark perimeter rubber seals",
+      "parent": "cmx_cabin_body",
+      "render_order": 35,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2076,
+        548
+      ],
+      "pivot_local_xy": [
+        147.0,
+        89.5
+      ],
+      "attachment_world_xy": [
+        2223.0,
+        637.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        290,
+        175
+      ],
+      "width": 294,
+      "height": 179,
+      "mode": "RGBA",
+      "bytes": 60903,
+      "sha256": "072f4e2eb425d4f40d298551d330770b470f6492c11ff16242aee0e1ef4330ac",
+      "alpha_0_pct": 32.52,
+      "alpha_255_pct": 67.48,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 4,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_windshield",
+      "filename": "cmx_windshield.png",
+      "group": "B_driver_cabin",
+      "description": "Curved front windshield & seal",
+      "parent": "cmx_cabin_body",
+      "render_order": 36,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2400,
+        536
+      ],
+      "pivot_local_xy": [
+        45.5,
+        90.5
+      ],
+      "attachment_world_xy": [
+        2445.5,
+        626.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        87,
+        177
+      ],
+      "width": 91,
+      "height": 181,
+      "mode": "RGBA",
+      "bytes": 15303,
+      "sha256": "7c12e3e148f1aefd34681fe95c8d17beecd62658778c5a22192e552312b8ab23",
+      "alpha_0_pct": 62.8,
+      "alpha_255_pct": 35.52,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_cabin_door",
+      "filename": "cmx_cabin_door.png",
+      "group": "B_driver_cabin",
+      "description": "Driver cabin door & handle",
+      "parent": "cmx_cabin_body",
+      "render_order": 37,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2158,
+        672
+      ],
+      "pivot_local_xy": [
+        130.5,
+        115.5
+      ],
+      "attachment_world_xy": [
+        2288.5,
+        787.5
+      ],
+      "local_bounds": [
+        4,
+        4,
+        257,
+        227
+      ],
+      "width": 261,
+      "height": 231,
+      "mode": "RGBA",
+      "bytes": 81334,
+      "sha256": "f21965e6485bd7bfe40e59a18d5bc60c5b3d5040d1b2aa45092d569409b234a7",
+      "alpha_0_pct": 19.58,
+      "alpha_255_pct": 80.42,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 1,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_side_mirrors",
+      "filename": "cmx_side_mirrors.png",
+      "group": "B_driver_cabin",
+      "description": "Dual vertical side mirrors, overhead mirror & arms",
+      "parent": "cmx_cabin_body",
+      "render_order": 38,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        2242,
+        501
+      ],
+      "pivot_local_xy": [
+        127.0,
+        115.0
+      ],
+      "attachment_world_xy": [
+        2369.0,
+        616.0
+      ],
+      "local_bounds": [
+        4,
+        4,
+        250,
+        226
+      ],
+      "width": 254,
+      "height": 230,
+      "mode": "RGBA",
+      "bytes": 25391,
+      "sha256": "81d44d87822c502220deeb5addd41c4dc00c6b58a07e5b813a54cd4f74bfb46f",
+      "alpha_0_pct": 83.26,
+      "alpha_255_pct": 16.53,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 14,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    },
+    {
+      "component_id": "cmx_roof_beacon",
+      "filename": "cmx_roof_beacon.png",
+      "group": "B_driver_cabin",
+      "description": "Roof-mounted amber warning beacon & whip antenna",
+      "parent": "cmx_cabin_body",
+      "render_order": 39,
+      "animation_capability": "pulse_glow",
+      "world_placement_xy": [
+        2249,
+        433
+      ],
+      "pivot_local_xy": [
+        56.0,
+        29.0
+      ],
+      "attachment_world_xy": [
+        2305,
+        462
+      ],
+      "local_bounds": [
+        4,
+        4,
+        82,
+        48
+      ],
+      "width": 86,
+      "height": 52,
+      "mode": "RGBA",
+      "bytes": 3279,
+      "sha256": "5c9c77d9acb660bf7a3ccabf791f2b8260e02084ac4b0e8370127608012ab494",
+      "alpha_0_pct": 76.68,
+      "alpha_255_pct": 18.94,
+      "border_clipped": false,
+      "white_halo_pct": 0.0,
+      "cc_count": 2,
+      "tiny_stray_cc": 0,
+      "v1_preserved_unchanged": true,
+      "v1_1_preserved_unchanged": true
+    }
+  ]
+}

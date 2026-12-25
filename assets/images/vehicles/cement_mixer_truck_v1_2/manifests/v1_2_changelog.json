@@ -1,0 +1,96 @@
+{
+  "package": "cement_mixer_truck_v1_2",
+  "phase": "17.1.3",
+  "based_on": "cement_mixer_truck_v1_1",
+  "v1_preserved": true,
+  "v1_1_preserved": true,
+  "changes": [
+    {
+      "component_id": "cmx_drum_rear_support",
+      "filename": "cmx_drum_rear_support.png",
+      "defect": "A",
+      "description": "Removed ~28x32 px grey vertical drum-steel sliver atop brown saddle; preserved saddle, U-bracket & world placement.",
+      "v1_1_sha256": "8669904316bc7f121c457a68c394b8ecd9a1486f1b2eb1f5fca6c292e158f20f",
+      "v1_2_sha256": "583c4bafc9333b228d45f53124de859071f6558750bdc5dba103b5ada72ea567",
+      "dimensions_v1_1": [
+        184,
+        352
+      ],
+      "dimensions_v1_2": [
+        184,
+        352
+      ],
+      "world_placement_xy": [
+        548,
+        575
+      ],
+      "pivot_local_xy": [
+        97.0,
+        341.0
+      ],
+      "attachment_world_xy": [
+        645.0,
+        916.0
+      ],
+      "changed_pixels": 1002
+    },
+    {
+      "component_id": "cmx_chute_hydraulic_piston",
+      "filename": "cmx_chute_hydraulic_piston.png",
+      "defect": "B",
+      "description": "Removed ~3-4 px extraneous dark outline wisp above silver chrome piston rod; preserved rod geometry, length, color & pivot.",
+      "v1_1_sha256": "af17214eaefb7bcf9a02e9086e0f5adfb863bdd17389f90845febe1b77c13e55",
+      "v1_2_sha256": "e6bfde9a0941acb9f702fd9107011af551387ab22341f43a713c99111d996e12",
+      "dimensions_v1_1": [
+        57,
+        44
+      ],
+      "dimensions_v1_2": [
+        57,
+        44
+      ],
+      "world_placement_xy": [
+        311,
+        847
+      ],
+      "pivot_local_xy": [
+        7.0,
+        12.0
+      ],
+      "attachment_world_xy": [
+        318.0,
+        859.0
+      ],
+      "changed_pixels": 101
+    },
+    {
+      "component_id": "cmx_discharge_chute_extension",
+      "filename": "cmx_discharge_chute_extension.png",
+      "defect": "C",
+      "description": "Trimmed protruding ~2 px yellow hinge strap edge so 0, 90, and 180 deg poses remain flush with zero gap or distortion.",
+      "v1_1_sha256": "0432456d75a36c4eda0265b386c63b3cb1fae15ed561d2de1631506b85e4c7ea",
+      "v1_2_sha256": "440dad974cda36bdc6fac5e50002c2615b772139a5b3e9c5de111f6ead6eb750",
+      "dimensions_v1_1": [
+        133,
+        114
+      ],
+      "dimensions_v1_2": [
+        133,
+        114
+      ],
+      "world_placement_xy": [
+        213,
+        707
+      ],
+      "pivot_local_xy": [
+        41.0,
+        100.0
+      ],
+      "attachment_world_xy": [
+        254.0,
+        807.0
+      ],
+      "changed_pixels": 106
+    }
+  ]
+}

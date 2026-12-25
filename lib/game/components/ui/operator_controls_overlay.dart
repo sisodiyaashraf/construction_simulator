@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/config/game_config.dart';
 import '../../../systems/input/excavator_operator_input.dart';
 import '../../construction_game.dart';
+import '../vehicles/cement_mixer/cement_mixer_drum_state.dart';
 import '../vehicles/heavy_haul/lowboy_cargo_type.dart';
 import 'attachment_selection_dialog.dart';
 
@@ -49,6 +50,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
     if (vm.isBackhoeLoaderActive) return 'BACKHOE';
     if (vm.isHeavyHaulActive) return 'HEAVY HAUL';
     if (vm.isMobileCraneActive) return 'CRANE';
+    if (vm.isCementMixerActive) return 'MIXER';
     return 'EXCAVATOR';
   }
 
@@ -60,6 +62,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
     if (vm.isBackhoeLoaderActive) return Icons.agriculture;
     if (vm.isHeavyHaulActive) return Icons.departure_board;
     if (vm.isMobileCraneActive) return Icons.architecture;
+    if (vm.isCementMixerActive) return Icons.cyclone;
     return Icons.precision_manufacturing;
   }
 
@@ -424,6 +427,9 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
     }
     if (game.world.isReady && game.world.vehicleManager.isMobileCraneActive) {
       return _buildMobileCraneControlPads();
+    }
+    if (game.world.isReady && game.world.vehicleManager.isCementMixerActive) {
+      return _buildCementMixerControlPads();
     }
     return _buildExcavatorControlPads();
   }
@@ -1282,6 +1288,96 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         onTap: game.world.performMobileCraneHookAction,
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCementMixerControlPads() {
+    final cmx = game.world.cementMixer;
+    return ValueListenableBuilder<ExcavatorTelemetry>(
+      valueListenable: game.telemetryNotifier,
+      builder: (context, telemetry, _) {
+        final isDrumRunning = cmx.drumState != CementMixerDrumState.stopped;
+        final isMixing = cmx.drumState == CementMixerDrumState.mixing ||
+            cmx.drumState == CementMixerDrumState.slow ||
+            cmx.drumState == CementMixerDrumState.fast;
+        final isUnloading =
+            cmx.drumState == CementMixerDrumState.reverseUnloading;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            _ControlPadFrame(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HoldButton(
+                    key: const ValueKey('cmx_btn_rev'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    onHoldChanged: (p) => cmx.input.driveReverse = p,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldButton(
+                    key: const ValueKey('cmx_btn_fwd'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    onHoldChanged: (p) => cmx.input.driveForward = p,
+                  ),
+                  const SizedBox(width: 5),
+                  _HoldButton(
+                    key: const ValueKey('cmx_btn_brake'),
+                    icon: Icons.stop_circle_outlined,
+                    label: 'BRAKE',
+                    accentColor: const Color(0xFFE53935),
+                    onHoldChanged: (p) => cmx.input.brake = p,
+                  ),
+                ],
+              ),
+            ),
+            _ControlPadFrame(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ActionPillButton(
+                    key: const ValueKey('cmx_btn_start_stop'),
+                    icon: isDrumRunning ? Icons.pause : Icons.play_arrow,
+                    label: isDrumRunning ? 'STOP' : 'START',
+                    isActive: isDrumRunning,
+                    onTap: () => isDrumRunning ? cmx.stopDrum() : cmx.startDrum(),
+                  ),
+                  const SizedBox(width: 5),
+                  _ActionPillButton(
+                    key: const ValueKey('cmx_btn_mix'),
+                    icon: Icons.cyclone,
+                    label: 'MIX',
+                    isActive: isMixing,
+                    onTap: () =>
+                        cmx.setDrumState(CementMixerDrumState.mixing),
+                  ),
+                  const SizedBox(width: 5),
+                  _ActionPillButton(
+                    key: const ValueKey('cmx_btn_speed'),
+                    icon: Icons.speed,
+                    label: cmx.drumState.name.toUpperCase(),
+                    isActive: cmx.drumState == CementMixerDrumState.fast,
+                    onTap: cmx.cycleDrumSpeed,
+                  ),
+                  const SizedBox(width: 5),
+                  _ActionPillButton(
+                    key: const ValueKey('cmx_btn_unload'),
+                    icon: Icons.water_drop,
+                    label: isUnloading ? 'STOP UNLOAD' : 'UNLOAD',
+                    isActive: isUnloading,
+                    onTap: () => isUnloading
+                        ? cmx.finishUnloading()
+                        : cmx.beginUnloading(),
                   ),
                 ],
               ),

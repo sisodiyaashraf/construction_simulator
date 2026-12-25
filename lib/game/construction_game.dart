@@ -189,6 +189,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   final GameAssetRepository assetRepository;
   final ExcavatorOperatorInput operatorInput;
 
+  /// Future for background Environment V2.1 texture preloading (when autoPreload is true).
+  Future<void>? environmentV21PreloadFuture;
+
   /// Notifier exposing smoothed real-time FPS to debug widgets.
   final ValueNotifier<double> fpsNotifier = ValueNotifier<double>(60.0);
 
@@ -337,10 +340,13 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
           savedMissionId.contains('mobile_crane') ||
           savedVehicle == 'mobileCrane' ||
           world.missionManager.config.missionNumber == 8;
+      final needsCementMixerAtStart = savedVehicle == 'cementMixer';
       final excluded = <String>{
         if (!needsDumpTruckAtStart) ...GameAssetRepository.dumpTruckAssetIds,
         if (!needsTelehandlerAtStart)
           ...GameAssetRepository.telehandlerAssetIds,
+        if (!needsCementMixerAtStart)
+          ...GameAssetRepository.cementMixerV12AssetIds,
         if (!needsMobileCraneAtStart) ...[
           ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
@@ -366,6 +372,18 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     }
 
     await super.onLoad();
+
+    if (autoPreload) {
+      // Load heavy 3840x1080 & 2720x1530 Environment V2.1 textures asynchronously
+      // into the dedicated environment image cache without blocking startup.
+      environmentV21PreloadFuture = assetRepository
+          .preloadEnvironmentV21CoreAssets(assetRepository.environmentImages)
+          .then((_) {
+            if (world.isReady) {
+              world.refreshEnvironmentV21Textures();
+            }
+          });
+    }
 
     camera.world = world;
     camera.viewfinder.zoom = 1.0;

@@ -21,6 +21,7 @@ import '../components/excavator/excavator_component.dart';
 import '../components/excavator/excavator_pivot_config.dart';
 import '../components/excavator/excavator_rig_pose.dart';
 import '../components/vehicles/backhoe_loader/backhoe_loader_component.dart';
+import '../components/vehicles/cement_mixer/cement_mixer_component.dart';
 import '../components/vehicles/dump_truck/dump_truck_component.dart';
 import '../components/vehicles/heavy_haul/heavy_haul_component.dart';
 import '../components/vehicles/mobile_crane/mobile_crane_component.dart';
@@ -249,6 +250,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   late BackhoeLoaderComponent backhoeLoader;
   late HeavyHaulComponent heavyHaul;
   late MobileCraneComponent mobileCrane;
+  late CementMixerComponent cementMixer;
   late VehicleManager vehicleManager;
 
 
@@ -950,6 +952,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     backdrop = ConstructionBackdrop(
       backdropSprite: scene.backdropSprite,
       isFullPanoramicScene: hasPanoramicBackdrop,
+      parallaxImages: game.assetRepository.getParallaxImages(
+        game.assetRepository.environmentImages,
+      ),
     );
     backdrop.updateCameraSpan(initialCamX, game.currentLogicalViewportWidth);
     await add(backdrop);
@@ -960,6 +965,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
       surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
+      terrainTextureResolver: (profile) =>
+          game.assetRepository.getEnvironmentGroundImage(
+            game.assetRepository.environmentImages,
+            profile,
+          ),
     );
 
     terrain.updateTerrainForViewport(
@@ -1030,6 +1040,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     envSiteProps = EnvironmentDecorationComponent(
       environment: env,
       layout: EnvironmentDecorationLayout(env),
+      objectImages: game.assetRepository.getEnvironmentObjectImages(
+        game.assetRepository.environmentImages,
+      ),
       priority: 3,
     )..clearSpans = _environmentClearSpans();
     _envSitePropsReady = true;
@@ -1124,6 +1137,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     );
     await add(mobileCrane);
 
+    final cmxSprites = _resolveCementMixerSprites();
+    cementMixer = CementMixerComponent(
+      position: Vector2(initialX, initialSupportY),
+      componentSprites: cmxSprites,
+    );
+    await add(cementMixer);
+
     vehicleManager = VehicleManager(
       excavator: excavator,
       dumpTruck: dumpTruck,
@@ -1131,6 +1151,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       backhoeLoader: backhoeLoader,
       heavyHaul: heavyHaul,
       mobileCrane: mobileCrane,
+      cementMixer: cementMixer,
     );
 
     final missionDefaultVehicle =
@@ -1227,6 +1248,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         return heavyHaul;
       case VehicleType.mobileCrane:
         return mobileCrane;
+      case VehicleType.cementMixer:
+        return cementMixer;
     }
   }
 
@@ -1297,7 +1320,39 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       if (resolved != null) {
         mobileCrane.applyResolvedSprites(resolved);
       }
+      return;
     }
+    if (type == VehicleType.cementMixer) {
+      if (cementMixer.activeSprites != null) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.cementMixerV12AssetIds,
+      );
+      final resolved = _resolveCementMixerSprites();
+      if (resolved != null) {
+        cementMixer.applyResolvedSprites(resolved);
+      }
+    }
+  }
+
+  Map<String, Sprite>? _resolveCementMixerSprites() {
+    if (!game.assetRepository.isLoaded(
+      game.images,
+      GameAssetRepository.idCmxChassisFrame,
+    )) {
+      return null;
+    }
+    final map = <String, Sprite>{};
+    for (final id in GameAssetRepository.cementMixerV12AssetIds) {
+      final img = game.assetRepository.getImage(game.images, id);
+      if (img != null) {
+        map[id] = Sprite(img);
+      }
+    }
+    return map.containsKey('cmx_chassis_frame') &&
+            map.containsKey('cmx_mixing_drum')
+        ? map
+        : null;
   }
 
   /// Ensures only the Level 8 Mobile Crane is mounted when Level 8 is active,
@@ -1310,6 +1365,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       backhoeLoader,
       heavyHaul,
       mobileCrane,
+      cementMixer,
     ];
     if (active == VehicleType.mobileCrane) {
       for (final v in allVehicles) {
@@ -2147,12 +2203,30 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
             targetObjectiveId: 'm8_obj_5_transport_beam',
           );
         }
+      case VehicleType.cementMixer:
+        break;
     }
 
     final liveVehicleX = vehicleManager.activeVehicleWorldX;
     if ((liveVehicleX - _lastSavedWorldX).abs() > 0.25 ||
         (resolvedCamX - _lastSavedCameraX).abs() > 0.5) {
       _worldStateDirty = true;
+    }
+  }
+
+  /// Refreshes backdrop, terrain, and decoration layers once async Environment V2.1
+  /// textures finish decoding into the shared image cache.
+  void refreshEnvironmentV21Textures() {
+    if (!isReady) return;
+    final envImgs = game.assetRepository.environmentImages;
+    backdrop.updateParallaxImages(
+      game.assetRepository.getParallaxImages(envImgs),
+    );
+    if (terrainActive_) terrain.reskinAllSegments();
+    if (_envSitePropsReady) {
+      envSiteProps.updateObjectImages(
+        game.assetRepository.getEnvironmentObjectImages(envImgs),
+      );
     }
   }
 
@@ -2188,6 +2262,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
       surfaceProfileProvider: () => activeEnvironmentConfig.terrainProfile,
+      terrainTextureResolver: (profile) =>
+          game.assetRepository.getEnvironmentGroundImage(
+            game.assetRepository.environmentImages,
+            profile,
+          ),
     );
     updatedTerrain.updateTerrainForViewport(
       cameraCenterX: game.camera.viewfinder.position.x,

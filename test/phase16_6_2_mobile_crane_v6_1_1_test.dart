@@ -134,7 +134,7 @@ void main() {
       final repo = GameAssetRepository();
       final regCount = repo.getAllDefinitions().length;
       regWatch.stop();
-      expect(regCount, equals(298));
+      expect(regCount, equals(337));
 
       final game = ConstructionGame(
         autoPreload: true,

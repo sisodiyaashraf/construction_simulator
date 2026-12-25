@@ -1,28 +1,41 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 import '../../environment/construction_environment_config.dart';
 import '../../environment/environment_decoration.dart';
+import '../../environment/environment_v2_1_catalog.dart';
 
-/// Procedural construction scenery renderer (Stage 16.0).
+/// Construction scenery & environment world-object renderer (Stage 16.0 + V2.1).
 ///
-/// Draws deterministic world-space [EnvironmentDecorationDefinition]s for the
-/// active environment profile. The component is a single Flame component —
-/// decorations are not individual components — and it refreshes its culled
-/// draw list only when the visible cell range or profile changes. All paints
-/// are static/reused; no images are loaded here, so nothing needs disposal
-/// beyond dropping the cached list in [onRemove].
+/// Draws deterministic world-space [EnvironmentDecorationDefinition]s using real
+/// V2.1 cropped side-view artwork (rocks, construction materials, soil piles,
+/// and vegetation anchored at `groundY`) when loaded, with zero-allocation
+/// reusable procedural fallback shapes when running headless tests.
 class EnvironmentDecorationComponent extends PositionComponent {
   EnvironmentDecorationComponent({
     required this.environment,
     required this.layout,
+    Map<String, ui.Image>? objectImages,
     super.priority = 3,
-  }) : super(position: Vector2.zero());
+  }) : _objectImages = Map<String, ui.Image>.unmodifiable(
+         objectImages ?? const <String, ui.Image>{},
+       ),
+       super(position: Vector2.zero());
 
   ConstructionEnvironmentConfig environment;
   EnvironmentDecorationLayout layout;
+  Map<String, ui.Image> _objectImages;
+
+  static final Paint _spritePaint = Paint()..filterQuality = FilterQuality.medium;
+
+  void updateObjectImages(Map<String, ui.Image> images) {
+    _objectImages = Map<String, ui.Image>.unmodifiable(images);
+  }
+
+  bool get hasLoadedSprites => _objectImages.isNotEmpty;
 
   /// Spans (excavation/disposal zones) that site props must not cover.
   List<({double minX, double maxX})> clearSpans =
@@ -149,7 +162,29 @@ class EnvironmentDecorationComponent extends PositionComponent {
     ..color = const Color(0xFFFF7043)
     ..strokeWidth = 1.5;
 
+  static final Paint _treeFoliagePaint = Paint()
+    ..color = const Color(0xFF558B2F);
+  static final Paint _treeTrunkPaint = Paint()
+    ..color = const Color(0xFF5D4037);
+
   void _drawDecoration(Canvas canvas, EnvironmentDecorationDefinition def) {
+    // Use real approved V2.1 cropped artwork anchored cleanly at groundY when
+    // available (keeps foreground rubble micro-accents low profile).
+    if (def.layer != DecorationLayer.foreground) {
+      final spec = EnvironmentV21Catalog.specForDecoration(def);
+      if (spec != null) {
+        final img = _objectImages[spec.assetPath];
+        if (img != null) {
+          final dstRect = spec.destinationRectAt(
+            centerX: def.worldX,
+            groundY: def.groundY,
+          );
+          canvas.drawImageRect(img, spec.srcRect, dstRect, _spritePaint);
+          return;
+        }
+      }
+    }
+
     final x = def.leftX;
     final y = def.groundY;
     final w = def.width;
@@ -419,6 +454,21 @@ class EnvironmentDecorationComponent extends PositionComponent {
         for (double mx = x + 10; mx < x + w; mx += 22) {
           canvas.drawLine(Offset(mx, y - h), Offset(mx, y), meshPaint);
         }
+      case EnvironmentDecorationKind.vegetationTree:
+        canvas.drawRect(
+          Rect.fromLTWH(x + w * 0.43, y - h * 0.45, w * 0.14, h * 0.45),
+          _treeTrunkPaint,
+        );
+        canvas.drawCircle(
+          Offset(x + w * 0.5, y - h * 0.65),
+          w * 0.44,
+          _treeFoliagePaint,
+        );
+      case EnvironmentDecorationKind.vegetationShrub:
+        canvas.drawOval(
+          Rect.fromLTWH(x, y - h, w, h),
+          _treeFoliagePaint,
+        );
     }
   }
 

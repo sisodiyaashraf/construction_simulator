@@ -1,6 +1,9 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../environment/terrain_surface_profile.dart';
+
+typedef TerrainTextureResolver = ui.Image? Function(TerrainSurfaceProfile profile);
 
 /// Deterministic surface detail element (pebble, soil clod, grass tuft) inside a segment.
 class TerrainVisualDetail {
@@ -38,6 +41,8 @@ class TerrainSegment {
     required this.subsoilStrataHeights,
     required this.details,
     this.surfaceProfile = TerrainSurfaceProfile.foundation,
+    this.surfaceProfileProvider,
+    this.terrainTextureResolver,
   }) : width = endX - startX;
 
   final int index;
@@ -55,6 +60,11 @@ class TerrainSegment {
 
   /// Visual-only terrain skin (Stage 16.0). Heights/deformation are unaffected.
   final TerrainSurfaceProfile surfaceProfile;
+  final TerrainSurfaceProfile Function()? surfaceProfileProvider;
+  final TerrainTextureResolver? terrainTextureResolver;
+
+  TerrainSurfaceProfile get effectiveSurfaceProfile =>
+      surfaceProfileProvider?.call() ?? surfaceProfile;
 
   ui.Picture? _cachedPicture;
   int _pictureBuildCount = 0;
@@ -170,16 +180,65 @@ class TerrainSegment {
       ..lineTo(startX, bottomY)
       ..close();
 
+    final profile = effectiveSurfaceProfile;
+
     c.save();
     c.clipPath(soilClip);
 
+    final texImg = terrainTextureResolver?.call(profile);
+    if (texImg != null && texImg.height > 0 && texImg.width > 0) {
+      // Aspect-preserved seamless horizontal tile shader anchored in world space
+      // so adjacent segments join cleanly with zero seams or horizontal stretch.
+      final scale = soilDepth / texImg.height.toDouble();
+      final matrix = Float64List.fromList(<double>[
+        scale, 0.0, 0.0, 0.0,
+        0.0, scale, 0.0, 0.0,
+        0.0, 0.0, 1.0, 0.0,
+        0.0, baseGroundY, 0.0, 1.0,
+      ]);
+      final texPaint = Paint()
+        ..filterQuality = FilterQuality.medium
+        ..shader = ui.ImageShader(
+          texImg,
+          TileMode.repeated,
+          TileMode.clamp,
+          matrix,
+        );
+      c.drawRect(
+        Rect.fromLTRB(startX, baseGroundY - 2.0, endX + 0.5, bottomY),
+        texPaint,
+      );
+      // Add subtle dug-trench bevel rim so excavated walls remain crisp.
+      final trenchRimPath = Path()..moveTo(startX, surfaceHeights.first);
+      for (int i = 1; i < count; i++) {
+        final x = i == count - 1 ? endX + 0.5 : startX + i * step;
+        trenchRimPath.lineTo(x, surfaceHeights[i]);
+      }
+      for (int i = count - 1; i >= 0; i--) {
+        final x = i == count - 1 ? endX + 0.5 : startX + i * step;
+        final depthHere = surfaceHeights[i] - baseGroundY;
+        final rimThickness = depthHere > 1.5
+            ? (4.5 + (depthHere * 0.06).clamp(0.0, 5.5))
+            : 0.0;
+        trenchRimPath.lineTo(x, surfaceHeights[i] + rimThickness);
+      }
+      trenchRimPath.close();
+      c.drawPath(trenchRimPath, _trenchRimPaint);
+
+      c.restore();
+
+      final surfaceLinePath = _buildTopContourPath(step, count);
+      c.drawPath(surfaceLinePath, _surfaceOutlinePaint);
+      return recorder.endRecording();
+    }
+
     // Profile-driven strata colours (visual skin only; geometry unchanged).
-    if (_activeProfileId != surfaceProfile.id) {
-      _activeProfileId = surfaceProfile.id;
-      _topsoilPaint.color = surfaceProfile.topsoilColor;
-      _subsoilPaint.color = surfaceProfile.subsoilColor;
-      _bedrockPaintDyn.color = surfaceProfile.bedrockColor;
-      _surfaceBandPaint.color = surfaceProfile.surfaceBandColor;
+    if (_activeProfileId != profile.id) {
+      _activeProfileId = profile.id;
+      _topsoilPaint.color = profile.topsoilColor;
+      _subsoilPaint.color = profile.subsoilColor;
+      _bedrockPaintDyn.color = profile.bedrockColor;
+      _surfaceBandPaint.color = profile.surfaceBandColor;
     }
 
     // 1. Deep bedrock & lower gravelly aggregate stratum
@@ -230,8 +289,8 @@ class TerrainSegment {
 
     // Undisturbed surface band (clipped away naturally inside excavated trenches!).
     // Asphalt for roadside, gravel-mix for clearance, bare soil + grass for foundation.
-    final bandH = surfaceProfile.surfaceBandHeight;
-    if (surfaceProfile.showGrassVerge) {
+    final bandH = profile.surfaceBandHeight;
+    if (profile.showGrassVerge) {
       c.drawRect(
         Rect.fromLTRB(
           startX,
@@ -246,7 +305,7 @@ class TerrainSegment {
       Rect.fromLTRB(startX, baseGroundY, endX + 0.5, baseGroundY + bandH),
       _surfaceBandPaint,
     );
-    if (surfaceProfile.surfaceBandStyle == TerrainSurfaceBandStyle.asphalt) {
+    if (profile.surfaceBandStyle == TerrainSurfaceBandStyle.asphalt) {
       // Painted centre dashes every 90px, clipped by the soil contour so
       // they vanish inside the trench.
       for (double dx = startX; dx < endX; dx += 90.0) {
@@ -264,7 +323,7 @@ class TerrainSegment {
         ),
         _roadbedPaint,
       );
-    } else if (surfaceProfile.surfaceBandStyle ==
+    } else if (profile.surfaceBandStyle ==
         TerrainSurfaceBandStyle.gravelMixed) {
       c.drawRect(
         Rect.fromLTRB(
@@ -331,7 +390,7 @@ class TerrainSegment {
     c.restore();
 
     // Grass tufts rendered strictly along untouched ground grade (foundation only).
-    if (surfaceProfile.showGrassTufts) {
+    if (profile.showGrassTufts) {
       for (final d in details) {
         if (d.kind != 2) continue;
         final surfaceYHere = sampleHeightAt(d.worldX);

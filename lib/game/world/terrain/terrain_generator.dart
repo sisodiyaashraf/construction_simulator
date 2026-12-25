@@ -27,6 +27,7 @@ class TerrainGenerator {
   const TerrainGenerator({
     this.config = const TerrainConfig(),
     this.surfaceProfileProvider,
+    this.terrainTextureResolver,
   });
 
   final TerrainConfig config;
@@ -36,6 +37,7 @@ class TerrainGenerator {
   /// strata curves, sample coordinates, and deformation application are
   /// completely independent of the provider.
   final TerrainSurfaceProfileProvider? surfaceProfileProvider;
+  final TerrainTextureResolver? terrainTextureResolver;
 
   TerrainSurfaceProfile get surfaceProfile =>
       surfaceProfileProvider?.call() ?? TerrainSurfaceProfile.foundation;
@@ -120,6 +122,8 @@ class TerrainGenerator {
       subsoilStrataHeights: subsoilHeights,
       details: details,
       surfaceProfile: surfaceProfile,
+      surfaceProfileProvider: surfaceProfileProvider,
+      terrainTextureResolver: terrainTextureResolver,
     );
   }
 
