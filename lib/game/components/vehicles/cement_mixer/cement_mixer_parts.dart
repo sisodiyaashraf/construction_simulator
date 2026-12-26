@@ -27,11 +27,11 @@ class CementMixerWheelComponent extends SpriteComponent {
 
 /// Independently animated Cement Mixer Drum component.
 ///
-/// Keeps the approved `cmx_mixing_drum.png` silhouette aligned on its front and
-/// rear support rollers while rendering clipped longitudinal helical mixing
-/// bands across the drum's cylindrical surface driven by [drumPhaseRad].
-/// Forward rotation scrolls bands upward/forward; reverse unloading scrolls
-/// bands downward/backward.
+/// Renders `cmx_mixing_drum.png` as a solid painted-steel cylinder with:
+/// 1. Subtle cylindrical curvature shading and soft moving specular sheen,
+/// 2. Mechanical bolt/cleat lugs traveling along the raised roller track collar,
+/// 3. Rear elliptical drum opening cavity with rotating curved internal helical
+///    mixing blades clipped strictly to the interior opening.
 class CementMixerDrumComponent extends SpriteComponent {
   CementMixerDrumComponent({
     required Sprite sprite,
@@ -47,13 +47,16 @@ class CementMixerDrumComponent extends SpriteComponent {
           priority: placement.renderOrder,
         ) {
     _drumClipPath = _buildDrumClipPath(size);
+    _rearMouthClipPath = _buildRearMouthClipPath(size);
   }
 
   late final Path _drumClipPath;
+  late final Path _rearMouthClipPath;
   double _drumPhaseRad = 0.0;
   bool _isUnloading = false;
 
   double get drumPhaseRad => _drumPhaseRad;
+  bool get isUnloading => _isUnloading;
 
   void updateDrumAnimation({
     required double phaseRad,
@@ -79,70 +82,159 @@ class CementMixerDrumComponent extends SpriteComponent {
       ..close();
   }
 
-  static final Paint _bandDarkPaint = Paint()
-    ..color = const Color(0x5A263238)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 3.2
-    ..strokeCap = StrokeCap.round;
+  static Path _buildRearMouthClipPath(Vector2 sz) {
+    final w = sz.x;
+    final h = sz.y;
+    return Path()
+      ..addOval(
+        Rect.fromCenter(
+          center: Offset(w * 0.048, h * 0.34),
+          width: w * 0.072,
+          height: h * 0.34,
+        ),
+      );
+  }
 
-  static final Paint _bandHighlightPaint = Paint()
-    ..color = const Color(0x66ECEFF1)
+  static final Paint _cavityPaint = Paint()..color = const Color(0xFF1A2128);
+  static final Paint _bladeFillPaint = Paint()
+    ..color = const Color(0xFF78909C)
+    ..style = PaintingStyle.fill;
+  static final Paint _bladeEdgePaint = Paint()
+    ..color = const Color(0xFFCFD8DC)
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.6
+    ..strokeWidth = 1.3
     ..strokeCap = StrokeCap.round;
-
-  static final Paint _unloadAccentPaint = Paint()
-    ..color = const Color(0x55E65100)
+  static final Paint _rimPaint = Paint()
+    ..color = const Color(0xFF37474F)
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.0
-    ..strokeCap = StrokeCap.round;
+    ..strokeWidth = 1.6;
+  static final Paint _lugDarkPaint = Paint()..style = PaintingStyle.fill;
+  static final Paint _lugLightPaint = Paint()..style = PaintingStyle.fill;
 
   @override
   void render(Canvas canvas) {
+    // 1. Base approved solid-steel drum sprite
     super.render(canvas);
 
     final w = size.x;
     final h = size.y;
-    const bandCount = 4;
     final normPhase = (_drumPhaseRad / (2.0 * math.pi)) % 1.0;
 
+    // 2. Subtle cylindrical shading + broad soft rotating specular sheen
     canvas.save();
     canvas.clipPath(_drumClipPath);
+    final sheenOffset = math.sin(_drumPhaseRad) * 0.08;
+    final sheenCenter = (0.34 + sheenOffset).clamp(0.18, 0.52);
+    final sheenPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [
+          0.0,
+          sheenCenter - 0.14,
+          sheenCenter,
+          sheenCenter + 0.18,
+          0.82,
+          1.0,
+        ],
+        colors: [
+          const Color(0x18263238),
+          const Color(0x00FFFFFF),
+          const Color(0x22FFFFFF),
+          const Color(0x00FFFFFF),
+          const Color(0x1E102027),
+          const Color(0x32102027),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), sheenPaint);
 
-    for (int i = 0; i < bandCount; i++) {
-      final v = (normPhase + i / bandCount) % 1.0;
-      // Cylindrical foreshortening across visible side (0=top, 0.5=mid, 1=bottom)
-      final theta = v * math.pi;
-      final cyNorm = 0.5 - 0.42 * math.cos(theta);
-      final visAlpha = (0.35 + 0.65 * math.sin(theta)).clamp(0.0, 1.0);
+    // 3. Mechanical steel lugs / cleats traveling along the raised roller collar
+    const lugCount = 8;
+    for (int i = 0; i < lugCount; i++) {
+      final v = (normPhase + i / lugCount) % 1.0;
+      if (v > 0.52) continue; // Only visible front-facing half of collar
+      final t = v / 0.52; // 0 = top rim, 1 = bottom rim
+      final theta = t * math.pi;
+      final sinT = math.sin(theta);
+      final lx = w * (0.205 - 0.068 * t);
+      final ly = h * (0.045 + 0.64 * t);
+      final lugH = (2.6 * sinT).clamp(0.8, 2.8);
 
-      // Helical diagonal slant along drum longitudinal axis
-      final yLeft = h * (cyNorm + 0.10);
-      final yMid = h * (cyNorm - 0.01);
-      final yRight = h * (cyNorm - 0.12);
+      _lugDarkPaint.color =
+          const Color(0xFF263238).withValues(alpha: 0.72 * sinT);
+      _lugLightPaint.color =
+          const Color(0xFFCFD8DC).withValues(alpha: 0.65 * sinT);
 
-      final path = Path()
-        ..moveTo(w * 0.04, yLeft)
-        ..quadraticBezierTo(w * 0.48, yMid, w * 0.94, yRight);
-
-      _bandDarkPaint.color =
-          const Color(0xFF263238).withValues(alpha: 0.38 * visAlpha);
-      _bandHighlightPaint.color =
-          const Color(0xFFECEFF1).withValues(alpha: 0.44 * visAlpha);
-
-      canvas.drawPath(path, _bandDarkPaint);
-      canvas.drawPath(
-        path.shift(const Offset(0, -1.5)),
-        _isUnloading
-            ? (_unloadAccentPaint
-              ..color =
-                  const Color(0xFFE65100).withValues(alpha: 0.34 * visAlpha))
-            : _bandHighlightPaint,
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(lx, ly), width: 3.4, height: lugH),
+          const Radius.circular(0.8),
+        ),
+        _lugDarkPaint,
+      );
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(lx + 0.6, ly - lugH * 0.25),
+          width: 2.2,
+          height: lugH * 0.35,
+        ),
+        _lugLightPaint,
       );
     }
 
+    // Subtle secondary weld-seam bolt markers on the mid-drum ring (w*0.48..0.38)
+    const midLugCount = 6;
+    for (int i = 0; i < midLugCount; i++) {
+      final v = (normPhase + i / midLugCount) % 1.0;
+      if (v > 0.52) continue;
+      final t = v / 0.52;
+      final sinT = math.sin(thetaFor(t));
+      final mx = w * (0.485 - 0.115 * t);
+      final my = h * (0.03 + 0.90 * t);
+      _lugDarkPaint.color =
+          const Color(0xFF263238).withValues(alpha: 0.48 * sinT);
+      canvas.drawCircle(Offset(mx, my), 1.4 * sinT, _lugDarkPaint);
+    }
     canvas.restore();
+
+    // 4. Rear drum elliptical opening with internal helical mixing blades
+    canvas.save();
+    canvas.clipPath(_rearMouthClipPath);
+    canvas.drawRect(Rect.fromLTWH(0, 0, w * 0.12, h * 0.65), _cavityPaint);
+
+    final mouthCx = w * 0.048;
+    final mouthCy = h * 0.34;
+    final rx = w * 0.032;
+    final ry = h * 0.155;
+
+    for (int b = 0; b < 2; b++) {
+      final a0 = _drumPhaseRad + b * math.pi;
+      final a1 = a0 + 1.35;
+      final p0 = Offset(mouthCx + math.cos(a0) * rx * 0.9, mouthCy + math.sin(a0) * ry * 0.9);
+      final p1 = Offset(mouthCx + math.cos(a1) * rx * 0.35, mouthCy + math.sin(a1) * ry * 0.35);
+      final ctrl = Offset(mouthCx + math.cos(a0 + 0.65) * rx * 0.95, mouthCy + math.sin(a0 + 0.65) * ry * 0.95);
+
+      final bladePath = Path()
+        ..moveTo(p0.dx, p0.dy)
+        ..quadraticBezierTo(ctrl.dx, ctrl.dy, p1.dx, p1.dy)
+        ..lineTo(mouthCx, mouthCy)
+        ..close();
+
+      canvas.drawPath(bladePath, _bladeFillPaint);
+      canvas.drawPath(
+        Path()
+          ..moveTo(p0.dx, p0.dy)
+          ..quadraticBezierTo(ctrl.dx, ctrl.dy, p1.dx, p1.dy),
+        _bladeEdgePaint,
+      );
+    }
+    canvas.restore();
+
+    // Crisp front rim occlusion around rear opening
+    canvas.drawPath(_rearMouthClipPath, _rimPaint);
   }
+
+  static double thetaFor(double t) => t * math.pi;
 }
 
 /// Articulated rear discharge chute + hydraulic piston + optional concrete stream.
