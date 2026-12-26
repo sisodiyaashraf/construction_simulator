@@ -49,7 +49,10 @@ void main() {
 
       // Rear bumper must remain excluded from approved Dump Truck manifest
       final allPaths = repo.getAllDefinitions().map((d) => d.targetAssetPath).toList();
-      expect(allPaths.any((p) => p.contains('rear_bumper')), isFalse);
+      expect(
+        allPaths.any((p) => p.contains('dump_truck') && p.contains('rear_bumper')),
+        isFalse,
+      );
     });
 
     test('DumpTruckComponent mounts modular Flame child components with exact pivots and Z-order', () async {

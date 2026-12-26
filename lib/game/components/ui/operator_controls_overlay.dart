@@ -1313,35 +1313,58 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _ControlPadFrame(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xBB141A21),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF455A64)),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _HoldButton(
+                  _HoldControlButton(
                     key: const ValueKey('cmx_btn_rev'),
                     icon: Icons.arrow_back,
                     label: 'REV',
+                    width: 48,
+                    height: 40,
+                    iconSize: 14,
+                    fontSize: 9,
                     onHoldChanged: (p) => cmx.input.driveReverse = p,
                   ),
                   const SizedBox(width: 5),
-                  _HoldButton(
+                  _HoldControlButton(
                     key: const ValueKey('cmx_btn_fwd'),
                     icon: Icons.arrow_forward,
                     label: 'FWD',
+                    width: 48,
+                    height: 40,
+                    iconSize: 14,
+                    fontSize: 9,
                     onHoldChanged: (p) => cmx.input.driveForward = p,
                   ),
                   const SizedBox(width: 5),
-                  _HoldButton(
+                  _HoldControlButton(
                     key: const ValueKey('cmx_btn_brake'),
                     icon: Icons.stop_circle_outlined,
                     label: 'BRAKE',
-                    accentColor: const Color(0xFFE53935),
+                    width: 50,
+                    height: 40,
+                    iconSize: 14,
+                    fontSize: 9,
                     onHoldChanged: (p) => cmx.input.brake = p,
                   ),
                 ],
               ),
             ),
-            _ControlPadFrame(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xBB141A21),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF455A64)),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

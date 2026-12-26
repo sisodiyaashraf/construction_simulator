@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/constants/game_constants.dart';
 import '../../../construction_game.dart';
@@ -14,7 +13,7 @@ import 'cement_mixer_parts.dart';
 /// circular wheel rotation, independent longitudinal mixing drum rotation,
 /// articulated discharge chute, and concrete delivery state machine.
 class CementMixerComponent extends PositionComponent
-    with HasGameReference<ConstructionGame> {
+    with HasGameReference<ConstructionGame>, HasVisibility {
   CementMixerComponent({
     Vector2? position,
     super.priority = 4,
