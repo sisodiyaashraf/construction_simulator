@@ -122,7 +122,7 @@ class DumpTruckComponent extends PositionComponent
   final double deceleration;
   final double minWorldX;
   final double maxWorldX;
-  final double groundY;
+  double groundY;
   final double maxCargoCapacity;
   bool showDebugOverlay;
   bool showCalibrationOverlay;

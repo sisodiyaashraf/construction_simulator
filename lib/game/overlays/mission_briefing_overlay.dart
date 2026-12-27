@@ -118,8 +118,7 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
                                     border: Border.all(color: Colors.white12),
                                   ),
                                   child: (cfg.customObjectives != null &&
-                                          cfg.customObjectives!.isNotEmpty &&
-                                          cfg.missionNumber != 6)
+                                          cfg.customObjectives!.isNotEmpty)
                                       ? Column(
                                           children: [
                                             _BriefingRow(

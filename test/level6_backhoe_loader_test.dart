@@ -199,13 +199,13 @@ void main() {
       expect(mission.progress.state.name, 'active');
     });
 
-    test('8-Level Campaign catalog preserves exact Level 6 positioning', () {
+    test('8-Level Campaign catalog preserves Level 6 slot with reassigned Excavator mission', () {
       final registry = MissionRegistry(missions: MissionRegistry.eightLevelCampaignMissions());
 
       expect(registry.count, 8);
       expect(registry.missions[5].missionNumber, 6);
-      expect(registry.missions[5].missionId, 'backhoe_site_06');
-      expect(registry.missions[5].shortTitle, contains('BACKHOE LOADER'));
+      expect(registry.missions[5].missionId, 'utility_trench_site_06');
+      expect(registry.missions[5].shortTitle, contains('UTILITY TRENCH'));
     });
   });
 }

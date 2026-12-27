@@ -10,6 +10,9 @@ import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
 import 'components/vehicles/mobile_crane/mobile_crane_component.dart';
+import 'components/vehicles/vehicle_manager.dart';
+import 'components/vehicles/vehicle_registry.dart';
+import 'components/vehicles/vehicle_type.dart';
 import 'missions/campaign_archive.dart';
 import 'missions/campaign_config.dart';
 import 'missions/campaign_manager.dart';
@@ -165,6 +168,8 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   MissionManager get missionManager => world.missionManager;
   CampaignManager get campaignManager => world.campaignManager;
+  GarageStateController get garageController => world.garageController;
+  VehicleManager get vehicleManager => world.vehicleManager;
   ValueNotifier<MissionUiState> get missionUiNotifier =>
       world.missionManager.uiNotifier;
   ValueNotifier<CampaignUiState> get campaignUiNotifier =>
@@ -201,6 +206,33 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   /// Notifier exposing the active configuration to overlay UI controls.
   late final ValueNotifier<GameConfig> configNotifier;
+
+  /// Whether gameplay is currently paused via the in-game pause overlay.
+  final ValueNotifier<bool> isPausedNotifier = ValueNotifier<bool>(false);
+
+  /// Real asset/world readiness progress (`0.0..1.0`) when loading, or `null` when idle.
+  final ValueNotifier<double?> loadingProgressNotifier = ValueNotifier<double?>(null);
+
+  bool get isGameplayPaused => isPausedNotifier.value;
+
+  void pauseGameplay() {
+    if (isPausedNotifier.value) return;
+    isPausedNotifier.value = true;
+    releaseAllInputs();
+    pauseEngine();
+    if (overlays.registeredOverlays.contains(GameConstants.pauseOverlayKey)) {
+      overlays.add(GameConstants.pauseOverlayKey);
+    }
+  }
+
+  void resumeGameplay() {
+    if (!isPausedNotifier.value) return;
+    isPausedNotifier.value = false;
+    if (overlays.registeredOverlays.contains(GameConstants.pauseOverlayKey)) {
+      overlays.remove(GameConstants.pauseOverlayKey);
+    }
+    resumeEngine();
+  }
 
   int _frameCount = 0;
   double _timeAccumulator = 0.0;
@@ -321,32 +353,49 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     // Preload curated active game assets once before world initialisation
     if (autoPreload) {
       final savedMissionId =
+          world.campaignArchiveBackend.loadedSnapshot?.selectedMissionId ??
           world.missionArchiveBackend.loadedSnapshot?.missionId ??
-              world.missionManager.config.missionId;
-      final savedVehicle =
+          world.missionManager.config.missionId;
+      final savedCfg = world.campaignManager.config.registry.findById(
+        savedMissionId,
+      );
+      final neededAtStart = <VehicleType>{
+        ...(savedCfg ?? world.missionManager.config).requiredSceneVehicles,
+      };
+      final rawSavedVehicle =
           world.soilStateArchiveBackend.loadedSnapshot?.activeVehicleType;
-      final needsDumpTruckAtStart = !deferSecondaryVehiclePreload ||
-          savedMissionId.contains('04') ||
-          savedMissionId.contains('dump_truck') ||
-          savedVehicle == 'dumpTruck' ||
-          world.missionManager.config.missionNumber == 4;
-      final needsTelehandlerAtStart = !deferSecondaryVehiclePreload ||
-          savedMissionId.contains('05') ||
-          savedMissionId.contains('telehandler') ||
-          savedVehicle == 'telehandler' ||
-          world.missionManager.config.missionNumber == 5;
-      final needsMobileCraneAtStart =
-          savedMissionId.contains('08') ||
-          savedMissionId.contains('mobile_crane') ||
-          savedVehicle == 'mobileCrane' ||
-          world.missionManager.config.missionNumber == 8;
-      final needsCementMixerAtStart = savedVehicle == 'cementMixer';
+      if (rawSavedVehicle != null && rawSavedVehicle.isNotEmpty) {
+        neededAtStart.add(VehicleManager.parseVehicleType(rawSavedVehicle));
+      }
+      final needsDumpTruckAtStart =
+          !deferSecondaryVehiclePreload ||
+          neededAtStart.contains(VehicleType.dumpTruck);
+      final needsTelehandlerAtStart =
+          !deferSecondaryVehiclePreload ||
+          neededAtStart.contains(VehicleType.telehandler);
+      final needsBackhoeAtStart = neededAtStart.contains(
+        VehicleType.backhoeLoader,
+      );
+      final needsHeavyHaulAtStart =
+          !deferSecondaryVehiclePreload ||
+          neededAtStart.contains(VehicleType.heavyHaul);
+      final needsMobileCraneAtStart = neededAtStart.contains(
+        VehicleType.mobileCrane,
+      );
+      final needsCementMixerAtStart = neededAtStart.contains(
+        VehicleType.cementMixer,
+      );
       final excluded = <String>{
         if (!needsDumpTruckAtStart) ...GameAssetRepository.dumpTruckAssetIds,
         if (!needsTelehandlerAtStart)
           ...GameAssetRepository.telehandlerAssetIds,
-        if (!needsCementMixerAtStart)
+        if (!needsBackhoeAtStart) ...GameAssetRepository.backhoeAssetIds,
+        if (!needsHeavyHaulAtStart) ...GameAssetRepository.heavyHaulAssetIds,
+        if (!needsCementMixerAtStart) ...[
           ...GameAssetRepository.cementMixerV12AssetIds,
+          ...GameAssetRepository.cementMixerV2AssetIds,
+        ] else
+          ...GameAssetRepository.cementMixerV2AssetIds,
         if (!needsMobileCraneAtStart) ...[
           ...GameAssetRepository.mobileCraneAssetIds,
           ...GameAssetRepository.mobileCraneV611AssetIds,
@@ -582,6 +631,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   @override
   void update(double dt) {
+    if (isPausedNotifier.value) return;
     super.update(dt);
 
     if (_cameraJitterTimer > 0.0) {
@@ -732,8 +782,14 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     fpsNotifier.dispose();
     telemetryNotifier.dispose();
     configNotifier.dispose();
+    isPausedNotifier.dispose();
+    loadingProgressNotifier.dispose();
     world.campaignManager.dispose();
     world.missionManager.dispose();
+    world.garageController.dispose();
+    if (world.isReady) {
+      world.vehicleManager.dispose();
+    }
     super.onDispose();
   }
 }

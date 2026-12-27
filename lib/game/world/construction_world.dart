@@ -27,11 +27,13 @@ import '../components/vehicles/heavy_haul/heavy_haul_component.dart';
 import '../components/vehicles/mobile_crane/mobile_crane_component.dart';
 import '../components/vehicles/telehandler/telehandler_component.dart';
 import '../components/vehicles/vehicle_manager.dart';
+import '../components/vehicles/vehicle_registry.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/campaign_archive.dart';
 import '../missions/campaign_config.dart';
 import '../missions/campaign_manager.dart';
+import '../missions/objectives/construction_objective_definition.dart';
 import '../missions/mission_archive.dart';
 import '../missions/mission_config.dart';
 import '../missions/mission_manager.dart';
@@ -124,7 +126,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (campaignConfig != null) {
       resolvedCampaignCfg = campaignConfig;
     } else if (missionConfig != null) {
-      final defaults = MissionRegistry.eightLevelCampaignMissions();
+      final defaults = MissionRegistry.thirtyLevelCampaignMissions();
       final list = <MissionConfig>[
         missionConfig,
         for (final m in defaults)
@@ -134,7 +136,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         registry: MissionRegistry(missions: list),
       );
     } else {
-      resolvedCampaignCfg = CampaignConfig.eightLevels();
+      resolvedCampaignCfg = CampaignConfig.thirtyLevels();
     }
     _missionManager = MissionManager(
       config: resolvedCampaignCfg.registry.firstMission,
@@ -147,7 +149,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       missionManager: _missionManager,
       onMissionWorldActivated: _handleMissionWorldActivated,
     );
+    _campaignManager.garageStateProvider = () => garageController.toJsonMap();
+    _campaignManager.onGarageStateRestored = (raw) {
+      garageController.restoreFromJsonMap(raw);
+    };
   }
+
+  final GarageStateController garageController = GarageStateController();
 
   final TerrainConfig _terrainConfig;
   late TerrainDeformationStore _deformationStore;
@@ -445,17 +453,40 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     return false;
   }
 
+  ConstructionObjectiveDefinition? _objBySuffix(String suffix) {
+    for (final obj in _missionManager.config.objectives) {
+      if (obj.id.endsWith(suffix)) return obj;
+    }
+    return null;
+  }
+
   /// Registers mission-specific interactive physical objects cleanly (used on load,
   /// mission switch, and world reset).
   void _registerObjectsForMission(MissionConfig cfg) {
     physicsManager.clearAll();
-    if (cfg.missionNumber == 5) {
+    if (cfg.assignedVehicle == VehicleType.telehandler) {
+      final brickDef = cfg.objectives
+          .where((o) => o.id.endsWith('_4_pickup_ground'))
+          .firstOrNull;
+      final brickX = cfg.missionNumber == 5
+          ? 1000.0
+          : (brickDef != null
+              ? ((brickDef.minX ?? 1000.0) + (brickDef.maxX ?? 1000.0)) * 0.5
+              : 1000.0);
+      final rebarDef = cfg.objectives
+          .where((o) => o.id.endsWith('_7_precision_rebar'))
+          .firstOrNull;
+      final rebarX = cfg.missionNumber == 5
+          ? 2600.0
+          : (rebarDef != null
+              ? ((rebarDef.minX ?? 2600.0) + (rebarDef.maxX ?? 2600.0)) * 0.5
+              : 2600.0);
       physicsManager.registerObject(ConstructionObjectPhysicalState(
         id: 'brick_pallet_01',
         type: 'brickPallet',
-        worldX: 1000.0,
+        worldX: brickX,
         groundY: terrainActive_
-            ? terrain.getTrackSupportHeightAt(1000.0)
+            ? terrain.getTrackSupportHeightAt(brickX)
             : GameConstants.groundSurfaceY,
         width: 60.0,
         height: 40.0,
@@ -465,35 +496,49 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       physicsManager.registerObject(ConstructionObjectPhysicalState(
         id: 'rebar_grid_01',
         type: 'rebarBundle',
-        worldX: 2600.0,
+        worldX: rebarX,
         groundY: terrainActive_
-            ? terrain.getTrackSupportHeightAt(2600.0)
+            ? terrain.getTrackSupportHeightAt(rebarX)
             : GameConstants.groundSurfaceY,
         width: 70.0,
         height: 36.0,
         isBreakable: false,
         isGrippable: true,
       ));
-    } else if (cfg.missionNumber == 7) {
+    } else if (cfg.assignedVehicle == VehicleType.heavyHaul) {
+      final loadDef = cfg.objectives
+          .where((o) => o.id.endsWith('_2_load_equipment'))
+          .firstOrNull;
+      final cargoX = cfg.missionNumber == 7
+          ? 1150.0
+          : (loadDef?.minX != null ? loadDef!.minX! + 250.0 : 1150.0);
       physicsManager.registerObject(ConstructionObjectPhysicalState(
         id: 'heavy_excavator_cargo',
         type: 'equipment',
-        worldX: 1150.0,
+        worldX: cargoX,
         groundY: terrainActive_
-            ? terrain.getTrackSupportHeightAt(1150.0)
+            ? terrain.getTrackSupportHeightAt(cargoX)
             : GameConstants.groundSurfaceY,
         width: 80.0,
         height: 50.0,
         isBreakable: false,
         isGrippable: true,
       ));
-    } else if (cfg.missionNumber == 8) {
+    } else if (cfg.assignedVehicle == VehicleType.mobileCrane) {
+      final attachDef = cfg.objectives
+          .where((o) => o.id.endsWith('_4_attach_load'))
+          .firstOrNull;
+      final beamX = cfg.missionNumber == 8
+          ? 1750.0
+          : (attachDef != null
+              ? ((attachDef.minX ?? 1750.0) + (attachDef.maxX ?? 1750.0)) * 0.5
+              : 1750.0);
       physicsManager.registerObject(ConstructionObjectPhysicalState(
         id: 'steel_beam_01',
         type: 'steelBeam',
-        worldX: 1750.0,
+        worldX: beamX,
         groundY: terrainActive_
-            ? terrain.getTrackSupportHeightAt(1750.0)
+            ? terrain.getTrackSupportHeightAt(beamX)
             : GameConstants.groundSurfaceY,
         width: 110.0,
         height: 32.0,
@@ -503,7 +548,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
 
     for (final obj in cfg.objectives) {
-      if (obj.targetObjectId != null) {
+      if (obj.targetObjectId != null &&
+          physicsManager.getObject(obj.targetObjectId!) == null) {
         final cx = ((obj.minX ?? 0.0) + (obj.maxX ?? 0.0)) * 0.5;
         physicsManager.registerObject(ConstructionObjectPhysicalState(
           id: obj.targetObjectId!,
@@ -539,12 +585,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (accepted > 0.0) {
       _bucketSoil!.remove(accepted);
       _soilStateDirty = true;
+      final receiveObj = _objBySuffix('_2_receive_cargo');
       _missionManager.recordPickup(
         objectId: 'dt_load_${++_truckLoadSeq}',
         objectType: 'soil',
         worldX: dumpTruck.position.x,
         amount: accepted,
-        targetObjectiveId: 'm4_obj_2_receive_cargo',
+        targetObjectiveId: receiveObj?.id ?? 'm4_obj_2_receive_cargo',
       );
       return true;
     }
@@ -584,12 +631,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         groundY: groundAtPour,
         initialVx: dumpTruck.linearVelocity,
       );
+      final unloadObj = _objBySuffix('_4_unload_dump');
       _missionManager.recordDelivery(
         objectId: 'dt_dump_${++_truckDumpSeq}',
         objectType: 'soil',
         worldX: dumpTruck.position.x,
         amount: discharged,
-        targetObjectiveId: 'm4_obj_4_unload_dump',
+        targetObjectiveId: unloadObj?.id ?? 'm4_obj_4_unload_dump',
       );
     }
     return discharged;
@@ -610,22 +658,30 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       final rebar = physicsManager.getObject('rebar_grid_01');
       final tracker = _missionManager.mission.objectiveTracker;
 
+      final alignObj = _objBySuffix('_3_fork_align');
+      final pickupObj = _objBySuffix('_4_pickup_ground');
+      final scaffoldObj = _objBySuffix('_6_place_scaffold');
+      final rebarObj = _objBySuffix('_7_precision_rebar');
       ConstructionObjectPhysicalState? target;
       String? targetObjId;
       if (brick != null &&
           !brick.isPlaced &&
           !brick.isCarried &&
-          tracker.isObjectiveCompleted('m5_obj_3_fork_align') &&
+          alignObj != null &&
+          pickupObj != null &&
+          tracker.isObjectiveCompleted(alignObj.id) &&
           (forkTip.x - brick.worldX).abs() <= 140.0) {
         target = brick;
-        targetObjId = 'm5_obj_4_pickup_ground';
+        targetObjId = pickupObj.id;
       } else if (rebar != null &&
           !rebar.isPlaced &&
           !rebar.isCarried &&
-          tracker.isObjectiveCompleted('m5_obj_6_place_scaffold') &&
+          scaffoldObj != null &&
+          rebarObj != null &&
+          tracker.isObjectiveCompleted(scaffoldObj.id) &&
           (forkTip.x - rebar.worldX).abs() <= 140.0) {
         target = rebar;
-        targetObjId = 'm5_obj_7_precision_rebar';
+        targetObjId = rebarObj.id;
       }
 
       if (target == null) return false;
@@ -652,13 +708,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     double? validWorldX;
 
     if (item.id == 'brick_pallet_01') {
-      final def = _missionManager.config.objectives.firstWhere(
-        (o) => o.id == 'm5_obj_6_place_scaffold',
-        orElse: () => _missionManager.config.objectives.first,
-      );
+      final def = _objBySuffix('_6_place_scaffold') ??
+          _missionManager.config.objectives.first;
+      final transportObj = _objBySuffix('_5_transport_route');
       final elevated = th.boomPitchRad >= 0.18 || forkTip.y <= groundAtFork - 95.0;
       if (!elevated) return false;
-      if (!tracker.isObjectiveCompleted('m5_obj_5_transport_route')) {
+      if (transportObj != null &&
+          !tracker.isObjectiveCompleted(transportObj.id)) {
         return false;
       }
       if (def.containsSecondaryX(forkTip.x)) {
@@ -668,12 +724,10 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       } else {
         return false;
       }
-      placeObjId = 'm5_obj_6_place_scaffold';
+      placeObjId = def.id;
     } else if (item.id == 'rebar_grid_01') {
-      final def = _missionManager.config.objectives.firstWhere(
-        (o) => o.id == 'm5_obj_7_precision_rebar',
-        orElse: () => _missionManager.config.objectives.first,
-      );
+      final def = _objBySuffix('_7_precision_rebar') ??
+          _missionManager.config.objectives.first;
       if (def.containsSecondaryX(forkTip.x)) {
         validWorldX = forkTip.x;
       } else if (def.containsSecondaryX(th.position.x)) {
@@ -681,7 +735,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       } else {
         return false;
       }
-      placeObjId = 'm5_obj_7_precision_rebar';
+      placeObjId = def.id;
     } else {
       return false;
     }
@@ -708,7 +762,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final hh = heavyHaul;
     if (!hh.isRampFullyDeployed || hh.isCargoLoaded) return false;
     final tracker = _missionManager.mission.objectiveTracker;
-    if (!tracker.isObjectiveCompleted('m7_obj_1_position_depot')) return false;
+    final depotObj = _objBySuffix('_1_position_depot');
+    final loadObj = _objBySuffix('_2_load_equipment');
+    if (depotObj != null && !tracker.isObjectiveCompleted(depotObj.id)) {
+      return false;
+    }
 
     final cargo = physicsManager.getObject('heavy_excavator_cargo');
     if (cargo == null || cargo.isDelivered || cargo.isCarried) return false;
@@ -729,7 +787,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       objectId: carried.id,
       objectType: carried.type,
       worldX: hh.position.x,
-      targetObjectiveId: 'm7_obj_2_load_equipment',
+      targetObjectiveId: loadObj?.id ?? 'm7_obj_2_load_equipment',
     );
     return true;
   }
@@ -742,14 +800,13 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       return false;
     }
     final tracker = _missionManager.mission.objectiveTracker;
-    if (!tracker.isObjectiveCompleted('m7_obj_4_transport_route')) {
+    final transportObj = _objBySuffix('_4_transport_route');
+    if (transportObj != null && !tracker.isObjectiveCompleted(transportObj.id)) {
       return false;
     }
 
-    final def = _missionManager.config.objectives.firstWhere(
-      (o) => o.id == 'm7_obj_5_unload_delivery',
-      orElse: () => _missionManager.config.objectives.first,
-    );
+    final def = _objBySuffix('_5_unload_delivery') ??
+        _missionManager.config.objectives.first;
     if (!def.containsSecondaryX(hh.position.x)) return false;
 
     final carried = hh.carriedEquipment ?? physicsManager.getObject('heavy_excavator_cargo');
@@ -770,7 +827,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       objectId: carried?.id ?? 'heavy_excavator_cargo',
       objectType: carried?.type ?? 'equipment',
       worldX: hh.position.x,
-      targetObjectiveId: 'm7_obj_5_unload_delivery',
+      targetObjectiveId: def.id,
     );
     return true;
   }
@@ -783,7 +840,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
     if (!mc.isCarryingCargo) {
       if (!mc.isOutriggerDeployed || mc.cableLengthPx <= 60.0) return false;
-      if (!tracker.isObjectiveCompleted('m8_obj_3_slew_lower_hook')) {
+      final slewObj = _objBySuffix('_3_slew_lower_hook');
+      final attachObj = _objBySuffix('_4_attach_load');
+      if (slewObj != null && !tracker.isObjectiveCompleted(slewObj.id)) {
         return false;
       }
 
@@ -801,20 +860,20 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         objectId: carried.id,
         objectType: carried.type,
         worldX: beam.worldX,
-        targetObjectiveId: 'm8_obj_4_attach_load',
+        targetObjectiveId: attachObj?.id ?? 'm8_obj_4_attach_load',
       );
       return true;
     }
 
     // Release / Precision Place at erection zone
     if (mc.cableLengthPx <= 60.0) return false;
-    if (!tracker.isObjectiveCompleted('m8_obj_5_transport_beam')) {
+    final transportObj = _objBySuffix('_5_transport_beam');
+    if (transportObj != null &&
+        !tracker.isObjectiveCompleted(transportObj.id)) {
       return false;
     }
-    final def = _missionManager.config.objectives.firstWhere(
-      (o) => o.id == 'm8_obj_6_place_erection',
-      orElse: () => _missionManager.config.objectives.first,
-    );
+    final def = _objBySuffix('_6_place_erection') ??
+        _missionManager.config.objectives.first;
     final double? validWorldX;
     if (def.containsSecondaryX(hookTip.x)) {
       validWorldX = hookTip.x;
@@ -837,7 +896,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       objectId: placed.id,
       objectType: placed.type,
       worldX: validWorldX,
-      targetObjectiveId: 'm8_obj_6_place_erection',
+      targetObjectiveId: def.id,
     );
     return true;
   }
@@ -1154,33 +1213,110 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       cementMixer: cementMixer,
     );
 
-    final missionDefaultVehicle =
-        _getVehicleTypeForMissionNumber(_missionManager.config.missionNumber);
+    final activeConfig = _missionManager.config;
+    final missionDefaultVehicle = activeConfig.resolvedAssignedVehicle;
+    final requiredVehicles = activeConfig.requiredSceneVehicles;
+    final sceneVisible = game.config.developerDebugMode
+        ? VehicleType.values.toSet()
+        : requiredVehicles;
+
     var activeTargetVehicle = missionDefaultVehicle;
+    final savedStates = restoredSoil != null &&
+            restoredSoil.worldGeneration ==
+                _worldStateArchiveBackend.activeGeneration
+        ? restoredSoil.vehicleStates
+        : const <String, dynamic>{};
+
     if (restoredSoil != null &&
         restoredSoil.worldGeneration ==
             _worldStateArchiveBackend.activeGeneration) {
       dumpTruck.setCargoState(restoredSoil.truckCargoVolume);
       dumpTruck.setBedAngle(restoredSoil.truckBedAngleRad);
-      _restoreSavedVehicleStates(restoredSoil.vehicleStates);
-      final parsedSavedVeh =
-          VehicleManager.parseVehicleType(restoredSoil.activeVehicleType);
-      if (restoredSoil.vehicleStates.isNotEmpty &&
-          (parsedSavedVeh == missionDefaultVehicle ||
-              (_missionManager.config.missionNumber == 4 &&
-                  parsedSavedVeh == VehicleType.excavator))) {
+      _restoreSavedVehicleStates(savedStates);
+      final parsedSavedVeh = VehicleManager.parseVehicleType(
+        restoredSoil.activeVehicleType,
+      );
+      if (savedStates.isNotEmpty && requiredVehicles.contains(parsedSavedVeh)) {
         activeTargetVehicle = parsedSavedVeh;
       }
     }
+
+    // Apply mission-designated spawn X for any vehicle lacking an independent
+    // saved coordinate in this generation (never collapsing all vehicles onto one X).
+    for (final vType in VehicleType.values) {
+      final comp = _getVehicleComponent(vType);
+      final idKey = '${VehicleRegistry.idForType(vType)}_x';
+      if (!savedStates.containsKey(idKey)) {
+        final double defaultX;
+        if (requiredVehicles.contains(vType)) {
+          if (vType == activeTargetVehicle &&
+              savedStates.isEmpty &&
+              restoredWorld != null) {
+            defaultX = initialX;
+          } else {
+            defaultX = activeConfig.spawnXForVehicle(vType);
+          }
+        } else {
+          defaultX = VehicleRegistry.definitionForType(vType).defaultSpawnX;
+        }
+        comp.position.x = defaultX.clamp(
+          GameConstants.worldMinX,
+          GameConstants.worldMaxX,
+        );
+      }
+      final groundHeight = terrain.getTrackSupportHeightAt(comp.position.x);
+      _setVehicleGroundHeight(comp, groundHeight);
+    }
+
+    if (restoredWorld != null &&
+        (!savedStates.containsKey(
+              '${VehicleRegistry.idForType(activeTargetVehicle)}_x',
+            ) ||
+            restoredSoil == null ||
+            VehicleManager.parseVehicleType(restoredSoil.activeVehicleType) ==
+                activeTargetVehicle)) {
+      final activeComp = _getVehicleComponent(activeTargetVehicle);
+      activeComp.position.x = initialX;
+      _setVehicleGroundHeight(
+        activeComp,
+        terrain.getTrackSupportHeightAt(initialX),
+      );
+    }
+
     vehicleManager.selectVehicle(
       activeTargetVehicle,
-      worldX: initialX,
-      groundY: initialSupportY,
+      visibleVehicles: sceneVisible,
     );
-    _syncVehicleMountingFor(activeTargetVehicle);
+    _syncVehicleMountingFor(sceneVisible);
 
-    _lastSavedWorldX = initialX;
-    _lastSavedCameraX = initialCamX;
+    final activeWorldX = vehicleManager.activeVehicleWorldX;
+    final resolvedCamX = game.config.cameraFollowEnabled
+        ? activeWorldX.clamp(
+            GameConstants.cameraMinX,
+            GameConstants.cameraMaxX,
+          )
+        : initialCamX;
+    if ((resolvedCamX - game.camera.viewfinder.position.x).abs() > 0.1) {
+      game.camera.viewfinder.position = Vector2(
+        resolvedCamX,
+        game.camera.viewfinder.position.y,
+      );
+      backdrop.updateCameraSpan(resolvedCamX, game.currentLogicalViewportWidth);
+      terrain.updateTerrainForViewport(
+        cameraCenterX: resolvedCamX,
+        viewportWidth: game.currentLogicalViewportWidth,
+        excavatorX: activeWorldX,
+        force: true,
+      );
+      soilDeposits.updateCameraSpan(
+        resolvedCamX,
+        game.currentLogicalViewportWidth,
+      );
+      _syncDecorationSpans(resolvedCamX, game.currentLogicalViewportWidth);
+    }
+
+    _lastSavedWorldX = activeWorldX;
+    _lastSavedCameraX = resolvedCamX;
     _worldStateDirty = false;
     _initialized = true;
     if (!_readyCompleter.isCompleted) {
@@ -1188,49 +1324,61 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
   }
 
-  VehicleType _getVehicleTypeForMissionNumber(int number) {
-    switch (number) {
-      case 4:
-        return VehicleType.dumpTruck;
-      case 5:
-        return VehicleType.telehandler;
-      case 6:
-        return VehicleType.backhoeLoader;
-      case 7:
-        return VehicleType.heavyHaul;
-      case 8:
-        return VehicleType.mobileCrane;
-      default:
-        return VehicleType.excavator;
+  /// Assigned primary vehicle for the currently selected campaign mission.
+  VehicleType get expectedVehicleForActiveMission =>
+      _missionManager.config.resolvedAssignedVehicle;
+
+  /// Synchronizes active & visible fleet vehicles with the active mission rules.
+  /// Companions declared by the mission (e.g. Level 4 Excavator alongside Dump
+  /// Truck) remain simultaneously mounted and visible while switching.
+  void syncVehicleForActiveMission() {
+    if (!_initialized) return;
+    final cfg = _missionManager.config;
+    final expected = cfg.resolvedAssignedVehicle;
+    final allowed = cfg.requiredSceneVehicles;
+    final sceneVisible = game.config.developerDebugMode
+        ? VehicleType.values.toSet()
+        : allowed;
+    final active = vehicleManager.activeVehicleType;
+    final targetActive = allowed.contains(active) ? active : expected;
+    final needsVehicleSwitch = active != targetActive;
+    final currentVisible = vehicleManager.sceneVisibleVehicles;
+    final visibilityChanged =
+        currentVisible.length != sceneVisible.length ||
+        !currentVisible.containsAll(sceneVisible);
+
+    if (needsVehicleSwitch) {
+      final targetComp = _getVehicleComponent(targetActive);
+      final supportY = terrain.getTrackSupportHeightAt(targetComp.position.x);
+      _setVehicleGroundHeight(targetComp, supportY);
+      vehicleManager.selectVehicle(
+        targetActive,
+        visibleVehicles: sceneVisible,
+      );
+      _soilStateDirty = true;
+      _worldStateDirty = true;
+    } else if (visibilityChanged) {
+      vehicleManager.setVisibleVehicles(sceneVisible);
+    }
+
+    _syncVehicleMountingFor(sceneVisible);
+    for (final v in sceneVisible) {
+      unawaited(ensureVehicleAssetsReady(v));
     }
   }
 
-  /// Assigned primary vehicle for the currently selected campaign mission.
-  VehicleType get expectedVehicleForActiveMission =>
-      _getVehicleTypeForMissionNumber(_missionManager.config.missionNumber);
-
-  /// Synchronizes the active fleet vehicle with the active mission rules.
-  /// Level 4 allows Excavator <-> Dump Truck for genuine digging/loading;
-  /// all other levels strictly stay on their mission-assigned vehicle.
-  void syncVehicleForActiveMission() {
-    if (!_initialized) return;
-    final expected = expectedVehicleForActiveMission;
-    final active = vehicleManager.activeVehicleType;
-    final allowedOnLevel4 =
-        _missionManager.config.missionNumber == 4 &&
-        (active == VehicleType.dumpTruck || active == VehicleType.excavator);
-    if (active != expected && !allowedOnLevel4) {
-      final targetComp = _getVehicleComponent(expected);
-      final supportY = terrain.getTrackSupportHeightAt(targetComp.position.x);
-      vehicleManager.selectVehicle(
-        expected,
-        worldX: targetComp.position.x,
-        groundY: supportY,
-      );
-      _syncVehicleMountingFor(expected);
-      unawaited(ensureVehicleAssetsReady(expected));
-      _soilStateDirty = true;
-      _worldStateDirty = true;
+  void _setVehicleGroundHeight(PositionComponent comp, double supportY) {
+    comp.position.y = supportY;
+    if (comp is ExcavatorComponent) {
+      comp.groundY = supportY;
+    } else if (comp is DumpTruckComponent) {
+      comp.groundY = supportY;
+    } else if (comp is TelehandlerComponent) {
+      comp.groundY = supportY;
+    } else if (comp is HeavyHaulComponent) {
+      comp.groundY = supportY;
+    } else if (comp is MobileCraneComponent) {
+      comp.groundY = supportY;
     }
   }
 
@@ -1254,25 +1402,29 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   }
 
   /// Handles top-bar vehicle pill interaction safely without allowing Operator
-  /// Mode to stray onto another mission's vehicle.
+  /// Mode to stray onto another mission's vehicle or hide companions.
   void handleTopBarVehicleAction({required bool developerDebugMode}) {
     if (!_initialized) return;
     if (developerDebugMode) {
       vehicleManager.toggleVehicle();
-      _syncVehicleMountingFor(vehicleManager.activeVehicleType);
+      _syncVehicleMountingFor(vehicleManager.sceneVisibleVehicles);
       unawaited(ensureVehicleAssetsReady(vehicleManager.activeVehicleType));
       return;
     }
-    if (_missionManager.config.missionNumber == 4) {
-      final next = vehicleManager.isExcavatorActive
-          ? VehicleType.dumpTruck
-          : VehicleType.excavator;
+    final cfg = _missionManager.config;
+    final allowed = cfg.requiredSceneVehicles;
+    if (allowed.length > 1) {
+      final list = allowed.toList(growable: false);
+      final currentIdx = list.indexOf(vehicleManager.activeVehicleType);
+      final next = list[(currentIdx + 1) % list.length];
       final comp = _getVehicleComponent(next);
+      final supportY = terrain.getTrackSupportHeightAt(comp.position.x);
+      _setVehicleGroundHeight(comp, supportY);
       vehicleManager.selectVehicle(
         next,
-        worldX: comp.position.x,
-        groundY: terrain.getTrackSupportHeightAt(comp.position.x),
+        visibleVehicles: allowed,
       );
+      _syncVehicleMountingFor(allowed);
       unawaited(ensureVehicleAssetsReady(next));
       _soilStateDirty = true;
       _worldStateDirty = true;
@@ -1305,6 +1457,30 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       final resolved = _resolveTelehandlerSprites();
       if (resolved != null) {
         telehandler.applyResolvedSprites(resolved);
+      }
+      return;
+    }
+    if (type == VehicleType.backhoeLoader) {
+      if (backhoeLoader.componentSprites != null) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.backhoeAssetIds,
+      );
+      final resolved = _resolveBackhoeLoaderSprites();
+      if (resolved != null) {
+        backhoeLoader.applyResolvedSprites(resolved);
+      }
+      return;
+    }
+    if (type == VehicleType.heavyHaul) {
+      if (heavyHaul.hasResolvedSprites) return;
+      await game.assetRepository.preloadAssets(
+        game.images,
+        includeAssetIds: GameAssetRepository.heavyHaulAssetIds,
+      );
+      final resolved = _resolveHeavyHaulSprites();
+      if (resolved != null) {
+        heavyHaul.applyResolvedSprites(resolved);
       }
       return;
     }
@@ -1355,33 +1531,17 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         : null;
   }
 
-  /// Ensures only the Level 8 Mobile Crane is mounted when Level 8 is active,
-  /// and restores fleet mounts if switching back to Levels 1-7 or Dev Debug.
-  void _syncVehicleMountingFor(VehicleType active) {
-    final allVehicles = <PositionComponent>[
-      excavator,
-      dumpTruck,
-      telehandler,
-      backhoeLoader,
-      heavyHaul,
-      mobileCrane,
-      cementMixer,
-    ];
-    if (active == VehicleType.mobileCrane) {
-      for (final v in allVehicles) {
-        if (identical(v, mobileCrane)) {
-          if (!v.isMounted && v.parent == null) {
-            add(v);
-          }
-        } else if (v.parent != null) {
-          v.removeFromParent();
-        }
-      }
-    } else {
-      for (final v in allVehicles) {
+  /// Synchronizes world mounting strictly to [requiredVehicles] while keeping
+  /// every vehicle instance and its saved state intact in [VehicleManager].
+  void _syncVehicleMountingFor(Set<VehicleType> requiredVehicles) {
+    for (final vType in VehicleType.values) {
+      final v = _getVehicleComponent(vType);
+      if (requiredVehicles.contains(vType)) {
         if (!v.isMounted && v.parent == null) {
           add(v);
         }
+      } else if (v.parent != null) {
+        v.removeFromParent();
       }
     }
   }
@@ -1887,24 +2047,22 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       terrainDepthAtTipPx: tipDepthInTerrain,
     );
 
-    // Keep active vehicle supported along continuous road grade and pass
-    // longitudinal grade across track footprint for subtle damped chassis suspension.
-    final activeComp = vehicleManager.activeVehicleComponent;
-    final activeTerrainY = terrain.getTrackSupportHeightAt(activeComp.position.x);
-    if (activeComp.position.y != activeTerrainY) {
-      activeComp.position.y = activeTerrainY;
-    }
-    if (vehicleManager.isExcavatorActive) {
-      final rearSupportY = terrain.getTrackSupportHeightAt(
-        excavator.position.x - 48.0,
-      );
-      final frontSupportY = terrain.getTrackSupportHeightAt(
-        excavator.position.x + 48.0,
-      );
-      excavator.setTerrainGradeAngle(
-        math.atan2(frontSupportY - rearSupportY, 96.0),
-      );
-      excavator.groundY = activeTerrainY;
+    // Keep all visible scene vehicles grounded smoothly along terrain elevation.
+    for (final vType in vehicleManager.sceneVisibleVehicles) {
+      final comp = _getVehicleComponent(vType);
+      final supportY = terrain.getTrackSupportHeightAt(comp.position.x);
+      _setVehicleGroundHeight(comp, supportY);
+      if (vType == VehicleType.excavator) {
+        final rearSupportY = terrain.getTrackSupportHeightAt(
+          excavator.position.x - 48.0,
+        );
+        final frontSupportY = terrain.getTrackSupportHeightAt(
+          excavator.position.x + 48.0,
+        );
+        excavator.setTerrainGradeAngle(
+          math.atan2(frontSupportY - rearSupportY, 96.0),
+        );
+      }
     }
 
     // Process vehicle-specific objective progress updates for Levels 4-8
@@ -1915,53 +2073,74 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         if (dumpTruck.isUnloadingCargo) {
           unloadDumpTruckCargo(safeDt);
         }
-        if (dumpTruck.position.x >= 1000.0 && dumpTruck.position.x <= 1600.0) {
+        final posLoadObj = _objBySuffix('_1_position_loading');
+        final receiveObj = _objBySuffix('_2_receive_cargo');
+        final transportObj = _objBySuffix('_3_transport_cargo');
+        final inLoadZone = _missionManager.config.missionNumber == 4
+            ? (dumpTruck.position.x >= 1000.0 && dumpTruck.position.x <= 1600.0)
+            : (posLoadObj != null && posLoadObj.containsPrimaryX(dumpTruck.position.x));
+        final inDumpZone = _missionManager.config.missionNumber == 4
+            ? (dumpTruck.position.x >= 3600.0 && dumpTruck.position.x <= 4200.0)
+            : (transportObj != null && transportObj.containsSecondaryX(dumpTruck.position.x));
+        if (posLoadObj != null && inLoadZone) {
           _missionManager.recordPickup(
-            objectId: 'm4_obj_1_position_loading',
+            objectId: posLoadObj.id,
             objectType: 'zone',
             worldX: dumpTruck.position.x,
-            targetObjectiveId: 'm4_obj_1_position_loading',
+            targetObjectiveId: posLoadObj.id,
           );
-        } else if (dumpTruck.position.x >= 3600.0 &&
-            dumpTruck.position.x <= 4200.0) {
-          final hasReceivedRequiredCargo = _missionManager
-                  .mission.objectiveTracker
-                  .isObjectiveCompleted('m4_obj_2_receive_cargo') &&
+        } else if (transportObj != null && inDumpZone) {
+          final hasReceivedRequiredCargo = receiveObj != null &&
+              _missionManager.mission.objectiveTracker
+                  .isObjectiveCompleted(receiveObj.id) &&
               dumpTruck.cargoVolume > 0.0;
           if (hasReceivedRequiredCargo) {
             _missionManager.recordDelivery(
-              objectId: 'm4_obj_3_transport_cargo',
+              objectId: transportObj.id,
               objectType: 'soil',
               worldX: dumpTruck.position.x,
-              targetObjectiveId: 'm4_obj_3_transport_cargo',
+              targetObjectiveId: transportObj.id,
             );
           }
         }
       case VehicleType.telehandler:
         final th = telehandler;
         final tracker = _missionManager.mission.objectiveTracker;
-        if (th.position.x >= 500.0 && th.position.x <= 800.0) {
+        final famObj = _objBySuffix('_1_familiarization');
+        final boomObj = _objBySuffix('_2_boom_ops');
+        final alignObj = _objBySuffix('_3_fork_align');
+        final pickupObj = _objBySuffix('_4_pickup_ground');
+        final routeObj = _objBySuffix('_5_transport_route');
+        final rebarObj = _objBySuffix('_7_precision_rebar');
+        final parkObj = _objBySuffix('_8_challenge_park');
+        final inStagingLane = _missionManager.config.missionNumber == 5
+            ? (th.position.x >= 500.0 && th.position.x <= 800.0)
+            : (famObj != null && famObj.containsPrimaryX(th.position.x));
+        if (famObj != null && inStagingLane) {
           if (th.hasDrivenForward && th.hasDrivenReverse) {
             _missionManager.recordPickup(
-              objectId: 'm5_obj_1_familiarization',
+              objectId: famObj.id,
               objectType: 'drive',
               worldX: th.position.x,
-              targetObjectiveId: 'm5_obj_1_familiarization',
+              targetObjectiveId: famObj.id,
             );
           }
-          if (tracker.isObjectiveCompleted('m5_obj_1_familiarization') &&
+          if (boomObj != null &&
+              tracker.isObjectiveCompleted(famObj.id) &&
               th.hasPitchedBoom &&
               th.hasExtendedBoom) {
             _missionManager.recordPickup(
-              objectId: 'm5_obj_2_boom_ops',
+              objectId: boomObj.id,
               objectType: 'boom',
               worldX: th.position.x,
-              targetObjectiveId: 'm5_obj_2_boom_ops',
+              targetObjectiveId: boomObj.id,
             );
           }
         }
-        if (tracker.isObjectiveCompleted('m5_obj_2_boom_ops') &&
-            !tracker.isObjectiveCompleted('m5_obj_3_fork_align') &&
+        if (boomObj != null &&
+            alignObj != null &&
+            tracker.isObjectiveCompleted(boomObj.id) &&
+            !tracker.isObjectiveCompleted(alignObj.id) &&
             !th.isCarryingPayload) {
           final brick = physicsManager.getObject('brick_pallet_01');
           final forkTip = th.computeForkTipWorld();
@@ -1973,34 +2152,42 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
               objectId: brick.id,
               objectType: brick.type,
               worldX: forkTip.x,
-              targetObjectiveId: 'm5_obj_3_fork_align',
+              targetObjectiveId: alignObj.id,
             );
           }
         }
-        if (tracker.isObjectiveCompleted('m5_obj_4_pickup_ground') &&
+        final inRouteZone = _missionManager.config.missionNumber == 5
+            ? (th.position.x >= 1400.0 && th.position.x <= 1800.0)
+            : (routeObj != null && routeObj.containsSecondaryX(th.position.x));
+        if (pickupObj != null &&
+            routeObj != null &&
+            tracker.isObjectiveCompleted(pickupObj.id) &&
             th.isCarryingPayload &&
             th.carriedPayload!.id == 'brick_pallet_01' &&
-            th.position.x >= 1400.0 &&
-            th.position.x <= 1800.0) {
+            inRouteZone) {
           _missionManager.recordDelivery(
-            objectId: 'm5_obj_5_transport_route',
+            objectId: routeObj.id,
             objectType: 'brickPallet',
             worldX: th.position.x,
-            targetObjectiveId: 'm5_obj_5_transport_route',
+            targetObjectiveId: routeObj.id,
           );
         }
-        if (tracker.isObjectiveCompleted('m5_obj_7_precision_rebar') &&
+        final inParkZone = _missionManager.config.missionNumber == 5
+            ? (th.position.x >= 3400.0 && th.position.x <= 3800.0)
+            : (parkObj != null && parkObj.containsPrimaryX(th.position.x));
+        if (rebarObj != null &&
+            parkObj != null &&
+            tracker.isObjectiveCompleted(rebarObj.id) &&
             !th.isCarryingPayload &&
-            th.position.x >= 3400.0 &&
-            th.position.x <= 3800.0 &&
+            inParkZone &&
             th.boomExtensionRatio <= 0.15 &&
             th.boomPitchRad <= 0.15 &&
             th.isOutriggerDeployed) {
           _missionManager.recordDelivery(
-            objectId: 'm5_obj_8_challenge_park',
+            objectId: parkObj.id,
             objectType: 'park',
             worldX: th.position.x,
-            targetObjectiveId: 'm5_obj_8_challenge_park',
+            targetObjectiveId: parkObj.id,
           );
         }
       case VehicleType.backhoeLoader:
@@ -2129,53 +2316,79 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         }
       case VehicleType.heavyHaul:
         final hh = heavyHaul;
-        if (hh.position.x >= 900.0 && hh.position.x <= 1700.0) {
+        final depotObj = _objBySuffix('_1_position_depot');
+        final strapsObj = _objBySuffix('_3_secure_straps');
+        final transportObj = _objBySuffix('_4_transport_route');
+        final inDepotZone = _missionManager.config.missionNumber == 7
+            ? (hh.position.x >= 900.0 && hh.position.x <= 1700.0)
+            : (depotObj != null && depotObj.containsPrimaryX(hh.position.x));
+        if (depotObj != null && inDepotZone) {
           _missionManager.recordPickup(
-            objectId: 'm7_obj_1_position_depot',
+            objectId: depotObj.id,
             objectType: 'zone',
             worldX: hh.position.x,
-            targetObjectiveId: 'm7_obj_1_position_depot',
+            targetObjectiveId: depotObj.id,
           );
         }
         if (hh.isCargoLoaded && hh.isCargoSecured) {
-          _missionManager.recordPickup(
-            objectId: 'm7_obj_3_secure_straps',
-            objectType: 'equipment',
-            worldX: hh.position.x,
-            targetObjectiveId: 'm7_obj_3_secure_straps',
-          );
-          if (hh.position.x >= 4300.0 &&
-              hh.position.x <= 5200.0 &&
-              !hh.isRampFullyDeployed) {
-            _missionManager.recordDelivery(
-              objectId: 'm7_obj_4_transport_route',
+          if (strapsObj != null) {
+            _missionManager.recordPickup(
+              objectId: strapsObj.id,
               objectType: 'equipment',
               worldX: hh.position.x,
-              targetObjectiveId: 'm7_obj_4_transport_route',
+              targetObjectiveId: strapsObj.id,
+            );
+          }
+          final inDeliveryZone = _missionManager.config.missionNumber == 7
+              ? (hh.position.x >= 4300.0 && hh.position.x <= 5200.0)
+              : (transportObj != null && transportObj.containsSecondaryX(hh.position.x));
+          if (transportObj != null &&
+              inDeliveryZone &&
+              !hh.isRampFullyDeployed) {
+            _missionManager.recordDelivery(
+              objectId: transportObj.id,
+              objectType: 'equipment',
+              worldX: hh.position.x,
+              targetObjectiveId: transportObj.id,
             );
           }
         }
       case VehicleType.mobileCrane:
         final mc = mobileCrane;
         final tracker = _missionManager.mission.objectiveTracker;
-        if (mc.position.x >= 1400.0 && mc.position.x <= 2100.0) {
+        final posObj = _objBySuffix('_1_position_site');
+        final outriggerObj = _objBySuffix('_2_deploy_outriggers');
+        final slewObj = _objBySuffix('_3_slew_lower_hook');
+        final attachObj = _objBySuffix('_4_attach_load');
+        final transportObj = _objBySuffix('_5_transport_beam');
+        final inCranePad = _missionManager.config.missionNumber == 8
+            ? (mc.position.x >= 1400.0 && mc.position.x <= 2100.0)
+            : (posObj != null && posObj.containsPrimaryX(mc.position.x));
+        if (posObj != null && inCranePad) {
           _missionManager.recordPickup(
-            objectId: 'm8_obj_1_position_site',
+            objectId: posObj.id,
             objectType: 'zone',
             worldX: mc.position.x,
-            targetObjectiveId: 'm8_obj_1_position_site',
+            targetObjectiveId: posObj.id,
           );
         }
-        if (mc.isOutriggerDeployed && mc.position.x <= 2500.0) {
+        final inOutriggerZone = _missionManager.config.missionNumber == 8
+            ? (mc.position.x <= 2500.0)
+            : (outriggerObj != null && outriggerObj.containsPrimaryX(mc.position.x));
+        if (outriggerObj != null &&
+            mc.isOutriggerDeployed &&
+            inOutriggerZone) {
           _missionManager.recordDebrisClear(
-            objectId: 'm8_obj_2_deploy_outriggers',
+            objectId: outriggerObj.id,
             objectType: 'stabilizer',
             worldX: mc.position.x,
-            targetObjectiveId: 'm8_obj_2_deploy_outriggers',
+            targetObjectiveId: outriggerObj.id,
           );
         }
-        if (tracker.isObjectiveCompleted('m8_obj_2_deploy_outriggers') &&
-            !tracker.isObjectiveCompleted('m8_obj_3_slew_lower_hook') &&
+        if (outriggerObj != null &&
+            slewObj != null &&
+            tracker.isObjectiveCompleted(outriggerObj.id) &&
+            !tracker.isObjectiveCompleted(slewObj.id) &&
             (mc.superstructureRotationRad.abs() >= 0.08 ||
                 mc.boomExtensionRatio >= 0.08) &&
             mc.cableLengthPx > 60.0) {
@@ -2186,21 +2399,25 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
               objectId: beam.id,
               objectType: beam.type,
               worldX: hookTip.x,
-              targetObjectiveId: 'm8_obj_3_slew_lower_hook',
+              targetObjectiveId: slewObj.id,
             );
           }
         }
-        if (tracker.isObjectiveCompleted('m8_obj_4_attach_load') &&
+        final inErectionZone = _missionManager.config.missionNumber == 8
+            ? (mc.position.x >= 3800.0 && mc.position.x <= 5000.0)
+            : (transportObj != null && transportObj.containsSecondaryX(mc.position.x));
+        if (attachObj != null &&
+            transportObj != null &&
+            tracker.isObjectiveCompleted(attachObj.id) &&
             mc.isCarryingCargo &&
             mc.suspendedCargo!.id == 'steel_beam_01' &&
             mc.cableLengthPx <= 115.0 &&
-            mc.position.x >= 3800.0 &&
-            mc.position.x <= 5000.0) {
+            inErectionZone) {
           _missionManager.recordDelivery(
             objectId: 'steel_beam_01',
             objectType: 'steelBeam',
             worldX: mc.position.x,
-            targetObjectiveId: 'm8_obj_5_transport_beam',
+            targetObjectiveId: transportObj.id,
           );
         }
       case VehicleType.cementMixer:
@@ -2308,6 +2525,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     excavator = _buildExcavator(scene, initialX: preservedX);
     add(excavator);
     vehicleManager.rebindExcavator(excavator);
+    _syncVehicleMountingFor(
+      game.config.developerDebugMode
+          ? VehicleType.values.toSet()
+          : _missionManager.config.requiredSceneVehicles,
+    );
     dumpTruck.showDebugOverlay = game.config.developerDebugMode;
     telehandler.showDebugOverlay = game.config.developerDebugMode;
     backhoeLoader.showDebugOverlay = game.config.developerDebugMode;
@@ -2319,11 +2541,52 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (vs.isEmpty) return;
     final exX = (vs['excavator_x'] as num?)?.toDouble();
     if (exX != null && exX.isFinite) {
-      excavator.position.x = exX.clamp(GameConstants.worldMinX, GameConstants.worldMaxX);
+      excavator.position.x = exX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
     }
     final dtX = (vs['dump_truck_x'] as num?)?.toDouble();
     if (dtX != null && dtX.isFinite) {
-      dumpTruck.position.x = dtX.clamp(GameConstants.worldMinX, GameConstants.worldMaxX);
+      dumpTruck.position.x = dtX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
+    }
+    final thX = (vs['telehandler_x'] as num?)?.toDouble();
+    if (thX != null && thX.isFinite) {
+      telehandler.position.x = thX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
+    }
+    final bhX = (vs['backhoe_loader_x'] as num?)?.toDouble();
+    if (bhX != null && bhX.isFinite) {
+      backhoeLoader.position.x = bhX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
+    }
+    final hhX = (vs['heavy_haul_x'] as num?)?.toDouble();
+    if (hhX != null && hhX.isFinite) {
+      heavyHaul.position.x = hhX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
+    }
+    final mcX = (vs['mobile_crane_x'] as num?)?.toDouble();
+    if (mcX != null && mcX.isFinite) {
+      mobileCrane.position.x = mcX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
+    }
+    final cmxX = (vs['cement_mixer_x'] as num?)?.toDouble();
+    if (cmxX != null && cmxX.isFinite) {
+      cementMixer.position.x = cmxX.clamp(
+        GameConstants.worldMinX,
+        GameConstants.worldMaxX,
+      );
     }
 
     final rawTh = vs['telehandler'];
@@ -2413,6 +2676,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     final vehStates = <String, dynamic>{
       'excavator_x': excavator.position.x,
       'dump_truck_x': dumpTruck.position.x,
+      'telehandler_x': telehandler.position.x,
+      'backhoe_loader_x': backhoeLoader.position.x,
+      'heavy_haul_x': heavyHaul.position.x,
+      'mobile_crane_x': mobileCrane.position.x,
+      'cement_mixer_x': cementMixer.position.x,
       'telehandler': {
         'pitch': telehandler.boomPitchRad,
         'ext': telehandler.boomExtensionRatio,
@@ -2531,23 +2799,32 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     }
     _registerObjectsForMission(nextConfig);
 
-    final targetVehicle = _getVehicleTypeForMissionNumber(nextConfig.missionNumber);
-    final targetX = nextConfig.startingExcavatorX
+    final targetVehicle = nextConfig.resolvedAssignedVehicle;
+    final requiredVehicles = nextConfig.requiredSceneVehicles;
+    final sceneVisible = game.config.developerDebugMode
+        ? VehicleType.values.toSet()
+        : requiredVehicles;
+    final targetX = nextConfig.startingVehicleX
         .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
         .toDouble();
-    final supportY = terrain.getTrackSupportHeightAt(targetX);
+
+    for (final vType in requiredVehicles) {
+      final comp = _getVehicleComponent(vType);
+      final vx = nextConfig
+          .spawnXForVehicle(vType)
+          .clamp(GameConstants.worldMinX, GameConstants.worldMaxX)
+          .toDouble();
+      comp.position.x = vx;
+      _setVehicleGroundHeight(comp, terrain.getTrackSupportHeightAt(vx));
+    }
 
     vehicleManager.selectVehicle(
       targetVehicle,
-      worldX: targetX,
-      groundY: supportY,
+      visibleVehicles: sceneVisible,
     );
-    _syncVehicleMountingFor(targetVehicle);
-    unawaited(ensureVehicleAssetsReady(targetVehicle));
-    if (nextConfig.missionNumber == 4) {
-      excavator.position.x = 950.0;
-      excavator.groundY = terrain.getTrackSupportHeightAt(950.0);
-      excavator.position.y = excavator.groundY;
+    _syncVehicleMountingFor(sceneVisible);
+    for (final vType in sceneVisible) {
+      unawaited(ensureVehicleAssetsReady(vType));
     }
 
     final camX = game.config.cameraFollowEnabled
@@ -2662,7 +2939,11 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         backhoeLoader.resetForWorldReset();
         heavyHaul.resetForWorldReset();
         mobileCrane.resetForWorldReset();
-        vehicleManager.selectVehicle(VehicleType.excavator);
+        vehicleManager.selectVehicle(
+          VehicleType.excavator,
+          visibleVehicles: {VehicleType.excavator},
+        );
+        _syncVehicleMountingFor({VehicleType.excavator});
         _soilDepositStore.clear();
         soilParticles.clear();
         _campaignManager.resetForWorldReset(

@@ -32,13 +32,14 @@ class CampaignProgressSnapshot {
 
   MissionCampaignEntry? entryFor(String missionId) => entries[missionId];
 
-  bool isUnlocked(String missionId) => entries[missionId]?.unlocked ?? false;
+  bool isUnlocked(String missionId) => entries.containsKey(missionId);
   bool isCompleted(String missionId) => entries[missionId]?.completed ?? false;
 
   /// Resolves the UI card status for [missionId] given the live attempt.
+  /// All registered campaign levels remain unlocked and playable immediately.
   MissionCardStatus cardStatusFor(String missionId) {
     final entry = entries[missionId];
-    if (entry == null || !entry.unlocked) {
+    if (entry == null) {
       return MissionCardStatus.locked;
     }
     if (missionId == selectedMissionId &&

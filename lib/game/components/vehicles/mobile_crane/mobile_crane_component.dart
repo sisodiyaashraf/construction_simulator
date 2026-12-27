@@ -59,7 +59,7 @@ class MobileCraneComponent extends PositionComponent {
   final double deceleration;
   final double minWorldX;
   final double maxWorldX;
-  final double groundY;
+  double groundY;
   bool showDebugOverlay;
   bool isVisible = true;
 

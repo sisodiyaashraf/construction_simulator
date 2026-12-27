@@ -15,6 +15,12 @@ class CampaignConfig {
         ),
       );
 
+  factory CampaignConfig.thirtyLevels() => CampaignConfig(
+        registry: MissionRegistry(
+          missions: MissionRegistry.thirtyLevelCampaignMissions(),
+        ),
+      );
+
   final String campaignId;
   final String title;
   final MissionRegistry registry;

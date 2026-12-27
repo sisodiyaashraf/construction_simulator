@@ -122,7 +122,7 @@ class CampaignManager implements MissionCampaignDelegate {
       final m = missions[i];
       _entries[m.missionId] = MissionCampaignEntry.initial(
         missionId: m.missionId,
-        unlocked: i == 0,
+        unlocked: true,
       );
     }
   }
@@ -134,11 +134,13 @@ class CampaignManager implements MissionCampaignDelegate {
     if (existing != null) return existing;
     return MissionCampaignEntry.initial(
       missionId: missionId,
-      unlocked: false,
+      unlocked: _registry.containsId(missionId),
     );
   }
 
-  bool isMissionUnlocked(String missionId) => entryFor(missionId).unlocked;
+  /// All registered campaign levels are accessible immediately regardless of
+  /// prior completions, wallet balance, or stars.
+  bool isMissionUnlocked(String missionId) => _registry.containsId(missionId);
 
   /// Dev helper: Unlocks all campaign missions for testing or dev mode.
   void unlockAllMissions() {
@@ -333,6 +335,9 @@ class CampaignManager implements MissionCampaignDelegate {
     _publishUi();
   }
 
+  Map<String, dynamic>? Function()? garageStateProvider;
+  void Function(Map<String, dynamic>? garageState)? onGarageStateRestored;
+
   CampaignSnapshot toSnapshot() => CampaignSnapshot(
         worldGeneration: _worldGeneration,
         campaignId: config.campaignId,
@@ -343,6 +348,7 @@ class CampaignManager implements MissionCampaignDelegate {
           for (final m in config.missions) entryFor(m.missionId),
         ],
         activeAttempt: missionManager.mission.toSnapshot(),
+        garageState: garageStateProvider?.call(),
       );
 
   @override
@@ -374,22 +380,19 @@ class CampaignManager implements MissionCampaignDelegate {
       _initFreshEntries();
       for (final e in campaignSnap.entries) {
         if (_registry.containsId(e.missionId)) {
-          _entries[e.missionId] = e;
+          _entries[e.missionId] = e.copyWith(unlocked: true);
         }
       }
-      // Enforce sequential invariant while never revoking already-unlocked later missions
-      _enforceSequentialUnlocks();
+      _enforceAllMissionsUnlocked();
+
+      onGarageStateRestored?.call(campaignSnap.garageState);
 
       _wallet.restore(
         balance: campaignSnap.walletBalance,
         transactions: campaignSnap.transactions,
       );
 
-      final selectedCfg = _registry.getByIdOrFirst(
-        isMissionUnlocked(campaignSnap.selectedMissionId)
-            ? campaignSnap.selectedMissionId
-            : _registry.firstMission.missionId,
-      );
+      final selectedCfg = _registry.getByIdOrFirst(campaignSnap.selectedMissionId);
       _selectedMissionId = selectedCfg.missionId;
 
       final restoredAttempt = campaignSnap.activeAttempt.missionId ==
@@ -410,6 +413,7 @@ class CampaignManager implements MissionCampaignDelegate {
 
     // Legacy Stage 15.4 -> Stage 15.5 migration
     _initFreshEntries();
+    onGarageStateRestored?.call(null);
     _wallet.clear();
     final m1 = _registry.firstMission;
     _selectedMissionId = m1.missionId;
@@ -471,16 +475,11 @@ class CampaignManager implements MissionCampaignDelegate {
     _publishUi();
   }
 
-  void _enforceSequentialUnlocks() {
-    final missions = config.missions;
-    if (missions.isEmpty) return;
-    _entries[missions.first.missionId] =
-        entryFor(missions.first.missionId).copyWith(unlocked: true);
-    for (int i = 0; i < missions.length - 1; i++) {
-      final cur = entryFor(missions[i].missionId);
-      final next = entryFor(missions[i + 1].missionId);
-      if (cur.completed && !next.unlocked) {
-        _entries[next.missionId] = next.copyWith(unlocked: true);
+  void _enforceAllMissionsUnlocked() {
+    for (final m in config.missions) {
+      final cur = entryFor(m.missionId);
+      if (!cur.unlocked) {
+        _entries[m.missionId] = cur.copyWith(unlocked: true);
       }
     }
   }

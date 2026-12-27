@@ -562,6 +562,18 @@ class GameAssetRepository {
     idBackhoeStabilizer,
   };
 
+  /// Asset IDs belonging to Phase 15 Heavy Haul + Lowboy Trailer (deferred
+  /// decoding on missions that do not use Heavy Haul).
+  static const Set<String> heavyHaulAssetIds = {
+    idHeavyHaulChassis,
+    idHeavyHaulCab,
+    idHeavyHaulWheel,
+    idLowboyDeck,
+    idLowboyGooseneck,
+    idLowboyRamp,
+    idLowboyWheel,
+  };
+
   /// Asset IDs belonging to the Phase 16.5.0 Mobile Crane V5 (38 modular PNGs).
   static const Set<String> mobileCraneAssetIds = {
     idCraneV5CarrierChassis,

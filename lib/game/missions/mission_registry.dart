@@ -26,13 +26,18 @@ class MissionRegistry {
         MissionConfig.mission03ConstructionClearance(),  // Level 3: Excavator Site Clearance
         MissionConfig.mission04DumpTruckSite(),          // Level 4: DUMP TRUCK (Dedicated Level 4)
         MissionConfig.mission05TelehandlerSite(),        // Level 5: TELEHANDLER (Dedicated Level 5)
-        MissionConfig.mission06BackhoeLoaderSite(),      // Level 6: BACKHOE LOADER (Dedicated Level 6)
+        MissionConfig.mission06UtilityExcavationSite(),  // Level 6: EXCAVATOR Utility Trench (Reassigned)
         MissionConfig.mission07HeavyHaulLowboySite(),    // Level 7: HEAVY HAUL TRUCK + LOWBOY TRAILER
         MissionConfig.mission08MobileCraneSite(),        // Level 8: MOBILE CRANE (Dedicated Level 8)
       ];
 
-  static List<MissionConfig> multiObjectiveCampaignMissions() => [
+  static List<MissionConfig> thirtyLevelCampaignMissions() => [
         ...eightLevelCampaignMissions(),
+        ...MissionConfig.extendedCampaignMissions(),
+      ];
+
+  static List<MissionConfig> multiObjectiveCampaignMissions() => [
+        ...thirtyLevelCampaignMissions(),
       ];
 
   final List<MissionConfig> _missions;
@@ -75,10 +80,6 @@ class MissionRegistry {
     return _missions[idx + 1];
   }
 
-  String unlockRequirementLabel(String missionId) {
-    final prereq = prerequisiteFor(missionId);
-    if (prereq == null) return 'Available';
-    final numLabel = prereq.missionNumber.toString().padLeft(2, '0');
-    return 'Complete Mission $numLabel to unlock.';
-  }
+  /// All campaign levels are immediately accessible without sequential gating.
+  String unlockRequirementLabel(String missionId) => 'Available';
 }

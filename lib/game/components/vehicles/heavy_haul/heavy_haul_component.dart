@@ -51,6 +51,9 @@ class HeavyHaulComponent extends PositionComponent {
 
   Map<String, Sprite>? _componentSprites;
   Map<String, Sprite>? get componentSprites => _componentSprites;
+  Map<String, Sprite>? get activeSprites => _componentSprites;
+  bool get hasResolvedSprites =>
+      _componentSprites != null && _componentSprites!.isNotEmpty;
 
   void applyResolvedSprites(Map<String, Sprite> sprites) {
     _componentSprites = sprites;
@@ -66,7 +69,7 @@ class HeavyHaulComponent extends PositionComponent {
   final double deceleration;
   final double minWorldX;
   final double maxWorldX;
-  final double groundY;
+  double groundY;
   bool showDebugOverlay;
   bool isVisible = true;
 

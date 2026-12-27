@@ -156,8 +156,7 @@ class MissionCardWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(5),
             ),
             child: (cfg.customObjectives != null &&
-                    cfg.customObjectives!.isNotEmpty &&
-                    cfg.missionNumber != 6)
+                    cfg.customObjectives!.isNotEmpty)
                 ? Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

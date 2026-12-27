@@ -280,11 +280,11 @@ void main() {
         expect(m2.disposalZone.maxX, lessThan(m3.excavationZone.minX));
         expect(
           cfg.registry.unlockRequirementLabel('roadside_trench_02'),
-          'Complete Mission 01 to unlock.',
+          'Available',
         );
         expect(
           cfg.registry.unlockRequirementLabel('construction_clearance_03'),
-          'Complete Mission 02 to unlock.',
+          'Available',
         );
       },
     );
@@ -311,7 +311,7 @@ void main() {
           campaignConfig: compactCfg,
         );
 
-        // 1-4. Fresh campaign unlocks Mission 01 only; Missions 02 & 03 locked & cannot start
+        // 1-4. Fresh campaign leaves ALL missions unlocked & immediately selectable
         expect(g1.campaignManager.walletBalance, 0);
         expect(
           g1.campaignManager.isMissionUnlocked('foundation_excavation_01'),
@@ -319,40 +319,26 @@ void main() {
         );
         expect(
           g1.campaignManager.isMissionUnlocked('roadside_trench_02'),
-          isFalse,
+          isTrue,
         );
         expect(
           g1.campaignManager.isMissionUnlocked('construction_clearance_03'),
-          isFalse,
+          isTrue,
         );
-        expect(g1.campaignManager.selectMission('roadside_trench_02'), isFalse);
-        expect(
-          g1.campaignManager.selectMission('construction_clearance_03'),
-          isFalse,
-        );
+        expect(g1.campaignManager.selectMission('unknown_mission'), isFalse);
         expect(
           g1.campaignManager.selectedMissionId,
           'foundation_excavation_01',
         );
 
-        // Open Mission Selection UI and verify cards & locked state visually
+        // Open Mission Selection UI and verify all cards are immediately unlocked
         await tester.tap(
           find.byKey(const ValueKey('mission_btn_briefing_select')),
         );
         await tester.pump();
         expect(find.text('SITE OPERATIONS CAMPAIGN'), findsOneWidget);
         expect(find.text('0 / 3 COMPLETED'), findsOneWidget);
-        expect(find.text('Complete Mission 01 to unlock.'), findsOneWidget);
-        expect(find.text('Complete Mission 02 to unlock.'), findsOneWidget);
-        // Tapping locked Mission 02 button has no effect
-        await tester.tap(
-          find.byKey(const ValueKey('mission_card_btn_roadside_trench_02')),
-        );
-        await tester.pump();
-        expect(
-          g1.campaignManager.selectedMissionId,
-          'foundation_excavation_01',
-        );
+        expect(find.text('LOCKED'), findsNothing);
 
         // Select Mission 01 from card & start Mission 01
         await tester.tap(
@@ -381,7 +367,7 @@ void main() {
         );
         expect(
           g1.campaignManager.isMissionUnlocked('construction_clearance_03'),
-          isFalse,
+          isTrue,
         );
         expect(
           g1.world.getSoilAccounting().isConserved(tolerance: 1e-2),
@@ -652,11 +638,11 @@ void main() {
         );
         expect(
           g1.campaignManager.isMissionUnlocked('roadside_trench_02'),
-          isFalse,
+          isTrue,
         );
         expect(
           g1.campaignManager.isMissionUnlocked('construction_clearance_03'),
-          isFalse,
+          isTrue,
         );
         expect(a1.campaign.stateFile.existsSync(), isFalse);
 
@@ -691,7 +677,7 @@ void main() {
         expect(g2.campaignManager.completedMissionCount, 0);
         expect(
           g2.campaignManager.isMissionUnlocked('roadside_trench_02'),
-          isFalse,
+          isTrue,
         );
         expect(a2.campaign.stateFile.existsSync(), isFalse);
       },
@@ -751,7 +737,7 @@ void main() {
         );
         expect(
           g.campaignManager.isMissionUnlocked('construction_clearance_03'),
-          isFalse,
+          isTrue,
         );
         expect(g.campaignManager.walletBalance, 500);
         expect(

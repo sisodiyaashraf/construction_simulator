@@ -1,0 +1,113 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/config/game_config.dart';
+
+/// Immutable persisted user settings backed only by real supported [GameConfig] flags.
+class GameSettings {
+  const GameSettings({
+    this.soundEnabled = false,
+    this.cameraFollowEnabled = true,
+    this.showFps = false,
+    this.showCoordinates = false,
+    this.developerDebugMode = false,
+  });
+
+  final bool soundEnabled;
+  final bool cameraFollowEnabled;
+  final bool showFps;
+  final bool showCoordinates;
+  final bool developerDebugMode;
+
+  GameSettings copyWith({
+    bool? soundEnabled,
+    bool? cameraFollowEnabled,
+    bool? showFps,
+    bool? showCoordinates,
+    bool? developerDebugMode,
+  }) {
+    return GameSettings(
+      soundEnabled: soundEnabled ?? this.soundEnabled,
+      cameraFollowEnabled: cameraFollowEnabled ?? this.cameraFollowEnabled,
+      showFps: showFps ?? this.showFps,
+      showCoordinates: showCoordinates ?? this.showCoordinates,
+      developerDebugMode: developerDebugMode ?? this.developerDebugMode,
+    );
+  }
+
+  GameConfig applyToConfig(GameConfig base) => base.copyWith(
+    soundEnabled: soundEnabled,
+    cameraFollowEnabled: cameraFollowEnabled,
+    showFps: showFps,
+    showCoordinates: showCoordinates,
+    developerDebugMode: developerDebugMode,
+  );
+
+  Map<String, dynamic> toJsonMap() => {
+    'sound_enabled': soundEnabled,
+    'camera_follow_enabled': cameraFollowEnabled,
+    'show_fps': showFps,
+    'show_coordinates': showCoordinates,
+    'developer_debug_mode': developerDebugMode,
+  };
+
+  static GameSettings fromJsonMap(Map<String, dynamic> map) => GameSettings(
+    soundEnabled: map['sound_enabled'] as bool? ?? false,
+    cameraFollowEnabled: map['camera_follow_enabled'] as bool? ?? true,
+    showFps: map['show_fps'] as bool? ?? false,
+    showCoordinates: map['show_coordinates'] as bool? ?? false,
+    developerDebugMode: map['developer_debug_mode'] as bool? ?? false,
+  );
+}
+
+/// Persists and publishes real user settings using `ValueNotifier`.
+class SettingsController {
+  SettingsController({
+    Directory? storageDirectory,
+    GameSettings initialSettings = const GameSettings(),
+  }) : _storageDirectory = storageDirectory,
+       settingsNotifier = ValueNotifier<GameSettings>(initialSettings);
+
+  final Directory? _storageDirectory;
+  final ValueNotifier<GameSettings> settingsNotifier;
+
+  GameSettings get settings => settingsNotifier.value;
+
+  File? get _settingsFile => _storageDirectory == null
+      ? null
+      : File('${_storageDirectory.path}${Platform.pathSeparator}settings.json');
+
+  Future<void> initialize() async {
+    final file = _settingsFile;
+    if (file == null || !await file.exists()) return;
+    try {
+      final raw = await file.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        settingsNotifier.value = GameSettings.fromJsonMap(decoded);
+      }
+    } catch (_) {
+      // Keep default settings if file is unreadable or corrupt.
+    }
+  }
+
+  Future<void> updateSettings(GameSettings next) async {
+    settingsNotifier.value = next;
+    final file = _settingsFile;
+    if (file == null) return;
+    try {
+      if (!await file.parent.exists()) {
+        await file.parent.create(recursive: true);
+      }
+      await file.writeAsString(jsonEncode(next.toJsonMap()));
+    } catch (_) {
+      // Ignore write failures in read-only environments.
+    }
+  }
+
+  void dispose() {
+    settingsNotifier.dispose();
+  }
+}

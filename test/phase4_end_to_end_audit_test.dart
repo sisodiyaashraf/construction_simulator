@@ -8,8 +8,10 @@ import 'package:construction_simulator/game/components/ui/operator_controls_over
 import 'package:construction_simulator/game/components/vehicles/vehicle_type.dart';
 import 'package:construction_simulator/game/construction_game.dart';
 import 'package:construction_simulator/game/missions/campaign_archive.dart';
+import 'package:construction_simulator/game/missions/campaign_config.dart';
 import 'package:construction_simulator/game/missions/mission_archive.dart';
 import 'package:construction_simulator/game/missions/mission_config.dart';
+import 'package:construction_simulator/game/missions/mission_registry.dart';
 import 'package:construction_simulator/game/missions/mission_state.dart';
 import 'package:construction_simulator/game/missions/objectives/construction_objective_event.dart';
 import 'package:construction_simulator/game/missions/objectives/construction_objective_tracker.dart';
@@ -87,6 +89,7 @@ void main() {
     required LocalFileMissionArchive missionBackend,
     required LocalFileCampaignArchive campaignBackend,
     bool autoPreload = true,
+    CampaignConfig? campaignConfig,
   }) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
@@ -94,6 +97,7 @@ void main() {
     final game = ConstructionGame(
       autoPreload: autoPreload,
       usePersistentArchive: false,
+      campaignConfig: campaignConfig,
       terrainArchiveBackend: terrainBackend,
       soilStateArchiveBackend: soilBackend,
       worldStateArchiveBackend: worldBackend,
@@ -251,14 +255,13 @@ void main() {
           campaignBackend: a1.campaign,
         );
 
-        expect(g1.campaignManager.totalMissionCount, 8);
+        expect(g1.campaignManager.totalMissionCount, 30);
         expect(g1.world.vehicleManager.activeVehicleType, VehicleType.excavator);
         expect(g1.missionManager.progress.state, MissionState.briefing);
 
-        for (int i = 2; i <= 8; i++) {
+        for (int i = 1; i <= 8; i++) {
           final id = g1.campaignManager.config.missions[i - 1].missionId;
-          expect(g1.campaignManager.isMissionUnlocked(id), isFalse);
-          expect(g1.campaignManager.selectMission(id), isFalse);
+          expect(g1.campaignManager.isMissionUnlocked(id), isTrue);
         }
 
         // Actions in briefing record zero progress
@@ -766,7 +769,7 @@ void main() {
         expect(g2.missionManager.progress.state, MissionState.completed);
         expect(find.text('MISSION COMPLETED'), findsOneWidget);
         expect(g2.campaignManager.walletBalance, 2500);
-        expect(g2.campaignManager.isMissionUnlocked('backhoe_site_06'), isTrue);
+        expect(g2.campaignManager.isMissionUnlocked('utility_trench_site_06'), isTrue);
       },
     );
 
@@ -788,6 +791,14 @@ void main() {
           worldBackend: a1.world,
           missionBackend: a1.mission,
           campaignBackend: a1.campaign,
+          campaignConfig: CampaignConfig(
+            registry: MissionRegistry(
+              missions: [
+                MissionConfig.mission06BackhoeLoaderSite(),
+                MissionConfig.mission07HeavyHaulLowboySite(),
+              ],
+            ),
+          ),
         );
         game.campaignManager.unlockAllMissions();
         expect(game.campaignManager.selectMission('backhoe_site_06'), isTrue);
@@ -1404,7 +1415,8 @@ void main() {
         expect(game.world.telehandler.isCarryingPayload, isFalse);
         expect(game.world.dumpTruck.cargoVolume, 0.0);
         expect(game.campaignManager.selectedMissionId, 'foundation_excavation_01');
-        expect(game.campaignManager.isMissionUnlocked('roadside_trench_02'), isFalse);
+        expect(game.campaignManager.isMissionCompleted('roadside_trench_02'), isFalse);
+        expect(game.campaignManager.isMissionUnlocked('roadside_trench_02'), isTrue);
       },
     );
   });

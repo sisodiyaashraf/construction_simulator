@@ -486,9 +486,9 @@ void main() {
         expect(beforeX, isNotEmpty);
 
         // Mission switching drives environment switching via campaign selection.
-        // Unlock Missions 02/03 through the campaign manager API used by the
-        // selection overlay (selectMission validates unlocks).
-        expect(g1.campaignManager.selectMission('roadside_trench_02'), isFalse);
+        // All campaign levels remain unlocked without requiring prior completion.
+        expect(g1.campaignManager.selectMission('unknown_mission'), isFalse);
+        expect(g1.campaignManager.isMissionUnlocked('roadside_trench_02'), isTrue);
         g1.campaignManager.wallet.grantReward(
           transactionId: 'first_complete:foundation_excavation_01',
           missionId: 'foundation_excavation_01',

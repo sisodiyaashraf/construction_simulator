@@ -25,7 +25,7 @@ void main() {
 
       expect(campaign.missions[3].missionId, 'dump_truck_site_04');
       expect(campaign.missions[4].missionId, 'telehandler_site_05');
-      expect(campaign.missions[5].missionId, 'backhoe_site_06');
+      expect(campaign.missions[5].missionId, 'utility_trench_site_06');
       expect(campaign.missions[6].missionId, 'heavy_haul_site_07');
       expect(campaign.missions[7].missionId, 'mobile_crane_site_08');
     });
@@ -52,7 +52,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(game.campaignUiNotifier.value.cards.length, 8);
+      expect(game.campaignUiNotifier.value.cards.length, 30);
     });
 
     testWidgets('Selecting Level 4 activates Dump Truck vehicle', (WidgetTester tester) async {
@@ -89,9 +89,9 @@ void main() {
       await game.world.onLoad();
       game.campaignManager.unlockAllMissions();
 
-      final success = game.campaignManager.selectMission('backhoe_site_06');
+      final success = game.campaignManager.selectMission('utility_trench_site_06');
       expect(success, isTrue);
-      expect(game.world.vehicleManager.activeVehicleType, VehicleType.backhoeLoader);
+      expect(game.world.vehicleManager.activeVehicleType, VehicleType.excavator);
     });
 
     testWidgets('Selecting Level 7 activates Heavy Haul Truck + Lowboy vehicle', (WidgetTester tester) async {
@@ -179,10 +179,10 @@ void main() {
       await tester.pump();
       expect(find.text('TELEHANDLER'), findsAtLeastNWidgets(1));
 
-      // Switch to Backhoe Loader (Level 6)
-      game.campaignManager.selectMission('backhoe_site_06');
+      // Switch to Utility Trench Excavator (Level 6)
+      game.campaignManager.selectMission('utility_trench_site_06');
       await tester.pump();
-      expect(find.text('BACKHOE'), findsAtLeastNWidgets(1));
+      expect(find.text('EXCAVATOR'), findsAtLeastNWidgets(1));
 
       // Switch to Heavy Haul (Level 7)
       game.campaignManager.selectMission('heavy_haul_site_07');
