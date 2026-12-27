@@ -52,7 +52,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
         setState(() => _statusLabel = 'Loading vehicle & site assets...');
       }
       final activeType = widget.game.world.vehicleManager.activeVehicleType;
-      await widget.game.world.ensureVehicleSpritesLoaded(activeType);
+      await widget.game.world.ensureVehicleAssetsReady(activeType);
       await widget.game.environmentV21PreloadFuture;
     } catch (_) {
       // Proceed once world readiness settles even if optional preload skipped.
@@ -80,7 +80,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
                       (widget.targetMissionId != null
                           ? ui.config.registry.findById(widget.targetMissionId!)
                           : null) ??
-                      ui.selectedMission;
+                      ui.config.registry.findById(ui.selectedMissionId);
                   final vehicleName = mission == null
                       ? 'Excavator'
                       : VehicleRegistry.definitionForType(

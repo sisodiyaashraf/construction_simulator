@@ -80,31 +80,39 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               child: ValueListenableBuilder<GameConfig>(
                 valueListenable: game.configNotifier,
                 builder: (context, config, _) {
-                  Widget buildOverlayBody() {
-                    Column buildColumn() => Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildTopModeBar(context, config),
-                            _buildBottomControlPads(),
-                          ],
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: game.isPausedNotifier,
+                    builder: (context, isPaused, _) {
+                      if (isPaused) {
+                        return const SizedBox.shrink();
+                      }
+                      Widget buildOverlayBody() {
+                        Column buildColumn() => Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildTopModeBar(context, config),
+                                _buildBottomControlPads(),
+                              ],
+                            );
+
+                        if (!game.world.isReady) {
+                          return buildColumn();
+                        }
+                        return ValueListenableBuilder(
+                          valueListenable:
+                              game.world.vehicleManager.activeVehicleNotifier,
+                          builder: (context, activeVehicle, _) => buildColumn(),
                         );
+                      }
 
-                    if (!game.world.isReady) {
-                      return buildColumn();
-                    }
-                    return ValueListenableBuilder(
-                      valueListenable:
-                          game.world.vehicleManager.activeVehicleNotifier,
-                      builder: (context, activeVehicle, _) => buildColumn(),
-                    );
-                  }
-
-                  if (game.world.isReady) {
-                    return buildOverlayBody();
-                  }
-                  return FutureBuilder<void>(
-                    future: game.world.readyFuture,
-                    builder: (context, _) => buildOverlayBody(),
+                      if (game.world.isReady) {
+                        return buildOverlayBody();
+                      }
+                      return FutureBuilder<void>(
+                        future: game.world.readyFuture,
+                        builder: (context, _) => buildOverlayBody(),
+                      );
+                    },
                   );
                 },
               ),
@@ -120,11 +128,20 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
         !game.world.isReady || game.world.vehicleManager.isExcavatorActive;
     return Align(
       alignment: Alignment.topRight,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
+            _ActionPillButton(
+              key: const ValueKey('op_btn_pause'),
+              icon: Icons.pause,
+              label: 'PAUSE',
+              isActive: false,
+              onTap: game.pauseGameplay,
+            ),
+            const SizedBox(width: 4),
             _ActionPillButton(
               key: const ValueKey('op_btn_pause_menu'),
               icon: Icons.settings,

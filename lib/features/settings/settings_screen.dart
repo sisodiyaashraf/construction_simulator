@@ -52,7 +52,7 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (confirmed == true && game.world.isReady) {
-      await game.world.confirmResetWorld();
+      await game.world.resetWorldSafely();
     }
   }
 

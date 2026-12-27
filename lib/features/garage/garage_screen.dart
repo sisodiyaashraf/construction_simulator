@@ -32,7 +32,9 @@ class GarageScreen extends StatelessWidget {
         child: ValueListenableBuilder(
           valueListenable: game.campaignUiNotifier,
           builder: (context, ui, _) {
-            final activeMission = ui.selectedMission;
+            final activeMission = ui.config.registry.findById(
+              ui.selectedMissionId,
+            );
             final missionVehicleName = activeMission == null
                 ? 'None'
                 : VehicleRegistry.definitionForType(
@@ -88,7 +90,10 @@ class GarageScreen extends StatelessWidget {
                                               .selectGarageVehicle(
                                                 def.vehicleId,
                                               );
-                                          game.campaignManager.markDirty();
+                                          game.campaignManager
+                                              .queueCampaignCheckpoint(
+                                                force: true,
+                                              );
                                         },
                                       ),
                                     ),

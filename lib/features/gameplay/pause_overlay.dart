@@ -62,14 +62,10 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
     _actionInFlight = true;
     try {
       final missionId = widget.game.campaignManager.selectedMissionId;
-      if (missionId != null) {
-        widget.game.campaignManager.selectMission(
-          missionId,
-          openBriefingPanel: true,
-        );
-      } else {
-        widget.game.missionManager.restartMission();
-      }
+      widget.game.campaignManager.selectMission(
+        missionId,
+        openBriefingPanel: true,
+      );
       widget.game.resumeGameplay();
     } finally {
       _actionInFlight = false;

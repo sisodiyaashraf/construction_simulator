@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../game/components/vehicles/vehicle_registry.dart';
 import '../../game/construction_game.dart';
 import '../../game/missions/campaign_manager.dart';
+import '../../game/missions/mission_state.dart';
 import 'app_theme.dart';
 
 /// Production Home Screen for Construction Simulator.
@@ -31,7 +32,12 @@ class HomeScreen extends StatelessWidget {
           valueListenable: game.campaignUiNotifier,
           builder: (context, ui, _) {
             final attempt = ui.progress.activeAttemptProgress;
-            final hasResumable = attempt.missionStarted && !attempt.completed;
+            final hasResumable =
+                attempt.missionStarted &&
+                attempt.state != MissionState.completed;
+            final activeMission = ui.config.registry.findById(
+              ui.selectedMissionId,
+            );
 
             return Column(
               children: [
@@ -200,7 +206,7 @@ class HomeScreen extends StatelessWidget {
                                         key: const ValueKey('home_btn_resume'),
                                         title: 'RESUME GAME',
                                         subtitle:
-                                            ui.selectedMission?.shortTitle ??
+                                            activeMission?.shortTitle ??
                                             'Continue active site shift',
                                         icon: Icons.fast_forward_rounded,
                                         onTap: onResumeGame,

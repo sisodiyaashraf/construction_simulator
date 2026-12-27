@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 
 import 'core/config/game_config.dart';
 import 'core/constants/game_constants.dart';
+import 'features/gameplay/pause_overlay.dart';
+import 'features/home/app_shell.dart';
+import 'features/settings/settings_controller.dart';
 import 'game/components/ui/debug_overlay.dart';
 import 'game/components/ui/operator_controls_overlay.dart';
 import 'game/construction_game.dart';
@@ -50,6 +53,10 @@ void main() async {
       await resolveDefaultPersistentCampaignArchive(
     overrideDirectory: persistentArchive?.directory,
   );
+  final settingsController = SettingsController(
+    storageDirectory: persistentArchive?.directory,
+  );
+  await settingsController.initialize();
 
   runApp(
     ConstructionSimulatorApp(
@@ -58,6 +65,8 @@ void main() async {
       worldStateArchiveBackend: persistentWorldArchive,
       missionArchiveBackend: persistentMissionArchive,
       campaignArchiveBackend: persistentCampaignArchive,
+      settingsController: settingsController,
+      showHomeOnLaunch: true,
     ),
   );
 }
@@ -75,6 +84,8 @@ class ConstructionSimulatorApp extends StatefulWidget {
     this.worldStateArchiveBackend,
     this.missionArchiveBackend,
     this.campaignArchiveBackend,
+    this.settingsController,
+    this.showHomeOnLaunch = false,
   });
 
   final TerrainRegionArchiveBackend? terrainArchiveBackend;
@@ -82,6 +93,8 @@ class ConstructionSimulatorApp extends StatefulWidget {
   final WorldStateArchiveBackend? worldStateArchiveBackend;
   final MissionArchiveBackend? missionArchiveBackend;
   final CampaignArchiveBackend? campaignArchiveBackend;
+  final SettingsController? settingsController;
+  final bool showHomeOnLaunch;
 
   @override
   State<ConstructionSimulatorApp> createState() =>
@@ -90,6 +103,9 @@ class ConstructionSimulatorApp extends StatefulWidget {
 
 class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     with WidgetsBindingObserver {
+  late final SettingsController _settingsController =
+      widget.settingsController ?? SettingsController();
+
   late final ConstructionGame _game = ConstructionGame(
     deferSecondaryVehiclePreload: true,
     terrainArchiveBackend: widget.terrainArchiveBackend,
@@ -97,10 +113,12 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     worldStateArchiveBackend: widget.worldStateArchiveBackend,
     missionArchiveBackend: widget.missionArchiveBackend,
     campaignArchiveBackend: widget.campaignArchiveBackend,
-    config: const GameConfig(
-      showDebugOverlay: false,
-      developerDebugMode: false,
-      showOperatorControls: true,
+    config: _settingsController.settings.applyToConfig(
+      const GameConfig(
+        showDebugOverlay: false,
+        developerDebugMode: false,
+        showOperatorControls: true,
+      ),
     ),
   );
 
@@ -121,8 +139,10 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _game.releaseAllInputs();
-    unawaited(_game.saveAndFlushTerrainArchive());
+    _game.disposeSession();
+    if (widget.settingsController == null) {
+      _settingsController.dispose();
+    }
     super.dispose();
   }
 
@@ -136,36 +156,49 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
         scaffoldBackgroundColor: Colors.black,
         useMaterial3: true,
       ),
-      home: Scaffold(
-        body: GameWidget<ConstructionGame>(
-          game: _game,
-          overlayBuilderMap: {
-            GameConstants.operatorOverlayKey: (context, game) {
-              return OperatorControlsOverlayWidget(game: game);
-            },
-            GameConstants.missionHudOverlayKey: (context, game) {
-              return MissionHudOverlayWidget(game: game);
-            },
-            GameConstants.missionBriefingOverlayKey: (context, game) {
-              return MissionBriefingOverlayWidget(game: game);
-            },
-            GameConstants.missionCompletedOverlayKey: (context, game) {
-              return MissionCompletedOverlayWidget(game: game);
-            },
-            GameConstants.missionSelectionOverlayKey: (context, game) {
-              return MissionSelectionOverlayWidget(game: game);
-            },
-            GameConstants.debugOverlayKey: (context, game) {
-              return DebugOverlayWidget(game: game);
-            },
-          },
-          initialActiveOverlays: const [
-            GameConstants.operatorOverlayKey,
-            GameConstants.missionHudOverlayKey,
-            GameConstants.missionBriefingOverlayKey,
-          ],
-        ),
-      ),
+      home: widget.showHomeOnLaunch
+          ? AppShell(
+              game: _game,
+              settingsController: _settingsController,
+              initialRoute: AppRoute.home,
+            )
+          : Scaffold(
+              body: GameWidget<ConstructionGame>(
+                game: _game,
+                overlayBuilderMap: {
+                  GameConstants.operatorOverlayKey: (context, game) {
+                    return OperatorControlsOverlayWidget(game: game);
+                  },
+                  GameConstants.missionHudOverlayKey: (context, game) {
+                    return MissionHudOverlayWidget(game: game);
+                  },
+                  GameConstants.missionBriefingOverlayKey: (context, game) {
+                    return MissionBriefingOverlayWidget(game: game);
+                  },
+                  GameConstants.missionCompletedOverlayKey: (context, game) {
+                    return MissionCompletedOverlayWidget(game: game);
+                  },
+                  GameConstants.missionSelectionOverlayKey: (context, game) {
+                    return MissionSelectionOverlayWidget(game: game);
+                  },
+                  GameConstants.debugOverlayKey: (context, game) {
+                    return DebugOverlayWidget(game: game);
+                  },
+                  GameConstants.pauseOverlayKey: (context, game) {
+                    return PauseOverlayWidget(
+                      game: game,
+                      onOpenCampaign: game.campaignManager.openSelection,
+                      onOpenHome: game.resumeGameplay,
+                    );
+                  },
+                },
+                initialActiveOverlays: const [
+                  GameConstants.operatorOverlayKey,
+                  GameConstants.missionHudOverlayKey,
+                  GameConstants.missionBriefingOverlayKey,
+                ],
+              ),
+            ),
     );
   }
 }

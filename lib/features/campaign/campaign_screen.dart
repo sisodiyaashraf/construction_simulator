@@ -79,22 +79,42 @@ class _CampaignScreenState extends State<CampaignScreen> {
                       children: [
                         for (int i = 0; i < _chapterLabels.length; i++) ...[
                           if (i > 0) const SizedBox(width: 8),
-                          ChoiceChip(
-                            key: ValueKey('campaign_chapter_$i'),
-                            label: Text(_chapterLabels[i]),
-                            selected: _selectedChapter == i,
-                            selectedColor: AppUiPalette.accentYellow,
-                            backgroundColor: AppUiPalette.surfaceGraphite,
-                            labelStyle: TextStyle(
-                              color: _selectedChapter == i
-                                  ? const Color(0xFF11151B)
-                                  : AppUiPalette.textPrimary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                          Material(
+                            color: _selectedChapter == i
+                                ? AppUiPalette.accentYellow
+                                : AppUiPalette.surfaceGraphite,
+                            borderRadius: BorderRadius.circular(8),
+                            child: InkWell(
+                              key: ValueKey('campaign_chapter_$i'),
+                              onTap: () {
+                                setState(() => _selectedChapter = i);
+                              },
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: _selectedChapter == i
+                                        ? AppUiPalette.accentYellow
+                                        : AppUiPalette.borderSubtle,
+                                  ),
+                                ),
+                                child: Text(
+                                  _chapterLabels[i],
+                                  style: TextStyle(
+                                    color: _selectedChapter == i
+                                        ? const Color(0xFF11151B)
+                                        : AppUiPalette.textPrimary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
                             ),
-                            onSelected: (_) {
-                              setState(() => _selectedChapter = i);
-                            },
                           ),
                         ],
                       ],

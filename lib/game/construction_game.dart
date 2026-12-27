@@ -773,6 +773,13 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   @override
   void onDispose() {
+    releaseAllInputs();
+    unawaited(world.flushPersistentState(checkpointDirty: true));
+    super.onDispose();
+  }
+
+  /// Disposes long-lived notifiers and managers when the host app terminates.
+  void disposeSession() {
     if (_disposed) return;
     _disposed = true;
     world.missionManager.uiNotifier.removeListener(_onMissionUiChanged);
@@ -790,6 +797,5 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     if (world.isReady) {
       world.vehicleManager.dispose();
     }
-    super.onDispose();
   }
 }
