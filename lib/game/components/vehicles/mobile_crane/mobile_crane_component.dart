@@ -351,15 +351,17 @@ class MobileCraneComponent extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
+    final safeDt = GameConstants.clampPhysicsDt(dt);
+    if (safeDt <= 0.0) return;
 
     // 1. Outrigger Stabilization Physics
     if (input.deployOutriggers) {
-      _outriggerDeployRatio = math.min(1.0, _outriggerDeployRatio + 1.2 * dt);
+      _outriggerDeployRatio = math.min(1.0, _outriggerDeployRatio + 1.2 * safeDt);
       if (_outriggerDeployRatio >= 1.0) {
         input.deployOutriggers = false;
       }
     } else if (input.retractOutriggers) {
-      _outriggerDeployRatio = math.max(0.0, _outriggerDeployRatio - 1.2 * dt);
+      _outriggerDeployRatio = math.max(0.0, _outriggerDeployRatio - 1.2 * safeDt);
       if (_outriggerDeployRatio <= 0.0) {
         input.retractOutriggers = false;
       }
@@ -379,32 +381,32 @@ class MobileCraneComponent extends PositionComponent {
       if (input.brake) {
         targetVel = 0.0;
         if (_linearVelocity > 0) {
-          _linearVelocity = math.max(0.0, _linearVelocity - deceleration * dt);
+          _linearVelocity = math.max(0.0, _linearVelocity - deceleration * safeDt);
         } else if (_linearVelocity < 0) {
-          _linearVelocity = math.min(0.0, _linearVelocity + deceleration * dt);
+          _linearVelocity = math.min(0.0, _linearVelocity + deceleration * safeDt);
         }
       } else {
         if (_linearVelocity < targetVel) {
           _linearVelocity = math.min(
             targetVel,
-            _linearVelocity + acceleration * dt,
+            _linearVelocity + acceleration * safeDt,
           );
         } else if (_linearVelocity > targetVel) {
           _linearVelocity = math.max(
             targetVel,
-            _linearVelocity - acceleration * dt,
+            _linearVelocity - acceleration * safeDt,
           );
         }
       }
 
-      position.x = (position.x + _linearVelocity * dt).clamp(
+      position.x = (position.x + _linearVelocity * safeDt).clamp(
         minWorldX,
         maxWorldX,
       );
       position.y = groundY;
 
       if (_linearVelocity.abs() > 0.1) {
-        _wheelAngleRad += (_linearVelocity / wheelRadiusPx) * dt;
+        _wheelAngleRad += (_linearVelocity / wheelRadiusPx) * safeDt;
       }
     }
 
@@ -412,12 +414,12 @@ class MobileCraneComponent extends PositionComponent {
     if (input.rotateLeft) {
       _superstructureRotationRad = math.max(
         -1.2,
-        _superstructureRotationRad - slewSpeedRadPerSec * dt,
+        _superstructureRotationRad - slewSpeedRadPerSec * safeDt,
       );
     } else if (input.rotateRight) {
       _superstructureRotationRad = math.min(
         1.2,
-        _superstructureRotationRad + slewSpeedRadPerSec * dt,
+        _superstructureRotationRad + slewSpeedRadPerSec * safeDt,
       );
     }
 
@@ -429,20 +431,20 @@ class MobileCraneComponent extends PositionComponent {
         ? MobileCraneV611GeometrySpec.boomMaxAngleRad
         : 1.10;
     if (input.raiseBoom) {
-      _boomPitchRad = math.min(maxPitch, _boomPitchRad + pitchSpeedRadPerSec * dt);
+      _boomPitchRad = math.min(maxPitch, _boomPitchRad + pitchSpeedRadPerSec * safeDt);
     } else if (input.lowerBoom) {
-      _boomPitchRad = math.max(minPitch, _boomPitchRad - pitchSpeedRadPerSec * dt);
+      _boomPitchRad = math.max(minPitch, _boomPitchRad - pitchSpeedRadPerSec * safeDt);
     }
 
     if (input.extendBoom) {
       _boomExtensionRatio = math.min(
         1.0,
-        _boomExtensionRatio + extensionSpeedPerSec * dt,
+        _boomExtensionRatio + extensionSpeedPerSec * safeDt,
       );
     } else if (input.retractBoom) {
       _boomExtensionRatio = math.max(
         0.0,
-        _boomExtensionRatio - extensionSpeedPerSec * dt,
+        _boomExtensionRatio - extensionSpeedPerSec * safeDt,
       );
     }
 
@@ -450,12 +452,12 @@ class MobileCraneComponent extends PositionComponent {
     if (input.lowerHook) {
       _cableLengthPx = math.min(
         maxCableLengthPx,
-        _cableLengthPx + winchSpeedPxPerSec * dt,
+        _cableLengthPx + winchSpeedPxPerSec * safeDt,
       );
     } else if (input.raiseHook) {
       _cableLengthPx = math.max(
         minCableLengthPx,
-        _cableLengthPx - winchSpeedPxPerSec * dt,
+        _cableLengthPx - winchSpeedPxPerSec * safeDt,
       );
     }
 

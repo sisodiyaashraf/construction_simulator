@@ -8,6 +8,13 @@ import 'package:construction_simulator/game/missions/mission_registry.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -52,17 +59,17 @@ void main() {
 
       // Raise Dump Body
       truck.isRaisingBed = true;
-      truck.update(1.0);
+      _stepUpdate(truck, 1.0);
       expect(truck.bedAngleRad, greaterThan(0.0));
 
-      truck.update(2.0);
+      _stepUpdate(truck, 2.0);
       expect(truck.isBedFullyRaised, isTrue);
       expect(truck.bedAngleRad, closeTo(0.75, 1e-3));
 
       // Lower Dump Body
       truck.isRaisingBed = false;
       truck.isLoweringBed = true;
-      truck.update(2.0);
+      _stepUpdate(truck, 2.0);
 
       expect(truck.isBedFullyLowered, isTrue);
     });
@@ -72,12 +79,12 @@ void main() {
 
       // Drive forward while bed is lowered -> valid movement
       truck.isDrivingForward = true;
-      truck.update(0.5);
+      _stepUpdate(truck, 0.5);
       expect(truck.linearVelocity, greaterThan(0.0));
 
       // Raise bed to tipping angle
       truck.setBedAngle(0.5);
-      truck.update(0.5);
+      _stepUpdate(truck, 0.5);
 
       // Drive locomotion locked for operating safety
       expect(truck.linearVelocity, 0.0);

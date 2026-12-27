@@ -8,6 +8,13 @@ import 'package:construction_simulator/game/missions/mission_config.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -62,7 +69,7 @@ void main() {
 
       // Accelerate Forward
       truck.isDrivingForward = true;
-      truck.update(0.5);
+      _stepUpdate(truck, 0.5);
 
       expect(truck.linearVelocity, greaterThan(0.0));
       expect(truck.position.x, greaterThan(500.0));
@@ -71,7 +78,7 @@ void main() {
       // Apply Brake
       truck.isDrivingForward = false;
       truck.isBraking = true;
-      truck.update(1.0);
+      _stepUpdate(truck, 1.0);
 
       expect(truck.linearVelocity, 0.0);
     });
@@ -84,18 +91,18 @@ void main() {
 
       // Raise Bed
       truck.isRaisingBed = true;
-      truck.update(1.0);
+      _stepUpdate(truck, 1.0);
 
       expect(truck.bedAngleRad, greaterThan(0.0));
 
       // Continuous raise to max angle (~43 degrees)
-      truck.update(2.0);
+      _stepUpdate(truck, 2.0);
       expect(truck.isBedFullyRaised, isTrue);
 
       // Lower Bed
       truck.isRaisingBed = false;
       truck.isLoweringBed = true;
-      truck.update(2.0);
+      _stepUpdate(truck, 2.0);
 
       expect(truck.isBedFullyLowered, isTrue);
     });

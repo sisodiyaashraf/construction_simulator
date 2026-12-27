@@ -12,6 +12,13 @@ import 'package:construction_simulator/game/missions/mission_registry.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -55,14 +62,14 @@ void main() {
 
       // Rotate Left
       crane.input.rotateLeft = true;
-      crane.update(1.0);
+      _stepUpdate(crane, 1.0);
       expect(crane.superstructureRotationRad, lessThan(0.0));
       expect(crane.position.x, equals(initialChassisX)); // Chassis does NOT move during slew
 
       // Rotate Right
       crane.input.rotateLeft = false;
       crane.input.rotateRight = true;
-      crane.update(2.0);
+      _stepUpdate(crane, 2.0);
       expect(crane.superstructureRotationRad, greaterThan(0.0));
     });
 
@@ -74,7 +81,7 @@ void main() {
       // Raise & Extend Boom
       crane.input.raiseBoom = true;
       crane.input.extendBoom = true;
-      crane.update(2.0);
+      _stepUpdate(crane, 2.0);
 
       expect(crane.boomPitchRad, closeTo(1.10, 1e-3));
       expect(crane.boomExtensionRatio, 1.0);
@@ -90,7 +97,7 @@ void main() {
 
       // Lower Cable
       crane.input.lowerHook = true;
-      crane.update(2.0);
+      _stepUpdate(crane, 2.0);
 
       final loweredHookY = crane.computeHookTipWorld().y;
       expect(loweredHookY, greaterThan(initialHookY + 80.0));
@@ -100,12 +107,12 @@ void main() {
       final crane = MobileCraneComponent(position: Vector2(1000.0, 600.0));
 
       crane.input.moveForward = true;
-      crane.update(0.5);
+      _stepUpdate(crane, 0.5);
       expect(crane.linearVelocity, greaterThan(0.0));
 
       // Deploy Outriggers
       crane.input.deployOutriggers = true;
-      crane.update(1.0);
+      _stepUpdate(crane, 1.0);
       expect(crane.isOutriggerDeployed, isTrue);
 
       // Drive locomotion locked for lifting safety

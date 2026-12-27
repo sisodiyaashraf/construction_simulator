@@ -90,6 +90,13 @@ String _sha256Hex(List<int> bytes) {
       .join();
 }
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -307,23 +314,23 @@ void main() {
     test('Telehandler brake and outrigger retraction work smoothly cleanly within limits', () {
       final th = TelehandlerComponent(position: Vector2(950.0, GameConstants.groundSurfaceY));
       th.isDrivingForward = true;
-      th.update(0.8);
+      _stepUpdate(th, 0.8);
       expect(th.linearVelocity, greaterThan(50.0));
       expect(th.wheelAngleRad, greaterThan(0.0));
 
       th.isDrivingForward = false;
       th.isBraking = true;
-      th.update(0.6);
+      _stepUpdate(th, 0.6);
       expect(th.linearVelocity, 0.0);
 
       th.isBraking = false;
       th.isDeployingOutriggers = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
       expect(th.isOutriggerDeployed, isTrue);
       th.isDeployingOutriggers = false;
 
       th.isRetractingOutriggers = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
       expect(th.outriggerDeployRatio, 0.0);
       expect(th.isOutriggerDeployed, isFalse);
     });

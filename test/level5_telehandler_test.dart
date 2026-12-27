@@ -8,6 +8,13 @@ import 'package:construction_simulator/game/missions/mission_registry.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,19 +58,19 @@ void main() {
 
       // Raise Boom
       telehandler.isRaisingBoom = true;
-      telehandler.update(2.0);
+      _stepUpdate(telehandler, 2.0);
       expect(telehandler.boomPitchRad, closeTo(0.85, 1e-3));
 
       // Extend Inner Telescopic Arm
       telehandler.isRaisingBoom = false;
       telehandler.isExtendingBoom = true;
-      telehandler.update(2.0);
+      _stepUpdate(telehandler, 2.0);
       expect(telehandler.boomExtensionRatio, 1.0);
 
       // Tilt Forks
       telehandler.isExtendingBoom = false;
       telehandler.isTiltingForkUp = true;
-      telehandler.update(1.0);
+      _stepUpdate(telehandler, 1.0);
       expect(telehandler.forkTiltRad, closeTo(0.35, 1e-3));
     });
 
@@ -83,12 +90,12 @@ void main() {
       final telehandler = TelehandlerComponent(position: Vector2(1000.0, 600.0));
 
       telehandler.isDrivingForward = true;
-      telehandler.update(0.5);
+      _stepUpdate(telehandler, 0.5);
       expect(telehandler.linearVelocity, greaterThan(0.0));
 
       // Deploy Outriggers
       telehandler.isDeployingOutriggers = true;
-      telehandler.update(1.0);
+      _stepUpdate(telehandler, 1.0);
       expect(telehandler.isOutriggerDeployed, isTrue);
 
       // Drive locomotion locked for operating stability

@@ -13,6 +13,13 @@ import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -119,7 +126,7 @@ void main() {
 
       // Drive forward rotates all 5 wheels proportionally
       crane.input.moveForward = true;
-      crane.update(0.8);
+      _stepUpdate(crane, 0.8);
       expect(crane.position.x, greaterThan(1000.0));
       expect(crane.wheelAngleRad, greaterThan(0.0));
       for (final w in carrier.wheels) {
@@ -130,7 +137,7 @@ void main() {
       // Brake stops motion cleanly
       crane.input.moveForward = false;
       crane.input.brake = true;
-      crane.update(1.5);
+      _stepUpdate(crane, 1.5);
       expect(crane.linearVelocity, 0.0);
 
       // Slewing upper structure moves upperDeck without moving carrier or wheels
@@ -138,7 +145,7 @@ void main() {
       final wheelAngleBefore = carrier.wheels.first.angle;
       crane.input.brake = false;
       crane.input.rotateRight = true;
-      crane.update(1.0);
+      _stepUpdate(crane, 1.0);
       expect(upper.upperDeck.position.x, isNot(0.0));
       expect(carrier.position.x, equals(chassisX));
       expect(carrier.wheels.first.angle, equals(wheelAngleBefore));
@@ -162,7 +169,7 @@ void main() {
       // Raise & extend boom to maximum clamped limits
       crane.input.raiseBoom = true;
       crane.input.extendBoom = true;
-      crane.update(5.0);
+      _stepUpdate(crane, 5.0);
 
       expect(crane.boomPitchRad, closeTo(1.10, 1e-6));
       expect(crane.boomExtensionRatio, closeTo(1.0, 1e-6));
@@ -180,20 +187,20 @@ void main() {
       final hookBeforeLower = crane.computeHookTipWorld();
       final drumStart = upper.winchDrum!.angle;
       crane.input.lowerHook = true;
-      crane.update(5.0);
+      _stepUpdate(crane, 5.0);
       expect(crane.cableLengthPx, closeTo(MobileCraneComponent.maxCableLengthPx, 1e-6));
       expect(upper.winchDrum!.angle, isNot(equals(drumStart)));
       expect(crane.computeHookTipWorld().y, greaterThan(hookBeforeLower.y + 100.0));
 
       // Deploy & retract outriggers; verify beam slide, leg drop & auto-clear flags
       crane.input.deployOutriggers = true;
-      crane.update(2.0);
+      _stepUpdate(crane, 2.0);
       expect(crane.outriggerDeployRatio, 1.0);
       expect(crane.input.deployOutriggers, isFalse);
       expect(carrier.outriggers.first.currentLegDropWorldY, greaterThan(5.0));
 
       crane.input.retractOutriggers = true;
-      crane.update(2.0);
+      _stepUpdate(crane, 2.0);
       expect(crane.outriggerDeployRatio, 0.0);
       expect(crane.input.retractOutriggers, isFalse);
       expect(carrier.outriggers.first.currentLegDropWorldY, closeTo(0.0, 1e-6));

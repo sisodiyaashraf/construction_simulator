@@ -410,49 +410,52 @@ class DumpTruckComponent extends PositionComponent
   @override
   void update(double dt) {
     super.update(dt);
+    final safeDt = GameConstants.clampPhysicsDt(dt);
 
-    // 1. Locomotion & Braking Physics (Safety lock while body is raised > 0.30 rad)
-    double targetVel = 0.0;
-    if (_bedAngleRad > 0.30) {
-      targetVel = 0.0;
-    } else if (isDrivingForward && !isBraking) {
-      targetVel = maxSpeed;
-    } else if (isDrivingReverse && !isBraking) {
-      targetVel = -maxSpeed;
-    }
-
-    if (isBraking || _bedAngleRad > 0.30) {
-      targetVel = 0.0;
-      if (_linearVelocity > 0) {
-        _linearVelocity = math.max(0.0, _linearVelocity - deceleration * dt);
-      } else if (_linearVelocity < 0) {
-        _linearVelocity = math.min(0.0, _linearVelocity + deceleration * dt);
+    if (safeDt > 0.0) {
+      // 1. Locomotion & Braking Physics (Safety lock while body is raised > 0.30 rad)
+      double targetVel = 0.0;
+      if (_bedAngleRad > 0.30) {
+        targetVel = 0.0;
+      } else if (isDrivingForward && !isBraking) {
+        targetVel = maxSpeed;
+      } else if (isDrivingReverse && !isBraking) {
+        targetVel = -maxSpeed;
       }
-    } else {
-      if (_linearVelocity < targetVel) {
-        _linearVelocity = math.min(targetVel, _linearVelocity + acceleration * dt);
-      } else if (_linearVelocity > targetVel) {
-        _linearVelocity = math.max(targetVel, _linearVelocity - acceleration * dt);
+
+      if (isBraking || _bedAngleRad > 0.30) {
+        targetVel = 0.0;
+        if (_linearVelocity > 0) {
+          _linearVelocity = math.max(0.0, _linearVelocity - deceleration * safeDt);
+        } else if (_linearVelocity < 0) {
+          _linearVelocity = math.min(0.0, _linearVelocity + deceleration * safeDt);
+        }
+      } else {
+        if (_linearVelocity < targetVel) {
+          _linearVelocity = math.min(targetVel, _linearVelocity + acceleration * safeDt);
+        } else if (_linearVelocity > targetVel) {
+          _linearVelocity = math.max(targetVel, _linearVelocity - acceleration * safeDt);
+        }
       }
-    }
 
-    // Update world X & enforce strict ground contact at y = groundY
-    position.x = (position.x + _linearVelocity * dt).clamp(minWorldX, maxWorldX);
-    position.y = groundY;
+      // Update world X & enforce strict ground contact at y = groundY
+      position.x = (position.x + _linearVelocity * safeDt).clamp(minWorldX, maxWorldX);
+      position.y = groundY;
 
-    // Independent rotation angle state for front, forward rear, and aft rear axles
-    if (_linearVelocity.abs() > 0.1) {
-      final deltaAngle = (_linearVelocity / wheelRadiusPx) * dt;
-      _frontWheelAngleRad += deltaAngle;
-      _rearFrontWheelAngleRad += deltaAngle;
-      _rearBackWheelAngleRad += deltaAngle;
-    }
+      // Independent rotation angle state for front, forward rear, and aft rear axles
+      if (_linearVelocity.abs() > 0.1) {
+        final deltaAngle = (_linearVelocity / wheelRadiusPx) * safeDt;
+        _frontWheelAngleRad += deltaAngle;
+        _rearFrontWheelAngleRad += deltaAngle;
+        _rearBackWheelAngleRad += deltaAngle;
+      }
 
-    // 2. Cargo Bed Tipping Physics
-    if (isRaisingBed) {
-      _bedAngleRad = math.min(maxBedAngleRad, _bedAngleRad + bedRaiseSpeedRadPerSec * dt);
-    } else if (isLoweringBed) {
-      _bedAngleRad = math.max(0.0, _bedAngleRad - bedRaiseSpeedRadPerSec * dt);
+      // 2. Cargo Bed Tipping Physics
+      if (isRaisingBed) {
+        _bedAngleRad = math.min(maxBedAngleRad, _bedAngleRad + bedRaiseSpeedRadPerSec * safeDt);
+      } else if (isLoweringBed) {
+        _bedAngleRad = math.max(0.0, _bedAngleRad - bedRaiseSpeedRadPerSec * safeDt);
+      }
     }
 
     if (!_rigBuilt && activeSprites != null) {

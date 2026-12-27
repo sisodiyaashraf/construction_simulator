@@ -235,18 +235,20 @@ class HeavyHaulComponent extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
+    final safeDt = GameConstants.clampPhysicsDt(dt);
+    if (safeDt <= 0.0) return;
 
     // 1. Cargo Transition Animation Lifecycle
     if (_isCargoTransitioning) {
       if (!_isUnloadingTransition) {
         // Loading: 0.0 -> 1.0
-        _cargoAnimProgress = math.min(1.0, _cargoAnimProgress + 1.5 * dt);
+        _cargoAnimProgress = math.min(1.0, _cargoAnimProgress + 1.5 * safeDt);
         if (_cargoAnimProgress >= 1.0) {
           _isCargoTransitioning = false;
         }
       } else {
         // Unloading: 1.0 -> 0.0
-        _cargoAnimProgress = math.max(0.0, _cargoAnimProgress - 1.5 * dt);
+        _cargoAnimProgress = math.max(0.0, _cargoAnimProgress - 1.5 * safeDt);
         if (_cargoAnimProgress <= 0.0) {
           _isCargoTransitioning = false;
         }
@@ -257,12 +259,12 @@ class HeavyHaulComponent extends PositionComponent {
     final isMoving = _linearVelocity.abs() > 0.1;
     if (!isMoving && !_isCargoTransitioning) {
       if (input.deployRamps) {
-        _rampDeployRatio = math.min(1.0, _rampDeployRatio + 1.0 * dt);
+        _rampDeployRatio = math.min(1.0, _rampDeployRatio + 1.0 * safeDt);
         if (_rampDeployRatio >= 0.999) {
           _rampDeployRatio = 1.0;
         }
       } else if (input.retractRamps) {
-        _rampDeployRatio = math.max(0.0, _rampDeployRatio - 1.0 * dt);
+        _rampDeployRatio = math.max(0.0, _rampDeployRatio - 1.0 * safeDt);
         if (_rampDeployRatio <= 1e-4) {
           _rampDeployRatio = 0.0;
         }
@@ -295,26 +297,26 @@ class HeavyHaulComponent extends PositionComponent {
     if (input.brake) {
       targetVel = 0.0;
       if (_linearVelocity > 0) {
-        _linearVelocity = math.max(0.0, _linearVelocity - deceleration * dt);
+        _linearVelocity = math.max(0.0, _linearVelocity - deceleration * safeDt);
       } else if (_linearVelocity < 0) {
-        _linearVelocity = math.min(0.0, _linearVelocity + deceleration * dt);
+        _linearVelocity = math.min(0.0, _linearVelocity + deceleration * safeDt);
       }
     } else {
       if (_linearVelocity < targetVel) {
         _linearVelocity = math.min(
           targetVel,
-          _linearVelocity + acceleration * dt,
+          _linearVelocity + acceleration * safeDt,
         );
       } else if (_linearVelocity > targetVel) {
         _linearVelocity = math.max(
           targetVel,
-          _linearVelocity - acceleration * dt,
+          _linearVelocity - acceleration * safeDt,
         );
       }
     }
 
     // Enforce world bounds
-    position.x = (position.x + _linearVelocity * dt).clamp(
+    position.x = (position.x + _linearVelocity * safeDt).clamp(
       minWorldX,
       maxWorldX,
     );
@@ -324,22 +326,22 @@ class HeavyHaulComponent extends PositionComponent {
     if (input.steerLeft) {
       _articulationAngleRad = math.min(
         maxArticulationRad,
-        _articulationAngleRad + 0.6 * dt,
+        _articulationAngleRad + 0.6 * safeDt,
       );
     } else if (input.steerRight) {
       _articulationAngleRad = math.max(
         -maxArticulationRad,
-        _articulationAngleRad - 0.6 * dt,
+        _articulationAngleRad - 0.6 * safeDt,
       );
     } else if (_linearVelocity.abs() > 0.1) {
       // Natural trailing alignment toward zero articulation when moving straight
-      _articulationAngleRad *= math.pow(0.2, dt);
+      _articulationAngleRad *= math.pow(0.2, safeDt);
     }
 
     // Update wheel rotation
     if (_linearVelocity.abs() > 0.1) {
-      _truckWheelAngleRad += (_linearVelocity / truckWheelRadiusPx) * dt;
-      _trailerWheelAngleRad += (_linearVelocity / trailerWheelRadiusPx) * dt;
+      _truckWheelAngleRad += (_linearVelocity / truckWheelRadiusPx) * safeDt;
+      _trailerWheelAngleRad += (_linearVelocity / trailerWheelRadiusPx) * safeDt;
     }
   }
 

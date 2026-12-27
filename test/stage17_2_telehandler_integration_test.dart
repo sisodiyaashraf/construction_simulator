@@ -10,6 +10,13 @@ import 'package:construction_simulator/game/missions/mission_config.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -44,7 +51,7 @@ void main() {
 
       // Accelerate Forward
       th.isDrivingForward = true;
-      th.update(0.5);
+      _stepUpdate(th, 0.5);
 
       expect(th.linearVelocity, greaterThan(0.0));
       expect(th.position.x, greaterThan(900.0));
@@ -53,7 +60,7 @@ void main() {
       // Apply Brake
       th.isDrivingForward = false;
       th.isBraking = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
 
       expect(th.linearVelocity, 0.0);
     });
@@ -65,13 +72,13 @@ void main() {
 
       // Deploy Outriggers
       th.isDeployingOutriggers = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
 
       expect(th.isOutriggerDeployed, isTrue);
 
       // Attempt drive while outriggers are deployed -> locomotion locked
       th.isDrivingForward = true;
-      th.update(0.5);
+      _stepUpdate(th, 0.5);
 
       expect(th.linearVelocity, 0.0);
     });
@@ -82,14 +89,14 @@ void main() {
 
       // Pitch boom upward
       th.isRaisingBoom = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
 
       expect(th.boomPitchRad, greaterThan(0.0));
 
       // Extend inner boom
       th.isRaisingBoom = false;
       th.isExtendingBoom = true;
-      th.update(1.0);
+      _stepUpdate(th, 1.0);
 
       expect(th.boomExtensionRatio, greaterThan(0.0));
 

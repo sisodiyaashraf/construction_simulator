@@ -542,15 +542,16 @@ class TelehandlerComponent extends PositionComponent
     super.update(dt);
     activeSprites;
 
-    if (dt <= 0) return;
+    final safeDt = GameConstants.clampPhysicsDt(dt);
+    if (safeDt <= 0.0) return;
 
     // 1. Front Outrigger Hydraulic Articulation
     if (isDeployingOutriggers && !isRetractingOutriggers) {
       _outriggerDeployRatio =
-          (_outriggerDeployRatio + outriggerSpeedPerSec * dt).clamp(0.0, 1.0);
+          (_outriggerDeployRatio + outriggerSpeedPerSec * safeDt).clamp(0.0, 1.0);
     } else if (isRetractingOutriggers && !isDeployingOutriggers) {
       _outriggerDeployRatio =
-          (_outriggerDeployRatio - outriggerSpeedPerSec * dt).clamp(0.0, 1.0);
+          (_outriggerDeployRatio - outriggerSpeedPerSec * safeDt).clamp(0.0, 1.0);
     }
 
     // 2. Drive Locomotion (locked when front stabilizers are deployed)
@@ -559,11 +560,11 @@ class TelehandlerComponent extends PositionComponent
     } else {
       double targetAccel = 0.0;
       if (isBraking) {
-        if (_linearVelocity.abs() <= deceleration * dt * 2.0) {
+        if (_linearVelocity.abs() <= deceleration * safeDt * 2.0) {
           _linearVelocity = 0.0;
         } else {
           _linearVelocity -=
-              _linearVelocity.sign * deceleration * dt * 2.0;
+              _linearVelocity.sign * deceleration * safeDt * 2.0;
         }
       } else if (isDrivingForward && !isDrivingReverse) {
         targetAccel = acceleration;
@@ -572,19 +573,19 @@ class TelehandlerComponent extends PositionComponent
         targetAccel = -acceleration;
         hasDrivenReverse = true;
       } else {
-        if (_linearVelocity.abs() <= deceleration * dt) {
+        if (_linearVelocity.abs() <= deceleration * safeDt) {
           _linearVelocity = 0.0;
         } else {
-          _linearVelocity -= _linearVelocity.sign * deceleration * dt;
+          _linearVelocity -= _linearVelocity.sign * deceleration * safeDt;
         }
       }
 
       if (targetAccel != 0.0 && !isBraking) {
         _linearVelocity =
-            (_linearVelocity + targetAccel * dt).clamp(-maxSpeed, maxSpeed);
+            (_linearVelocity + targetAccel * safeDt).clamp(-maxSpeed, maxSpeed);
       }
 
-      final deltaX = _linearVelocity * dt;
+      final deltaX = _linearVelocity * safeDt;
       if (deltaX.abs() > 1e-6) {
         final nextX = (position.x + deltaX).clamp(minWorldX, maxWorldX);
         final actualDelta = nextX - position.x;
@@ -595,11 +596,11 @@ class TelehandlerComponent extends PositionComponent
 
     // 3. Boom Lift & Lower Articulation
     if (isRaisingBoom && !isLoweringBoom) {
-      _boomPitchRad = (_boomPitchRad + boomPitchSpeedRadPerSec * dt)
+      _boomPitchRad = (_boomPitchRad + boomPitchSpeedRadPerSec * safeDt)
           .clamp(minBoomPitchRad, maxBoomPitchRad);
       hasPitchedBoom = true;
     } else if (isLoweringBoom && !isRaisingBoom) {
-      _boomPitchRad = (_boomPitchRad - boomPitchSpeedRadPerSec * dt)
+      _boomPitchRad = (_boomPitchRad - boomPitchSpeedRadPerSec * safeDt)
           .clamp(minBoomPitchRad, maxBoomPitchRad);
       hasPitchedBoom = true;
     }
@@ -607,20 +608,20 @@ class TelehandlerComponent extends PositionComponent
     // 4. Inner Telescopic Boom Extension & Retraction
     if (isExtendingBoom && !isRetractingBoom) {
       _boomExtensionRatio =
-          (_boomExtensionRatio + boomExtensionSpeedPerSec * dt).clamp(0.0, 1.0);
+          (_boomExtensionRatio + boomExtensionSpeedPerSec * safeDt).clamp(0.0, 1.0);
       hasExtendedBoom = true;
     } else if (isRetractingBoom && !isExtendingBoom) {
       _boomExtensionRatio =
-          (_boomExtensionRatio - boomExtensionSpeedPerSec * dt).clamp(0.0, 1.0);
+          (_boomExtensionRatio - boomExtensionSpeedPerSec * safeDt).clamp(0.0, 1.0);
       hasExtendedBoom = true;
     }
 
     // 5. Fork Carriage Tilt
     if (isTiltingForkUp && !isTiltingForkDown) {
-      _forkTiltRad = (_forkTiltRad + forkTiltSpeedRadPerSec * dt)
+      _forkTiltRad = (_forkTiltRad + forkTiltSpeedRadPerSec * safeDt)
           .clamp(minForkTiltRad, maxForkTiltRad);
     } else if (isTiltingForkDown && !isTiltingForkUp) {
-      _forkTiltRad = (_forkTiltRad - forkTiltSpeedRadPerSec * dt)
+      _forkTiltRad = (_forkTiltRad - forkTiltSpeedRadPerSec * safeDt)
           .clamp(minForkTiltRad, maxForkTiltRad);
     }
 

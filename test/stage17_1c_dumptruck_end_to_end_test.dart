@@ -9,6 +9,13 @@ import 'package:construction_simulator/game/world/terrain/soil_state_archive.dar
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,7 +63,7 @@ void main() {
 
       // 5. Drive forward & verify wheel rotation
       truck.isDrivingForward = true;
-      truck.update(1.0);
+      _stepUpdate(truck, 1.0);
       expect(truck.linearVelocity, greaterThan(0.0));
       expect(truck.wheelAngleRad, greaterThan(0.0));
       final posAfterFwd = truck.position.x;
@@ -65,13 +72,13 @@ void main() {
       // 6. Drive reverse & verify reverse wheel rotation
       truck.isDrivingForward = false;
       truck.isDrivingReverse = true;
-      truck.update(1.2);
+      _stepUpdate(truck, 1.2);
       expect(truck.linearVelocity, lessThan(0.0));
 
       // 7. Apply Brake & verify vehicle stops
       truck.isDrivingReverse = false;
       truck.isBraking = true;
-      truck.update(1.0);
+      _stepUpdate(truck, 1.0);
       expect(truck.linearVelocity, 0.0);
 
       // 8. Transport to Delivery Zone (X = 2100)

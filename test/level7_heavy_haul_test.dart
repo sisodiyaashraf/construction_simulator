@@ -16,6 +16,13 @@ import 'package:construction_simulator/game/missions/player_wallet.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _stepUpdate(dynamic component, double seconds) {
+  final steps = (seconds / 0.1).round();
+  for (var i = 0; i < steps; i++) {
+    component.update(0.1);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -96,7 +103,7 @@ void main() {
       final heavyHaul = HeavyHaulComponent(position: Vector2(1200.0, 600.0));
 
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.linearVelocity, greaterThan(0.0));
       expect(heavyHaul.position.x, greaterThan(1200.0));
       expect(heavyHaul.truckWheelAngleRad, greaterThan(0.0));
@@ -104,11 +111,11 @@ void main() {
 
       heavyHaul.input.moveForward = false;
       heavyHaul.input.moveReverse = true;
-      heavyHaul.update(1.5);
+      _stepUpdate(heavyHaul, 1.5);
       expect(heavyHaul.linearVelocity, lessThan(0.0));
 
       heavyHaul.input.brake = true;
-      heavyHaul.update(2.0);
+      _stepUpdate(heavyHaul, 2.0);
       expect(heavyHaul.linearVelocity, 0.0);
     });
   });
@@ -123,19 +130,19 @@ void main() {
 
       // Intermediate deployment state (frame-rate independent)
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.rampDeployRatio, closeTo(0.50, 1e-3));
       expect(heavyHaul.isRampFullyDeployed, isFalse);
 
       // Full deployment
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.rampDeployRatio, closeTo(1.0, 1e-3));
       expect(heavyHaul.isRampFullyDeployed, isTrue);
 
       // Full retraction
       heavyHaul.input.deployRamps = false;
       heavyHaul.input.retractRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.rampDeployRatio, closeTo(0.0, 1e-3));
     });
 
@@ -144,13 +151,13 @@ void main() {
 
       // Start deploy -> 0.4
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(0.4);
+      _stepUpdate(heavyHaul, 0.4);
       expect(heavyHaul.rampDeployRatio, closeTo(0.40, 1e-3));
 
       // Reverse direction -> 0.2
       heavyHaul.input.deployRamps = false;
       heavyHaul.input.retractRamps = true;
-      heavyHaul.update(0.2);
+      _stepUpdate(heavyHaul, 0.2);
       expect(heavyHaul.rampDeployRatio, closeTo(0.20, 1e-3));
 
       heavyHaul.input.releaseAll();
@@ -158,10 +165,10 @@ void main() {
       // Perform 50 repeated deploy-retract cycles
       for (int i = 0; i < 50; i++) {
         heavyHaul.input.deployRamps = true;
-        heavyHaul.update(1.0);
+        _stepUpdate(heavyHaul, 1.0);
         heavyHaul.input.deployRamps = false;
         heavyHaul.input.retractRamps = true;
-        heavyHaul.update(1.0);
+        _stepUpdate(heavyHaul, 1.0);
         heavyHaul.input.retractRamps = false;
       }
 
@@ -176,23 +183,25 @@ void main() {
 
       // Drive tractor forward
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.linearVelocity, greaterThan(0.0));
 
       // Attempt ramp deployment while moving -> must be rejected
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.rampDeployRatio, 0.0);
 
       // Stop tractor
+      heavyHaul.input.deployRamps = false;
       heavyHaul.input.moveForward = false;
       heavyHaul.input.brake = true;
-      heavyHaul.update(1.5);
+      _stepUpdate(heavyHaul, 1.5);
       expect(heavyHaul.linearVelocity, 0.0);
 
       // Now stationary -> deployment accepted
       heavyHaul.input.brake = false;
-      heavyHaul.update(0.5);
+      heavyHaul.input.deployRamps = true;
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.rampDeployRatio, closeTo(0.50, 1e-3));
     });
 
@@ -201,62 +210,62 @@ void main() {
 
       // 1. Forward and reverse work cleanly at stowed ratio 0.0
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, greaterThan(0.0));
 
       heavyHaul.input.moveForward = false;
       heavyHaul.input.brake = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.linearVelocity, 0.0);
       heavyHaul.input.brake = false;
 
       heavyHaul.input.moveReverse = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, lessThan(0.0));
 
       heavyHaul.input.moveReverse = false;
       heavyHaul.input.brake = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.linearVelocity, 0.0);
       heavyHaul.input.brake = false;
 
       // 2. Small nonzero ratio (0.05) blocks forward & reverse drive
       heavyHaul.restoreKinematicState(rampRatio: 0.05);
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
 
       heavyHaul.input.moveForward = false;
       heavyHaul.input.moveReverse = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
       heavyHaul.input.moveReverse = false;
 
       // 3. Intermediate deployment ratio (0.50) blocks locomotion
       heavyHaul.restoreKinematicState(rampRatio: 0.50);
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
       heavyHaul.input.moveForward = false;
 
       // 4. Fully deployed ratio (1.0) blocks locomotion
       heavyHaul.restoreKinematicState(rampRatio: 1.0);
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
       heavyHaul.input.moveForward = false;
 
       // 5. During retraction, locomotion remains strictly blocked
       heavyHaul.input.retractRamps = true;
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5); // ratio goes from 1.0 -> 0.5
+      _stepUpdate(heavyHaul, 0.5); // ratio goes from 1.0 -> 0.5
       expect(heavyHaul.rampDeployRatio, closeTo(0.50, 1e-3));
       expect(heavyHaul.linearVelocity, 0.0);
 
       // 6. Movement becomes available immediately after ratio reaches exactly 0.0
-      heavyHaul.update(0.5); // ratio reaches 0.0
+      _stepUpdate(heavyHaul, 0.5); // ratio reaches 0.0
       expect(heavyHaul.rampDeployRatio, 0.0);
-      heavyHaul.update(0.5); // forward drive active
+      _stepUpdate(heavyHaul, 0.5); // forward drive active
       expect(heavyHaul.linearVelocity, greaterThan(0.0));
     });
   });
@@ -333,7 +342,7 @@ void main() {
       expect(loadSuccess, isTrue);
 
       // Smooth loading transition animation (0.0 -> 1.0)
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isCargoLoaded, isTrue);
       expect(heavyHaul.carriedEquipment, equipment);
     });
@@ -362,14 +371,14 @@ void main() {
       expect(heavyHaul.isTransportMovementAllowed, isFalse);
 
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
 
       // Secure cargo -> transport movement ALLOWED
       heavyHaul.toggleCargoSecuring(true);
       expect(heavyHaul.isTransportMovementAllowed, isTrue);
 
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, greaterThan(0.0));
       expect(heavyHaul.position.x, greaterThan(1200.0));
     });
@@ -381,7 +390,7 @@ void main() {
       // Steer left & move forward
       heavyHaul.input.steerLeft = true;
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
 
       expect(heavyHaul.articulationAngleRad, greaterThan(0.0));
       expect(heavyHaul.isCargoLoaded, isTrue);
@@ -408,7 +417,7 @@ void main() {
       expect(unlSuccess, isTrue);
 
       // Unloading transition animation (1.0 -> 0.0)
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isCargoLoaded, isFalse);
       expect(heavyHaul.carriedEquipment, isNull);
     });
@@ -455,7 +464,7 @@ void main() {
 
       // 3. Deploy Ramps
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isRampFullyDeployed, isTrue);
 
       // 4. Load Equipment Cargo
@@ -469,7 +478,7 @@ void main() {
       );
       final loadOk = heavyHaul.loadEquipmentCargo(equipment);
       expect(loadOk, isTrue);
-      heavyHaul.update(1.0); // Complete animation
+      _stepUpdate(heavyHaul, 1.0); // Complete animation
       expect(heavyHaul.isCargoLoaded, isTrue);
 
       missionManager.recordPickup(
@@ -496,7 +505,7 @@ void main() {
       // 6. Retract Ramps
       heavyHaul.input.deployRamps = false;
       heavyHaul.input.retractRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.rampDeployRatio, 0.0);
       expect(heavyHaul.isTransportMovementAllowed, isTrue);
 
@@ -513,7 +522,7 @@ void main() {
       // 8. Deploy Ramps at Delivery Zone
       heavyHaul.input.retractRamps = false;
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isRampFullyDeployed, isTrue);
 
       // 9. Unstrap & Unload Cargo
@@ -522,7 +531,7 @@ void main() {
 
       final unlOk = heavyHaul.unloadEquipmentCargo();
       expect(unlOk, isTrue);
-      heavyHaul.update(1.0); // Complete animation
+      _stepUpdate(heavyHaul, 1.0); // Complete animation
       expect(heavyHaul.isCargoLoaded, isFalse);
 
       missionManager.recordDelivery(
@@ -595,15 +604,15 @@ void main() {
       expect(heavyHaul.articulationAngleRad, 0.0);
 
       heavyHaul.input.steerLeft = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.articulationAngleRad, greaterThan(0.0));
 
-      heavyHaul.update(2.0);
+      _stepUpdate(heavyHaul, 2.0);
       expect(heavyHaul.articulationAngleRad, closeTo(0.45, 1e-3));
 
       heavyHaul.input.steerLeft = false;
       heavyHaul.input.steerRight = true;
-      heavyHaul.update(3.0);
+      _stepUpdate(heavyHaul, 3.0);
       expect(heavyHaul.articulationAngleRad, closeTo(-0.45, 1e-3));
     });
 
@@ -614,12 +623,12 @@ void main() {
       expect(heavyHaul.isRampFullyDeployed, isFalse);
 
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isRampFullyDeployed, isTrue);
 
       // Strict interlock blocks locomotion while ramps are deployed
       heavyHaul.input.moveForward = true;
-      heavyHaul.update(0.5);
+      _stepUpdate(heavyHaul, 0.5);
       expect(heavyHaul.linearVelocity, 0.0);
     });
 
@@ -636,12 +645,12 @@ void main() {
       );
 
       heavyHaul.input.deployRamps = true;
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
 
       final loaded = heavyHaul.loadEquipmentCargo(equipment);
       expect(loaded, isTrue);
       // Wait for loading transition animation
-      heavyHaul.update(1.0);
+      _stepUpdate(heavyHaul, 1.0);
       expect(heavyHaul.isCargoLoaded, isTrue);
       expect(heavyHaul.isCargoSecured, isFalse);
 

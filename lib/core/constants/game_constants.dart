@@ -49,6 +49,13 @@ class GameConstants {
   static const Color constructionYellow = Color(0xFFFFB300);
   static const Color constructionDark = Color(0xFF263238);
 
+  /// Maximum physics step delta (100 ms) to prevent frame-spike teleports.
+  static const double maxPhysicsDt = 0.1;
+
+  /// Clamps elapsed frame time into `[0.0, maxPhysicsDt]` and guards NaN/Inf.
+  static double clampPhysicsDt(double dt) =>
+      dt.isFinite ? dt.clamp(0.0, maxPhysicsDt) : 0.0;
+
   /// Overlay keys
   static const String debugOverlayKey = 'debug_overlay';
   static const String operatorOverlayKey = 'operator_controls';
