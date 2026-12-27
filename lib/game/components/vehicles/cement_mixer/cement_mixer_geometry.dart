@@ -53,6 +53,21 @@ class CementMixerGeometrySpec {
   static const double wheelRadiusWorldPx = wheelDiameterWorldPx * 0.5;
   static const double wheelPivotLocalXY = 148.0;
 
+  // Measured drum roller-track & support roller contact radii (master px)
+  static const double rearRollerMasterX = 684.0;
+  static const double rearRollerMasterY = 688.0;
+  static const double rearDrumTrackRadiusMasterPx = 198.0;
+  static const double rearRollerRadiusMasterPx = 27.0;
+  static const double rearRollerGearRatio =
+      rearDrumTrackRadiusMasterPx / rearRollerRadiusMasterPx;
+
+  static const double frontRollerMasterX = 1538.0;
+  static const double frontRollerMasterY = 772.0;
+  static const double frontDrumTrackRadiusMasterPx = 134.0;
+  static const double frontRollerRadiusMasterPx = 25.0;
+  static const double frontRollerGearRatio =
+      frontDrumTrackRadiusMasterPx / frontRollerRadiusMasterPx;
+
   // Chute & hydraulic pivots from cement_mixer_connections_and_pivots.json
   static const double chutePivotMasterX = 435.0;
   static const double chutePivotMasterY = 705.0;

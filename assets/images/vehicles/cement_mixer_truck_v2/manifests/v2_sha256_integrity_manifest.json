@@ -1,0 +1,32 @@
+{
+  "package": "cement_mixer_truck_v2",
+  "file_count": 26,
+  "sha256": {
+    "wheels/cmx_v2_wheel_rear.png": "c41daded6ad3786527c775399ee72e563e6f3a2dbf6c25c8b7a48400b5ef0f87",
+    "wheels/cmx_v2_wheel_mid.png": "2ee4ca98a9fc0fcd0009a63d0ad6226d4085aae429901045d6b0f91c68a2b26f",
+    "wheels/cmx_v2_wheel_front.png": "b7e0ae21ac4bfce65be3383f15ba623bf827640f2554a2007e938433cdce9630",
+    "cabin/cmx_v2_cabin.png": "1308faa78a550960639077fa1faf005725c57bc6a00e2eb23f0eb152d8a24ba6",
+    "chute/cmx_v2_chute_main.png": "3151f71a78acc5f811963678d0e937bf2344ea23c1ae10366b1cd121ea2fef66",
+    "chute/cmx_v2_chute_extension.png": "89b96f457dadc20b9dbc0311d3ebb6a87aca0fdfa5e64787ded41a730744ab47",
+    "chute/cmx_v2_chute_hyd_barrel.png": "9f745dd441f35ff4d5b2f5e17e9f2f5cec4ea9c6c8e69c46b1fe657d9c2cc871",
+    "chute/cmx_v2_chute_hyd_piston.png": "802c8937a2e28fa37d65ef252bf1e2e3e0f84bfd10b30de8954d05bcb174b9a5",
+    "support_rollers/cmx_v2_rear_support_roller.png": "331d0b3c2df5e3d5f8ee633122f4059e4bc993dd9cfa101f91873251e0229c9f",
+    "support_rollers/cmx_v2_front_support_roller.png": "d1fa2f5e5ec1d9ee761efc4ef06159f11295cbab14d3965af45973c3a9a76ec7",
+    "drum/cmx_v2_internal_blade_1.png": "5b2b76cd704bac835a3d8ae2462ab06a89277793b11615a14d4db95883e4c466",
+    "drum/cmx_v2_internal_blade_2.png": "881565a4aafbfef2273deb84c949f3a5b2dfa91a838fc14ff71c0d6b341501ed",
+    "drum/cmx_v2_drum_master.png": "c05fc02f213d75b6f7953c74c32478c7262e19cb20380395d4f986c02013b2e4",
+    "chassis/cmx_v2_chassis_body.png": "6686d96fdebf48f7cc223f4bcb588286df6aee06a533236d02303f4422088523",
+    "drum_animation/cmx_v2_drum_frame_00.png": "c05fc02f213d75b6f7953c74c32478c7262e19cb20380395d4f986c02013b2e4",
+    "drum_animation/cmx_v2_drum_frame_01.png": "58092f37bef7ef1654f967042be7eb002d6d91395b1c2fb80890c14d7c4629da",
+    "drum_animation/cmx_v2_drum_frame_02.png": "ee4a78105f1375b63f292ffa0ef2bf5066a9bf122684915e979b7b0015371767",
+    "drum_animation/cmx_v2_drum_frame_03.png": "f5b8ad8e98a2bb7275cfddd187f1e45a891ccde47d818ecd5f2ee3d8804fcf3a",
+    "drum_animation/cmx_v2_drum_frame_04.png": "0052eaaffb1573c2c0357d90098b5840f2ae62f68f291d583d70a64829be701b",
+    "drum_animation/cmx_v2_drum_frame_05.png": "0c4c0e97d802a55979257ebea6fc7c3120ced217cefcba8e85d847e89cc7c7b6",
+    "drum_animation/cmx_v2_drum_frame_06.png": "ab40b2b45d58e2210b12c83b00bbb4bb822205195274934ebcfefe9af87e2633",
+    "drum_animation/cmx_v2_drum_frame_07.png": "7385ba77c4cc89434180ead36f1e2d65049540a01f5b90bea5849ae705427390",
+    "drum_animation/cmx_v2_drum_frame_08.png": "b53b1fe33aa0a5233cb6c70207accf51b5efb1adb9f9b65006858968b9865e41",
+    "drum_animation/cmx_v2_drum_frame_09.png": "bfe1927c0825f0abd367760caa78e21474ffacc49def07c514edabb3343bc1da",
+    "drum_animation/cmx_v2_drum_frame_10.png": "02929ebb4f7d27cf73efe63d9c7e83199d55a912f57df085965da9f5149a9819",
+    "drum_animation/cmx_v2_drum_frame_11.png": "b0e6bd40cb022ac9fb20e9c47eaa405cf3b92f64eb6d142f94301acd2b94f792"
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "package": "cement_mixer_truck_v2",
+  "canvas_size": [
+    1344,
+    756
+  ],
+  "component_count": 14,
+  "components": [
+    {
+      "component_id": "cmx_v2_wheel_rear",
+      "filename": "cmx_v2_wheel_rear.png",
+      "relative_path": "wheels/cmx_v2_wheel_rear.png",
+      "group": "wheels",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 14,
+      "animation_capability": "wheel_rotation",
+      "world_placement_xy": [
+        257,
+        503
+      ],
+      "pivot_local_xy": [
+        86.0,
+        86.0
+      ],
+      "width": 172,
+      "height": 172,
+      "mode": "RGBA",
+      "sha256": "c41daded6ad3786527c775399ee72e563e6f3a2dbf6c25c8b7a48400b5ef0f87"
+    },
+    {
+      "component_id": "cmx_v2_wheel_mid",
+      "filename": "cmx_v2_wheel_mid.png",
+      "relative_path": "wheels/cmx_v2_wheel_mid.png",
+      "group": "wheels",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 15,
+      "animation_capability": "wheel_rotation",
+      "world_placement_xy": [
+        458,
+        505
+      ],
+      "pivot_local_xy": [
+        86.0,
+        86.0
+      ],
+      "width": 172,
+      "height": 172,
+      "mode": "RGBA",
+      "sha256": "2ee4ca98a9fc0fcd0009a63d0ad6226d4085aae429901045d6b0f91c68a2b26f"
+    },
+    {
+      "component_id": "cmx_v2_wheel_front",
+      "filename": "cmx_v2_wheel_front.png",
+      "relative_path": "wheels/cmx_v2_wheel_front.png",
+      "group": "wheels",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 16,
+      "animation_capability": "wheel_rotation",
+      "world_placement_xy": [
+        959,
+        503
+      ],
+      "pivot_local_xy": [
+        86.0,
+        86.0
+      ],
+      "width": 172,
+      "height": 172,
+      "mode": "RGBA",
+      "sha256": "b7e0ae21ac4bfce65be3383f15ba623bf827640f2554a2007e938433cdce9630"
+    },
+    {
+      "component_id": "cmx_v2_cabin",
+      "filename": "cmx_v2_cabin.png",
+      "relative_path": "cabin/cmx_v2_cabin.png",
+      "group": "cabin",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 30,
+      "animation_capability": "rigid",
+      "world_placement_xy": [
+        942,
+        170
+      ],
+      "pivot_local_xy": [
+        163.0,
+        175.0
+      ],
+      "width": 326,
+      "height": 350,
+      "mode": "RGBA",
+      "sha256": "1308faa78a550960639077fa1faf005725c57bc6a00e2eb23f0eb152d8a24ba6"
+    },
+    {
+      "component_id": "cmx_v2_chute_main",
+      "filename": "cmx_v2_chute_main.png",
+      "relative_path": "chute/cmx_v2_chute_main.png",
+      "group": "chute",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 26,
+      "animation_capability": "hinge_pitch",
+      "world_placement_xy": [
+        78,
+        305
+      ],
+      "pivot_local_xy": [
+        120.0,
+        22.0
+      ],
+      "width": 146,
+      "height": 125,
+      "mode": "RGBA",
+      "sha256": "3151f71a78acc5f811963678d0e937bf2344ea23c1ae10366b1cd121ea2fef66"
+    },
+    {
+      "component_id": "cmx_v2_chute_extension",
+      "filename": "cmx_v2_chute_extension.png",
+      "relative_path": "chute/cmx_v2_chute_extension.png",
+      "group": "chute",
+      "parent": "cmx_v2_chute_main",
+      "render_order": 27,
+      "animation_capability": "hinge_unfold",
+      "world_placement_xy": [
+        52,
+        345
+      ],
+      "pivot_local_xy": [
+        88.0,
+        24.0
+      ],
+      "width": 113,
+      "height": 110,
+      "mode": "RGBA",
+      "sha256": "89b96f457dadc20b9dbc0311d3ebb6a87aca0fdfa5e64787ded41a730744ab47"
+    },
+    {
+      "component_id": "cmx_v2_chute_hyd_barrel",
+      "filename": "cmx_v2_chute_hyd_barrel.png",
+      "relative_path": "chute/cmx_v2_chute_hyd_barrel.png",
+      "group": "chute",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 24,
+      "animation_capability": "pin_aim",
+      "world_placement_xy": [
+        152,
+        412
+      ],
+      "pivot_local_xy": [
+        58.0,
+        44.0
+      ],
+      "width": 70,
+      "height": 58,
+      "mode": "RGBA",
+      "sha256": "9f745dd441f35ff4d5b2f5e17e9f2f5cec4ea9c6c8e69c46b1fe657d9c2cc871"
+    },
+    {
+      "component_id": "cmx_v2_chute_hyd_piston",
+      "filename": "cmx_v2_chute_hyd_piston.png",
+      "relative_path": "chute/cmx_v2_chute_hyd_piston.png",
+      "group": "chute",
+      "parent": "cmx_v2_chute_hyd_barrel",
+      "render_order": 25,
+      "animation_capability": "pin_aim",
+      "world_placement_xy": [
+        128,
+        405
+      ],
+      "pivot_local_xy": [
+        12.0,
+        14.0
+      ],
+      "width": 57,
+      "height": 47,
+      "mode": "RGBA",
+      "sha256": "802c8937a2e28fa37d65ef252bf1e2e3e0f84bfd10b30de8954d05bcb174b9a5"
+    },
+    {
+      "component_id": "cmx_v2_rear_support_roller",
+      "filename": "cmx_v2_rear_support_roller.png",
+      "relative_path": "support_rollers/cmx_v2_rear_support_roller.png",
+      "group": "support_rollers",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 21,
+      "animation_capability": "roller_rotation",
+      "world_placement_xy": [
+        355,
+        412
+      ],
+      "pivot_local_xy": [
+        30.800000000000004,
+        24.0
+      ],
+      "width": 55,
+      "height": 48,
+      "mode": "RGBA",
+      "sha256": "331d0b3c2df5e3d5f8ee633122f4059e4bc993dd9cfa101f91873251e0229c9f"
+    },
+    {
+      "component_id": "cmx_v2_front_support_roller",
+      "filename": "cmx_v2_front_support_roller.png",
+      "relative_path": "support_rollers/cmx_v2_front_support_roller.png",
+      "group": "support_rollers",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 21,
+      "animation_capability": "roller_rotation",
+      "world_placement_xy": [
+        668,
+        434
+      ],
+      "pivot_local_xy": [
+        28.000000000000004,
+        22.0
+      ],
+      "width": 50,
+      "height": 44,
+      "mode": "RGBA",
+      "sha256": "d1fa2f5e5ec1d9ee761efc4ef06159f11295cbab14d3965af45973c3a9a76ec7"
+    },
+    {
+      "component_id": "cmx_v2_internal_blade_1",
+      "filename": "cmx_v2_internal_blade_1.png",
+      "relative_path": "drum/cmx_v2_internal_blade_1.png",
+      "group": "drum",
+      "parent": "cmx_v2_drum_master",
+      "render_order": 17,
+      "animation_capability": "drum_rotation",
+      "world_placement_xy": [
+        232,
+        200
+      ],
+      "pivot_local_xy": [
+        32.0,
+        32.0
+      ],
+      "width": 64,
+      "height": 64,
+      "mode": "RGBA",
+      "sha256": "5b2b76cd704bac835a3d8ae2462ab06a89277793b11615a14d4db95883e4c466"
+    },
+    {
+      "component_id": "cmx_v2_internal_blade_2",
+      "filename": "cmx_v2_internal_blade_2.png",
+      "relative_path": "drum/cmx_v2_internal_blade_2.png",
+      "group": "drum",
+      "parent": "cmx_v2_drum_master",
+      "render_order": 17,
+      "animation_capability": "drum_rotation",
+      "world_placement_xy": [
+        232,
+        200
+      ],
+      "pivot_local_xy": [
+        32.0,
+        32.0
+      ],
+      "width": 64,
+      "height": 64,
+      "mode": "RGBA",
+      "sha256": "881565a4aafbfef2273deb84c949f3a5b2dfa91a838fc14ff71c0d6b341501ed"
+    },
+    {
+      "component_id": "cmx_v2_drum_master",
+      "filename": "cmx_v2_drum_master.png",
+      "relative_path": "drum/cmx_v2_drum_master.png",
+      "group": "drum",
+      "parent": "cmx_v2_chassis_body",
+      "render_order": 18,
+      "animation_capability": "drum_rotation",
+      "world_placement_xy": [
+        220,
+        108
+      ],
+      "pivot_local_xy": [
+        283.0,
+        179.0
+      ],
+      "width": 566,
+      "height": 358,
+      "mode": "RGBA",
+      "sha256": "c05fc02f213d75b6f7953c74c32478c7262e19cb20380395d4f986c02013b2e4"
+    },
+    {
+      "component_id": "cmx_v2_chassis_body",
+      "filename": "cmx_v2_chassis_body.png",
+      "relative_path": "chassis/cmx_v2_chassis_body.png",
+      "group": "chassis",
+      "parent": null,
+      "render_order": 1,
+      "animation_capability": "root",
+      "world_placement_xy": [
+        129,
+        98
+      ],
+      "pivot_local_xy": [
+        569.5,
+        288.5
+      ],
+      "width": 1139,
+      "height": 577,
+      "mode": "RGBA",
+      "sha256": "6686d96fdebf48f7cc223f4bcb588286df6aee06a533236d02303f4422088523"
+    }
+  ]
+}

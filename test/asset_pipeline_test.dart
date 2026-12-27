@@ -112,7 +112,7 @@ void main() {
       final repo = GameAssetRepository();
       final allDefs = repo.getAllDefinitions();
 
-      expect(allDefs.length, 337);
+      expect(allDefs.length, 363);
 
       final componentIds = [
         GameAssetRepository.idUndercarriage,
@@ -178,7 +178,7 @@ void main() {
       final repo = GameAssetRepository();
       final images = Images();
       final firstLoad = await repo.preloadAssets(images);
-      expect(firstLoad.length, 337);
+      expect(firstLoad.length, 363);
 
       final spriteSet = repo.getComponentSprites(images);
       expect(spriteSet.hasAllEightComponents, isTrue);

@@ -1,0 +1,29 @@
+{
+  "package_version": "cement_mixer_truck_v2",
+  "facing_direction": "RIGHT",
+  "projection": "strict_90_deg_orthographic_side_elevation",
+  "roller_contact_radii_master_px": {
+    "rear_drum_track_radius": 170.0,
+    "rear_roller_radius": 22.0,
+    "front_drum_track_radius": 122.0,
+    "front_roller_radius": 20.0
+  },
+  "chute_pivots_master_xy": {
+    "chute_pivot": [
+      198.0,
+      327.0
+    ],
+    "ext_hinge": [
+      140.0,
+      369.0
+    ],
+    "hyd_base_pin": [
+      210.0,
+      456.0
+    ],
+    "hyd_rod_pin": [
+      140.0,
+      419.0
+    ]
+  }
+}

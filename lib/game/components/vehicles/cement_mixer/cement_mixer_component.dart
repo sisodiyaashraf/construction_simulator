@@ -55,12 +55,16 @@ class CementMixerComponent extends PositionComponent
 
   double _linearVelocity = 0.0;
   double _wheelAngleRad = 0.0;
+  double _rearRollerAngleRad = 0.0;
+  double _frontRollerAngleRad = 0.0;
   double _chuteDeployRatio = 0.0;
 
   CementMixerAssemblyRoot? _assemblyRoot;
 
   double get linearVelocity => _linearVelocity;
   double get wheelAngleRad => _wheelAngleRad;
+  double get rearRollerAngleRad => _rearRollerAngleRad;
+  double get frontRollerAngleRad => _frontRollerAngleRad;
   double get chuteDeployRatio => _chuteDeployRatio;
   bool get hasModularRig => _assemblyRoot != null;
   CementMixerAssemblyRoot? get assemblyRoot => _assemblyRoot;
@@ -171,6 +175,19 @@ class CementMixerComponent extends PositionComponent
       canUnloadAtCurrentPosition: canUnload,
     );
 
+    // 3b. Delta-time roller integration from exact contact radii:
+    // omega_r = -omega_d * (R_track / R_roller)
+    final omegaD = drumController.currentAngularVelocity;
+    _rearRollerAngleRad = (_rearRollerAngleRad -
+            omegaD * CementMixerGeometrySpec.rearRollerGearRatio * clampedDt) %
+        (2.0 * math.pi);
+    if (_rearRollerAngleRad < 0) _rearRollerAngleRad += 2.0 * math.pi;
+
+    _frontRollerAngleRad = (_frontRollerAngleRad -
+            omegaD * CementMixerGeometrySpec.frontRollerGearRatio * clampedDt) %
+        (2.0 * math.pi);
+    if (_frontRollerAngleRad < 0) _frontRollerAngleRad += 2.0 * math.pi;
+
     // 4. Chute deployment tracks unloading state smoothly
     final targetChute = drumController.isReverseUnloading ? 1.0 : 0.0;
     final cDiff = targetChute - _chuteDeployRatio;
@@ -188,7 +205,11 @@ class CementMixerComponent extends PositionComponent
     _assemblyRoot?.updatePose(
       wheelAngleRad: _wheelAngleRad,
       drumPhaseRad: drumController.drumPhaseRad,
+      drumAngularVelocity: drumController.currentAngularVelocity,
+      rearRollerAngleRad: _rearRollerAngleRad,
+      frontRollerAngleRad: _frontRollerAngleRad,
       isUnloading: drumController.isReverseUnloading,
+      hasConcrete: drumController.hasConcrete,
       chuteDeployRatio: _chuteDeployRatio,
     );
   }
@@ -208,6 +229,16 @@ class CementMixerComponent extends PositionComponent
       phaseRad: drumPhaseRad ?? drumController.drumPhaseRad,
       concreteVolume: concreteVolume ?? drumController.concreteVolume,
     );
+    if (drumPhaseRad != null) {
+      _rearRollerAngleRad = (-drumPhaseRad *
+              CementMixerGeometrySpec.rearRollerGearRatio) %
+          (2.0 * math.pi);
+      if (_rearRollerAngleRad < 0) _rearRollerAngleRad += 2.0 * math.pi;
+      _frontRollerAngleRad = (-drumPhaseRad *
+              CementMixerGeometrySpec.frontRollerGearRatio) %
+          (2.0 * math.pi);
+      if (_frontRollerAngleRad < 0) _frontRollerAngleRad += 2.0 * math.pi;
+    }
     if (chuteDeployRatio != null) {
       _chuteDeployRatio = chuteDeployRatio.clamp(0.0, 1.0);
     } else if (drumController.isReverseUnloading) {
@@ -219,6 +250,8 @@ class CementMixerComponent extends PositionComponent
   void resetForWorldReset() {
     _linearVelocity = 0.0;
     _wheelAngleRad = 0.0;
+    _rearRollerAngleRad = 0.0;
+    _frontRollerAngleRad = 0.0;
     _chuteDeployRatio = 0.0;
     input.releaseAll();
     drumController.reset();

@@ -1,0 +1,94 @@
+{
+  "drum_size": [
+    566,
+    358
+  ],
+  "frame_count": 12,
+  "seamless_loop": true,
+  "frames": [
+    {
+      "frame_index": 0,
+      "phase_deg": 0.0,
+      "phase_rad": 0.0,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_00.png",
+      "sha256": "c05fc02f213d75b6f7953c74c32478c7262e19cb20380395d4f986c02013b2e4"
+    },
+    {
+      "frame_index": 1,
+      "phase_deg": 30.0,
+      "phase_rad": 0.523599,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_01.png",
+      "sha256": "58092f37bef7ef1654f967042be7eb002d6d91395b1c2fb80890c14d7c4629da"
+    },
+    {
+      "frame_index": 2,
+      "phase_deg": 60.0,
+      "phase_rad": 1.047198,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_02.png",
+      "sha256": "ee4a78105f1375b63f292ffa0ef2bf5066a9bf122684915e979b7b0015371767"
+    },
+    {
+      "frame_index": 3,
+      "phase_deg": 90.0,
+      "phase_rad": 1.570796,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_03.png",
+      "sha256": "f5b8ad8e98a2bb7275cfddd187f1e45a891ccde47d818ecd5f2ee3d8804fcf3a"
+    },
+    {
+      "frame_index": 4,
+      "phase_deg": 120.0,
+      "phase_rad": 2.094395,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_04.png",
+      "sha256": "0052eaaffb1573c2c0357d90098b5840f2ae62f68f291d583d70a64829be701b"
+    },
+    {
+      "frame_index": 5,
+      "phase_deg": 150.0,
+      "phase_rad": 2.617994,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_05.png",
+      "sha256": "0c4c0e97d802a55979257ebea6fc7c3120ced217cefcba8e85d847e89cc7c7b6"
+    },
+    {
+      "frame_index": 6,
+      "phase_deg": 180.0,
+      "phase_rad": 3.141593,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_06.png",
+      "sha256": "ab40b2b45d58e2210b12c83b00bbb4bb822205195274934ebcfefe9af87e2633"
+    },
+    {
+      "frame_index": 7,
+      "phase_deg": 210.0,
+      "phase_rad": 3.665191,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_07.png",
+      "sha256": "7385ba77c4cc89434180ead36f1e2d65049540a01f5b90bea5849ae705427390"
+    },
+    {
+      "frame_index": 8,
+      "phase_deg": 240.0,
+      "phase_rad": 4.18879,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_08.png",
+      "sha256": "b53b1fe33aa0a5233cb6c70207accf51b5efb1adb9f9b65006858968b9865e41"
+    },
+    {
+      "frame_index": 9,
+      "phase_deg": 270.0,
+      "phase_rad": 4.712389,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_09.png",
+      "sha256": "bfe1927c0825f0abd367760caa78e21474ffacc49def07c514edabb3343bc1da"
+    },
+    {
+      "frame_index": 10,
+      "phase_deg": 300.0,
+      "phase_rad": 5.235988,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_10.png",
+      "sha256": "02929ebb4f7d27cf73efe63d9c7e83199d55a912f57df085965da9f5149a9819"
+    },
+    {
+      "frame_index": 11,
+      "phase_deg": 330.0,
+      "phase_rad": 5.759587,
+      "relative_path": "drum_animation/cmx_v2_drum_frame_11.png",
+      "sha256": "b0e6bd40cb022ac9fb20e9c47eaa405cf3b92f64eb6d142f94301acd2b94f792"
+    }
+  ]
+}

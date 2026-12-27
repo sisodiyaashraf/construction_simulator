@@ -128,6 +128,15 @@ flutter:
     - assets/images/vehicles/cement_mixer_truck_v1_2/components/
     - assets/images/vehicles/cement_mixer_truck_v1_2/manifests/
     - assets/images/vehicles/cement_mixer_truck_v1_2/metadata/
+    - assets/images/vehicles/cement_mixer_truck_v2/cabin/
+    - assets/images/vehicles/cement_mixer_truck_v2/chassis/
+    - assets/images/vehicles/cement_mixer_truck_v2/chute/
+    - assets/images/vehicles/cement_mixer_truck_v2/drum/
+    - assets/images/vehicles/cement_mixer_truck_v2/drum_animation/
+    - assets/images/vehicles/cement_mixer_truck_v2/support_rollers/
+    - assets/images/vehicles/cement_mixer_truck_v2/wheels/
+    - assets/images/vehicles/cement_mixer_truck_v2/manifests/
+    - assets/images/vehicles/cement_mixer_truck_v2/metadata/
     - assets/images/environment/construction_site_panoramic_background_15.png
     - assets/images/environment/Gemini_Generated_Image_3s83433s83433s83.png
     - assets/images/environment/Gemini_Generated_Image_cm9zpfcm9zpfcm9z.png
