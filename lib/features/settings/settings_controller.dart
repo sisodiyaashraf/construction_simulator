@@ -53,12 +53,15 @@ class GameSettings {
     'developer_debug_mode': developerDebugMode,
   };
 
+  static bool _readBool(Object? raw, bool fallback) =>
+      raw is bool ? raw : fallback;
+
   static GameSettings fromJsonMap(Map<String, dynamic> map) => GameSettings(
-    soundEnabled: map['sound_enabled'] as bool? ?? false,
-    cameraFollowEnabled: map['camera_follow_enabled'] as bool? ?? true,
-    showFps: map['show_fps'] as bool? ?? false,
-    showCoordinates: map['show_coordinates'] as bool? ?? false,
-    developerDebugMode: map['developer_debug_mode'] as bool? ?? false,
+    soundEnabled: _readBool(map['sound_enabled'], false),
+    cameraFollowEnabled: _readBool(map['camera_follow_enabled'], true),
+    showFps: _readBool(map['show_fps'], false),
+    showCoordinates: _readBool(map['show_coordinates'], false),
+    developerDebugMode: _readBool(map['developer_debug_mode'], false),
   );
 }
 
@@ -106,6 +109,8 @@ class SettingsController {
       // Ignore write failures in read-only environments.
     }
   }
+
+  Future<void> resetToDefaults() => updateSettings(const GameSettings());
 
   void dispose() {
     settingsNotifier.dispose();

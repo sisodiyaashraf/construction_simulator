@@ -9,10 +9,14 @@ import '../missions/mission_manager.dart';
 class MissionCompletedOverlayWidget extends StatelessWidget {
   const MissionCompletedOverlayWidget({
     required this.game,
+    this.onReturnCampaign,
+    this.onReturnHome,
     super.key,
   });
 
   final ConstructionGame game;
+  final VoidCallback? onReturnCampaign;
+  final VoidCallback? onReturnHome;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +219,11 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                               ),
                               onPressed: () {
                                 game.missionManager.dismissCompletionModal();
-                                game.campaignManager.openSelection();
+                                if (onReturnCampaign != null) {
+                                  onReturnCampaign!();
+                                } else {
+                                  game.campaignManager.openSelection();
+                                }
                               },
                               icon: const Icon(
                                 Icons.map_rounded,
@@ -240,6 +248,69 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                             ),
+                            TextButton.icon(
+                              key: const ValueKey('mission_btn_replay'),
+                              onPressed: () {
+                                game.missionManager.dismissCompletionModal();
+                                game.campaignManager.selectMission(
+                                  cfg.missionId,
+                                  openBriefingPanel: true,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.replay,
+                                size: 14,
+                                color: Colors.white70,
+                              ),
+                              label: const Text(
+                                'REPLAY',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 6,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            ),
+                            if (onReturnHome != null)
+                              TextButton.icon(
+                                key: const ValueKey('mission_btn_completed_home'),
+                                onPressed: () {
+                                  game.missionManager.dismissCompletionModal();
+                                  onReturnHome!();
+                                },
+                                icon: const Icon(
+                                  Icons.home_outlined,
+                                  size: 14,
+                                  color: Colors.white70,
+                                ),
+                                label: const Text(
+                                  'HOME',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
                             ElevatedButton(
                               key: const ValueKey('mission_btn_continue'),
                               onPressed:

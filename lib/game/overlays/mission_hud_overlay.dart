@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/game_config.dart';
+import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
 import '../missions/mission_state.dart';
@@ -183,20 +184,36 @@ class MissionHudOverlayWidget extends StatelessWidget {
                               children: [
                                 if (cfg.customObjectives != null &&
                                     cfg.customObjectives!.isNotEmpty) ...[
-                                  for (final obj in game.missionManager.mission
-                                      .objectiveTracker.progressList) ...[
-                                    _MetricRow(
-                                      label: obj.isMandatory
-                                          ? obj.title
-                                          : '${obj.title} [OPT]',
-                                      value: obj.formattedStatus,
-                                      done: obj.isCompleted,
-                                      isLocked: obj.isLocked,
-                                    ),
-                                    const SizedBox(height: 2),
-                                  ],
+                                  () {
+                                    final list = game.missionManager.mission
+                                        .objectiveTracker.progressList;
+                                    String? activeId;
+                                    for (final o in list) {
+                                      if (!o.isCompleted && !o.isLocked) {
+                                        activeId = o.objectiveId;
+                                        break;
+                                      }
+                                    }
+                                    return Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        for (final obj in list) ...[
+                                          _MetricRow(
+                                            label: obj.isMandatory
+                                                ? obj.title
+                                                : '${obj.title} [OPT]',
+                                            value: obj.formattedStatus,
+                                            done: obj.isCompleted,
+                                            isLocked: obj.isLocked,
+                                            isActive: obj.objectiveId == activeId,
+                                          ),
+                                          const SizedBox(height: 2),
+                                        ],
+                                      ],
+                                    );
+                                  }(),
                                   _VehicleTelemetryHudStrip(
-                                    missionNumber: cfg.missionNumber,
+                                    assignedVehicle: cfg.resolvedAssignedVehicle,
                                     telemetryListenable: game.telemetryNotifier,
                                   ),
                                 ] else ...[
@@ -255,6 +272,15 @@ class MissionHudOverlayWidget extends StatelessWidget {
                           ],
                         ),
                       ],
+                      if (config.showFps || config.showCoordinates) ...[
+                        const SizedBox(height: 4),
+                        _SettingsTelemetryBadge(
+                          showFps: config.showFps,
+                          showCoordinates: config.showCoordinates,
+                          fpsListenable: game.fpsNotifier,
+                          telemetryListenable: game.telemetryNotifier,
+                        ),
+                      ],
                     ],
                   ),
                 );
@@ -267,82 +293,164 @@ class MissionHudOverlayWidget extends StatelessWidget {
   }
 }
 
+class _SettingsTelemetryBadge extends StatelessWidget {
+  const _SettingsTelemetryBadge({
+    required this.showFps,
+    required this.showCoordinates,
+    required this.fpsListenable,
+    required this.telemetryListenable,
+  });
+
+  final bool showFps;
+  final bool showCoordinates;
+  final ValueListenable<double> fpsListenable;
+  final ValueListenable<ExcavatorTelemetry> telemetryListenable;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double>(
+      valueListenable: fpsListenable,
+      builder: (context, fps, _) {
+        return ValueListenableBuilder<ExcavatorTelemetry>(
+          valueListenable: telemetryListenable,
+          builder: (context, t, _) {
+            final parts = <String>[
+              if (showFps) 'FPS: ${fps.toStringAsFixed(0)}',
+              if (showCoordinates)
+                'X: ${t.worldX.toStringAsFixed(0)} Y: ${t.worldY.toStringAsFixed(0)}',
+            ];
+            return Container(
+              key: const ValueKey('hud_settings_telemetry_badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.black38,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Text(
+                parts.join('  |  '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 8.0,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 class _MetricRow extends StatelessWidget {
   const _MetricRow({
     required this.label,
     required this.value,
     required this.done,
     this.isLocked = false,
+    this.isActive = false,
   });
 
   final String label;
   final String value;
   final bool done;
   final bool isLocked;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: isLocked ? Colors.white38 : Colors.white70,
-              fontSize: 8.5,
-              fontFamily: 'monospace',
+    final labelColor = isLocked
+        ? Colors.white38
+        : (done
+              ? Colors.lightGreenAccent
+              : (isActive ? Colors.amberAccent : Colors.white70));
+    return Container(
+      padding: isActive
+          ? const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5)
+          : EdgeInsets.zero,
+      decoration: isActive
+          ? BoxDecoration(
+              color: Colors.amber.withAlpha(22),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: Colors.amber.withAlpha(90), width: 0.8),
+            )
+          : null,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          if (isActive) ...[
+            const Icon(
+              Icons.play_arrow,
+              size: 10,
+              color: Colors.amberAccent,
             ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              value,
+            const SizedBox(width: 2),
+          ],
+          Expanded(
+            child: Text(
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: isLocked
-                    ? Colors.white38
-                    : (done ? Colors.lightGreenAccent : Colors.white),
+                color: labelColor,
                 fontSize: 8.5,
-                fontWeight: FontWeight.bold,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                 fontFamily: 'monospace',
               ),
             ),
-            if (done) ...[
-              const SizedBox(width: 3),
-              const Icon(
-                Icons.check_circle,
-                size: 10,
-                color: Colors.lightGreenAccent,
+          ),
+          const SizedBox(width: 4),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isLocked
+                      ? Colors.white38
+                      : (done
+                            ? Colors.lightGreenAccent
+                            : (isActive ? Colors.amberAccent : Colors.white)),
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
               ),
-            ] else if (isLocked) ...[
-              const SizedBox(width: 3),
-              const Icon(
-                Icons.lock_outline,
-                size: 10,
-                color: Colors.white38,
-              ),
+              if (done) ...[
+                const SizedBox(width: 3),
+                const Icon(
+                  Icons.check_circle,
+                  size: 10,
+                  color: Colors.lightGreenAccent,
+                ),
+              ] else if (isLocked) ...[
+                const SizedBox(width: 3),
+                const Icon(
+                  Icons.lock_outline,
+                  size: 10,
+                  color: Colors.white38,
+                ),
+              ],
             ],
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _VehicleTelemetryHudStrip extends StatelessWidget {
   const _VehicleTelemetryHudStrip({
-    required this.missionNumber,
+    required this.assignedVehicle,
     required this.telemetryListenable,
   });
 
-  final int missionNumber;
+  final VehicleType assignedVehicle;
   final ValueListenable<ExcavatorTelemetry> telemetryListenable;
 
   @override
@@ -351,23 +459,24 @@ class _VehicleTelemetryHudStrip extends StatelessWidget {
       valueListenable: telemetryListenable,
       builder: (context, t, _) {
         final String summary;
-        switch (missionNumber) {
-          case 4:
+        switch (assignedVehicle) {
+          case VehicleType.dumpTruck:
             summary =
                 'Truck: ${t.truckCargoVolume.toStringAsFixed(0)}/${t.truckCargoCapacity.toStringAsFixed(0)} | Bed: ${t.truckBedAngleDeg.toStringAsFixed(0)}°';
-          case 5:
+          case VehicleType.telehandler:
             summary =
                 'Boom: ${t.telehandlerBoomPitchDeg.toStringAsFixed(0)}° (${t.telehandlerExtensionPercent.toStringAsFixed(0)}%) | Load: ${t.telehandlerPayloadId ?? "NONE"}';
-          case 6:
+          case VehicleType.backhoeLoader:
             summary =
                 'Stab: ${t.backhoeStabilizersDeployed ? "ON" : "OFF"} | R:${t.backhoeRearSoilVolume.toStringAsFixed(0)} F:${t.backhoeFrontSoilVolume.toStringAsFixed(0)}';
-          case 7:
+          case VehicleType.heavyHaul:
             summary =
                 'Ramp: ${t.heavyHaulRampsDeployed ? "DN" : "UP"} | Cargo: ${t.heavyHaulCargoLoaded ? (t.heavyHaulCargoSecured ? "SECURED" : "LOADED") : "EMPTY"}';
-          case 8:
+          case VehicleType.mobileCrane:
             summary =
                 'Outrig: ${t.craneOutriggersDeployed ? "ON" : "OFF"} | Cable:${t.craneCableLengthPx.toStringAsFixed(0)} | Load:${t.craneCargoId ?? "NONE"}';
-          default:
+          case VehicleType.excavator:
+          case VehicleType.cementMixer:
             return const SizedBox.shrink();
         }
         return Container(

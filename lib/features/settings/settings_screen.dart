@@ -56,6 +56,44 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmResetSettings(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppUiPalette.surfaceGraphite,
+        title: const Text(
+          'Reset Settings to Defaults?',
+          style: TextStyle(color: AppUiPalette.textPrimary),
+        ),
+        content: const Text(
+          'This restores audio, camera, and HUD telemetry preferences to defaults without affecting your campaign progress or coins.',
+          style: TextStyle(color: AppUiPalette.textSecondary, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('CANCEL'),
+          ),
+          FilledButton(
+            key: const ValueKey('settings_confirm_reset_settings_btn'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppUiPalette.accentYellow,
+              foregroundColor: const Color(0xFF11151B),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('RESET SETTINGS'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await settingsController.resetToDefaults();
+      game.updateConfig(
+        settingsController.settings.applyToConfig(game.config),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -120,6 +158,58 @@ class SettingsScreen extends StatelessWidget {
                                 _applySettings(s.copyWith(showCoordinates: v)),
                           ),
                           const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppUiPalette.surfaceGraphite,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppUiPalette.borderSubtle,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Reset Settings to Defaults',
+                                        style: TextStyle(
+                                          color: AppUiPalette.textPrimary,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Preserves campaign completion, wallet coins, and garage data.',
+                                        style: TextStyle(
+                                          color: AppUiPalette.textSecondary,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                OutlinedButton(
+                                  key: const ValueKey(
+                                    'settings_btn_reset_settings',
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppUiPalette.accentYellow,
+                                    side: const BorderSide(
+                                      color: AppUiPalette.accentYellow,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      _confirmResetSettings(context),
+                                  child: const Text('RESET SETTINGS'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(

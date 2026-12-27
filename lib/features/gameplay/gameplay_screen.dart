@@ -43,7 +43,11 @@ class GameplayScreen extends StatelessWidget {
             return MissionBriefingOverlayWidget(game: g);
           },
           GameConstants.missionCompletedOverlayKey: (context, g) {
-            return MissionCompletedOverlayWidget(game: g);
+            return MissionCompletedOverlayWidget(
+              game: g,
+              onReturnCampaign: onOpenCampaign,
+              onReturnHome: onOpenHome,
+            );
           },
           GameConstants.missionSelectionOverlayKey: (context, g) {
             return MissionSelectionOverlayWidget(game: g);
@@ -60,10 +64,18 @@ class GameplayScreen extends StatelessWidget {
             );
           },
         },
-        initialActiveOverlays: const [
-          GameConstants.operatorOverlayKey,
-          GameConstants.missionHudOverlayKey,
-          GameConstants.missionBriefingOverlayKey,
+        initialActiveOverlays: [
+          if (game.config.showOperatorControls) GameConstants.operatorOverlayKey,
+          if (game.config.showOperatorControls)
+            GameConstants.missionHudOverlayKey,
+          if (game.missionUiNotifier.value.isBriefingVisible)
+            GameConstants.missionBriefingOverlayKey,
+          if (game.missionUiNotifier.value.isCompletionModalVisible)
+            GameConstants.missionCompletedOverlayKey,
+          if (game.campaignUiNotifier.value.isSelectionVisible)
+            GameConstants.missionSelectionOverlayKey,
+          if (game.config.showDebugOverlay) GameConstants.debugOverlayKey,
+          if (game.isGameplayPaused) GameConstants.pauseOverlayKey,
         ],
       ),
     );

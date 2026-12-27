@@ -136,6 +136,7 @@ class _AppShellState extends State<AppShell> {
           key: ValueKey('screen_loading_${_pendingMissionId ?? 'default'}'),
           game: widget.game,
           targetMissionId: _pendingMissionId,
+          onBack: () => _navigateTo(AppRoute.campaign),
           onReady: () => _navigateTo(AppRoute.gameplay),
         );
       case AppRoute.gameplay:

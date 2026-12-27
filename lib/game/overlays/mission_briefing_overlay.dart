@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../components/vehicles/vehicle_registry.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
 import '../missions/mission_state.dart';
@@ -34,6 +35,15 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
               final zone = cfg.excavationZone;
               final disp = cfg.disposalZone;
               final isStarted = ui.progress.state != MissionState.briefing;
+              final primaryVehicle = VehicleRegistry.definitionForType(
+                cfg.resolvedAssignedVehicle,
+              ).displayName;
+              final companionNames = cfg.companionVehicles
+                  .map((v) => VehicleRegistry.definitionForType(v).displayName)
+                  .join(', ');
+              final vehicleText = companionNames.isEmpty
+                  ? primaryVehicle
+                  : '$primaryVehicle (+ $companionNames)';
 
               return ConstrainedBox(
                 constraints: BoxConstraints(
@@ -120,20 +130,22 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
                                   child: (cfg.customObjectives != null &&
                                           cfg.customObjectives!.isNotEmpty)
                                       ? Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
                                           children: [
                                             _BriefingRow(
-                                              label: 'Objectives',
+                                              label: 'Vehicle',
+                                              value: vehicleText,
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Site',
                                               value:
-                                                  '${cfg.customObjectives!.length} sequential tasks',
+                                                  cfg.environment.displayName,
                                             ),
                                             _BriefingRow(
                                               label: 'Work Area',
                                               value:
                                                   'X ${zone.minX.toInt()}..${disp.maxX.toInt()}',
-                                            ),
-                                            _BriefingRow(
-                                              label: 'Target Zone',
-                                              value: disp.label,
                                             ),
                                             _BriefingRow(
                                               label: 'Reward',
@@ -144,10 +156,41 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
                                                   ? Colors.lightGreenAccent
                                                   : Colors.amberAccent,
                                             ),
+                                            const Divider(
+                                              height: 8,
+                                              color: Colors.white12,
+                                            ),
+                                            for (final obj in cfg.objectives)
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 1.0,
+                                                    ),
+                                                child: Text(
+                                                  '• ${obj.title}',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 9.0,
+                                                    fontFamily: 'monospace',
+                                                  ),
+                                                ),
+                                              ),
                                           ],
                                         )
                                       : Column(
                                           children: [
+                                            _BriefingRow(
+                                              label: 'Vehicle',
+                                              value: vehicleText,
+                                            ),
+                                            _BriefingRow(
+                                              label: 'Site',
+                                              value:
+                                                  cfg.environment.displayName,
+                                            ),
                                             _BriefingRow(
                                               label: 'Excavation Target',
                                               value:
@@ -241,9 +284,18 @@ class MissionBriefingOverlayWidget extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 ElevatedButton.icon(
                                   key: const ValueKey('mission_btn_start'),
-                                  onPressed: isStarted
-                                      ? game.missionManager.closeBriefing
-                                      : game.missionManager.startMission,
+                                  onPressed: () {
+                                    game.audioController.playCue(
+                                      isStarted
+                                          ? 'briefing_resume'
+                                          : 'mission_start',
+                                    );
+                                    if (isStarted) {
+                                      game.missionManager.closeBriefing();
+                                    } else {
+                                      game.missionManager.startMission();
+                                    }
+                                  },
                                   icon: Icon(
                                     isStarted
                                         ? Icons.play_arrow

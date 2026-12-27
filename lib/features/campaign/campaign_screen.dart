@@ -71,6 +71,46 @@ class _CampaignScreenState extends State<CampaignScreen> {
                   walletBalance: ui.walletBalance,
                   onBack: widget.onBack,
                 ),
+                if (ui.totalMissions > 0 &&
+                    ui.completedCount >= ui.totalMissions)
+                  Container(
+                    key: const ValueKey('campaign_all_completed_banner'),
+                    width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x284CAF50),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppUiPalette.statusSuccess,
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.emoji_events,
+                          color: AppUiPalette.accentYellow,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'CAMPAIGN COMPLETED — ALL ${ui.completedCount}/${ui.totalMissions} MISSIONS MASTERED',
+                            style: const TextStyle(
+                              color: AppUiPalette.statusSuccess,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                   child: SingleChildScrollView(

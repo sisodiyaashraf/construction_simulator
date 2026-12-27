@@ -12,12 +12,14 @@ class LoadingScreen extends StatefulWidget {
     required this.game,
     required this.onReady,
     this.targetMissionId,
+    this.onBack,
     super.key,
   });
 
   final ConstructionGame game;
   final String? targetMissionId;
   final VoidCallback onReady;
+  final VoidCallback? onBack;
 
   @override
   State<LoadingScreen> createState() => _LoadingScreenState();
@@ -25,7 +27,9 @@ class LoadingScreen extends StatefulWidget {
 
 class _LoadingScreenState extends State<LoadingScreen> {
   String _statusLabel = 'Initializing construction site...';
+  String? _errorMessage;
   bool _completed = false;
+  bool _inFlight = false;
 
   @override
   void initState() {
@@ -34,6 +38,14 @@ class _LoadingScreenState extends State<LoadingScreen> {
   }
 
   Future<void> _prepareAndEnter() async {
+    if (_inFlight || _completed) return;
+    _inFlight = true;
+    if (mounted && _errorMessage != null) {
+      setState(() {
+        _errorMessage = null;
+        _statusLabel = 'Retrying asset preparation...';
+      });
+    }
     try {
       await widget.game.world.readyFuture;
       if (!mounted) return;
@@ -54,10 +66,17 @@ class _LoadingScreenState extends State<LoadingScreen> {
       final activeType = widget.game.world.vehicleManager.activeVehicleType;
       await widget.game.world.ensureVehicleAssetsReady(activeType);
       await widget.game.environmentV21PreloadFuture;
-    } catch (_) {
-      // Proceed once world readiness settles even if optional preload skipped.
+    } catch (error) {
+      _inFlight = false;
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Failed to load required site assets: $error';
+        });
+      }
+      return;
     }
 
+    _inFlight = false;
     if (!mounted || _completed) return;
     _completed = true;
     widget.onReady();
@@ -135,33 +154,71 @@ class _LoadingScreenState extends State<LoadingScreen> {
                           ),
                           const SizedBox(height: 14),
                         ],
-                        ValueListenableBuilder<double?>(
-                          valueListenable: widget.game.loadingProgressNotifier,
-                          builder: (context, progress, _) {
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 8,
-                                backgroundColor: AppUiPalette.surfaceElevated,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppUiPalette.accentYellow,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _statusLabel,
-                          key: const ValueKey('loading_status_text'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppUiPalette.textSecondary,
-                            fontSize: 11,
-                            fontFamily: 'monospace',
+                        if (_errorMessage != null) ...[
+                          Text(
+                            _errorMessage!,
+                            key: const ValueKey('loading_error_text'),
+                            textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppUiPalette.statusDanger,
+                              fontSize: 11,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (widget.onBack != null) ...[
+                                OutlinedButton(
+                                  key: const ValueKey('loading_btn_back'),
+                                  onPressed: widget.onBack,
+                                  child: const Text('BACK'),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                              FilledButton(
+                                key: const ValueKey('loading_btn_retry'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppUiPalette.accentYellow,
+                                  foregroundColor: const Color(0xFF11151B),
+                                ),
+                                onPressed: _prepareAndEnter,
+                                child: const Text('RETRY'),
+                              ),
+                            ],
+                          ),
+                        ] else ...[
+                          ValueListenableBuilder<double?>(
+                            valueListenable:
+                                widget.game.loadingProgressNotifier,
+                            builder: (context, progress, _) {
+                              return ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 8,
+                                  backgroundColor: AppUiPalette.surfaceElevated,
+                                  valueColor: const AlwaysStoppedAnimation<Color>(
+                                    AppUiPalette.accentYellow,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            _statusLabel,
+                            key: const ValueKey('loading_status_text'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppUiPalette.textSecondary,
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   );

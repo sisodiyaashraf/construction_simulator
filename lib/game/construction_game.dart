@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../core/config/game_config.dart';
 import '../core/constants/game_constants.dart';
 import '../data/repositories/game_asset_repository.dart';
+import '../systems/audio/game_audio.dart';
 import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
@@ -19,6 +20,7 @@ import 'missions/campaign_manager.dart';
 import 'missions/mission_archive.dart';
 import 'missions/mission_config.dart';
 import 'missions/mission_manager.dart';
+import 'missions/mission_state.dart';
 import 'world/construction_world.dart';
 import 'world/terrain/soil_state_archive.dart';
 import 'world/terrain/terrain_config.dart';
@@ -148,6 +150,9 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   })  : config = config ?? const GameConfig(),
         assetRepository = assetRepository ?? GameAssetRepository(),
         operatorInput = operatorInput ?? ExcavatorOperatorInput(),
+        audioController = GameAudioController(
+          soundEnabled: (config ?? const GameConfig()).soundEnabled,
+        ),
         super(
           world: ConstructionWorld(
             terrainConfig: terrainConfig,
@@ -193,6 +198,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   GameConfig config;
   final GameAssetRepository assetRepository;
   final ExcavatorOperatorInput operatorInput;
+  final GameAudioController audioController;
 
   /// Future for background Environment V2.1 texture preloading (when autoPreload is true).
   Future<void>? environmentV21PreloadFuture;
@@ -219,6 +225,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     if (isPausedNotifier.value) return;
     isPausedNotifier.value = true;
     releaseAllInputs();
+    audioController.playCue('pause');
     pauseEngine();
     if (overlays.registeredOverlays.contains(GameConstants.pauseOverlayKey)) {
       overlays.add(GameConstants.pauseOverlayKey);
@@ -228,6 +235,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   void resumeGameplay() {
     if (!isPausedNotifier.value) return;
     isPausedNotifier.value = false;
+    audioController.playCue('resume');
     if (overlays.registeredOverlays.contains(GameConstants.pauseOverlayKey)) {
       overlays.remove(GameConstants.pauseOverlayKey);
     }
@@ -242,8 +250,28 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   double _worldCheckpointAccumulator = 0.0;
   double _missionCheckpointAccumulator = 0.0;
 
+  int _lastCompletedObjectivesCount = 0;
+  MissionState? _lastMissionState;
+
   void _onMissionUiChanged() {
-    _syncMissionOverlays(world.missionManager.uiNotifier.value);
+    final ui = world.missionManager.uiNotifier.value;
+    final completedObjs = world.missionManager.mission.objectiveTracker
+        .progressList
+        .where((o) => o.isCompleted)
+        .length;
+    final state = ui.progress.state;
+    if (((completedObjs > _lastCompletedObjectivesCount) ||
+        (state == MissionState.completed &&
+            _lastMissionState != MissionState.completed))) {
+      audioController.playCue(
+        state == MissionState.completed
+            ? 'mission_completed'
+            : 'objective_completed',
+      );
+    }
+    _lastCompletedObjectivesCount = completedObjs;
+    _lastMissionState = state;
+    _syncMissionOverlays(ui);
   }
 
   void _onCampaignUiChanged() {
@@ -446,6 +474,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   /// Updates game configuration at runtime (e.g. toggling pivots, debug mode, or camera follow).
   void updateConfig(GameConfig newConfig) {
     config = newConfig;
+    audioController.setSoundEnabled(newConfig.soundEnabled);
     configNotifier.value = newConfig;
     debugMode = newConfig.showComponentBounds;
     if (!newConfig.developerDebugMode && world.isReady) {
