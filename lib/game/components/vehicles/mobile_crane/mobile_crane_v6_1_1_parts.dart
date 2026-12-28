@@ -811,6 +811,7 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
   Vector2 _topSheaveCenter = Vector2.zero();
   Vector2 _botSheaveCenter = Vector2.zero();
   Vector2 _hookTop = Vector2.zero();
+  double _cargoSwayAngleRad = 0.0;
   ConstructionObjectPhysicalState? _cargo;
 
   static final Paint _cablePaint = Paint()
@@ -857,23 +858,33 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
     required Vector2 botSheave,
     required double cableLengthPx,
     ConstructionObjectPhysicalState? cargo,
+    double cargoSwayAngleRad = 0.0,
   }) {
     const s = MobileCraneV611GeometrySpec.worldScale;
     _rearPulleyCenter = rearPulley.clone();
     _topSheaveCenter = topSheave.clone();
     _botSheaveCenter = botSheave.clone();
-    _hookTop = Vector2(botSheave.x, botSheave.y + cableLengthPx);
+    _cargoSwayAngleRad = cargo != null ? cargoSwayAngleRad : 0.0;
+    final sinSway = math.sin(_cargoSwayAngleRad);
+    final cosSway = math.cos(_cargoSwayAngleRad);
+    _hookTop = Vector2(
+      botSheave.x + sinSway * cableLengthPx,
+      botSheave.y + cosSway * cableLengthPx,
+    );
     _cargo = cargo;
 
     if (hookBlockPart != null) {
       hookBlockPart!.position = _hookTop;
+      hookBlockPart!.angle = -_cargoSwayAngleRad;
     }
     if (liftingHookPart != null) {
+      final hookDrop =
+          (176.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY - 6.0) * s;
       liftingHookPart!.position = Vector2(
-        _hookTop.x,
-        _hookTop.y +
-            (176.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY - 6.0) * s,
+        _hookTop.x + sinSway * hookDrop,
+        _hookTop.y + cosSway * hookDrop,
       );
+      liftingHookPart!.angle = -_cargoSwayAngleRad;
     }
   }
 
@@ -891,11 +902,13 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
 
     if (_cargo != null) {
       const s = MobileCraneV611GeometrySpec.worldScale;
-      final hookCenterX = _hookTop.x;
+      canvas.save();
+      canvas.translate(_hookTop.x, _hookTop.y);
+      canvas.rotate(-_cargoSwayAngleRad);
       final cargoRect = RRect.fromRectAndRadius(
         Rect.fromLTWH(
-          hookCenterX - 110 * s,
-          _hookTop.y + 235 * s,
+          -110 * s,
+          235 * s,
           220 * s,
           95 * s,
         ),
@@ -903,6 +916,7 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
       );
       canvas.drawRRect(cargoRect, _cargoPaint);
       canvas.drawRRect(cargoRect, _cargoBorder);
+      canvas.restore();
     }
 
     super.render(canvas);
@@ -1093,6 +1107,7 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
     required double boomExtensionRatio,
     required double cableLengthPx,
     ConstructionObjectPhysicalState? cargo,
+    double cargoSwayAngleRad = 0.0,
   }) {
     final slewNorm = (superstructureRotationRad / 1.2).clamp(-1.0, 1.0);
     final slewShiftMasterPx =
@@ -1164,6 +1179,7 @@ class MobileCraneV611UpperStructureGroup extends PositionComponent {
       botSheave: botSheave,
       cableLengthPx: cableLengthPx,
       cargo: cargo,
+      cargoSwayAngleRad: cargoSwayAngleRad,
     );
   }
 }

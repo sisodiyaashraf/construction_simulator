@@ -54,9 +54,14 @@ class MobileCraneComponent extends PositionComponent {
   Map<String, Sprite>? get componentSprites => _componentSprites;
   Map<String, Sprite>? get activeSprites => _componentSprites;
 
+  static const double reverseSpeedRatio = 0.55;
+  static const double reverseAccelerationRatio = 0.70;
+
   final double maxSpeed;
   final double acceleration;
   final double deceleration;
+  double get reverseMaxSpeed => maxSpeed * reverseSpeedRatio;
+  double get reverseAcceleration => acceleration * reverseAccelerationRatio;
   final double minWorldX;
   final double maxWorldX;
   double groundY;
@@ -71,8 +76,7 @@ class MobileCraneComponent extends PositionComponent {
   MobileCraneV611CarrierGroup? _v611CarrierGroup;
   MobileCraneV611UpperStructureGroup? _v611UpperGroup;
 
-  bool get hasModularRig =>
-      _v611AssemblyRoot != null || _assemblyRoot != null;
+  bool get hasModularRig => _v611AssemblyRoot != null || _assemblyRoot != null;
   bool get isUsingV611Rig => _v611AssemblyRoot != null;
   MobileCraneV611AssemblyRoot? get v611AssemblyRoot => _v611AssemblyRoot;
   MobileCraneV611CarrierGroup? get v611CarrierGroup => _v611CarrierGroup;
@@ -97,7 +101,9 @@ class MobileCraneComponent extends PositionComponent {
   // Outrigger Stabilizer State
   double _outriggerDeployRatio; // 0.0 (raised) to 1.0 (deployed)
 
-  // Suspended Lifted Cargo
+  // Suspended Lifted Cargo & Damped Sway State
+  double _cargoSwayAngleRad = 0.0;
+  double _cargoSwayAngularVelRad = 0.0;
   ConstructionObjectPhysicalState? suspendedCargo;
 
   // Input States
@@ -126,8 +132,25 @@ class MobileCraneComponent extends PositionComponent {
   double get boomExtensionRatio => _boomExtensionRatio;
   double get cableLengthPx => _cableLengthPx;
 
+  static const double maxCargoSwayAngleRad = 0.18;
+  static const double maxCargoSwayAngularVelRad = 1.2;
+
   double get outriggerDeployRatio => _outriggerDeployRatio;
   bool get isOutriggerDeployed => _outriggerDeployRatio > 0.8;
+  bool get isDriveBlockedByOutriggers => _outriggerDeployRatio > 0.5;
+  double get cargoSwayAngleRad => _cargoSwayAngleRad;
+  double get cargoSwayAngularVelRad => _cargoSwayAngularVelRad;
+
+  /// Active safety interlock feedback when driving is attempted while blocked.
+  String? get activeInterlockWarning {
+    if (isDriveBlockedByOutriggers &&
+        !input.brake &&
+        (input.moveForward || input.moveReverse)) {
+      return 'RETRACT OUTRIGGERS BEFORE DRIVING';
+    }
+    return null;
+  }
+
   bool get isCarryingCargo => suspendedCargo != null;
 
   /// Replaces resolved V5 sprites after deferred on-demand loading.
@@ -227,6 +250,7 @@ class MobileCraneComponent extends PositionComponent {
       boomExtensionRatio: _boomExtensionRatio,
       cableLengthPx: _cableLengthPx,
       cargo: suspendedCargo,
+      cargoSwayAngleRad: _cargoSwayAngleRad,
     );
   }
 
@@ -240,16 +264,18 @@ class MobileCraneComponent extends PositionComponent {
           slewNorm * MobileCraneV611GeometrySpec.slewMaxVisualShiftMasterPx;
       final sheaveLocal =
           MobileCraneV611GeometrySpec.boomHeadLowerSheaveInUpperLocal(
-        pitchRad: _boomPitchRad,
-        extensionRatio: _boomExtensionRatio,
-        slewShiftMasterPx: slewShiftMasterPx,
-      );
+            pitchRad: _boomPitchRad,
+            extensionRatio: _boomExtensionRatio,
+            slewShiftMasterPx: slewShiftMasterPx,
+          );
       final hookBottomOffset =
           (166.0 - MobileCraneV611GeometrySpec.hookBlockPivotLocalY + 112.0) *
-              s;
+          s;
+      final totalHangPx = _cableLengthPx + hookBottomOffset;
+      final sway = suspendedCargo != null ? _cargoSwayAngleRad : 0.0;
       return Vector2(
-        position.x + sheaveLocal.x,
-        position.y + sheaveLocal.y + _cableLengthPx + hookBottomOffset,
+        position.x + sheaveLocal.x + math.sin(sway) * totalHangPx,
+        position.y + sheaveLocal.y + math.cos(sway) * totalHangPx,
       );
     }
 
@@ -337,6 +363,8 @@ class MobileCraneComponent extends PositionComponent {
     if (cargo != null) {
       suspendedCargo = cargo;
     }
+    _cargoSwayAngleRad = 0.0;
+    _cargoSwayAngularVelRad = 0.0;
     _syncVisualRig();
   }
 
@@ -345,6 +373,8 @@ class MobileCraneComponent extends PositionComponent {
     input.releaseAll();
     _linearVelocity = 0.0;
     suspendedCargo = null;
+    _cargoSwayAngleRad = 0.0;
+    _cargoSwayAngularVelRad = 0.0;
     restoreKinematicState();
   }
 
@@ -353,48 +383,69 @@ class MobileCraneComponent extends PositionComponent {
     super.update(dt);
     final safeDt = GameConstants.clampPhysicsDt(dt);
     if (safeDt <= 0.0) return;
+    final prevVelocity = _linearVelocity;
 
-    // 1. Outrigger Stabilization Physics
-    if (input.deployOutriggers) {
-      _outriggerDeployRatio = math.min(1.0, _outriggerDeployRatio + 1.2 * safeDt);
-      if (_outriggerDeployRatio >= 1.0) {
-        input.deployOutriggers = false;
+    final wantsDeployOutriggers =
+        input.deployOutriggers && !input.retractOutriggers;
+
+    // 1. Outrigger Stabilization Physics (deploy only once stationary)
+    if (wantsDeployOutriggers) {
+      if (_linearVelocity.abs() <= 1e-3) {
+        _linearVelocity = 0.0;
+        _outriggerDeployRatio = math.min(
+          1.0,
+          _outriggerDeployRatio + 1.2 * safeDt,
+        );
+        if (_outriggerDeployRatio >= 1.0) {
+          input.deployOutriggers = false;
+        }
       }
     } else if (input.retractOutriggers) {
-      _outriggerDeployRatio = math.max(0.0, _outriggerDeployRatio - 1.2 * safeDt);
+      _outriggerDeployRatio = math.max(
+        0.0,
+        _outriggerDeployRatio - 1.2 * safeDt,
+      );
       if (_outriggerDeployRatio <= 0.0) {
         input.retractOutriggers = false;
       }
     }
 
-    // 2. Drive Locomotion Physics (Locked when outriggers are deployed > 50%)
+    // 2. Drive Locomotion Physics (Locked when outriggers > 50%; decelerates smoothly while deploying)
     if (_outriggerDeployRatio > 0.5) {
       _linearVelocity = 0.0;
     } else {
       double targetVel = 0.0;
-      if (input.moveForward && !input.brake) {
+      var activeAccel = acceleration;
+      if (input.moveForward && !input.brake && !wantsDeployOutriggers) {
         targetVel = maxSpeed;
-      } else if (input.moveReverse && !input.brake) {
-        targetVel = -maxSpeed;
+      } else if (input.moveReverse && !input.brake && !wantsDeployOutriggers) {
+        targetVel = -reverseMaxSpeed;
+        activeAccel = reverseAcceleration;
       }
 
-      if (input.brake) {
+      if (input.brake || wantsDeployOutriggers) {
         targetVel = 0.0;
         if (_linearVelocity > 0) {
-          _linearVelocity = math.max(0.0, _linearVelocity - deceleration * safeDt);
+          _linearVelocity = math.max(
+            0.0,
+            _linearVelocity - deceleration * safeDt,
+          );
         } else if (_linearVelocity < 0) {
-          _linearVelocity = math.min(0.0, _linearVelocity + deceleration * safeDt);
+          _linearVelocity = math.min(
+            0.0,
+            _linearVelocity + deceleration * safeDt,
+          );
         }
       } else {
         if (_linearVelocity < targetVel) {
           _linearVelocity = math.min(
             targetVel,
-            _linearVelocity + acceleration * safeDt,
+            _linearVelocity + activeAccel * safeDt,
           );
         } else if (_linearVelocity > targetVel) {
           _linearVelocity = math.max(
             targetVel,
-            _linearVelocity - acceleration * safeDt,
+            _linearVelocity - activeAccel * safeDt,
           );
         }
       }
@@ -431,9 +482,15 @@ class MobileCraneComponent extends PositionComponent {
         ? MobileCraneV611GeometrySpec.boomMaxAngleRad
         : 1.10;
     if (input.raiseBoom) {
-      _boomPitchRad = math.min(maxPitch, _boomPitchRad + pitchSpeedRadPerSec * safeDt);
+      _boomPitchRad = math.min(
+        maxPitch,
+        _boomPitchRad + pitchSpeedRadPerSec * safeDt,
+      );
     } else if (input.lowerBoom) {
-      _boomPitchRad = math.max(minPitch, _boomPitchRad - pitchSpeedRadPerSec * safeDt);
+      _boomPitchRad = math.max(
+        minPitch,
+        _boomPitchRad - pitchSpeedRadPerSec * safeDt,
+      );
     }
 
     if (input.extendBoom) {
@@ -461,7 +518,61 @@ class MobileCraneComponent extends PositionComponent {
       );
     }
 
+    // 7. Damped suspended-cargo pendulum sway
+    final accelX = (_linearVelocity - prevVelocity) / safeDt;
+    _updateCargoSway(safeDt, accelX);
+
     _syncVisualRig();
+  }
+
+  /// Resets suspended-cargo sway angle and angular velocity to rest.
+  void resetCargoSway() {
+    _cargoSwayAngleRad = 0.0;
+    _cargoSwayAngularVelRad = 0.0;
+  }
+
+  void _updateCargoSway(double dt, double accelX) {
+    if (suspendedCargo == null) {
+      if (_cargoSwayAngleRad != 0.0 || _cargoSwayAngularVelRad != 0.0) {
+        resetCargoSway();
+      }
+      return;
+    }
+
+    const omegaSq = 18.0;
+    const damping = 2.6;
+    const driveCoupling = 0.65;
+    final effectiveLength = math.max(80.0, _cableLengthPx + 60.0);
+    final driveTerm = -(accelX / effectiveLength) * driveCoupling;
+
+    final subSteps = dt > 0.025 ? 2 : 1;
+    final subDt = dt / subSteps;
+    for (var i = 0; i < subSteps; i++) {
+      final angularAccel =
+          driveTerm -
+          omegaSq * _cargoSwayAngleRad -
+          damping * _cargoSwayAngularVelRad;
+      _cargoSwayAngularVelRad =
+          (_cargoSwayAngularVelRad + angularAccel * subDt).clamp(
+            -maxCargoSwayAngularVelRad,
+            maxCargoSwayAngularVelRad,
+          );
+      _cargoSwayAngleRad =
+          (_cargoSwayAngleRad + _cargoSwayAngularVelRad * subDt).clamp(
+            -maxCargoSwayAngleRad,
+            maxCargoSwayAngleRad,
+          );
+      if (_cargoSwayAngleRad.abs() >= maxCargoSwayAngleRad &&
+          _cargoSwayAngleRad.sign == _cargoSwayAngularVelRad.sign) {
+        _cargoSwayAngularVelRad = 0.0;
+      }
+    }
+
+    if (accelX.abs() < 1e-3 &&
+        _cargoSwayAngleRad.abs() < 1e-4 &&
+        _cargoSwayAngularVelRad.abs() < 1e-4) {
+      resetCargoSway();
+    }
   }
 
   @override

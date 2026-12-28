@@ -91,9 +91,13 @@ class ExcavatorComponent extends PositionComponent {
   final ExcavatorBucketSoil bucketSoil;
 
   /// Locomotion tuning & bounds.
+  static const double defaultReverseSpeedRatio = 0.75;
+  static const double defaultReverseAccelRatio = 0.85;
   double moveSpeed;
   double acceleration;
   double deceleration;
+  double get reverseMoveSpeed => moveSpeed * defaultReverseSpeedRatio;
+  double get reverseAcceleration => acceleration * defaultReverseAccelRatio;
   double minWorldX;
   double maxWorldX;
   double groundY;
@@ -542,8 +546,9 @@ class ExcavatorComponent extends PositionComponent {
   void _updateLocomotion(double dt) {
     final driveAxis = operatorInput.driveAxis;
     if (driveAxis != 0.0) {
-      final targetVel = driveAxis * moveSpeed;
-      final step = acceleration * dt;
+      final isReversing = driveAxis < 0.0;
+      final targetVel = driveAxis * (isReversing ? reverseMoveSpeed : moveSpeed);
+      final step = (isReversing ? reverseAcceleration : acceleration) * dt;
       if (_velocityX < targetVel) {
         _velocityX = math.min(targetVel, _velocityX + step);
       } else if (_velocityX > targetVel) {

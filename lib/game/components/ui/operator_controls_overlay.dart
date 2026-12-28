@@ -91,6 +91,30 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 _buildTopModeBar(context, config),
+                                Expanded(
+                                  child: IgnorePointer(
+                                    child: Align(
+                                      alignment: Alignment.topCenter,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          top: compactVertical ? 4.0 : 8.0,
+                                          left: (!config.showDebugOverlay &&
+                                                  constraints.maxWidth < 1050)
+                                              ? 256.0
+                                              : 0.0,
+                                          right: (config.showDebugOverlay &&
+                                                  constraints.maxWidth < 1050)
+                                              ? 256.0
+                                              : 0.0,
+                                        ),
+                                        child: _InterlockWarningPill(
+                                          notifier: game.interlockWarningNotifier,
+                                          compact: compactVertical,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                                 _buildBottomControlPads(),
                               ],
                             );
@@ -1948,6 +1972,75 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InterlockWarningPill extends StatelessWidget {
+  const _InterlockWarningPill({
+    required this.notifier,
+    required this.compact,
+  });
+
+  final ValueNotifier<String?> notifier;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String?>(
+      valueListenable: notifier,
+      builder: (context, message, _) {
+        if (message == null || message.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
+            key: const ValueKey('interlock_warning_pill'),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10.0 : 14.0,
+              vertical: compact ? 5.0 : 7.0,
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xEA141B24),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.amberAccent,
+                width: 1.5,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black54,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.amberAccent,
+                  size: compact ? 14.0 : 16.0,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  message,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: compact ? 10.5 : 12.0,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.6,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

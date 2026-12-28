@@ -117,9 +117,14 @@ class DumpTruckComponent extends PositionComponent
     }
   }
 
+  static const double reverseSpeedRatio = 0.65;
+  static const double reverseAccelerationRatio = 0.80;
+
   final double maxSpeed;
   final double acceleration;
   final double deceleration;
+  double get reverseMaxSpeed => maxSpeed * reverseSpeedRatio;
+  double get reverseAcceleration => acceleration * reverseAccelerationRatio;
   final double minWorldX;
   final double maxWorldX;
   double groundY;
@@ -195,6 +200,17 @@ class DumpTruckComponent extends PositionComponent
   bool get isBedFullyRaised => _bedAngleRad >= maxBedAngleRad - 1e-3;
   bool get isBedFullyLowered => _bedAngleRad <= 1e-3;
   bool get isReadyToUnload => _bedAngleRad > 0.35 && _cargoVolume > 0.0;
+  bool get isDriveBlockedByBed => _bedAngleRad > 0.30;
+
+  /// Active safety interlock feedback when driving is attempted while blocked.
+  String? get activeInterlockWarning {
+    if (isDriveBlockedByBed &&
+        !isBraking &&
+        (isDrivingForward || isDrivingReverse)) {
+      return 'LOWER DUMP BED BEFORE DRIVING';
+    }
+    return null;
+  }
   bool get hasModularRig => _rigBuilt;
 
   /// Approximate world coordinates where tipped cargo pours behind the bed.
@@ -415,12 +431,14 @@ class DumpTruckComponent extends PositionComponent
     if (safeDt > 0.0) {
       // 1. Locomotion & Braking Physics (Safety lock while body is raised > 0.30 rad)
       double targetVel = 0.0;
+      var activeAccel = acceleration;
       if (_bedAngleRad > 0.30) {
         targetVel = 0.0;
       } else if (isDrivingForward && !isBraking) {
         targetVel = maxSpeed;
       } else if (isDrivingReverse && !isBraking) {
-        targetVel = -maxSpeed;
+        targetVel = -reverseMaxSpeed;
+        activeAccel = reverseAcceleration;
       }
 
       if (isBraking || _bedAngleRad > 0.30) {
@@ -432,9 +450,9 @@ class DumpTruckComponent extends PositionComponent
         }
       } else {
         if (_linearVelocity < targetVel) {
-          _linearVelocity = math.min(targetVel, _linearVelocity + acceleration * safeDt);
+          _linearVelocity = math.min(targetVel, _linearVelocity + activeAccel * safeDt);
         } else if (_linearVelocity > targetVel) {
-          _linearVelocity = math.max(targetVel, _linearVelocity - acceleration * safeDt);
+          _linearVelocity = math.max(targetVel, _linearVelocity - activeAccel * safeDt);
         }
       }
 

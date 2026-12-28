@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 
 import 'core/config/game_config.dart';
 import 'core/constants/game_constants.dart';
+import 'core/monetization/ad_config.dart';
+import 'core/monetization/monetization_service.dart';
 import 'features/gameplay/pause_overlay.dart';
 import 'features/home/app_shell.dart';
 import 'features/settings/settings_controller.dart';
@@ -67,6 +69,7 @@ void main() async {
       campaignArchiveBackend: persistentCampaignArchive,
       settingsController: settingsController,
       showHomeOnLaunch: true,
+      enableMonetizationSdk: true,
     ),
   );
 }
@@ -86,6 +89,7 @@ class ConstructionSimulatorApp extends StatefulWidget {
     this.campaignArchiveBackend,
     this.settingsController,
     this.showHomeOnLaunch = false,
+    this.enableMonetizationSdk = false,
   });
 
   final TerrainRegionArchiveBackend? terrainArchiveBackend;
@@ -95,6 +99,7 @@ class ConstructionSimulatorApp extends StatefulWidget {
   final CampaignArchiveBackend? campaignArchiveBackend;
   final SettingsController? settingsController;
   final bool showHomeOnLaunch;
+  final bool enableMonetizationSdk;
 
   @override
   State<ConstructionSimulatorApp> createState() =>
@@ -105,6 +110,10 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
     with WidgetsBindingObserver {
   late final SettingsController _settingsController =
       widget.settingsController ?? SettingsController();
+
+  late final MonetizationService _monetizationService = MonetizationService(
+    config: AdConfig.fromEnvironment(),
+  );
 
   late final ConstructionGame _game = ConstructionGame(
     deferSecondaryVehiclePreload: true,
@@ -126,6 +135,9 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.enableMonetizationSdk) {
+      unawaited(_monetizationService.initialize());
+    }
   }
 
   @override
@@ -139,6 +151,7 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _monetizationService.dispose();
     _game.disposeSession();
     if (widget.settingsController == null) {
       _settingsController.dispose();

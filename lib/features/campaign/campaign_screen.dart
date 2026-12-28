@@ -162,16 +162,27 @@ class _CampaignScreenState extends State<CampaignScreen> {
                   ),
                 ),
                 Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 320,
-                          mainAxisExtent: 158,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final w = constraints.maxWidth;
+                      final crossAxisCount = w < 850
+                          ? 2
+                          : (w < 1150 ? 3 : (w < 1600 ? 4 : 5));
+                      final textScale = MediaQuery.textScalerOf(context)
+                          .scale(14.0) /
+                          14.0;
+                      final cardExtent =
+                          textScale > 1.2 ? 182.0 : 158.0;
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate:
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          mainAxisExtent: cardExtent,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,
                         ),
-                    itemCount: filteredCards.length,
+                        itemCount: filteredCards.length,
                     itemBuilder: (context, index) {
                       final card = filteredCards[index];
                       final cfg = card.config;
@@ -205,15 +216,20 @@ class _CampaignScreenState extends State<CampaignScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  'LEVEL ${cfg.missionNumber}',
-                                  style: const TextStyle(
-                                    color: AppUiPalette.accentYellow,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    fontFamily: 'monospace',
+                                Expanded(
+                                  child: Text(
+                                    'LEVEL ${cfg.missionNumber}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppUiPalette.accentYellow,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'monospace',
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 4),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,
@@ -306,8 +322,10 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         ),
                       );
                     },
-                  ),
-                ),
+                  );
+                },
+              ),
+            ),
               ],
             );
           },

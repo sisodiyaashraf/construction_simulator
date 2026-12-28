@@ -87,12 +87,18 @@ class _LoadingScreenState extends State<LoadingScreen> {
     return Scaffold(
       backgroundColor: AppUiPalette.bgDark,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: ValueListenableBuilder(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxHeight < 420;
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Padding(
+                      padding: EdgeInsets.all(compact ? 12 : 24),
+                      child: ValueListenableBuilder(
                 valueListenable: widget.game.campaignUiNotifier,
                 builder: (context, ui, _) {
                   final mission =
@@ -227,6 +233,10 @@ class _LoadingScreenState extends State<LoadingScreen> {
             ),
           ),
         ),
+      ),
+    );
+  },
+),
       ),
     );
   }

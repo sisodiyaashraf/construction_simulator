@@ -1146,9 +1146,9 @@ void main() {
           isTrue,
         );
 
-        // Step 2: Deploy outriggers
+        // Step 2: Deploy outriggers (includes smooth deceleration from site drive)
         await tester.tap(find.byKey(const ValueKey('mc_btn_stab')));
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; i < 30; i++) {
           game.update(0.05);
         }
         await tester.pump();

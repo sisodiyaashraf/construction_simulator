@@ -110,9 +110,9 @@ void main() {
       _stepUpdate(crane, 0.5);
       expect(crane.linearVelocity, greaterThan(0.0));
 
-      // Deploy Outriggers
+      // Deploy Outriggers (decelerates smoothly to rest before deploying)
       crane.input.deployOutriggers = true;
-      _stepUpdate(crane, 1.0);
+      _stepUpdate(crane, 1.2);
       expect(crane.isOutriggerDeployed, isTrue);
 
       // Drive locomotion locked for lifting safety

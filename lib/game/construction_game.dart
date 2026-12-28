@@ -10,7 +10,10 @@ import '../systems/audio/game_audio.dart';
 import '../systems/input/excavator_operator_input.dart';
 import 'camera/game_camera.dart';
 import 'components/excavator/excavator_rig_pose.dart';
+import 'components/vehicles/dump_truck/dump_truck_component.dart';
+import 'components/vehicles/heavy_haul/heavy_haul_component.dart';
 import 'components/vehicles/mobile_crane/mobile_crane_component.dart';
+import 'components/vehicles/telehandler/telehandler_component.dart';
 import 'components/vehicles/vehicle_manager.dart';
 import 'components/vehicles/vehicle_registry.dart';
 import 'components/vehicles/vehicle_type.dart';
@@ -216,6 +219,10 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   /// Whether gameplay is currently paused via the in-game pause overlay.
   final ValueNotifier<bool> isPausedNotifier = ValueNotifier<bool>(false);
 
+  /// Active safety interlock feedback message for the currently controlled vehicle.
+  final ValueNotifier<String?> interlockWarningNotifier =
+      ValueNotifier<String?>(null);
+
   /// Real asset/world readiness progress (`0.0..1.0`) when loading, or `null` when idle.
   final ValueNotifier<double?> loadingProgressNotifier = ValueNotifier<double?>(null);
 
@@ -225,6 +232,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     if (isPausedNotifier.value) return;
     isPausedNotifier.value = true;
     releaseAllInputs();
+    interlockWarningNotifier.value = null;
     audioController.playCue('pause');
     pauseEngine();
     if (overlays.registeredOverlays.contains(GameConstants.pauseOverlayKey)) {
@@ -604,6 +612,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     if (world.isReady) {
       world.vehicleManager.releaseAllInputs();
     }
+    interlockWarningNotifier.value = null;
   }
 
   /// Called by ExcavatorComponent when continuous operator controls mutate pose angles.
@@ -643,6 +652,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   /// Executes the safe generational RESET WORLD transaction across position, camera,
   /// terrain archive, bucket inventory, and deposited soil piles.
   Future<bool> resetWorldSafely() async {
+    interlockWarningNotifier.value = null;
     final ok = await world.resetWorldSafely();
     if (ok) {
       config = config.copyWith(rigPose: const ExcavatorRigPose.defaultPose());
@@ -660,8 +670,12 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
 
   @override
   void update(double dt) {
-    if (isPausedNotifier.value) return;
+    if (isPausedNotifier.value) {
+      interlockWarningNotifier.value = null;
+      return;
+    }
     super.update(dt);
+    _syncInterlockWarning();
 
     if (_cameraJitterTimer > 0.0) {
       _cameraJitterTimer = math.max(0.0, _cameraJitterTimer - dt);
@@ -808,6 +822,25 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   }
 
   /// Disposes long-lived notifiers and managers when the host app terminates.
+  void _syncInterlockWarning() {
+    if (!world.isReady || world.isWorldResetInProgress) {
+      interlockWarningNotifier.value = null;
+      return;
+    }
+    final active = world.vehicleManager.activeVehicleComponent;
+    String? warning;
+    if (active is DumpTruckComponent) {
+      warning = active.activeInterlockWarning;
+    } else if (active is TelehandlerComponent) {
+      warning = active.activeInterlockWarning;
+    } else if (active is MobileCraneComponent) {
+      warning = active.activeInterlockWarning;
+    } else if (active is HeavyHaulComponent) {
+      warning = active.activeInterlockWarning;
+    }
+    interlockWarningNotifier.value = warning;
+  }
+
   void disposeSession() {
     if (_disposed) return;
     _disposed = true;
@@ -819,6 +852,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     telemetryNotifier.dispose();
     configNotifier.dispose();
     isPausedNotifier.dispose();
+    interlockWarningNotifier.dispose();
     loadingProgressNotifier.dispose();
     world.campaignManager.dispose();
     world.missionManager.dispose();

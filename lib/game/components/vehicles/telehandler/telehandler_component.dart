@@ -131,9 +131,14 @@ class TelehandlerComponent extends PositionComponent
     }
   }
 
+  static const double reverseSpeedRatio = 0.60;
+  static const double reverseAccelerationRatio = 0.75;
+
   final double maxSpeed;
   final double acceleration;
   final double deceleration;
+  double get reverseMaxSpeed => maxSpeed * reverseSpeedRatio;
+  double get reverseAcceleration => acceleration * reverseAccelerationRatio;
   final double minWorldX;
   final double maxWorldX;
   double groundY;
@@ -251,6 +256,16 @@ class TelehandlerComponent extends PositionComponent
   double get forkTiltDegrees => (_forkTiltRad * 180.0 / math.pi);
   double get outriggerDeployRatio => _outriggerDeployRatio;
   bool get isOutriggerDeployed => _outriggerDeployRatio >= 0.5;
+
+  /// Active safety interlock feedback when driving is attempted while blocked.
+  String? get activeInterlockWarning {
+    if (isOutriggerDeployed &&
+        !isBraking &&
+        (isDrivingForward != isDrivingReverse)) {
+      return 'RETRACT OUTRIGGERS BEFORE DRIVING';
+    }
+    return null;
+  }
   bool get isCarryingPayload => _carriedPayload != null;
   ConstructionObjectPhysicalState? get carriedPayload => _carriedPayload;
   bool get hasModularRig => _rigBuilt;
@@ -545,16 +560,23 @@ class TelehandlerComponent extends PositionComponent
     final safeDt = GameConstants.clampPhysicsDt(dt);
     if (safeDt <= 0.0) return;
 
-    // 1. Front Outrigger Hydraulic Articulation
-    if (isDeployingOutriggers && !isRetractingOutriggers) {
-      _outriggerDeployRatio =
-          (_outriggerDeployRatio + outriggerSpeedPerSec * safeDt).clamp(0.0, 1.0);
+    final wantsDeployOutriggers =
+        isDeployingOutriggers && !isRetractingOutriggers;
+
+    // 1. Front Outrigger Hydraulic Articulation (deploy only once stationary)
+    if (wantsDeployOutriggers) {
+      if (_linearVelocity.abs() <= 1e-3) {
+        _linearVelocity = 0.0;
+        _outriggerDeployRatio =
+            (_outriggerDeployRatio + outriggerSpeedPerSec * safeDt)
+                .clamp(0.0, 1.0);
+      }
     } else if (isRetractingOutriggers && !isDeployingOutriggers) {
       _outriggerDeployRatio =
           (_outriggerDeployRatio - outriggerSpeedPerSec * safeDt).clamp(0.0, 1.0);
     }
 
-    // 2. Drive Locomotion (locked when front stabilizers are deployed)
+    // 2. Drive Locomotion (locked when stabilizers are deployed; decelerates smoothly while deploying)
     if (isOutriggerDeployed) {
       _linearVelocity = 0.0;
     } else {
@@ -566,11 +588,17 @@ class TelehandlerComponent extends PositionComponent
           _linearVelocity -=
               _linearVelocity.sign * deceleration * safeDt * 2.0;
         }
+      } else if (wantsDeployOutriggers) {
+        if (_linearVelocity.abs() <= deceleration * safeDt) {
+          _linearVelocity = 0.0;
+        } else {
+          _linearVelocity -= _linearVelocity.sign * deceleration * safeDt;
+        }
       } else if (isDrivingForward && !isDrivingReverse) {
         targetAccel = acceleration;
         hasDrivenForward = true;
       } else if (isDrivingReverse && !isDrivingForward) {
-        targetAccel = -acceleration;
+        targetAccel = -reverseAcceleration;
         hasDrivenReverse = true;
       } else {
         if (_linearVelocity.abs() <= deceleration * safeDt) {
@@ -581,8 +609,8 @@ class TelehandlerComponent extends PositionComponent
       }
 
       if (targetAccel != 0.0 && !isBraking) {
-        _linearVelocity =
-            (_linearVelocity + targetAccel * safeDt).clamp(-maxSpeed, maxSpeed);
+        _linearVelocity = (_linearVelocity + targetAccel * safeDt)
+            .clamp(-reverseMaxSpeed, maxSpeed);
       }
 
       final deltaX = _linearVelocity * safeDt;

@@ -26,28 +26,32 @@ class HeavyHaulComponent extends PositionComponent {
     this.maxWorldX = GameConstants.worldMaxX,
     this.groundY = GameConstants.groundSurfaceY,
     this.showDebugOverlay = false,
-  })  : _componentSprites = componentSprites,
-        _linearVelocity = 0.0,
-        _truckWheelAngleRad = 0.0,
-        _trailerWheelAngleRad = 0.0,
-        _articulationAngleRad = 0.0,
-        _rampDeployRatio = 0.0,
-        _isCargoLoaded = false,
-        _isCargoSecured = false,
-        _selectedCargoType = LowboyCargoType.compactExcavator,
-        _cargoAnimProgress = 1.0,
-        _isCargoTransitioning = false,
-        _isUnloadingTransition = false,
-        tractorComponent = HeavyHaulTractorComponent(componentSprites: componentSprites),
-        trailerComponent = LowboyTrailerComponent(componentSprites: componentSprites),
-        super(
-          position: position ?? Vector2(1200.0, GameConstants.groundSurfaceY),
-          size: Vector2(
-            VehicleScaleConfig.heavyHaul.componentWidth,
-            VehicleScaleConfig.heavyHaul.componentHeight,
-          ),
-          anchor: Anchor.bottomCenter,
-        );
+  }) : _componentSprites = componentSprites,
+       _linearVelocity = 0.0,
+       _truckWheelAngleRad = 0.0,
+       _trailerWheelAngleRad = 0.0,
+       _articulationAngleRad = 0.0,
+       _rampDeployRatio = 0.0,
+       _isCargoLoaded = false,
+       _isCargoSecured = false,
+       _selectedCargoType = LowboyCargoType.compactExcavator,
+       _cargoAnimProgress = 1.0,
+       _isCargoTransitioning = false,
+       _isUnloadingTransition = false,
+       tractorComponent = HeavyHaulTractorComponent(
+         componentSprites: componentSprites,
+       ),
+       trailerComponent = LowboyTrailerComponent(
+         componentSprites: componentSprites,
+       ),
+       super(
+         position: position ?? Vector2(1200.0, GameConstants.groundSurfaceY),
+         size: Vector2(
+           VehicleScaleConfig.heavyHaul.componentWidth,
+           VehicleScaleConfig.heavyHaul.componentHeight,
+         ),
+         anchor: Anchor.bottomCenter,
+       );
 
   Map<String, Sprite>? _componentSprites;
   Map<String, Sprite>? get componentSprites => _componentSprites;
@@ -64,9 +68,14 @@ class HeavyHaulComponent extends PositionComponent {
   final HeavyHaulTractorComponent tractorComponent;
   final LowboyTrailerComponent trailerComponent;
 
+  static const double reverseSpeedRatio = 0.58;
+  static const double reverseAccelerationRatio = 0.75;
+
   final double maxSpeed;
   final double acceleration;
   final double deceleration;
+  double get reverseMaxSpeed => maxSpeed * reverseSpeedRatio;
+  double get reverseAcceleration => acceleration * reverseAccelerationRatio;
   final double minWorldX;
   final double maxWorldX;
   double groundY;
@@ -83,7 +92,8 @@ class HeavyHaulComponent extends PositionComponent {
   double _linearVelocity;
   double _truckWheelAngleRad;
   double _trailerWheelAngleRad;
-  double _articulationAngleRad; // -0.45 rad to +0.45 rad fifth-wheel hitch articulation
+  double
+  _articulationAngleRad; // -0.45 rad to +0.45 rad fifth-wheel hitch articulation
   double _rampDeployRatio; // 0.0 (raised) to 1.0 (extended to ground)
 
   // Secured Transported Equipment Cargo
@@ -125,6 +135,20 @@ class HeavyHaulComponent extends PositionComponent {
     return true;
   }
 
+  /// Active safety interlock feedback when movement is attempted while blocked.
+  String? get activeInterlockWarning {
+    if (input.brake || (!input.moveForward && !input.moveReverse)) {
+      return null;
+    }
+    if (_rampDeployRatio > 1e-4) {
+      return 'RAISE RAMPS BEFORE MOVING';
+    }
+    if (_isCargoLoaded && !_isCargoSecured) {
+      return 'SECURE CARGO BEFORE MOVING';
+    }
+    return null;
+  }
+
   static const double masterScale = 0.20;
 
   /// Calculates exact world coordinate of Lowboy trailer loading deck center.
@@ -156,7 +180,8 @@ class HeavyHaulComponent extends PositionComponent {
   /// Cycles through available cargo types when trailer is empty.
   void cycleCargoType() {
     if (_isCargoLoaded || _isCargoTransitioning) return;
-    final nextIndex = (_selectedCargoType.index + 1) % LowboyCargoType.values.length;
+    final nextIndex =
+        (_selectedCargoType.index + 1) % LowboyCargoType.values.length;
     selectCargoType(LowboyCargoType.values[nextIndex]);
   }
 
@@ -281,12 +306,14 @@ class HeavyHaulComponent extends PositionComponent {
     // 3. Drive Locomotion & Steering Physics (Strict Mechanical Interlock: Ramps stowed & Cargo secured)
     final canMove = isTransportMovementAllowed;
     double targetVel = 0.0;
+    var activeAccel = acceleration;
 
     if (canMove) {
       if (input.moveForward && !input.brake) {
         targetVel = maxSpeed;
       } else if (input.moveReverse && !input.brake) {
-        targetVel = -maxSpeed;
+        targetVel = -reverseMaxSpeed;
+        activeAccel = reverseAcceleration;
       }
     } else {
       // Interlock Active: Immediately zero out residual velocity & prohibit transport movement
@@ -297,20 +324,26 @@ class HeavyHaulComponent extends PositionComponent {
     if (input.brake) {
       targetVel = 0.0;
       if (_linearVelocity > 0) {
-        _linearVelocity = math.max(0.0, _linearVelocity - deceleration * safeDt);
+        _linearVelocity = math.max(
+          0.0,
+          _linearVelocity - deceleration * safeDt,
+        );
       } else if (_linearVelocity < 0) {
-        _linearVelocity = math.min(0.0, _linearVelocity + deceleration * safeDt);
+        _linearVelocity = math.min(
+          0.0,
+          _linearVelocity + deceleration * safeDt,
+        );
       }
     } else {
       if (_linearVelocity < targetVel) {
         _linearVelocity = math.min(
           targetVel,
-          _linearVelocity + acceleration * safeDt,
+          _linearVelocity + activeAccel * safeDt,
         );
       } else if (_linearVelocity > targetVel) {
         _linearVelocity = math.max(
           targetVel,
-          _linearVelocity - acceleration * safeDt,
+          _linearVelocity - activeAccel * safeDt,
         );
       }
     }
@@ -341,7 +374,8 @@ class HeavyHaulComponent extends PositionComponent {
     // Update wheel rotation
     if (_linearVelocity.abs() > 0.1) {
       _truckWheelAngleRad += (_linearVelocity / truckWheelRadiusPx) * safeDt;
-      _trailerWheelAngleRad += (_linearVelocity / trailerWheelRadiusPx) * safeDt;
+      _trailerWheelAngleRad +=
+          (_linearVelocity / trailerWheelRadiusPx) * safeDt;
     }
   }
 

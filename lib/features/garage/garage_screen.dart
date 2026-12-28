@@ -204,7 +204,11 @@ class GarageScreen extends StatelessWidget {
                                         Center(
                                           child: VehicleShowcaseArtwork(
                                             vehicleType: displayDef.type,
-                                            height: 150,
+                                            height:
+                                                (MediaQuery.sizeOf(context)
+                                                            .height *
+                                                        0.21)
+                                                    .clamp(92.0, 150.0),
                                           ),
                                         ),
                                         const SizedBox(height: 10),

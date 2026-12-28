@@ -86,7 +86,7 @@ void main() {
         ex.update(1.0 / 60.0);
       }
       expect(ex.position.x, lessThan(0.0));
-      expect(ex.currentVelocityX, closeTo(-140.0, 1.0));
+      expect(ex.currentVelocityX, closeTo(-105.0, 1.0));
       expect(ex.position.y, GameConstants.groundSurfaceY);
 
       // 4. Respects configured world boundaries cleanly

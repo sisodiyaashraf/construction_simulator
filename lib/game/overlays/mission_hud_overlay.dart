@@ -177,7 +177,11 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       if (!ui.isHudCollapsed) ...[
                         const SizedBox(height: 5),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 155),
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height < 400
+                                ? 96.0
+                                : 155.0,
+                          ),
                           child: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,

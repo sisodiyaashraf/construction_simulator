@@ -38,7 +38,15 @@ void main() {
       );
       await tester.pump();
       await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        for (final element in find.byType(Image).evaluate()) {
+          if (!element.mounted) continue;
+          final img = element.widget as Image;
+          await precacheImage(
+            img.image,
+            element,
+            onError: (_, _) {},
+          );
+        }
       });
       await tester.pump();
       await expectLater(
