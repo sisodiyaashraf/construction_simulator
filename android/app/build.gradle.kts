@@ -31,7 +31,32 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        }
+        maybeCreate("profile").apply {
+            manifestPlaceholders["admobAppId"] =
+                (project.findProperty("ADMOB_ANDROID_APP_ID") as String?)
+                    ?: System.getenv("ADMOB_ANDROID_APP_ID")
+                    ?: "ca-app-pub-3940256099942544~3347511713"
+        }
         release {
+            val releaseAdmobAppId =
+                (project.findProperty("ADMOB_ANDROID_APP_ID") as String?)
+                    ?: System.getenv("ADMOB_ANDROID_APP_ID")
+                    ?: ""
+            val isReleaseTask = gradle.startParameter.taskNames.any {
+                it.contains("Release", ignoreCase = true)
+            }
+            if (isReleaseTask &&
+                (releaseAdmobAppId.isBlank() ||
+                    releaseAdmobAppId == "ca-app-pub-3940256099942544~3347511713")
+            ) {
+                throw GradleException(
+                    "Missing or test ADMOB_ANDROID_APP_ID for release build. Pass -PADMOB_ANDROID_APP_ID=<your-production-app-id>."
+                )
+            }
+            manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")

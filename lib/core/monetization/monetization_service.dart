@@ -79,6 +79,19 @@ class MonetizationService {
     if (_disposed || _initializing || !config.adsEnabled) return;
     _initializing = true;
     try {
+      if (!config.isTestMode && !config.hasValidProductionIds) {
+        _emit(
+          snapshot.copyWith(
+            sdkInitialized: false,
+            rewardedState: AdLoadState.unavailable,
+            interstitialState: AdLoadState.unavailable,
+            lastError:
+                'Missing or test AdMob IDs in production configuration; ad SDK disabled.',
+          ),
+        );
+        return;
+      }
+
       AdConsentState consent;
       try {
         consent = await _consentGateway.requestConsentUpdate();
@@ -88,7 +101,11 @@ class MonetizationService {
 
       if (_disposed) return;
       final privacyRequired = await _consentGateway.isPrivacyOptionsRequired();
-      final canRequest = await _consentGateway.canRequestAds();
+      final canRequest =
+          consent != AdConsentState.unknown &&
+          consent != AdConsentState.pending &&
+          consent != AdConsentState.denied &&
+          await _consentGateway.canRequestAds();
       if (_disposed) return;
 
       if (!canRequest) {
@@ -104,14 +121,16 @@ class MonetizationService {
         return;
       }
 
-      bool sdkOk = false;
+      bool sdkOk = snapshot.sdkInitialized;
       String? err;
-      try {
-        sdkOk = await _sdkGateway.initializeSdk();
-        if (!sdkOk) err = 'Ad SDK initialization returned false';
-      } catch (e) {
-        sdkOk = false;
-        err = e.toString();
+      if (!sdkOk) {
+        try {
+          sdkOk = await _sdkGateway.initializeSdk();
+          if (!sdkOk) err = 'Ad SDK initialization returned false';
+        } catch (e) {
+          sdkOk = false;
+          err = e.toString();
+        }
       }
 
       if (_disposed) return;
@@ -128,6 +147,19 @@ class MonetizationService {
     } finally {
       _initializing = false;
     }
+  }
+
+  /// Consent-gated pre-check before any future ad load/request.
+  Future<bool> canRequestAdsNow() async {
+    if (_disposed || !config.adsEnabled) return false;
+    if (!config.isTestMode && !config.hasValidProductionIds) return false;
+    if (!snapshot.sdkInitialized) return false;
+    if (snapshot.consentState == AdConsentState.unknown ||
+        snapshot.consentState == AdConsentState.pending ||
+        snapshot.consentState == AdConsentState.denied) {
+      return false;
+    }
+    return await _consentGateway.canRequestAds();
   }
 
   /// Allows users to review or update privacy choices when required.

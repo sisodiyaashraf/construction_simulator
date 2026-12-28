@@ -29,8 +29,10 @@ class AdConfig {
 
   /// Resolves configuration from `--dart-define` flags without source rewrites.
   ///
-  /// Defaults to [AdConfig.test] unless `ADMOB_PRODUCTION=true` is supplied
-  /// alongside non-empty production unit IDs.
+  /// Defaults to [AdConfig.test] unless `ADMOB_PRODUCTION=true` is supplied.
+  /// When `ADMOB_PRODUCTION=true`, never falls back silently to Google test IDs;
+  /// missing/test IDs leave [hasValidProductionIds] false so [MonetizationService]
+  /// fails safely with a clear diagnostic.
   factory AdConfig.fromEnvironment() {
     const isProd = bool.fromEnvironment('ADMOB_PRODUCTION', defaultValue: false);
     if (!isProd) {
@@ -39,9 +41,6 @@ class AdConfig {
     const appId = String.fromEnvironment('ADMOB_ANDROID_APP_ID');
     const rewardedId = String.fromEnvironment('ADMOB_REWARDED_UNIT_ID');
     const interstitialId = String.fromEnvironment('ADMOB_INTERSTITIAL_UNIT_ID');
-    if (appId.isEmpty || rewardedId.isEmpty || interstitialId.isEmpty) {
-      return AdConfig.test();
-    }
     return const AdConfig(
       environment: AdEnvironment.production,
       androidAppId: appId,
