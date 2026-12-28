@@ -70,6 +70,12 @@ class PlayerWallet {
   static String firstCompletionTransactionId(String missionId) =>
       'first_complete:$missionId';
 
+  static String rewardedAdBonusTransactionId(
+    String missionId,
+    int completionGeneration,
+  ) =>
+      'rewarded_ad_bonus:$missionId:$completionGeneration';
+
   bool hasTransaction(String transactionId) =>
       _transactions.containsKey(transactionId);
 

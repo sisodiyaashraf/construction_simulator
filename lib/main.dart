@@ -117,6 +117,7 @@ class _ConstructionSimulatorAppState extends State<ConstructionSimulatorApp>
 
   late final ConstructionGame _game = ConstructionGame(
     deferSecondaryVehiclePreload: true,
+    monetizationService: _monetizationService,
     terrainArchiveBackend: widget.terrainArchiveBackend,
     soilStateArchiveBackend: widget.soilStateArchiveBackend,
     worldStateArchiveBackend: widget.worldStateArchiveBackend,

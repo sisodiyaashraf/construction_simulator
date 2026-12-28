@@ -273,6 +273,36 @@ class CampaignManager implements MissionCampaignDelegate {
     _publishUi();
   }
 
+  int get worldGeneration => _worldGeneration;
+
+  bool hasClaimedRewardedAdBonus(String transactionId) =>
+      _wallet.hasTransaction(transactionId);
+
+  /// Grants an optional rewarded-ad bonus once for a completed mission instance.
+  /// Completely separate from normal first-completion mission rewards.
+  bool grantRewardedAdBonus({
+    required String missionId,
+    required String transactionId,
+    required int amount,
+  }) {
+    if (missionId.trim().isEmpty ||
+        transactionId.trim().isEmpty ||
+        amount <= 0) {
+      return false;
+    }
+    final granted = _wallet.grantReward(
+      transactionId: transactionId,
+      missionId: missionId,
+      amount: amount,
+      worldGeneration: _worldGeneration,
+    );
+    if (!granted) return false;
+    _dirty = true;
+    queueCampaignCheckpoint(force: true);
+    _publishUi();
+    return true;
+  }
+
   @override
   ({int coinsGranted, String? unlockedNextTitle}) onMissionCompleted(
     MissionConfig completedConfig,

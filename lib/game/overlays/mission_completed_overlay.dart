@@ -2,11 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/monetization/monetization_service.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
+import '../missions/mission_state.dart';
+import '../missions/player_wallet.dart';
 
 /// Compact reward & completion dialog shown once all Mission 01 objectives pass.
-class MissionCompletedOverlayWidget extends StatelessWidget {
+class MissionCompletedOverlayWidget extends StatefulWidget {
   const MissionCompletedOverlayWidget({
     required this.game,
     this.onReturnCampaign,
@@ -19,7 +22,58 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
   final VoidCallback? onReturnHome;
 
   @override
+  State<MissionCompletedOverlayWidget> createState() =>
+      _MissionCompletedOverlayWidgetState();
+}
+
+class _MissionCompletedOverlayWidgetState
+    extends State<MissionCompletedOverlayWidget> {
+  bool _isLoadingAd = false;
+  String? _adFeedback;
+
+  Future<void> _onWatchRewardedAd(String missionId, String txId) async {
+    final monetization = widget.game.monetizationService;
+    if (_isLoadingAd || monetization == null) return;
+    setState(() {
+      _isLoadingAd = true;
+      _adFeedback = null;
+    });
+
+    final result = await monetization.showRewardedBonusAd(
+      transactionId: txId,
+      isAlreadyClaimed: widget.game.campaignManager.hasClaimedRewardedAdBonus,
+      onVerifiedReward: (id, amount) {
+        final granted = widget.game.campaignManager.grantRewardedAdBonus(
+          missionId: missionId,
+          transactionId: id,
+          amount: amount,
+        );
+        if (granted) {
+          widget.game.missionManager.notifyUiChanged();
+        }
+        return granted;
+      },
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _isLoadingAd = false;
+      if (result.rewardEarned) {
+        _adFeedback =
+            '+${result.rewardAmount} BONUS COINS CREDITED';
+      } else if (result.shown && !result.rewardEarned) {
+        _adFeedback = 'Ad dismissed before reward was earned.';
+      } else {
+        _adFeedback = result.errorMessage ?? 'Rewarded ad unavailable.';
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final game = widget.game;
+    final onReturnCampaign = widget.onReturnCampaign;
+    final onReturnHome = widget.onReturnHome;
     return Align(
       alignment: const Alignment(0.0, -0.08),
       child: LayoutBuilder(
@@ -209,9 +263,142 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                             ),
                           ),
                         ],
+                        if (game.monetizationService != null &&
+                            p.state == MissionState.completed) ...[
+                          const SizedBox(height: 8),
+                          () {
+                            final txId =
+                                PlayerWallet.rewardedAdBonusTransactionId(
+                              cfg.missionId,
+                              game.campaignManager.worldGeneration,
+                            );
+                            final claimed = game.campaignManager
+                                .hasClaimedRewardedAdBonus(txId);
+                            return Container(
+                              key: const ValueKey('rewarded_bonus_card'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black26,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: claimed
+                                      ? Colors.lightGreenAccent.withAlpha(140)
+                                      : Colors.amberAccent.withAlpha(120),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      Text(
+                                        claimed
+                                            ? 'BONUS CLAIMED (+${MonetizationService.defaultRewardedBonusCoins} COINS)'
+                                            : 'BONUS: +${MonetizationService.defaultRewardedBonusCoins} COINS',
+                                        style: TextStyle(
+                                          color: claimed
+                                              ? Colors.lightGreenAccent
+                                              : Colors.amberAccent,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: 'monospace',
+                                        ),
+                                      ),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: OutlinedButton.icon(
+                                          key: const ValueKey(
+                                            'mission_btn_watch_bonus_ad',
+                                          ),
+                                          onPressed: (claimed || _isLoadingAd)
+                                              ? null
+                                              : () => _onWatchRewardedAd(
+                                                    cfg.missionId,
+                                                    txId,
+                                                  ),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.amberAccent,
+                                            side: BorderSide(
+                                              color: claimed
+                                                  ? Colors.white24
+                                                  : Colors.amberAccent,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            minimumSize: const Size(0, 28),
+                                          ),
+                                          icon: _isLoadingAd
+                                              ? const SizedBox(
+                                                  width: 12,
+                                                  height: 12,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 1.8,
+                                                    color: Colors.amberAccent,
+                                                  ),
+                                                )
+                                              : Icon(
+                                                  claimed
+                                                      ? Icons.check_circle
+                                                      : Icons.ondemand_video,
+                                                  size: 13,
+                                                ),
+                                          label: Text(
+                                            claimed
+                                                ? 'CLAIMED'
+                                                : (_isLoadingAd
+                                                      ? 'LOADING...'
+                                                      : 'Watch Ad for Bonus Coins'),
+                                            style: const TextStyle(
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.bold,
+                                              fontFamily: 'monospace',
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (_adFeedback != null) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _adFeedback!,
+                                      key: const ValueKey(
+                                        'rewarded_bonus_feedback',
+                                      ),
+                                      style: TextStyle(
+                                        color: claimed
+                                            ? Colors.lightGreenAccent
+                                            : Colors.white70,
+                                        fontSize: 9,
+                                        fontFamily: 'monospace',
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          }(),
+                        ],
                         const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: math.max(0.0, maxW - 28.0),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             TextButton.icon(
                               key: const ValueKey(
@@ -220,7 +407,7 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                               onPressed: () {
                                 game.missionManager.dismissCompletionModal();
                                 if (onReturnCampaign != null) {
-                                  onReturnCampaign!();
+                                  onReturnCampaign();
                                 } else {
                                   game.campaignManager.openSelection();
                                 }
@@ -285,7 +472,7 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                                 key: const ValueKey('mission_btn_completed_home'),
                                 onPressed: () {
                                   game.missionManager.dismissCompletionModal();
-                                  onReturnHome!();
+                                  onReturnHome();
                                 },
                                 icon: const Icon(
                                   Icons.home_outlined,
@@ -336,6 +523,8 @@ class MissionCompletedOverlayWidget extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                    ),
                       ],
                     ),
                   ),

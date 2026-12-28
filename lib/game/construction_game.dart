@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import '../core/config/game_config.dart';
 import '../core/constants/game_constants.dart';
+import '../core/monetization/monetization_service.dart';
 import '../data/repositories/game_asset_repository.dart';
 import '../systems/audio/game_audio.dart';
 import '../systems/input/excavator_operator_input.dart';
@@ -150,7 +151,8 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     this.usePersistentArchive = true,
     this.autoPreload = true,
     this.deferSecondaryVehiclePreload = false,
-  })  : config = config ?? const GameConfig(),
+    this.monetizationService,
+  }) : config = config ?? const GameConfig(),
         assetRepository = assetRepository ?? GameAssetRepository(),
         operatorInput = operatorInput ?? ExcavatorOperatorInput(),
         audioController = GameAudioController(
@@ -198,6 +200,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   final bool autoPreload;
   final bool deferSecondaryVehiclePreload;
   final bool usePersistentArchive;
+  final MonetizationService? monetizationService;
   GameConfig config;
   final GameAssetRepository assetRepository;
   final ExcavatorOperatorInput operatorInput;

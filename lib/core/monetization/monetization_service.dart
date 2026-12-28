@@ -62,10 +62,13 @@ class MonetizationService {
   final ValueNotifier<MonetizationSnapshot> stateNotifier =
       ValueNotifier<MonetizationSnapshot>(const MonetizationSnapshot());
 
+  static const int defaultRewardedBonusCoins = 150;
+
   final Set<String> _processedRewardTransactions = <String>{};
   DateTime? _lastInterstitialShownAt;
   bool _disposed = false;
   bool _initializing = false;
+  bool _rewardedFlowInProgress = false;
 
   MonetizationSnapshot get snapshot => stateNotifier.value;
 
@@ -170,7 +173,7 @@ class MonetizationService {
     _emit(snapshot.copyWith(consentState: updated));
   }
 
-  /// Verifies and deduplicates a future rewarded-ad callback transaction.
+  /// Verifies and deduplicates a rewarded-ad callback transaction.
   ///
   /// Returns `true` only if the ad actually earned a reward and [transactionId]
   /// has not already been claimed.
@@ -180,6 +183,135 @@ class MonetizationService {
   }) {
     if (_disposed || !rewardEarned || transactionId.isEmpty) return false;
     return _processedRewardTransactions.add(transactionId);
+  }
+
+  /// Loads and displays a rewarded ad for a completed mission bonus.
+  ///
+  /// Never blocks gameplay, enforces consent gating, prevents duplicate concurrent
+  /// requests, and invokes [onVerifiedReward] at most once per [transactionId]
+  /// only after Google's verified reward callback fires.
+  Future<RewardedAdResult> showRewardedBonusAd({
+    required String transactionId,
+    int bonusAmount = defaultRewardedBonusCoins,
+    bool Function(String txId)? isAlreadyClaimed,
+    bool Function(String txId, int amount)? onVerifiedReward,
+  }) async {
+    if (_disposed || _rewardedFlowInProgress || transactionId.isEmpty) {
+      return const RewardedAdResult(
+        shown: false,
+        rewardEarned: false,
+        errorMessage: 'Rewarded ad request ignored.',
+      );
+    }
+    if (isAlreadyClaimed?.call(transactionId) == true ||
+        _processedRewardTransactions.contains(transactionId)) {
+      return RewardedAdResult(
+        shown: false,
+        rewardEarned: false,
+        transactionId: transactionId,
+        errorMessage: 'Bonus already claimed for this mission completion.',
+      );
+    }
+
+    _rewardedFlowInProgress = true;
+    try {
+      if (!snapshot.sdkInitialized && !_initializing) {
+        await initialize();
+      }
+      if (!await canRequestAdsNow()) {
+        _emit(snapshot.copyWith(rewardedState: AdLoadState.unavailable));
+        return RewardedAdResult(
+          shown: false,
+          rewardEarned: false,
+          transactionId: transactionId,
+          errorMessage: 'Rewarded ad unavailable.',
+        );
+      }
+
+      _emit(snapshot.copyWith(rewardedState: AdLoadState.loading));
+      final loaded = await _sdkGateway.preloadRewardedAd(
+        config.rewardedAdUnitId,
+        nonPersonalizedOnly: snapshot.nonPersonalizedOnly,
+      );
+      if (_disposed || !loaded) {
+        _emit(
+          snapshot.copyWith(
+            rewardedState: AdLoadState.failed,
+            lastError: 'Rewarded ad failed to load.',
+          ),
+        );
+        return RewardedAdResult(
+          shown: false,
+          rewardEarned: false,
+          transactionId: transactionId,
+          errorMessage: 'Rewarded ad failed to load.',
+        );
+      }
+
+      _emit(snapshot.copyWith(rewardedState: AdLoadState.showing));
+      final result = await _sdkGateway.showRewardedAd(
+        transactionId: transactionId,
+        bonusAmount: bonusAmount,
+      );
+
+      if (_disposed) {
+        return const RewardedAdResult(
+          shown: false,
+          rewardEarned: false,
+          errorMessage: 'Monetization service disposed.',
+        );
+      }
+
+      if (!result.shown) {
+        _emit(
+          snapshot.copyWith(
+            rewardedState: AdLoadState.failed,
+            lastError: result.errorMessage ?? 'Rewarded ad failed to display.',
+          ),
+        );
+        return result;
+      }
+
+      if (result.rewardEarned &&
+          claimRewardTransaction(transactionId, rewardEarned: true)) {
+        final credited =
+            onVerifiedReward?.call(transactionId, bonusAmount) ?? true;
+        _emit(
+          snapshot.copyWith(
+            rewardedState: AdLoadState.idle,
+            lastError: null,
+          ),
+        );
+        return RewardedAdResult(
+          shown: true,
+          rewardEarned: credited,
+          transactionId: transactionId,
+          rewardAmount: credited ? bonusAmount : 0,
+        );
+      }
+
+      _emit(snapshot.copyWith(rewardedState: AdLoadState.idle, lastError: null));
+      return RewardedAdResult(
+        shown: true,
+        rewardEarned: false,
+        transactionId: transactionId,
+      );
+    } catch (e) {
+      _emit(
+        snapshot.copyWith(
+          rewardedState: AdLoadState.failed,
+          lastError: e.toString(),
+        ),
+      );
+      return RewardedAdResult(
+        shown: false,
+        rewardEarned: false,
+        transactionId: transactionId,
+        errorMessage: e.toString(),
+      );
+    } finally {
+      _rewardedFlowInProgress = false;
+    }
   }
 
   /// Evaluates planned interstitial pacing (1 per 3 completed missions, 3-min cooldown).

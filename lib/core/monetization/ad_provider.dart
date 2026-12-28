@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Lifecycle & availability states for ad placements.
@@ -40,12 +42,17 @@ abstract class AdSdkGateway {
     String adUnitId, {
     required bool nonPersonalizedOnly,
   });
+  Future<RewardedAdResult> showRewardedAd({
+    required String transactionId,
+    required int bonusAmount,
+  });
   void dispose();
 }
 
-/// Production Google Mobile Ads SDK wrapper (foundation only in Stage 18.7.0).
+/// Production Google Mobile Ads SDK wrapper.
 class GoogleMobileAdsGateway implements AdSdkGateway {
   bool _disposed = false;
+  RewardedAd? _rewardedAd;
 
   @override
   Future<bool> initializeSdk() async {
@@ -63,8 +70,106 @@ class GoogleMobileAdsGateway implements AdSdkGateway {
     String adUnitId, {
     required bool nonPersonalizedOnly,
   }) async {
-    // Stage 18.7.0 foundation: ad loading/display wired in Stage 18.7.1+.
-    return false;
+    if (_disposed) return false;
+    _rewardedAd?.dispose();
+    _rewardedAd = null;
+    final completer = Completer<bool>();
+    try {
+      await RewardedAd.load(
+        adUnitId: adUnitId,
+        request: AdRequest(nonPersonalizedAds: nonPersonalizedOnly),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (_disposed) {
+              ad.dispose();
+              if (!completer.isCompleted) completer.complete(false);
+              return;
+            }
+            _rewardedAd = ad;
+            if (!completer.isCompleted) completer.complete(true);
+          },
+          onAdFailedToLoad: (error) {
+            if (!completer.isCompleted) completer.complete(false);
+          },
+        ),
+      );
+      return await completer.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => false,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<RewardedAdResult> showRewardedAd({
+    required String transactionId,
+    required int bonusAmount,
+  }) async {
+    final ad = _rewardedAd;
+    _rewardedAd = null;
+    if (_disposed || ad == null) {
+      ad?.dispose();
+      return const RewardedAdResult(
+        shown: false,
+        rewardEarned: false,
+        errorMessage: 'Rewarded ad is not loaded.',
+      );
+    }
+
+    final completer = Completer<RewardedAdResult>();
+    var earned = false;
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (dismissedAd) {
+        dismissedAd.dispose();
+        if (!completer.isCompleted) {
+          completer.complete(
+            RewardedAdResult(
+              shown: true,
+              rewardEarned: earned,
+              transactionId: transactionId,
+              rewardAmount: earned ? bonusAmount : 0,
+            ),
+          );
+        }
+      },
+      onAdFailedToShowFullScreenContent: (failedAd, error) {
+        failedAd.dispose();
+        if (!completer.isCompleted) {
+          completer.complete(
+            RewardedAdResult(
+              shown: false,
+              rewardEarned: false,
+              transactionId: transactionId,
+              errorMessage: error.message,
+            ),
+          );
+        }
+      },
+    );
+
+    try {
+      await ad.show(
+        onUserEarnedReward: (_, reward) {
+          earned = true;
+        },
+      );
+    } catch (e) {
+      ad.dispose();
+      if (!completer.isCompleted) {
+        completer.complete(
+          RewardedAdResult(
+            shown: false,
+            rewardEarned: false,
+            transactionId: transactionId,
+            errorMessage: e.toString(),
+          ),
+        );
+      }
+    }
+    return completer.future;
   }
 
   @override
@@ -72,13 +177,15 @@ class GoogleMobileAdsGateway implements AdSdkGateway {
     String adUnitId, {
     required bool nonPersonalizedOnly,
   }) async {
-    // Stage 18.7.0 foundation: ad loading/display wired in Stage 18.7.2+.
+    // Stage 18.7.2+: interstitial placement not active in Stage 18.7.1.
     return false;
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _rewardedAd?.dispose();
+    _rewardedAd = null;
   }
 }
 
@@ -89,15 +196,21 @@ class MockAdSdkGateway implements AdSdkGateway {
     this.rewardedAvailable = true,
     this.interstitialAvailable = true,
     this.shouldThrowOnInit = false,
+    this.rewardedShowResult,
+    this.onShowRewarded,
   });
 
   bool initSuccess;
   bool rewardedAvailable;
   bool interstitialAvailable;
   bool shouldThrowOnInit;
+  RewardedAdResult? rewardedShowResult;
+  Future<RewardedAdResult> Function(String transactionId, int bonusAmount)?
+      onShowRewarded;
 
   int initializeCalls = 0;
   int rewardedPreloadCalls = 0;
+  int rewardedShowCalls = 0;
   int interstitialPreloadCalls = 0;
   bool? lastNonPersonalizedOnly;
   bool isDisposed = false;
@@ -119,6 +232,24 @@ class MockAdSdkGateway implements AdSdkGateway {
     rewardedPreloadCalls++;
     lastNonPersonalizedOnly = nonPersonalizedOnly;
     return rewardedAvailable;
+  }
+
+  @override
+  Future<RewardedAdResult> showRewardedAd({
+    required String transactionId,
+    required int bonusAmount,
+  }) async {
+    rewardedShowCalls++;
+    if (onShowRewarded != null) {
+      return onShowRewarded!(transactionId, bonusAmount);
+    }
+    return rewardedShowResult ??
+        RewardedAdResult(
+          shown: true,
+          rewardEarned: true,
+          transactionId: transactionId,
+          rewardAmount: bonusAmount,
+        );
   }
 
   @override
