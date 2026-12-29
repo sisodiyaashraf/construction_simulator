@@ -7,7 +7,9 @@ import '../gameplay/loading_screen.dart';
 import '../garage/garage_screen.dart';
 import '../settings/settings_controller.dart';
 import '../settings/settings_screen.dart';
+import 'app_theme.dart';
 import 'home_screen.dart';
+import 'ui_components.dart';
 
 enum AppRoute {
   home,
@@ -88,13 +90,19 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return PopScope(
       canPop: _route == AppRoute.home,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _handleBack();
       },
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
+        duration: reducedMotion
+            ? Duration.zero
+            : AppDesignTokens.transitionDuration,
+        transitionBuilder: reducedMotion
+            ? AnimatedSwitcher.defaultTransitionBuilder
+            : buildGameScreenTransition,
         child: _buildCurrentScreen(),
       ),
     );

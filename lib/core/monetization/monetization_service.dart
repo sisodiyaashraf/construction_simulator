@@ -52,12 +52,15 @@ class MonetizationService {
     required this.config,
     AdConsentGateway? consentGateway,
     AdSdkGateway? sdkGateway,
+    DateTime Function()? clock,
   })  : _consentGateway = consentGateway ?? UmpConsentGateway(),
-        _sdkGateway = sdkGateway ?? GoogleMobileAdsGateway();
+        _sdkGateway = sdkGateway ?? GoogleMobileAdsGateway(),
+        _clock = clock ?? DateTime.now;
 
   final AdConfig config;
   final AdConsentGateway _consentGateway;
   final AdSdkGateway _sdkGateway;
+  final DateTime Function() _clock;
 
   final ValueNotifier<MonetizationSnapshot> stateNotifier =
       ValueNotifier<MonetizationSnapshot>(const MonetizationSnapshot());
@@ -65,10 +68,22 @@ class MonetizationService {
   static const int defaultRewardedBonusCoins = 150;
 
   final Set<String> _processedRewardTransactions = <String>{};
+  int _completedMissionsSinceLastInterstitial = 0;
   DateTime? _lastInterstitialShownAt;
+  String? _lastCountedCompletionTxId;
+  String? _lastDisplayedCompletionTxId;
   bool _disposed = false;
   bool _initializing = false;
   bool _rewardedFlowInProgress = false;
+  bool _interstitialFlowInProgress = false;
+
+  VoidCallback? onInterstitialStateChanged;
+
+  int get completedMissionsSinceLastInterstitial =>
+      _completedMissionsSinceLastInterstitial;
+  DateTime? get lastInterstitialShownAt => _lastInterstitialShownAt;
+  String? get lastCountedCompletionTxId => _lastCountedCompletionTxId;
+  String? get lastDisplayedCompletionTxId => _lastDisplayedCompletionTxId;
 
   MonetizationSnapshot get snapshot => stateNotifier.value;
 
@@ -170,7 +185,38 @@ class MonetizationService {
     if (_disposed) return;
     final updated = await _consentGateway.showPrivacyOptionsForm();
     if (_disposed) return;
-    _emit(snapshot.copyWith(consentState: updated));
+    final privacyRequired = await _consentGateway.isPrivacyOptionsRequired();
+    final canRequest = updated != AdConsentState.unknown &&
+        updated != AdConsentState.pending &&
+        updated != AdConsentState.denied &&
+        await _consentGateway.canRequestAds();
+    if (_disposed) return;
+
+    var sdkOk = snapshot.sdkInitialized;
+    String? err;
+    if (canRequest && !sdkOk) {
+      try {
+        sdkOk = await _sdkGateway.initializeSdk();
+        if (!sdkOk) err = 'Ad SDK initialization returned false';
+      } catch (e) {
+        sdkOk = false;
+        err = e.toString();
+      }
+    }
+    if (_disposed) return;
+
+    _emit(
+      snapshot.copyWith(
+        sdkInitialized: sdkOk,
+        consentState: updated,
+        privacyOptionsRequired: privacyRequired,
+        rewardedState:
+            (canRequest && sdkOk) ? AdLoadState.idle : AdLoadState.unavailable,
+        interstitialState:
+            (canRequest && sdkOk) ? AdLoadState.idle : AdLoadState.unavailable,
+        lastError: err,
+      ),
+    );
   }
 
   /// Verifies and deduplicates a rewarded-ad callback transaction.
@@ -314,6 +360,70 @@ class MonetizationService {
     }
   }
 
+  /// Exports persistent interstitial frequency-cap state for [CampaignSnapshot].
+  Map<String, dynamic> exportInterstitialState() {
+    return <String, dynamic>{
+      'completed_missions': _completedMissionsSinceLastInterstitial,
+      if (_lastInterstitialShownAt != null)
+        'last_shown_epoch_ms':
+            _lastInterstitialShownAt!.toUtc().millisecondsSinceEpoch,
+      if (_lastCountedCompletionTxId != null)
+        'last_counted_tx_id': _lastCountedCompletionTxId,
+      if (_lastDisplayedCompletionTxId != null)
+        'last_displayed_tx_id': _lastDisplayedCompletionTxId,
+    };
+  }
+
+  /// Restores persistent interstitial frequency-cap state safely.
+  void restoreInterstitialState(Map<String, dynamic>? raw) {
+    if (_disposed || raw == null) return;
+    final rawCount = raw['completed_missions'];
+    _completedMissionsSinceLastInterstitial =
+        (rawCount is int && rawCount >= 0) ? rawCount : 0;
+
+    final rawEpoch = raw['last_shown_epoch_ms'];
+    if (rawEpoch is int && rawEpoch > 0) {
+      _lastInterstitialShownAt =
+          DateTime.fromMillisecondsSinceEpoch(rawEpoch, isUtc: true);
+    } else {
+      _lastInterstitialShownAt = null;
+    }
+
+    final rawCounted = raw['last_counted_tx_id'];
+    _lastCountedCompletionTxId =
+        (rawCounted is String && rawCounted.trim().isNotEmpty)
+            ? rawCounted.trim()
+            : null;
+
+    final rawDisplayed = raw['last_displayed_tx_id'];
+    _lastDisplayedCompletionTxId =
+        (rawDisplayed is String && rawDisplayed.trim().isNotEmpty)
+            ? rawDisplayed.trim()
+            : null;
+  }
+
+  /// Records one eligible completed mission toward the interstitial cap.
+  ///
+  /// Deduplicated by [completionInstanceId] so repeated callbacks cannot
+  /// increment the counter twice.
+  bool recordEligibleMissionCompleted(String completionInstanceId) {
+    if (_disposed || completionInstanceId.trim().isEmpty) return false;
+    if (_lastCountedCompletionTxId == completionInstanceId) return false;
+    _lastCountedCompletionTxId = completionInstanceId;
+    _completedMissionsSinceLastInterstitial++;
+    onInterstitialStateChanged?.call();
+    return true;
+  }
+
+  bool _isCooldownSatisfied(DateTime now) {
+    final last = _lastInterstitialShownAt;
+    if (last == null) return true;
+    final elapsed = now.toUtc().difference(last.toUtc());
+    // Clock rollback (negative elapsed) or elapsed < cooldown fails safely.
+    if (elapsed.isNegative) return false;
+    return elapsed >= config.interstitialCooldown;
+  }
+
   /// Evaluates planned interstitial pacing (1 per 3 completed missions, 3-min cooldown).
   bool canOfferInterstitialBreak({
     required int completedMissionsInSession,
@@ -328,12 +438,120 @@ class MonetizationService {
             0) {
       return false;
     }
-    if (_lastInterstitialShownAt != null &&
-        now.difference(_lastInterstitialShownAt!) <
-            config.interstitialCooldown) {
-      return false;
+    return _isCooldownSatisfied(now);
+  }
+
+  /// Safely attempts to show an interstitial at a natural post-completion break.
+  ///
+  /// Never blocks continuation, never runs during active gameplay or incomplete
+  /// missions, never overlaps with a rewarded ad, and only consumes the mission
+  /// allowance / starts cooldown when an interstitial is actually displayed.
+  Future<InterstitialAdResult> maybeShowInterstitialAfterCompletion({
+    required String completionInstanceId,
+    required bool isMissionCompleted,
+    required bool isInActiveGameplay,
+    bool rewardedAdShownForCompletion = false,
+  }) async {
+    if (_disposed ||
+        _interstitialFlowInProgress ||
+        _rewardedFlowInProgress ||
+        !isMissionCompleted ||
+        isInActiveGameplay ||
+        rewardedAdShownForCompletion ||
+        completionInstanceId.trim().isEmpty) {
+      return const InterstitialAdResult(shown: false);
     }
-    return true;
+
+    if (_lastDisplayedCompletionTxId == completionInstanceId) {
+      return const InterstitialAdResult(shown: false);
+    }
+
+    if (_completedMissionsSinceLastInterstitial <
+        config.interstitialEveryNCompletedMissions) {
+      return const InterstitialAdResult(shown: false);
+    }
+
+    final now = _clock();
+    if (!_isCooldownSatisfied(now)) {
+      return const InterstitialAdResult(shown: false);
+    }
+
+    _interstitialFlowInProgress = true;
+    try {
+      if (!snapshot.sdkInitialized && !_initializing) {
+        await initialize();
+      }
+      if (!await canRequestAdsNow()) {
+        _emit(snapshot.copyWith(interstitialState: AdLoadState.unavailable));
+        return const InterstitialAdResult(
+          shown: false,
+          errorMessage: 'Interstitial ad unavailable.',
+        );
+      }
+
+      _emit(snapshot.copyWith(interstitialState: AdLoadState.loading));
+      final loaded = await _sdkGateway.preloadInterstitialAd(
+        config.interstitialAdUnitId,
+        nonPersonalizedOnly: snapshot.nonPersonalizedOnly,
+      );
+      if (_disposed || !loaded) {
+        _emit(
+          snapshot.copyWith(
+            interstitialState: AdLoadState.failed,
+            lastError: 'Interstitial ad failed to load.',
+          ),
+        );
+        return const InterstitialAdResult(
+          shown: false,
+          errorMessage: 'Interstitial ad failed to load.',
+        );
+      }
+
+      _emit(snapshot.copyWith(interstitialState: AdLoadState.showing));
+      final result = await _sdkGateway.showInterstitialAd();
+      if (_disposed) {
+        return const InterstitialAdResult(
+          shown: false,
+          errorMessage: 'Monetization service disposed.',
+        );
+      }
+
+      if (!result.shown) {
+        _emit(
+          snapshot.copyWith(
+            interstitialState: AdLoadState.failed,
+            lastError:
+                result.errorMessage ?? 'Interstitial ad failed to display.',
+          ),
+        );
+        return result;
+      }
+
+      _completedMissionsSinceLastInterstitial = 0;
+      _lastInterstitialShownAt = _clock();
+      _lastDisplayedCompletionTxId = completionInstanceId;
+      onInterstitialStateChanged?.call();
+      _emit(
+        snapshot.copyWith(
+          interstitialState: AdLoadState.idle,
+          lastError: null,
+        ),
+      );
+      return result;
+    } catch (e) {
+      _emit(
+        snapshot.copyWith(
+          interstitialState: AdLoadState.failed,
+          lastError: e.toString(),
+        ),
+      );
+      return InterstitialAdResult(
+        shown: false,
+        errorMessage: e.toString(),
+      );
+    } finally {
+      _interstitialFlowInProgress = false;
+    }
   }
 
   void recordInterstitialBreakShown(DateTime now) {

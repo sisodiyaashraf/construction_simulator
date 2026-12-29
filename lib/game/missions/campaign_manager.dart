@@ -350,6 +350,10 @@ class CampaignManager implements MissionCampaignDelegate {
       }
     }
 
+    // 4. Record eligible completion for interstitial pacing after normal reward
+    //    settlement, deduplicated by completion instance.
+    onEligibleMissionCompleted?.call(completionInstanceIdFor(id));
+
     _dirty = true;
     queueCampaignCheckpoint(force: true);
     _publishUi();
@@ -357,6 +361,12 @@ class CampaignManager implements MissionCampaignDelegate {
       coinsGranted: coinsGranted,
       unlockedNextTitle: unlockedNextTitle,
     );
+  }
+
+  /// Stable completion-instance ID for the active attempt of [missionId].
+  String completionInstanceIdFor(String missionId) {
+    final entry = entryFor(missionId);
+    return 'complete:$missionId:gen$_worldGeneration:att${entry.attemptCount}';
   }
 
   @override
@@ -367,6 +377,10 @@ class CampaignManager implements MissionCampaignDelegate {
 
   Map<String, dynamic>? Function()? garageStateProvider;
   void Function(Map<String, dynamic>? garageState)? onGarageStateRestored;
+  Map<String, dynamic>? Function()? interstitialStateProvider;
+  void Function(Map<String, dynamic>? interstitialState)?
+      onInterstitialStateRestored;
+  void Function(String completionInstanceId)? onEligibleMissionCompleted;
 
   CampaignSnapshot toSnapshot() => CampaignSnapshot(
         worldGeneration: _worldGeneration,
@@ -379,6 +393,7 @@ class CampaignManager implements MissionCampaignDelegate {
         ],
         activeAttempt: missionManager.mission.toSnapshot(),
         garageState: garageStateProvider?.call(),
+        interstitialState: interstitialStateProvider?.call(),
       );
 
   @override
@@ -416,6 +431,7 @@ class CampaignManager implements MissionCampaignDelegate {
       _enforceAllMissionsUnlocked();
 
       onGarageStateRestored?.call(campaignSnap.garageState);
+      onInterstitialStateRestored?.call(campaignSnap.interstitialState);
 
       _wallet.restore(
         balance: campaignSnap.walletBalance,
@@ -444,6 +460,7 @@ class CampaignManager implements MissionCampaignDelegate {
     // Legacy Stage 15.4 -> Stage 15.5 migration
     _initFreshEntries();
     onGarageStateRestored?.call(null);
+    onInterstitialStateRestored?.call(null);
     _wallet.clear();
     final m1 = _registry.firstMission;
     _selectedMissionId = m1.missionId;

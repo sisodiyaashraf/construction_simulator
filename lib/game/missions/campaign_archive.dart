@@ -22,6 +22,7 @@ class CampaignSnapshot {
     required this.entries,
     required this.activeAttempt,
     this.garageState,
+    this.interstitialState,
   });
 
   static const int currentSchemaVersion = 1;
@@ -35,6 +36,7 @@ class CampaignSnapshot {
   final List<MissionCampaignEntry> entries;
   final MissionSnapshot activeAttempt;
   final Map<String, dynamic>? garageState;
+  final Map<String, dynamic>? interstitialState;
 
   Map<String, dynamic> _corePayloadMap() => {
         'schema_version': currentSchemaVersion,
@@ -49,6 +51,7 @@ class CampaignSnapshot {
         'active_attempt': jsonDecode(activeAttempt.encodeJson())
           ..remove('checksum'),
         if (garageState != null) 'garage': garageState,
+        if (interstitialState != null) 'interstitial_state': interstitialState,
       };
 
   /// Serializes this campaign snapshot with a deterministic FNV-1a integrity digest.
@@ -176,6 +179,11 @@ class CampaignSnapshot {
         ? Map<String, dynamic>.from(rawGarage)
         : null;
 
+    final rawInterstitial = decoded['interstitial_state'];
+    final interstitialMap = rawInterstitial is Map<String, dynamic>
+        ? Map<String, dynamic>.from(rawInterstitial)
+        : null;
+
     return CampaignSnapshot(
       schemaVersion: version,
       worldGeneration: gen,
@@ -186,6 +194,7 @@ class CampaignSnapshot {
       entries: List<MissionCampaignEntry>.unmodifiable(entries),
       activeAttempt: attemptSnapshot,
       garageState: garageMap,
+      interstitialState: interstitialMap,
     );
   }
 }

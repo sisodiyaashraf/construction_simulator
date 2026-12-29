@@ -174,6 +174,18 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     configNotifier = ValueNotifier<GameConfig>(this.config);
     world.missionManager.uiNotifier.addListener(_onMissionUiChanged);
     world.campaignManager.uiNotifier.addListener(_onCampaignUiChanged);
+    if (monetizationService != null) {
+      world.campaignManager.interstitialStateProvider =
+          () => monetizationService!.exportInterstitialState();
+      world.campaignManager.onInterstitialStateRestored =
+          (raw) => monetizationService!.restoreInterstitialState(raw);
+      world.campaignManager.onEligibleMissionCompleted = (completionTxId) {
+        monetizationService!.recordEligibleMissionCompleted(completionTxId);
+      };
+      monetizationService!.onInterstitialStateChanged = () {
+        world.campaignManager.queueCampaignCheckpoint(force: true);
+      };
+    }
   }
 
   MissionManager get missionManager => world.missionManager;

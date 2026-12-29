@@ -29,11 +29,15 @@ class MissionCompletedOverlayWidget extends StatefulWidget {
 class _MissionCompletedOverlayWidgetState
     extends State<MissionCompletedOverlayWidget> {
   bool _isLoadingAd = false;
+  bool _isExitingWithInterstitial = false;
+  bool _watchedRewardedAdThisCompletion = false;
   String? _adFeedback;
 
   Future<void> _onWatchRewardedAd(String missionId, String txId) async {
     final monetization = widget.game.monetizationService;
-    if (_isLoadingAd || monetization == null) return;
+    if (_isLoadingAd || _isExitingWithInterstitial || monetization == null) {
+      return;
+    }
     setState(() {
       _isLoadingAd = true;
       _adFeedback = null;
@@ -58,6 +62,9 @@ class _MissionCompletedOverlayWidgetState
     if (!mounted) return;
     setState(() {
       _isLoadingAd = false;
+      if (result.shown) {
+        _watchedRewardedAdThisCompletion = true;
+      }
       if (result.rewardEarned) {
         _adFeedback =
             '+${result.rewardAmount} BONUS COINS CREDITED';
@@ -67,6 +74,39 @@ class _MissionCompletedOverlayWidgetState
         _adFeedback = result.errorMessage ?? 'Rewarded ad unavailable.';
       }
     });
+  }
+
+  Future<void> _continueWithOptionalInterstitial({
+    required String missionId,
+    required bool isCompleted,
+    required VoidCallback proceed,
+  }) async {
+    if (_isLoadingAd || _isExitingWithInterstitial) return;
+    final monetization = widget.game.monetizationService;
+    if (monetization != null &&
+        isCompleted &&
+        !_watchedRewardedAdThisCompletion) {
+      setState(() {
+        _isExitingWithInterstitial = true;
+      });
+      try {
+        await monetization.maybeShowInterstitialAfterCompletion(
+          completionInstanceId:
+              widget.game.campaignManager.completionInstanceIdFor(missionId),
+          isMissionCompleted: isCompleted,
+          isInActiveGameplay: false,
+          rewardedAdShownForCompletion: _watchedRewardedAdThisCompletion,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isExitingWithInterstitial = false;
+          });
+        }
+      }
+    }
+    if (!mounted) return;
+    proceed();
   }
 
   @override
@@ -405,12 +445,18 @@ class _MissionCompletedOverlayWidgetState
                                 'mission_btn_completed_select',
                               ),
                               onPressed: () {
-                                game.missionManager.dismissCompletionModal();
-                                if (onReturnCampaign != null) {
-                                  onReturnCampaign();
-                                } else {
-                                  game.campaignManager.openSelection();
-                                }
+                                _continueWithOptionalInterstitial(
+                                  missionId: cfg.missionId,
+                                  isCompleted: p.state == MissionState.completed,
+                                  proceed: () {
+                                    game.missionManager.dismissCompletionModal();
+                                    if (onReturnCampaign != null) {
+                                      onReturnCampaign();
+                                    } else {
+                                      game.campaignManager.openSelection();
+                                    }
+                                  },
+                                );
                               },
                               icon: const Icon(
                                 Icons.map_rounded,
@@ -438,10 +484,16 @@ class _MissionCompletedOverlayWidgetState
                             TextButton.icon(
                               key: const ValueKey('mission_btn_replay'),
                               onPressed: () {
-                                game.missionManager.dismissCompletionModal();
-                                game.campaignManager.selectMission(
-                                  cfg.missionId,
-                                  openBriefingPanel: true,
+                                _continueWithOptionalInterstitial(
+                                  missionId: cfg.missionId,
+                                  isCompleted: p.state == MissionState.completed,
+                                  proceed: () {
+                                    game.missionManager.dismissCompletionModal();
+                                    game.campaignManager.selectMission(
+                                      cfg.missionId,
+                                      openBriefingPanel: true,
+                                    );
+                                  },
                                 );
                               },
                               icon: const Icon(
@@ -471,8 +523,16 @@ class _MissionCompletedOverlayWidgetState
                               TextButton.icon(
                                 key: const ValueKey('mission_btn_completed_home'),
                                 onPressed: () {
-                                  game.missionManager.dismissCompletionModal();
-                                  onReturnHome();
+                                  _continueWithOptionalInterstitial(
+                                    missionId: cfg.missionId,
+                                    isCompleted:
+                                        p.state == MissionState.completed,
+                                    proceed: () {
+                                      game.missionManager
+                                          .dismissCompletionModal();
+                                      onReturnHome();
+                                    },
+                                  );
                                 },
                                 icon: const Icon(
                                   Icons.home_outlined,
@@ -500,8 +560,14 @@ class _MissionCompletedOverlayWidgetState
                               ),
                             ElevatedButton(
                               key: const ValueKey('mission_btn_continue'),
-                              onPressed:
-                                  game.missionManager.dismissCompletionModal,
+                              onPressed: () {
+                                _continueWithOptionalInterstitial(
+                                  missionId: cfg.missionId,
+                                  isCompleted: p.state == MissionState.completed,
+                                  proceed:
+                                      game.missionManager.dismissCompletionModal,
+                                );
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.lightGreenAccent,
                                 foregroundColor: Colors.black,

@@ -31,6 +31,19 @@ class RewardedAdResult {
   final String? errorMessage;
 }
 
+/// Outcome model for interstitial ad display attempts.
+class InterstitialAdResult {
+  const InterstitialAdResult({
+    required this.shown,
+    this.dismissed = false,
+    this.errorMessage,
+  });
+
+  final bool shown;
+  final bool dismissed;
+  final String? errorMessage;
+}
+
 /// Abstract SDK gateway isolating Google Mobile Ads from game/UI/test code.
 abstract class AdSdkGateway {
   Future<bool> initializeSdk();
@@ -46,6 +59,7 @@ abstract class AdSdkGateway {
     required String transactionId,
     required int bonusAmount,
   });
+  Future<InterstitialAdResult> showInterstitialAd();
   void dispose();
 }
 
@@ -53,6 +67,7 @@ abstract class AdSdkGateway {
 class GoogleMobileAdsGateway implements AdSdkGateway {
   bool _disposed = false;
   RewardedAd? _rewardedAd;
+  InterstitialAd? _interstitialAd;
 
   @override
   Future<bool> initializeSdk() async {
@@ -177,8 +192,90 @@ class GoogleMobileAdsGateway implements AdSdkGateway {
     String adUnitId, {
     required bool nonPersonalizedOnly,
   }) async {
-    // Stage 18.7.2+: interstitial placement not active in Stage 18.7.1.
-    return false;
+    if (_disposed) return false;
+    _interstitialAd?.dispose();
+    _interstitialAd = null;
+    final completer = Completer<bool>();
+    try {
+      await InterstitialAd.load(
+        adUnitId: adUnitId,
+        request: AdRequest(nonPersonalizedAds: nonPersonalizedOnly),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (_disposed) {
+              ad.dispose();
+              if (!completer.isCompleted) completer.complete(false);
+              return;
+            }
+            _interstitialAd = ad;
+            if (!completer.isCompleted) completer.complete(true);
+          },
+          onAdFailedToLoad: (error) {
+            if (!completer.isCompleted) completer.complete(false);
+          },
+        ),
+      );
+      return await completer.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => false,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<InterstitialAdResult> showInterstitialAd() async {
+    final ad = _interstitialAd;
+    _interstitialAd = null;
+    if (_disposed || ad == null) {
+      ad?.dispose();
+      return const InterstitialAdResult(
+        shown: false,
+        errorMessage: 'Interstitial ad is not loaded.',
+      );
+    }
+
+    final completer = Completer<InterstitialAdResult>();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (dismissedAd) {
+        dismissedAd.dispose();
+        if (!completer.isCompleted) {
+          completer.complete(
+            const InterstitialAdResult(
+              shown: true,
+              dismissed: true,
+            ),
+          );
+        }
+      },
+      onAdFailedToShowFullScreenContent: (failedAd, error) {
+        failedAd.dispose();
+        if (!completer.isCompleted) {
+          completer.complete(
+            InterstitialAdResult(
+              shown: false,
+              errorMessage: error.message,
+            ),
+          );
+        }
+      },
+    );
+
+    try {
+      await ad.show();
+    } catch (e) {
+      ad.dispose();
+      if (!completer.isCompleted) {
+        completer.complete(
+          InterstitialAdResult(
+            shown: false,
+            errorMessage: e.toString(),
+          ),
+        );
+      }
+    }
+    return completer.future;
   }
 
   @override
@@ -186,6 +283,8 @@ class GoogleMobileAdsGateway implements AdSdkGateway {
     _disposed = true;
     _rewardedAd?.dispose();
     _rewardedAd = null;
+    _interstitialAd?.dispose();
+    _interstitialAd = null;
   }
 }
 
@@ -198,6 +297,8 @@ class MockAdSdkGateway implements AdSdkGateway {
     this.shouldThrowOnInit = false,
     this.rewardedShowResult,
     this.onShowRewarded,
+    this.interstitialShowResult,
+    this.onShowInterstitial,
   });
 
   bool initSuccess;
@@ -207,11 +308,14 @@ class MockAdSdkGateway implements AdSdkGateway {
   RewardedAdResult? rewardedShowResult;
   Future<RewardedAdResult> Function(String transactionId, int bonusAmount)?
       onShowRewarded;
+  InterstitialAdResult? interstitialShowResult;
+  Future<InterstitialAdResult> Function()? onShowInterstitial;
 
   int initializeCalls = 0;
   int rewardedPreloadCalls = 0;
   int rewardedShowCalls = 0;
   int interstitialPreloadCalls = 0;
+  int interstitialShowCalls = 0;
   bool? lastNonPersonalizedOnly;
   bool isDisposed = false;
 
@@ -260,6 +364,19 @@ class MockAdSdkGateway implements AdSdkGateway {
     interstitialPreloadCalls++;
     lastNonPersonalizedOnly = nonPersonalizedOnly;
     return interstitialAvailable;
+  }
+
+  @override
+  Future<InterstitialAdResult> showInterstitialAd() async {
+    interstitialShowCalls++;
+    if (onShowInterstitial != null) {
+      return onShowInterstitial!();
+    }
+    return interstitialShowResult ??
+        const InterstitialAdResult(
+          shown: true,
+          dismissed: true,
+        );
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/monetization/monetization_service.dart';
 import '../../game/construction_game.dart';
 import '../home/app_theme.dart';
 import 'settings_controller.dart';
@@ -158,6 +159,75 @@ class SettingsScreen extends StatelessWidget {
                                 _applySettings(s.copyWith(showCoordinates: v)),
                           ),
                           const SizedBox(height: 14),
+                          if (game.monetizationService != null)
+                            ValueListenableBuilder<MonetizationSnapshot>(
+                              valueListenable:
+                                  game.monetizationService!.stateNotifier,
+                              builder: (context, monSnap, _) {
+                                if (!monSnap.privacyOptionsRequired) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppUiPalette.surfaceGraphite,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppUiPalette.borderSubtle,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Ad Privacy Choices',
+                                                style: TextStyle(
+                                                  color:
+                                                      AppUiPalette.textPrimary,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              Text(
+                                                'Review or update your advertising consent preferences.',
+                                                style: TextStyle(
+                                                  color: AppUiPalette
+                                                      .textSecondary,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        OutlinedButton(
+                                          key: const ValueKey(
+                                            'settings_btn_privacy_options',
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor:
+                                                AppUiPalette.accentYellow,
+                                            side: const BorderSide(
+                                              color: AppUiPalette.accentYellow,
+                                            ),
+                                          ),
+                                          onPressed: () => game
+                                              .monetizationService!
+                                              .reviewPrivacyChoices(),
+                                          child: const Text('PRIVACY'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(

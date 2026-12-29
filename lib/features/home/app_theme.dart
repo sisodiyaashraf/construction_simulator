@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../game/components/vehicles/vehicle_type.dart';
+import 'ui_components.dart';
 
-/// Shared industrial dark-graphite & construction-yellow palette for Stage 18.2 UI.
+/// Shared industrial dark-graphite & construction-yellow palette for Stage 18.2+ UI.
 class AppUiPalette {
   AppUiPalette._();
 
@@ -11,11 +12,96 @@ class AppUiPalette {
   static const Color surfaceElevated = Color(0xFF202A36);
   static const Color borderSubtle = Color(0xFF2E3B4B);
   static const Color accentYellow = Color(0xFFFFB300);
+  static const Color accentYellowDeep = Color(0xFFE08B00);
   static const Color accentYellowMuted = Color(0x33FFB300);
   static const Color textPrimary = Color(0xFFF3F6FA);
   static const Color textSecondary = Color(0xFFA6B4C4);
+  static const Color textOnAccent = Color(0xFF11151B);
+  static const Color textSubOnAccent = Color(0xFF28303B);
   static const Color statusSuccess = Color(0xFF4CAF50);
   static const Color statusDanger = Color(0xFFE53935);
+}
+
+/// Stage 19.0 reusable design tokens (spacing, radii, typography, gradients, motion).
+class AppDesignTokens {
+  AppDesignTokens._();
+
+  static const double radiusSm = 8.0;
+  static const double radiusMd = 12.0;
+  static const double radiusLg = 16.0;
+
+  static const double spaceXs = 6.0;
+  static const double spaceSm = 10.0;
+  static const double spaceMd = 14.0;
+  static const double spaceLg = 18.0;
+
+  static const Duration entranceDuration = Duration(milliseconds: 420);
+  static const Duration pressDuration = Duration(milliseconds: 95);
+  static const Duration transitionDuration = Duration(milliseconds: 220);
+  static const Duration parallaxDuration = Duration(seconds: 18);
+  static const Duration vehicleIdleDuration = Duration(milliseconds: 3200);
+  static const Duration walletCountDuration = Duration(milliseconds: 450);
+
+  static const LinearGradient surfaceGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF1D2632),
+      Color(0xFF141B23),
+    ],
+  );
+
+  static const LinearGradient showcaseGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFF1F2D3D),
+      Color(0xFF121922),
+    ],
+  );
+
+  static const LinearGradient primaryButtonGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFFFFC107),
+      AppUiPalette.accentYellowDeep,
+    ],
+  );
+
+  static const List<BoxShadow> panelShadow = [
+    BoxShadow(
+      color: Color(0x44000000),
+      blurRadius: 12,
+      offset: Offset(0, 4),
+    ),
+  ];
+
+  static const TextStyle displayHeading = TextStyle(
+    color: AppUiPalette.textPrimary,
+    fontSize: 16,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 1.0,
+  );
+
+  static const TextStyle sectionTitle = TextStyle(
+    color: AppUiPalette.accentYellow,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 1.1,
+  );
+
+  static const TextStyle cardTitle = TextStyle(
+    color: AppUiPalette.textPrimary,
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 0.5,
+  );
+
+  static const TextStyle cardSubtitle = TextStyle(
+    color: AppUiPalette.textSecondary,
+    fontSize: 11,
+  );
 }
 
 /// Approved showcase artwork paths for the 5 active campaign vehicles.
@@ -153,34 +239,7 @@ class AppScreenHeader extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppUiPalette.accentYellowMuted,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: AppUiPalette.accentYellow, width: 1),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.monetization_on,
-                  color: AppUiPalette.accentYellow,
-                  size: 16,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '$walletBalance COINS',
-                  style: const TextStyle(
-                    color: AppUiPalette.accentYellow,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-              ],
-            ),
-          ),
+          AnimatedWalletBadge(balance: walletBalance),
           if (trailing != null) ...[
             const SizedBox(width: 10),
             trailing!,
