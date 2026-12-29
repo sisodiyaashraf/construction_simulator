@@ -160,14 +160,10 @@ class VehicleShowcaseArtwork extends StatelessWidget {
             return child;
           }
           return const Center(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.2,
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(AppUiPalette.accentYellow),
-              ),
+            child: Icon(
+              Icons.precision_manufacturing,
+              color: AppUiPalette.accentYellowMuted,
+              size: 40,
             ),
           );
         },

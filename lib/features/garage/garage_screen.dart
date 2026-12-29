@@ -38,16 +38,17 @@ class _GarageScreenState extends State<GarageScreen>
 
   late final AnimationController _idleController = AnimationController(
     vsync: this,
-    duration: AppDesignTokens.vehicleIdleDuration,
+    duration: const Duration(milliseconds: 1400),
   );
 
   bool _reducedMotion = false;
+  String? _lastAnimatedVehicleId;
 
   @override
   void initState() {
     super.initState();
     _entranceController.forward();
-    _idleController.repeat();
+    _idleController.forward(from: 0.0);
   }
 
   @override
@@ -58,9 +59,7 @@ class _GarageScreenState extends State<GarageScreen>
       _reducedMotion = disableAnims;
       if (_reducedMotion) {
         _entranceController.value = 1.0;
-        _idleController.stop();
-      } else if (!_idleController.isAnimating) {
-        _idleController.repeat();
+        _idleController.value = 1.0;
       }
     }
   }
@@ -114,6 +113,12 @@ class _GarageScreenState extends State<GarageScreen>
                       final displayDef = selectedDef.isCampaignEnabled
                           ? selectedDef
                           : activeDefs.first;
+                      if (_lastAnimatedVehicleId != displayDef.vehicleId) {
+                        _lastAnimatedVehicleId = displayDef.vehicleId;
+                        if (!_reducedMotion && !_idleController.isAnimating) {
+                          _idleController.forward(from: 0.0);
+                        }
+                      }
                       final record = widget.game.garageController.recordFor(
                         displayDef.vehicleId,
                       );
@@ -278,22 +283,23 @@ class _GarageScreenState extends State<GarageScreen>
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
+                                                Wrap(
+                                                  spacing: 8,
+                                                  runSpacing: 6,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.center,
+                                                  alignment:
+                                                      WrapAlignment.spaceBetween,
                                                   children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        displayDef.displayName
-                                                            .toUpperCase(),
-                                                        style: const TextStyle(
-                                                          color: AppUiPalette
-                                                              .textPrimary,
-                                                          fontSize: 18,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                        ),
+                                                    Text(
+                                                      displayDef.displayName
+                                                          .toUpperCase(),
+                                                      style: const TextStyle(
+                                                        color: AppUiPalette
+                                                            .textPrimary,
+                                                        fontSize: 18,
+                                                        fontWeight:
+                                                            FontWeight.w800,
                                                       ),
                                                     ),
                                                     Container(
@@ -329,15 +335,15 @@ class _GarageScreenState extends State<GarageScreen>
                                                   child: AnimatedBuilder(
                                                     animation: _idleController,
                                                     builder: (context, child) {
+                                                      final t =
+                                                          _idleController.value;
                                                       final bob = _reducedMotion
                                                           ? 0.0
                                                           : math.sin(
-                                                                _idleController
-                                                                        .value *
-                                                                    2 *
-                                                                    math.pi,
+                                                                t * 2 * math.pi,
                                                               ) *
-                                                              2.5;
+                                                              (1.0 - t) *
+                                                              4.0;
                                                       return Transform
                                                           .translate(
                                                         offset: Offset(0, bob),
@@ -481,21 +487,21 @@ class _GarageVehicleTileState extends State<_GarageVehicleTile> {
         ? Duration.zero
         : const Duration(milliseconds: 180);
 
-    return AnimatedScale(
-      scale: (_pressed && !widget.reducedMotion) ? 0.97 : 1.0,
-      duration: widget.reducedMotion
-          ? Duration.zero
-          : AppDesignTokens.pressDuration,
-      curve: Curves.easeOutCubic,
-      child: Material(
-        color: Colors.transparent,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+      child: InkWell(
+        onTap: widget.onTap,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
         borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
-        child: InkWell(
-          onTap: widget.onTap,
-          onTapDown: (_) => setState(() => _pressed = true),
-          onTapUp: (_) => setState(() => _pressed = false),
-          onTapCancel: () => setState(() => _pressed = false),
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+        child: AnimatedScale(
+          scale: (_pressed && !widget.reducedMotion) ? 0.97 : 1.0,
+          duration: widget.reducedMotion
+              ? Duration.zero
+              : AppDesignTokens.pressDuration,
+          curve: Curves.easeOutCubic,
           child: AnimatedContainer(
             duration: animDuration,
             curve: Curves.easeOutCubic,
@@ -572,7 +578,7 @@ class _GarageVehicleTileState extends State<_GarageVehicleTile> {
   }
 }
 
-class _GaragePlayButton extends StatefulWidget {
+class _GaragePlayButton extends StatelessWidget {
   const _GaragePlayButton({
     required this.reducedMotion,
     required this.onTap,
@@ -583,37 +589,24 @@ class _GaragePlayButton extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_GaragePlayButton> createState() => _GaragePlayButtonState();
-}
-
-class _GaragePlayButtonState extends State<_GaragePlayButton> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: (_pressed && !widget.reducedMotion) ? 0.96 : 1.0,
-      duration: widget.reducedMotion
-          ? Duration.zero
-          : AppDesignTokens.pressDuration,
-      child: FilledButton.icon(
-        onPressed: widget.onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: AppUiPalette.accentYellow,
-          foregroundColor: AppUiPalette.textOnAccent,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
-          ),
+    return FilledButton.icon(
+      onPressed: onTap,
+      style: FilledButton.styleFrom(
+        backgroundColor: AppUiPalette.accentYellow,
+        foregroundColor: AppUiPalette.textOnAccent,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
         ),
-        icon: const Icon(Icons.play_arrow_rounded, size: 18),
-        label: const Text(
-          'PLAY',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
-          ),
+      ),
+      icon: const Icon(Icons.play_arrow_rounded, size: 18),
+      label: const Text(
+        'PLAY',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
         ),
       ),
     );
