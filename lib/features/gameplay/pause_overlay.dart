@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/construction_game.dart';
 import '../home/app_theme.dart';
+import '../home/ui_components.dart';
 
 /// In-game Pause Overlay displayed over the paused Flame world.
 class PauseOverlayWidget extends StatefulWidget {
@@ -29,34 +30,13 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
 
   Future<void> _confirmAndRestart() async {
     if (_actionInFlight) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGameConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppUiPalette.surfaceGraphite,
-        title: const Text(
-          'Restart Current Mission?',
-          style: TextStyle(color: AppUiPalette.textPrimary),
-        ),
-        content: const Text(
+      title: 'Restart Current Mission?',
+      message:
           'This resets the current mission progress and vehicle position without duplicating rewards.',
-          style: TextStyle(color: AppUiPalette.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('CANCEL'),
-          ),
-          FilledButton(
-            key: const ValueKey('pause_confirm_restart_btn'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppUiPalette.accentYellow,
-              foregroundColor: const Color(0xFF11151B),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('RESTART'),
-          ),
-        ],
-      ),
+      confirmLabel: 'RESTART',
+      confirmKey: const ValueKey('pause_confirm_restart_btn'),
     );
     if (confirmed != true || !mounted) return;
     _actionInFlight = true;
@@ -83,6 +63,7 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {},
@@ -90,21 +71,41 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
         color: const Color(0xB8080D14),
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 380),
-              child: Material(
-                color: AppUiPalette.surfaceGraphite,
-                elevation: 12,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(
-                    color: AppUiPalette.accentYellow,
-                    width: 1.5,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.0, end: 1.0),
+              duration: reducedMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              builder: (context, enter, child) {
+                return Opacity(
+                  opacity: enter,
+                  child: Transform.scale(
+                    scale: 0.96 + (0.04 * enter),
+                    child: child,
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: SingleChildScrollView(
+                );
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 380),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: AppDesignTokens.surfaceGradient,
+                    borderRadius:
+                        BorderRadius.circular(AppDesignTokens.radiusMd),
+                    border: Border.all(
+                      color: AppUiPalette.accentYellow,
+                      width: 1.5,
+                    ),
+                    boxShadow: AppDesignTokens.panelShadow,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius:
+                        BorderRadius.circular(AppDesignTokens.radiusMd),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,6 +194,8 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

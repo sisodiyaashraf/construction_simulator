@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/game_config.dart';
+import '../../features/home/app_theme.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
@@ -12,10 +13,7 @@ import '../missions/mission_state.dart';
 /// Positioned at top-left in Operator Mode and docks automatically below the
 /// top-right bar when Developer Debug Mode opens the debug panel on the left.
 class MissionHudOverlayWidget extends StatelessWidget {
-  const MissionHudOverlayWidget({
-    required this.game,
-    super.key,
-  });
+  const MissionHudOverlayWidget({required this.game, super.key});
 
   final ConstructionGame game;
 
@@ -40,29 +38,42 @@ class MissionHudOverlayWidget extends StatelessWidget {
                 final accent = isDone
                     ? Colors.lightGreenAccent
                     : (isBriefing ? Colors.amberAccent : Colors.amber);
+                final reducedMotion =
+                    MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-                return Container(
-                  width: 242,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xD4121922),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: accent.withAlpha(170),
-                      width: 1.2,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black45,
-                        blurRadius: 4,
-                        offset: Offset(0, 2),
+                return TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: reducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, enter, child) {
+                    return Opacity(
+                      opacity: enter,
+                      child: Transform.translate(
+                        offset: Offset(0, (1.0 - enter) * -6.0),
+                        child: child,
                       ),
-                    ],
-                  ),
-                  child: Column(
+                    );
+                  },
+                  child: Container(
+                    width: 242,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: AppDesignTokens.surfaceGradient,
+                      borderRadius: BorderRadius.circular(
+                        AppDesignTokens.radiusSm,
+                      ),
+                      border: Border.all(
+                        color: accent.withAlpha(170),
+                        width: 1.2,
+                      ),
+                      boxShadow: AppDesignTokens.panelShadow,
+                    ),
+                    child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -149,30 +160,54 @@ class MissionHudOverlayWidget extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(3),
-                              child: LinearProgressIndicator(
-                                value: ui.overallProgress,
-                                minHeight: 5,
-                                backgroundColor: Colors.white12,
-                                valueColor: AlwaysStoppedAnimation<Color>(accent),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: ui.overallProgress,
+                          end: ui.overallProgress,
+                        ),
+                        duration: reducedMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, animProgress, _) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(3),
+                                  child: LinearProgressIndicator(
+                                    value: animProgress.clamp(0.0, 1.0),
+                                    minHeight: 5,
+                                    backgroundColor: Colors.white12,
+                                    valueColor:
+                                        AlwaysStoppedAnimation<Color>(accent),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${ui.overallPercent}%',
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
+                              const SizedBox(width: 6),
+                              TweenAnimationBuilder<int>(
+                                tween: IntTween(
+                                  begin: ui.overallPercent,
+                                  end: ui.overallPercent,
+                                ),
+                                duration: reducedMotion
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 260),
+                                builder: (context, animPct, _) {
+                                  return Text(
+                                    '$animPct%',
+                                    style: TextStyle(
+                                      color: accent,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          );
+                        },
                       ),
                       if (!ui.isHudCollapsed) ...[
                         const SizedBox(height: 5),
@@ -189,8 +224,11 @@ class MissionHudOverlayWidget extends StatelessWidget {
                                 if (cfg.customObjectives != null &&
                                     cfg.customObjectives!.isNotEmpty) ...[
                                   () {
-                                    final list = game.missionManager.mission
-                                        .objectiveTracker.progressList;
+                                    final list = game
+                                        .missionManager
+                                        .mission
+                                        .objectiveTracker
+                                        .progressList;
                                     String? activeId;
                                     for (final o in list) {
                                       if (!o.isCompleted && !o.isLocked) {
@@ -209,7 +247,8 @@ class MissionHudOverlayWidget extends StatelessWidget {
                                             value: obj.formattedStatus,
                                             done: obj.isCompleted,
                                             isLocked: obj.isLocked,
-                                            isActive: obj.objectiveId == activeId,
+                                            isActive:
+                                                obj.objectiveId == activeId,
                                           ),
                                           const SizedBox(height: 2),
                                         ],
@@ -217,7 +256,8 @@ class MissionHudOverlayWidget extends StatelessWidget {
                                     );
                                   }(),
                                   _VehicleTelemetryHudStrip(
-                                    assignedVehicle: cfg.resolvedAssignedVehicle,
+                                    assignedVehicle:
+                                        cfg.resolvedAssignedVehicle,
                                     telemetryListenable: game.telemetryNotifier,
                                   ),
                                 ] else ...[
@@ -287,9 +327,10 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       ],
                     ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
+          ),
           ),
         );
       },
@@ -386,11 +427,7 @@ class _MetricRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (isActive) ...[
-            const Icon(
-              Icons.play_arrow,
-              size: 10,
-              color: Colors.amberAccent,
-            ),
+            const Icon(Icons.play_arrow, size: 10, color: Colors.amberAccent),
             const SizedBox(width: 2),
           ],
           Expanded(
@@ -434,11 +471,7 @@ class _MetricRow extends StatelessWidget {
                 ),
               ] else if (isLocked) ...[
                 const SizedBox(width: 3),
-                const Icon(
-                  Icons.lock_outline,
-                  size: 10,
-                  color: Colors.white38,
-                ),
+                const Icon(Icons.lock_outline, size: 10, color: Colors.white38),
               ],
             ],
           ),

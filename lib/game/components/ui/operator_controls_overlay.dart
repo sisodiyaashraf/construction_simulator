@@ -1916,7 +1916,9 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
         onPointerCancel: (e) => _handleRelease(e.pointer),
         child: AnimatedScale(
           scale: held ? 0.94 : 1.0,
-          duration: const Duration(milliseconds: 65),
+          duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+              ? Duration.zero
+              : const Duration(milliseconds: 65),
           child: Container(
             width: widget.width,
             height: widget.height,
@@ -1987,58 +1989,80 @@ class _InterlockWarningPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return ValueListenableBuilder<String?>(
       valueListenable: notifier,
       builder: (context, message, _) {
+        final Widget content;
         if (message == null || message.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Container(
-            key: const ValueKey('interlock_warning_pill'),
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 10.0 : 14.0,
-              vertical: compact ? 5.0 : 7.0,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xEA141B24),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Colors.amberAccent,
-                width: 1.5,
+          content = const SizedBox.shrink(key: ValueKey('interlock_empty'));
+        } else {
+          content = FittedBox(
+            key: ValueKey('interlock_pill_$message'),
+            fit: BoxFit.scaleDown,
+            child: Container(
+              key: const ValueKey('interlock_warning_pill'),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 10.0 : 14.0,
+                vertical: compact ? 5.0 : 7.0,
               ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black54,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.warning_amber_rounded,
+              decoration: BoxDecoration(
+                color: const Color(0xEA141B24),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
                   color: Colors.amberAccent,
-                  size: compact ? 14.0 : 16.0,
+                  width: 1.5,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  message,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: compact ? 10.5 : 12.0,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    fontFamily: 'monospace',
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black54,
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.amberAccent,
+                    size: compact ? 14.0 : 16.0,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    message,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: compact ? 10.5 : 12.0,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.6,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          );
+        }
+
+        return AnimatedSwitcher(
+          duration:
+              reducedMotion ? Duration.zero : const Duration(milliseconds: 180),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, anim) {
+            if (reducedMotion) return child;
+            return FadeTransition(
+              opacity: anim,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.94, end: 1.0).animate(anim),
+                child: child,
+              ),
+            );
+          },
+          child: content,
         );
       },
     );
