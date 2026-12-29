@@ -131,6 +131,7 @@ class _AppShellState extends State<AppShell> {
           key: const ValueKey('screen_garage'),
           game: widget.game,
           onBack: () => _navigateTo(AppRoute.home),
+          onPlayMission: _launchMission,
         );
       case AppRoute.settings:
         return SettingsScreen(

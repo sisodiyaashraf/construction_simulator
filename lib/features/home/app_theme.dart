@@ -155,6 +155,22 @@ class VehicleShowcaseArtwork extends StatelessWidget {
       child: Image.asset(
         path,
         fit: fit,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded || frame != null) {
+            return child;
+          }
+          return const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.2,
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppUiPalette.accentYellow),
+              ),
+            ),
+          );
+        },
         errorBuilder: (_, _, _) => const Center(
           child: Icon(
             Icons.precision_manufacturing,
