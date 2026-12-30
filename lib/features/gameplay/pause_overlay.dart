@@ -120,7 +120,25 @@ class _PauseOverlayWidgetState extends State<PauseOverlayWidget> {
                             letterSpacing: 1.2,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 6),
+                        ValueListenableBuilder(
+                          valueListenable: widget.game.missionUiNotifier,
+                          builder: (context, ui, _) {
+                            return Text(
+                              '${ui.config.shortTitle.toUpperCase()} • ${ui.overallPercent}% COMPLETE',
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppUiPalette.textSecondary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'monospace',
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
                         FilledButton.icon(
                           key: const ValueKey('pause_btn_resume'),
                           onPressed: widget.game.resumeGameplay,

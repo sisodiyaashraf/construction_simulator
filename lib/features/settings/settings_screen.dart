@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/monetization/monetization_service.dart';
 import '../../game/construction_game.dart';
 import '../home/app_theme.dart';
+import '../home/ui_components.dart';
 import 'settings_controller.dart';
 
-/// Dedicated Settings screen exposing only real supported configuration options.
+/// Stage 19.4 modern Settings screen exposing only real supported configuration options.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     required this.game,
@@ -24,70 +25,30 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _confirmResetWorld(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGameConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppUiPalette.surfaceGraphite,
-        title: const Text(
-          'Reset World & Campaign?',
-          style: TextStyle(color: AppUiPalette.textPrimary),
-        ),
-        content: const Text(
+      title: 'Reset World & Campaign?',
+      message:
           'This resets terrain deformation, vehicle positions, and saved campaign progress back to defaults.',
-          style: TextStyle(color: AppUiPalette.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('CANCEL'),
-          ),
-          FilledButton(
-            key: const ValueKey('settings_confirm_reset_btn'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppUiPalette.statusDanger,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('CONFIRM RESET'),
-          ),
-        ],
-      ),
+      confirmLabel: 'CONFIRM RESET',
+      confirmKey: const ValueKey('settings_confirm_reset_btn'),
+      destructive: true,
     );
-    if (confirmed == true && game.world.isReady) {
+    if (confirmed && game.world.isReady) {
       await game.world.resetWorldSafely();
     }
   }
 
   Future<void> _confirmResetSettings(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGameConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppUiPalette.surfaceGraphite,
-        title: const Text(
-          'Reset Settings to Defaults?',
-          style: TextStyle(color: AppUiPalette.textPrimary),
-        ),
-        content: const Text(
+      title: 'Reset Settings to Defaults?',
+      message:
           'This restores audio, camera, and HUD telemetry preferences to defaults without affecting your campaign progress or coins.',
-          style: TextStyle(color: AppUiPalette.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('CANCEL'),
-          ),
-          FilledButton(
-            key: const ValueKey('settings_confirm_reset_settings_btn'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppUiPalette.accentYellow,
-              foregroundColor: const Color(0xFF11151B),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('RESET SETTINGS'),
-          ),
-        ],
-      ),
+      confirmLabel: 'RESET SETTINGS',
+      confirmKey: const ValueKey('settings_confirm_reset_settings_btn'),
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await settingsController.resetToDefaults();
       game.updateConfig(
         settingsController.settings.applyToConfig(game.config),
@@ -97,6 +58,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Scaffold(
       backgroundColor: AppUiPalette.bgDark,
       body: SafeArea(
@@ -112,225 +74,133 @@ class SettingsScreen extends StatelessWidget {
                   onBack: onBack,
                 ),
                 Expanded(
-                  child: ValueListenableBuilder<GameSettings>(
-                    valueListenable: settingsController.settingsNotifier,
-                    builder: (context, s, _) {
-                      return ListView(
-                        padding: const EdgeInsets.all(14),
-                        children: [
-                          _SettingSwitchTile(
-                            key: const ValueKey('settings_switch_sound'),
-                            title: 'Sound Effects',
-                            subtitle:
-                                'Enable or mute vehicle and construction sound effects.',
-                            value: s.soundEnabled,
-                            onChanged: (v) =>
-                                _applySettings(s.copyWith(soundEnabled: v)),
-                          ),
-                          const SizedBox(height: 8),
-                          _SettingSwitchTile(
-                            key: const ValueKey('settings_switch_cam_follow'),
-                            title: 'Camera Follow',
-                            subtitle:
-                                'Automatically pan camera to track the active vehicle.',
-                            value: s.cameraFollowEnabled,
-                            onChanged: (v) => _applySettings(
-                              s.copyWith(cameraFollowEnabled: v),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _SettingSwitchTile(
-                            key: const ValueKey('settings_switch_fps'),
-                            title: 'Show FPS Counter',
-                            subtitle:
-                                'Display frame rate telemetry in debug overlay.',
-                            value: s.showFps,
-                            onChanged: (v) =>
-                                _applySettings(s.copyWith(showFps: v)),
-                          ),
-                          const SizedBox(height: 8),
-                          _SettingSwitchTile(
-                            key: const ValueKey('settings_switch_coords'),
-                            title: 'Show World Coordinates',
-                            subtitle:
-                                'Display vehicle X/Y coordinates in debug overlay.',
-                            value: s.showCoordinates,
-                            onChanged: (v) =>
-                                _applySettings(s.copyWith(showCoordinates: v)),
-                          ),
-                          const SizedBox(height: 14),
-                          if (game.monetizationService != null)
-                            ValueListenableBuilder<MonetizationSnapshot>(
-                              valueListenable:
-                                  game.monetizationService!.stateNotifier,
-                              builder: (context, monSnap, _) {
-                                if (!monSnap.privacyOptionsRequired) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: AppUiPalette.surfaceGraphite,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: AppUiPalette.borderSubtle,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Ad Privacy Choices',
-                                                style: TextStyle(
-                                                  color:
-                                                      AppUiPalette.textPrimary,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              Text(
-                                                'Review or update your advertising consent preferences.',
-                                                style: TextStyle(
-                                                  color: AppUiPalette
-                                                      .textSecondary,
-                                                  fontSize: 11,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        OutlinedButton(
-                                          key: const ValueKey(
-                                            'settings_btn_privacy_options',
-                                          ),
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor:
-                                                AppUiPalette.accentYellow,
-                                            side: const BorderSide(
-                                              color: AppUiPalette.accentYellow,
-                                            ),
-                                          ),
-                                          onPressed: () => game
-                                              .monetizationService!
-                                              .reviewPrivacyChoices(),
-                                          child: const Text('PRIVACY'),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppUiPalette.surfaceGraphite,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppUiPalette.borderSubtle,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Reset Settings to Defaults',
-                                        style: TextStyle(
-                                          color: AppUiPalette.textPrimary,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Preserves campaign completion, wallet coins, and garage data.',
-                                        style: TextStyle(
-                                          color: AppUiPalette.textSecondary,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                OutlinedButton(
-                                  key: const ValueKey(
-                                    'settings_btn_reset_settings',
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppUiPalette.accentYellow,
-                                    side: const BorderSide(
-                                      color: AppUiPalette.accentYellow,
-                                    ),
-                                  ),
-                                  onPressed: () =>
-                                      _confirmResetSettings(context),
-                                  child: const Text('RESET SETTINGS'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppUiPalette.surfaceGraphite,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppUiPalette.borderSubtle,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Reset Campaign & World Save',
-                                        style: TextStyle(
-                                          color: AppUiPalette.textPrimary,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Requires explicit confirmation before clearing progress.',
-                                        style: TextStyle(
-                                          color: AppUiPalette.textSecondary,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                OutlinedButton(
-                                  key: const ValueKey('settings_btn_reset'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppUiPalette.statusDanger,
-                                    side: const BorderSide(
-                                      color: AppUiPalette.statusDanger,
-                                    ),
-                                  ),
-                                  onPressed: () => _confirmResetWorld(context),
-                                  child: const Text('RESET SAVE'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: reducedMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, enter, child) {
+                      return Opacity(
+                        opacity: enter,
+                        child: Transform.translate(
+                          offset: Offset(0, (1.0 - enter) * 8.0),
+                          child: child,
+                        ),
                       );
                     },
+                    child: ValueListenableBuilder<GameSettings>(
+                      valueListenable: settingsController.settingsNotifier,
+                      builder: (context, s, _) {
+                        return ListView(
+                          padding: const EdgeInsets.all(14),
+                          children: [
+                            const GameSectionHeading(label: 'AUDIO & CAMERA'),
+                            const SizedBox(height: 8),
+                            _SettingSwitchTile(
+                              key: const ValueKey('settings_switch_sound'),
+                              title: 'Sound Effects',
+                              subtitle:
+                                  'Enable or mute vehicle and construction sound effects.',
+                              icon: Icons.volume_up_rounded,
+                              value: s.soundEnabled,
+                              reducedMotion: reducedMotion,
+                              onChanged: (v) =>
+                                  _applySettings(s.copyWith(soundEnabled: v)),
+                            ),
+                            const SizedBox(height: 8),
+                            _SettingSwitchTile(
+                              key: const ValueKey('settings_switch_cam_follow'),
+                              title: 'Camera Follow',
+                              subtitle:
+                                  'Automatically pan camera to track the active vehicle.',
+                              icon: Icons.videocam_rounded,
+                              value: s.cameraFollowEnabled,
+                              reducedMotion: reducedMotion,
+                              onChanged: (v) => _applySettings(
+                                s.copyWith(cameraFollowEnabled: v),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            const GameSectionHeading(label: 'HUD TELEMETRY'),
+                            const SizedBox(height: 8),
+                            _SettingSwitchTile(
+                              key: const ValueKey('settings_switch_fps'),
+                              title: 'Show FPS Counter',
+                              subtitle:
+                                  'Display frame rate telemetry in debug overlay.',
+                              icon: Icons.speed_rounded,
+                              value: s.showFps,
+                              reducedMotion: reducedMotion,
+                              onChanged: (v) =>
+                                  _applySettings(s.copyWith(showFps: v)),
+                            ),
+                            const SizedBox(height: 8),
+                            _SettingSwitchTile(
+                              key: const ValueKey('settings_switch_coords'),
+                              title: 'Show World Coordinates',
+                              subtitle:
+                                  'Display vehicle X/Y coordinates in debug overlay.',
+                              icon: Icons.my_location_rounded,
+                              value: s.showCoordinates,
+                              reducedMotion: reducedMotion,
+                              onChanged: (v) => _applySettings(
+                                s.copyWith(showCoordinates: v),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            const GameSectionHeading(label: 'PRIVACY & DATA'),
+                            const SizedBox(height: 8),
+                            if (game.monetizationService != null)
+                              ValueListenableBuilder<MonetizationSnapshot>(
+                                valueListenable:
+                                    game.monetizationService!.stateNotifier,
+                                builder: (context, monSnap, _) {
+                                  if (!monSnap.privacyOptionsRequired) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: _SettingsActionCard(
+                                      title: 'Ad Privacy Choices',
+                                      subtitle:
+                                          'Review or update your advertising consent preferences.',
+                                      buttonKey: const ValueKey(
+                                        'settings_btn_privacy_options',
+                                      ),
+                                      buttonLabel: 'PRIVACY',
+                                      accentColor: AppUiPalette.accentYellow,
+                                      onPressed: () => game.monetizationService!
+                                          .reviewPrivacyChoices(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            _SettingsActionCard(
+                              title: 'Reset Settings to Defaults',
+                              subtitle:
+                                  'Preserves campaign completion, wallet coins, and garage data.',
+                              buttonKey: const ValueKey(
+                                'settings_btn_reset_settings',
+                              ),
+                              buttonLabel: 'RESET SETTINGS',
+                              accentColor: AppUiPalette.accentYellow,
+                              onPressed: () => _confirmResetSettings(context),
+                            ),
+                            const SizedBox(height: 10),
+                            _SettingsActionCard(
+                              title: 'Reset Campaign & World Save',
+                              subtitle:
+                                  'Requires explicit confirmation before clearing progress.',
+                              buttonKey: const ValueKey('settings_btn_reset'),
+                              buttonLabel: 'RESET SAVE',
+                              accentColor: AppUiPalette.statusDanger,
+                              onPressed: () => _confirmResetWorld(context),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -346,25 +216,40 @@ class _SettingSwitchTile extends StatelessWidget {
   const _SettingSwitchTile({
     required this.title,
     required this.subtitle,
+    required this.icon,
     required this.value,
+    required this.reducedMotion,
     required this.onChanged,
     super.key,
   });
 
   final String title;
   final String subtitle;
+  final IconData icon;
   final bool value;
+  final bool reducedMotion;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 160),
       decoration: BoxDecoration(
-        color: AppUiPalette.surfaceGraphite,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppUiPalette.borderSubtle),
+        gradient: AppDesignTokens.surfaceGradient,
+        borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+        border: Border.all(
+          color: value
+              ? AppUiPalette.accentYellow.withAlpha(140)
+              : AppUiPalette.borderSubtle,
+        ),
+        boxShadow: AppDesignTokens.panelShadow,
       ),
       child: SwitchListTile(
+        secondary: Icon(
+          icon,
+          color: value ? AppUiPalette.accentYellow : AppUiPalette.textSecondary,
+          size: 20,
+        ),
         title: Text(
           title,
           style: const TextStyle(
@@ -383,6 +268,67 @@ class _SettingSwitchTile extends StatelessWidget {
         activeThumbColor: AppUiPalette.accentYellow,
         value: value,
         onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class _SettingsActionCard extends StatelessWidget {
+  const _SettingsActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.buttonKey,
+    required this.buttonLabel,
+    required this.accentColor,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String subtitle;
+  final Key buttonKey;
+  final String buttonLabel;
+  final Color accentColor;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return GamePanelCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppUiPalette.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppUiPalette.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            key: buttonKey,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: accentColor,
+              side: BorderSide(color: accentColor),
+            ),
+            onPressed: onPressed,
+            child: Text(buttonLabel),
+          ),
+        ],
       ),
     );
   }
