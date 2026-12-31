@@ -126,25 +126,32 @@ void main() {
         await tester.pumpAndSettle();
         expect(settings.settings.showFps, isTrue);
 
-        await tester.tap(find.byKey(const ValueKey('settings_btn_back')));
+        await tester.tap(find.byIcon(Icons.arrow_back));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('screen_home')), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('home_btn_settings')));
         await tester.pumpAndSettle();
         expect(settings.settings.showFps, isTrue);
-        await tester.tap(find.byKey(const ValueKey('settings_btn_back')));
+        await tester.tap(find.byIcon(Icons.arrow_back));
         await tester.pumpAndSettle();
 
         // Journey 1: Main Menu -> Garage -> Select Vehicle (Dump Truck) -> Play -> Gameplay
-        await tester.tap(find.byKey(const ValueKey('home_btn_garage')));
+        await tester.ensureVisible(find.byKey(const ValueKey('home_btn_garage')));
+        await tester.tap(
+          find.byKey(const ValueKey('home_btn_garage')),
+          warnIfMissed: false,
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('screen_garage')), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('garage_card_dump_truck')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('garage_btn_play')));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.byKey(const ValueKey('screen_gameplay')), findsOneWidget);
         expect(
           game.world.vehicleManager.activeVehicleType,
@@ -153,26 +160,26 @@ void main() {
 
         // Journey 3: Gameplay -> Pause -> Resume
         game.pauseGameplay();
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         expect(find.byKey(const ValueKey('pause_btn_resume')), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('pause_btn_resume')));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(game.isGameplayPaused, isFalse);
 
         // Journey 4: Gameplay -> Pause -> Restart -> Same Mission
         final activeBeforeRestart = game.campaignManager.selectedMissionId;
         game.pauseGameplay();
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.tap(find.byKey(const ValueKey('pause_btn_restart')));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.tap(find.byKey(const ValueKey('pause_confirm_restart_btn')));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         expect(game.campaignManager.selectedMissionId, activeBeforeRestart);
         expect(game.isGameplayPaused, isFalse);
 
         // Journey 5: Gameplay -> Pause -> Campaign
         game.pauseGameplay();
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.tap(find.byKey(const ValueKey('pause_btn_campaign')));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('screen_campaign')), findsOneWidget);
@@ -182,8 +189,11 @@ void main() {
           find.byKey(const ValueKey('campaign_card_foundation_excavation_01')),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play')));
-        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play_btn')));
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.byKey(const ValueKey('screen_gameplay')), findsOneWidget);
         expect(
           game.world.vehicleManager.activeVehicleType,
@@ -192,25 +202,31 @@ void main() {
 
         // Journey 6: Gameplay -> Pause -> Home
         game.pauseGameplay();
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.tap(find.byKey(const ValueKey('pause_btn_home')));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('screen_home')), findsOneWidget);
 
         // Journeys 7, 8, 9: Mission Completion -> Replay / Missions / Home
-        await tester.tap(find.byKey(const ValueKey('home_btn_campaign')));
+        await tester.tap(
+          find.byKey(const ValueKey('home_btn_play_campaign')),
+          warnIfMissed: false,
+        );
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(const ValueKey('campaign_card_foundation_excavation_01')),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play')));
-        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play_btn')));
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
 
         final m1 = game.campaignManager.config.registry
             .findById('foundation_excavation_01')!;
         _completeMissionForTest(game, m1);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('MISSION COMPLETED'), findsOneWidget);
         expect(game.campaignManager.walletBalance, 500);
 
@@ -219,7 +235,7 @@ void main() {
           find.byKey(const ValueKey('mission_btn_replay')),
         );
         await tester.tap(find.byKey(const ValueKey('mission_btn_replay')));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(
           game.campaignManager.selectedMissionId,
           'foundation_excavation_01',
@@ -228,7 +244,7 @@ void main() {
 
         // Journey 8: Mission Completion -> Missions -> Campaign
         _completeMissionForTest(game, m1);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(game.campaignManager.walletBalance, 500);
         await tester.ensureVisible(
           find.byKey(const ValueKey('mission_btn_completed_select')),
@@ -244,10 +260,13 @@ void main() {
           find.byKey(const ValueKey('campaign_card_foundation_excavation_01')),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play')));
-        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('campaign_briefing_play_btn')));
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
         _completeMissionForTest(game, m1);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.ensureVisible(
           find.byKey(const ValueKey('mission_btn_completed_home')),
         );
