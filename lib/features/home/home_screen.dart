@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../game/components/vehicles/vehicle_registry.dart';
@@ -7,9 +5,9 @@ import '../../game/construction_game.dart';
 import '../../game/missions/campaign_manager.dart';
 import '../../game/missions/mission_state.dart';
 import 'app_theme.dart';
-import 'ui_components.dart';
+import 'industrial_theme.dart';
 
-/// Stage 19.0 redesigned Home Screen for Construction Simulator.
+/// Stage 20.3 industrial Home Screen for Construction Simulator.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.game,
@@ -30,54 +28,37 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _entranceController = AnimationController(
     vsync: this,
-    duration: AppDesignTokens.entranceDuration,
+    duration: const Duration(milliseconds: 220),
   );
-
-  late final AnimationController _ambientController = AnimationController(
-    vsync: this,
-    duration: AppDesignTokens.parallaxDuration,
-  );
-
-  bool _reducedMotion = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _entranceController.forward();
-    _ambientController.repeat();
-  }
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final disableAnims = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (disableAnims != _reducedMotion) {
-      _reducedMotion = disableAnims;
-      if (_reducedMotion) {
-        _entranceController.value = 1.0;
-        _ambientController.stop();
-      } else {
-        if (!_ambientController.isAnimating) {
-          _ambientController.repeat();
-        }
-      }
+    if (_initialized) return;
+    _initialized = true;
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reducedMotion) {
+      _entranceController.value = 1.0;
+    } else {
+      _entranceController.forward();
     }
   }
 
   @override
   void dispose() {
     _entranceController.dispose();
-    _ambientController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppUiPalette.bgDark,
+      backgroundColor: IndustrialPalette.bgPrimary,
       body: SafeArea(
         child: ValueListenableBuilder<CampaignUiState>(
           valueListenable: widget.game.campaignUiNotifier,
@@ -89,297 +70,173 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             final activeMission = ui.config.registry.findById(
               ui.selectedMissionId,
             );
-            final campaignProgress = ui.totalMissions > 0
-                ? ui.completedCount / ui.totalMissions
-                : 0.0;
+            final completedCount = ui.progress.completedCount;
+            final totalCount = ui.totalMissions;
 
-            return Column(
-              children: [
-                AppScreenHeader(
-                  title: 'CONSTRUCTION SIMULATOR',
-                  subtitle:
-                      'OPERATOR PROFILE • ${ui.completedCount}/${ui.totalMissions} MISSIONS COMPLETED',
-                  walletBalance: ui.walletBalance,
-                  trailing: IconButton(
-                    key: const ValueKey('home_btn_settings'),
-                    onPressed: widget.onOpenSettings,
-                    tooltip: 'Settings',
-                    icon: const Icon(
-                      Icons.settings,
-                      color: AppUiPalette.textPrimary,
-                    ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppUiPalette.surfaceElevated,
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppDesignTokens.radiusSm),
-                        side:
-                            const BorderSide(color: AppUiPalette.borderSubtle),
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _entranceController,
+                curve: Curves.easeOutCubic,
+              ),
+              child: Column(
+                children: [
+                  IndustrialHeaderBar(
+                    title: 'CONSTRUCTION SIMULATOR',
+                    subtitle:
+                        'HEAVY MACHINERY OPERATIONS • $completedCount/$totalCount MISSIONS',
+                    walletBalance: ui.walletBalance,
+                    trailing: InkWell(
+                      key: const ValueKey('home_btn_settings'),
+                      onTap: widget.onOpenSettings,
+                      borderRadius: BorderRadius.circular(
+                        IndustrialTokens.radiusSm,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: IndustrialTokens.panelDecoration(
+                          color: IndustrialPalette.bgPrimary,
+                        ),
+                        child: const Icon(
+                          Icons.settings_outlined,
+                          color: IndustrialPalette.textPrimary,
+                          size: 16,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final compact = constraints.maxHeight < 420;
-                      final pad = compact
-                          ? AppDesignTokens.spaceSm
-                          : AppDesignTokens.spaceLg;
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isCompact =
+                            constraints.maxHeight < 380 ||
+                            constraints.maxWidth < 850;
+                        final railWidth = isCompact ? 248.0 : 290.0;
 
-                      return Padding(
-                        padding: EdgeInsets.all(pad),
-                        child: Row(
+                        return Stack(
                           children: [
-                            // Left: Featured vehicle showcase with subtle parallax & idle motion
-                            Expanded(
-                              flex: 6,
-                              child: _StaggeredEntrance(
-                                animation: _entranceController,
-                                start: 0.0,
-                                end: 0.65,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(
-                                      AppDesignTokens.radiusMd,
-                                    ),
-                                    border: Border.all(
-                                      color: AppUiPalette.borderSubtle,
-                                    ),
-                                    gradient: AppDesignTokens.showcaseGradient,
-                                    boxShadow: AppDesignTokens.panelShadow,
-                                  ),
-                                  child: Stack(
-                                    children: [
-                                      Positioned.fill(
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            AppDesignTokens.radiusMd - 1,
-                                          ),
-                                          child: AnimatedBuilder(
-                                            animation: _ambientController,
-                                            builder: (context, child) {
-                                              final drift = _reducedMotion
-                                                  ? 0.0
-                                                  : math.sin(
-                                                        _ambientController
-                                                                .value *
-                                                            2 *
-                                                            math.pi,
-                                                      ) *
-                                                      14.0;
-                                              return Transform.translate(
-                                                offset: Offset(drift, 0),
-                                                child: Transform.scale(
-                                                  scale: 1.08,
-                                                  child: child,
-                                                ),
-                                              );
-                                            },
-                                            child: Opacity(
-                                              opacity: 0.24,
-                                              child: Image.asset(
-                                                'assets/images/environment_v2_1/layers/sky_backdrop.png',
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, _, _) =>
-                                                    const SizedBox.shrink(),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: EdgeInsets.all(
-                                          compact ? 10 : 14,
-                                        ),
-                                        child: ValueListenableBuilder<String>(
-                                          valueListenable: widget
-                                              .game
-                                              .garageController
-                                              .selectedVehicleIdNotifier,
-                                          builder: (context, selectedId, _) {
-                                            final def =
-                                                VehicleRegistry.findById(
-                                                  selectedId,
-                                                ) ??
-                                                VehicleRegistry
-                                                    .activeCampaignVehicles
-                                                    .first;
-                                            final showcaseType =
-                                                def.isCampaignEnabled
-                                                ? def.type
-                                                : VehicleRegistry
-                                                      .activeCampaignVehicles
-                                                      .first
-                                                      .type;
-                                            return Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                GameSectionHeading(
-                                                  label:
-                                                      'GARAGE SHOWCASE • ${def.displayName.toUpperCase()}',
-                                                ),
-                                                Expanded(
-                                                  child: Center(
-                                                    child: AnimatedBuilder(
-                                                      animation:
-                                                          _ambientController,
-                                                      builder:
-                                                          (context, child) {
-                                                        final bob =
-                                                            _reducedMotion
-                                                            ? 0.0
-                                                            : math.sin(
-                                                                  _ambientController
-                                                                          .value *
-                                                                      10 *
-                                                                      math.pi,
-                                                                ) *
-                                                                2.5;
-                                                        return Transform
-                                                            .translate(
-                                                          offset: Offset(
-                                                            0,
-                                                            bob,
-                                                          ),
-                                                          child: child,
-                                                        );
-                                                      },
-                                                      child:
-                                                          VehicleShowcaseArtwork(
-                                                        vehicleType:
-                                                            showcaseType,
-                                                        height: compact
-                                                            ? 112
-                                                            : 205,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (!compact) ...[
-                                                  Text(
-                                                    def.description,
-                                                    maxLines: 2,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: AppDesignTokens
-                                                        .cardSubtitle,
-                                                  ),
-                                                  const SizedBox(height: 8),
-                                                ],
-                                                Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child:
-                                                          AnimatedIndustrialProgress(
-                                                        value: campaignProgress,
-                                                        height: 5,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Text(
-                                                      '${ui.completedCount}/${ui.totalMissions}',
-                                                      style: const TextStyle(
-                                                        color: AppUiPalette
-                                                            .textSecondary,
-                                                        fontSize: 10,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        fontFamily: 'monospace',
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                        ),
-                                      ),
+                            // Full-bleed industrial hangar backdrop
+                            const Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(
+                                    center: Alignment(0.3, 0.0),
+                                    radius: 1.1,
+                                    colors: [
+                                      Color(0xFF1A222D),
+                                      IndustrialPalette.bgPrimary,
                                     ],
                                   ),
                                 ),
                               ),
                             ),
-                            SizedBox(width: pad),
-                            // Right: Staggered Primary Navigation Actions
-                            Expanded(
-                              flex: 4,
-                              child: Center(
+                            // Center-right large vehicle stage
+                            Positioned(
+                              left: railWidth + 24,
+                              right: 20,
+                              top: 14,
+                              bottom: 14,
+                              child: ValueListenableBuilder<String>(
+                                valueListenable: widget
+                                    .game
+                                    .garageController
+                                    .selectedVehicleIdNotifier,
+                                builder: (context, selectedId, _) {
+                                  final vehicleDef =
+                                      VehicleRegistry.findById(selectedId) ??
+                                      VehicleRegistry.definitionForType(
+                                        VehicleRegistry.typeForId(selectedId) ??
+                                            widget
+                                                .game
+                                                .garageController
+                                                .selectedVehicleType,
+                                      );
+                                  return Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          IndustrialTelemetryChip(
+                                            label: 'FLEET UNIT',
+                                            value: vehicleDef.displayName
+                                                .toUpperCase(),
+                                            accent: IndustrialPalette
+                                                .constructionOrange,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          IndustrialTelemetryChip(
+                                            label: 'CAMPAIGN',
+                                            value:
+                                                '$completedCount / $totalCount',
+                                          ),
+                                        ],
+                                      ),
+                                      Expanded(
+                                        child: Center(
+                                          child: VehicleShowcaseArtwork(
+                                            vehicleType: vehicleDef.type,
+                                            height: isCompact ? 175.0 : 260.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                            // Left industrial action rail (no stacked card clutter)
+                            Positioned(
+                              left: 16,
+                              bottom: 14,
+                              top: 14,
+                              width: railWidth,
+                              child: Align(
+                                alignment: Alignment.bottomLeft,
                                 child: SingleChildScrollView(
                                   child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      _StaggeredEntrance(
-                                        animation: _entranceController,
-                                        start: 0.08,
-                                        end: 0.58,
-                                        child: GameActionButton(
-                                          key: const ValueKey(
-                                            'home_btn_play_campaign',
-                                          ),
-                                          title: 'PLAY CAMPAIGN',
-                                          subtitle:
-                                              'MISSIONS • All ${ui.totalMissions} levels unlocked',
-                                          icon: Icons.play_arrow_rounded,
-                                          isPrimary: true,
-                                          compact: compact,
-                                          onTap: widget.onOpenCampaign,
+                                      IndustrialActionButton(
+                                        key: const ValueKey(
+                                          'home_btn_play_campaign',
                                         ),
+                                        label: 'PLAY CAMPAIGN',
+                                        subtitle:
+                                            '$totalCount MISSIONS UNLOCKED',
+                                        icon: Icons.play_arrow_rounded,
+                                        primary: true,
+                                        onTap: widget.onOpenCampaign,
                                       ),
                                       if (hasResumable) ...[
-                                        SizedBox(height: compact ? 7 : 10),
-                                        _StaggeredEntrance(
-                                          animation: _entranceController,
-                                          start: 0.20,
-                                          end: 0.72,
-                                          child: GameActionButton(
-                                            key: const ValueKey(
-                                              'home_btn_resume',
-                                            ),
-                                            title: 'RESUME GAME',
-                                            subtitle:
-                                                activeMission?.shortTitle ??
-                                                'Continue active site shift',
-                                            icon: Icons.fast_forward_rounded,
-                                            compact: compact,
-                                            onTap: widget.onResumeGame,
-                                          ),
+                                        const SizedBox(height: 8),
+                                        IndustrialActionButton(
+                                          key: const ValueKey('home_btn_resume'),
+                                          label: 'RESUME MISSION',
+                                          subtitle:
+                                              activeMission?.shortTitle ??
+                                              'ACTIVE SITE',
+                                          icon: Icons.fast_forward_rounded,
+                                          onTap: widget.onResumeGame,
                                         ),
                                       ],
-                                      SizedBox(height: compact ? 7 : 10),
-                                      _StaggeredEntrance(
-                                        animation: _entranceController,
-                                        start: 0.30,
-                                        end: 0.84,
-                                        child: GameActionButton(
-                                          key: const ValueKey('home_btn_garage'),
-                                          title: 'VEHICLE GARAGE',
-                                          subtitle:
-                                              'Inspect 5 active heavy machines',
-                                          icon: Icons.garage_rounded,
-                                          compact: compact,
-                                          onTap: widget.onOpenGarage,
-                                        ),
+                                      const SizedBox(height: 8),
+                                      IndustrialActionButton(
+                                        key: const ValueKey('home_btn_garage'),
+                                        label: 'VEHICLE GARAGE',
+                                        subtitle: '5 ACTIVE HEAVY MACHINES',
+                                        icon: Icons.precision_manufacturing,
+                                        onTap: widget.onOpenGarage,
                                       ),
-                                      SizedBox(height: compact ? 7 : 10),
-                                      _StaggeredEntrance(
-                                        animation: _entranceController,
-                                        start: 0.42,
-                                        end: 1.0,
-                                        child: GameActionButton(
-                                          key: const ValueKey(
-                                            'home_btn_settings_card',
-                                          ),
-                                          title: 'SETTINGS',
-                                          subtitle:
-                                              'Audio, camera & HUD options',
-                                          icon: Icons.tune_rounded,
-                                          compact: compact,
-                                          onTap: widget.onOpenSettings,
+                                      const SizedBox(height: 8),
+                                      IndustrialActionButton(
+                                        key: const ValueKey(
+                                          'home_btn_settings_card',
                                         ),
+                                        label: 'SETTINGS',
+                                        subtitle:
+                                            'AUDIO • CAMERA • SENSITIVITY',
+                                        icon: Icons.tune,
+                                        onTap: widget.onOpenSettings,
                                       ),
                                     ],
                                   ),
@@ -387,47 +244,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               ),
                             ),
                           ],
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _StaggeredEntrance extends StatelessWidget {
-  const _StaggeredEntrance({
-    required this.animation,
-    required this.start,
-    required this.end,
-    required this.child,
-  });
-
-  final Animation<double> animation;
-  final double start;
-  final double end;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Interval(start, end, curve: Curves.easeOutCubic),
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0.0, 0.06),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
       ),
     );
   }

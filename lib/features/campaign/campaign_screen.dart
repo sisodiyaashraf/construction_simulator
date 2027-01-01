@@ -7,12 +7,11 @@ import '../../game/construction_game.dart';
 import '../../game/missions/campaign_manager.dart';
 import '../../game/missions/mission_config.dart';
 import '../home/app_theme.dart';
-import '../home/ui_components.dart';
+import '../home/industrial_theme.dart';
 
-/// Stage 19.2 modern 30-level Campaign & Mission Briefing screen.
+/// Stage 20.3 industrial 30-level Campaign Dispatch & Mission Briefing screen.
 ///
-/// Organizes all 30 unlocked levels into chapters with animated mission cards,
-/// progress bar, and an in-screen Mission Briefing panel before launch.
+/// All 30 missions remain unlocked and selectable in any order.
 class CampaignScreen extends StatefulWidget {
   const CampaignScreen({
     required this.game,
@@ -30,16 +29,15 @@ class CampaignScreen extends StatefulWidget {
 }
 
 class _CampaignScreenState extends State<CampaignScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   int _selectedChapter = 0; // 0 = All 30, 1..4 = chapters
   String? _briefingMissionId;
 
   late final AnimationController _entranceController = AnimationController(
     vsync: this,
-    duration: AppDesignTokens.entranceDuration,
+    duration: const Duration(milliseconds: 220),
   );
-
-  bool _reducedMotion = false;
+  bool _initialized = false;
 
   static const _chapterLabels = <String>[
     'ALL (30)',
@@ -50,20 +48,15 @@ class _CampaignScreenState extends State<CampaignScreen>
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _entranceController.forward();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final disableAnims = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (disableAnims != _reducedMotion) {
-      _reducedMotion = disableAnims;
-      if (_reducedMotion) {
-        _entranceController.value = 1.0;
-      }
+    if (_initialized) return;
+    _initialized = true;
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reducedMotion) {
+      _entranceController.value = 1.0;
+    } else {
+      _entranceController.forward();
     }
   }
 
@@ -73,203 +66,210 @@ class _CampaignScreenState extends State<CampaignScreen>
     super.dispose();
   }
 
-  bool _matchesChapter(int missionNumber) {
-    switch (_selectedChapter) {
-      case 1:
-        return missionNumber >= 1 && missionNumber <= 8;
-      case 2:
-        return missionNumber >= 9 && missionNumber <= 16;
-      case 3:
-        return missionNumber >= 17 && missionNumber <= 24;
-      case 4:
-        return missionNumber >= 25 && missionNumber <= 30;
-      default:
-        return true;
-    }
+  List<MissionSelectionCardData> _filterCards(
+    List<MissionSelectionCardData> cards,
+  ) {
+    if (_selectedChapter == 0) return cards;
+    return cards.where((c) {
+      final n = c.config.missionNumber;
+      switch (_selectedChapter) {
+        case 1:
+          return n >= 1 && n <= 8;
+        case 2:
+          return n >= 9 && n <= 16;
+        case 3:
+          return n >= 17 && n <= 24;
+        case 4:
+          return n >= 25 && n <= 30;
+        default:
+          return true;
+      }
+    }).toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppUiPalette.bgDark,
+      backgroundColor: IndustrialPalette.bgPrimary,
       body: SafeArea(
         child: ValueListenableBuilder<CampaignUiState>(
           valueListenable: widget.game.campaignUiNotifier,
           builder: (context, ui, _) {
-            final filteredCards = ui.cards
-                .where((c) => _matchesChapter(c.config.missionNumber))
-                .toList(growable: false);
-            final campaignProgress = ui.totalMissions > 0
-                ? ui.completedCount / ui.totalMissions
+            final filteredCards = _filterCards(ui.cards);
+            final completedCount = ui.progress.completedCount;
+            final totalCount = ui.totalMissions;
+            final allCompleted = totalCount > 0 && completedCount >= totalCount;
+            final progressFraction = totalCount > 0
+                ? (completedCount / totalCount).clamp(0.0, 1.0)
                 : 0.0;
+
             final briefingCard = _briefingMissionId == null
                 ? null
                 : ui.cards
-                    .where((c) => c.config.missionId == _briefingMissionId)
-                    .firstOrNull;
+                      .where((c) => c.config.missionId == _briefingMissionId)
+                      .firstOrNull;
 
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: 0.09,
-                    child: Image.asset(
-                      'assets/images/environment_v2_1/layers/sky_backdrop.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-                AnimatedSwitcher(
-                  duration: _reducedMotion
-                      ? Duration.zero
-                      : AppDesignTokens.transitionDuration,
-                  transitionBuilder: _reducedMotion
-                      ? AnimatedSwitcher.defaultTransitionBuilder
-                      : buildGameScreenTransition,
-                  child: briefingCard != null
-                      ? _CampaignBriefingView(
-                          key: ValueKey(
-                            'campaign_briefing_${briefingCard.config.missionId}',
-                          ),
-                          config: briefingCard.config,
-                          isCompleted: briefingCard.entry.completed,
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _entranceController,
+                curve: Curves.easeOutCubic,
+              ),
+              child: briefingCard != null
+                  ? _MissionBriefingPanel(
+                      key: ValueKey(
+                        'campaign_briefing_${briefingCard.config.missionId}',
+                      ),
+                      card: briefingCard,
+                      walletBalance: ui.walletBalance,
+                      onBack: () => setState(() => _briefingMissionId = null),
+                      onDeploy: () {
+                        final id = briefingCard.config.missionId;
+                        setState(() => _briefingMissionId = null);
+                        widget.onLaunchMission(id);
+                      },
+                    )
+                  : Column(
+                      key: const ValueKey('campaign_grid_view'),
+                      children: [
+                        IndustrialHeaderBar(
+                          title: 'CAMPAIGN — ALL $totalCount LEVELS',
+                          subtitle:
+                              '$completedCount/$totalCount COMPLETED • ALL LEVELS UNLOCKED',
                           walletBalance: ui.walletBalance,
-                          reducedMotion: _reducedMotion,
-                          onBack: () =>
-                              setState(() => _briefingMissionId = null),
-                          onPlayMission: () => widget.onLaunchMission(
-                            briefingCard.config.missionId,
-                          ),
-                        )
-                      : Column(
-                          key: const ValueKey('campaign_grid_view'),
-                          children: [
-                            AppScreenHeader(
-                              title: 'CAMPAIGN — ALL ${ui.totalMissions} LEVELS',
-                              subtitle:
-                                  '${ui.completedCount}/${ui.totalMissions} COMPLETED • ALL LEVELS IMMEDIATELY PLAYABLE',
-                              walletBalance: ui.walletBalance,
-                              onBack: widget.onBack,
+                          onBack: widget.onBack,
+                        ),
+                        // Slim progress + chapter filter bar
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                          decoration: const BoxDecoration(
+                            color: IndustrialPalette.surfaceSecondary,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: IndustrialPalette.hairlineBorder,
+                              ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                              child: Row(
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
                                 children: [
                                   Expanded(
-                                    child: AnimatedIndustrialProgress(
-                                      value: campaignProgress,
-                                      height: 5,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(2),
+                                      child: LinearProgressIndicator(
+                                        value: progressFraction,
+                                        minHeight: 4,
+                                        backgroundColor:
+                                            IndustrialPalette.bgPrimary,
+                                        valueColor:
+                                            const AlwaysStoppedAnimation<Color>(
+                                              IndustrialPalette
+                                                  .constructionOrange,
+                                            ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    '${ui.completedCount}/${ui.totalMissions} DONE',
-                                    style: const TextStyle(
-                                      color: AppUiPalette.textSecondary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: 'monospace',
-                                    ),
+                                    '$completedCount/$totalCount DONE',
+                                    style: IndustrialTokens.telemetryValue
+                                        .copyWith(
+                                          color: IndustrialPalette
+                                              .constructionOrange,
+                                        ),
                                   ),
                                 ],
                               ),
-                            ),
-                            if (ui.totalMissions > 0 &&
-                                ui.completedCount >= ui.totalMissions)
-                              Container(
-                                key: const ValueKey(
-                                  'campaign_all_completed_banner',
-                                ),
-                                width: double.infinity,
-                                margin:
-                                    const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0x284CAF50),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppUiPalette.statusSuccess,
-                                    width: 1.2,
+                              if (allCompleted) ...[
+                                const SizedBox(height: 6),
+                                Container(
+                                  key: const ValueKey(
+                                    'campaign_all_completed_banner',
                                   ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.emoji_events,
-                                      color: AppUiPalette.accentYellow,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'CAMPAIGN COMPLETED — ALL ${ui.completedCount}/${ui.totalMissions} MISSIONS MASTERED',
-                                        style: const TextStyle(
-                                          color: AppUiPalette.statusSuccess,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 0.6,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: IndustrialTokens.panelDecoration(
+                                    color: IndustrialPalette.statusSuccess
+                                        .withAlpha(24),
+                                    borderColor:
+                                        IndustrialPalette.statusSuccess,
+                                  ),
+                                  child: const Row(
+                                    children: [
+                                      Icon(
+                                        Icons.verified_rounded,
+                                        size: 14,
+                                        color: IndustrialPalette.statusSuccess,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          '30/30 CAMPAIGN MASTERED — ALL MISSIONS REPLAYABLE',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color:
+                                                IndustrialPalette.statusSuccess,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w800,
+                                            fontFamily: 'monospace',
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                              child: SingleChildScrollView(
+                              ],
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
                                   children: [
-                                    for (int i = 0;
-                                        i < _chapterLabels.length;
-                                        i++) ...[
-                                      if (i > 0) const SizedBox(width: 8),
-                                      Material(
-                                        color: _selectedChapter == i
-                                            ? AppUiPalette.accentYellow
-                                            : AppUiPalette.surfaceGraphite,
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: InkWell(
-                                          key: ValueKey('campaign_chapter_$i'),
-                                          onTap: () {
-                                            setState(
-                                              () => _selectedChapter = i,
-                                            );
-                                          },
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          child: AnimatedContainer(
-                                            duration: _reducedMotion
-                                                ? Duration.zero
-                                                : const Duration(
-                                                    milliseconds: 160,
-                                                  ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 7,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
+                                    for (
+                                      var i = 0;
+                                      i < _chapterLabels.length;
+                                      i++
+                                    ) ...[
+                                      if (i > 0) const SizedBox(width: 6),
+                                      InkWell(
+                                        key: ValueKey('campaign_chapter_$i'),
+                                        onTap: () => setState(
+                                          () => _selectedChapter = i,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          IndustrialTokens.radiusSm,
+                                        ),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 5,
+                                          ),
+                                          decoration:
+                                              IndustrialTokens.panelDecoration(
                                                 color: _selectedChapter == i
-                                                    ? AppUiPalette.accentYellow
-                                                    : AppUiPalette.borderSubtle,
+                                                    ? IndustrialPalette
+                                                          .constructionOrange
+                                                    : IndustrialPalette
+                                                          .bgPrimary,
+                                                borderColor:
+                                                    _selectedChapter == i
+                                                    ? IndustrialPalette
+                                                          .constructionOrange
+                                                    : IndustrialPalette
+                                                          .hairlineBorder,
                                               ),
-                                            ),
-                                            child: Text(
-                                              _chapterLabels[i],
-                                              style: TextStyle(
-                                                color: _selectedChapter == i
-                                                    ? AppUiPalette.textOnAccent
-                                                    : AppUiPalette.textPrimary,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w800,
-                                              ),
+                                          child: Text(
+                                            _chapterLabels[i],
+                                            style: TextStyle(
+                                              color: _selectedChapter == i
+                                                  ? Colors.black
+                                                  : IndustrialPalette
+                                                        .textPrimary,
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w800,
+                                              fontFamily: 'monospace',
                                             ),
                                           ),
                                         ),
@@ -278,76 +278,213 @@ class _CampaignScreenState extends State<CampaignScreen>
                                   ],
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final w = constraints.maxWidth;
-                                  final crossAxisCount = w < 850
-                                      ? 2
-                                      : (w < 1150 ? 3 : (w < 1600 ? 4 : 5));
-                                  final textScale =
-                                      MediaQuery.textScalerOf(context)
-                                              .scale(14.0) /
-                                          14.0;
-                                  final cardExtent =
-                                      textScale > 1.2 ? 196.0 : 170.0;
-                                  return GridView.builder(
-                                    padding: const EdgeInsets.all(12),
-                                    gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: crossAxisCount,
-                                      mainAxisExtent: cardExtent,
-                                      crossAxisSpacing: 10,
-                                      mainAxisSpacing: 10,
-                                    ),
-                                    itemCount: filteredCards.length,
-                                    itemBuilder: (context, index) {
-                                      final card = filteredCards[index];
-                                      final cfg = card.config;
-                                      final start =
-                                          math.min(0.45, index * 0.03);
-                                      final end = math.min(1.0, start + 0.55);
-                                      final anim = CurvedAnimation(
-                                        parent: _entranceController,
-                                        curve: Interval(
-                                          start,
-                                          end,
-                                          curve: Curves.easeOutCubic,
-                                        ),
-                                      );
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final w = constraints.maxWidth;
+                              final cols = w >= 1650
+                                  ? 4
+                                  : (w >= 1000 ? 3 : (w >= 640 ? 2 : 1));
+                              final tileW =
+                                  (w - 28.0 - (cols - 1) * 8.0) / cols;
+                              final aspect = (tileW / 108.0).clamp(1.6, 3.0);
 
-                                      return FadeTransition(
-                                        opacity: anim,
-                                        child: _CampaignMissionCard(
-                                          key: ValueKey(
-                                            'campaign_card_${cfg.missionId}',
-                                          ),
-                                          config: cfg,
-                                          isSelected: card.isSelected,
-                                          completed: card.entry.completed,
-                                          reducedMotion: _reducedMotion,
-                                          onSelectBriefing: () {
-                                            setState(() {
-                                              _briefingMissionId =
-                                                  cfg.missionId;
-                                            });
-                                          },
-                                          onLaunch: () =>
-                                              widget.onLaunchMission(
-                                            cfg.missionId,
-                                          ),
+                              return GridView.builder(
+                                padding: const EdgeInsets.all(14),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      crossAxisSpacing: 8,
+                                      mainAxisSpacing: 8,
+                                      childAspectRatio: aspect,
+                                    ),
+                                itemCount: filteredCards.length,
+                                itemBuilder: (context, index) {
+                                  final card = filteredCards[index];
+                                  final cfg = card.config;
+                                  final isCompleted = card.entry.completed;
+                                  final isSelected =
+                                      cfg.missionId == ui.selectedMissionId;
+                                  final vehicleName =
+                                      VehicleRegistry.definitionForType(
+                                        cfg.resolvedAssignedVehicle,
+                                      ).displayName;
+
+                                  return Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      key: ValueKey(
+                                        'campaign_card_${cfg.missionId}',
+                                      ),
+                                      onTap: () => setState(
+                                        () =>
+                                            _briefingMissionId = cfg.missionId,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        IndustrialTokens.radiusSm,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 8,
                                         ),
-                                      );
-                                    },
+                                        decoration:
+                                            IndustrialTokens.panelDecoration(
+                                              color: IndustrialPalette
+                                                  .surfaceSecondary,
+                                              borderColor: isSelected
+                                                  ? IndustrialPalette
+                                                        .constructionOrange
+                                                  : (isCompleted
+                                                        ? IndustrialPalette
+                                                              .statusSuccess
+                                                              .withAlpha(150)
+                                                        : IndustrialPalette
+                                                              .hairlineBorder),
+                                            ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'LVL ${cfg.missionNumber.toString().padLeft(2, '0')}',
+                                                  style: IndustrialTokens
+                                                      .telemetryValue
+                                                      .copyWith(
+                                                        color: IndustrialPalette
+                                                            .constructionOrange,
+                                                        fontSize: 9.5,
+                                                      ),
+                                                ),
+                                                const Spacer(),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 5,
+                                                        vertical: 1.5,
+                                                      ),
+                                                  decoration: IndustrialTokens.panelDecoration(
+                                                    color: isCompleted
+                                                        ? IndustrialPalette
+                                                              .statusSuccess
+                                                              .withAlpha(24)
+                                                        : IndustrialPalette
+                                                              .bgPrimary,
+                                                    borderColor: isCompleted
+                                                        ? IndustrialPalette
+                                                              .statusSuccess
+                                                        : IndustrialPalette
+                                                              .hairlineBorder,
+                                                  ),
+                                                  child: Text(
+                                                    isCompleted
+                                                        ? 'COMPLETED'
+                                                        : 'AVAILABLE',
+                                                    style: TextStyle(
+                                                      color: isCompleted
+                                                          ? IndustrialPalette
+                                                                .statusSuccess
+                                                          : IndustrialPalette
+                                                                .textSecondary,
+                                                      fontSize: 7.5,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      fontFamily: 'monospace',
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              cfg.shortTitle,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: IndustrialPalette
+                                                    .textPrimary,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '$vehicleName • ${cfg.environment.displayName}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: IndustrialTokens
+                                                  .telemetryLabel
+                                                  .copyWith(fontSize: 8.5),
+                                            ),
+                                            const Spacer(),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  '+${cfg.rewardCoins} CR',
+                                                  style: IndustrialTokens
+                                                      .telemetryValue
+                                                      .copyWith(
+                                                        color: IndustrialPalette
+                                                            .constructionOrange,
+                                                        fontSize: 9.5,
+                                                      ),
+                                                ),
+                                                const Spacer(),
+                                                InkWell(
+                                                  key: ValueKey(
+                                                    'campaign_launch_${cfg.missionId}',
+                                                  ),
+                                                  onTap: () => widget
+                                                      .onLaunchMission(
+                                                        cfg.missionId,
+                                                      ),
+                                                  child: Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 4,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: IndustrialPalette
+                                                          .constructionOrange,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            3,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      isCompleted
+                                                          ? 'REPLAY'
+                                                          : 'PLAY',
+                                                      style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 9,
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        fontFamily: 'monospace',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   );
                                 },
-                              ),
-                            ),
-                          ],
+                              );
+                            },
+                          ),
                         ),
-                ),
-              ],
+                      ],
+                    ),
             );
           },
         ),
@@ -356,344 +493,152 @@ class _CampaignScreenState extends State<CampaignScreen>
   }
 }
 
-class _CampaignMissionCard extends StatefulWidget {
-  const _CampaignMissionCard({
-    required this.config,
-    required this.isSelected,
-    required this.completed,
-    required this.reducedMotion,
-    required this.onSelectBriefing,
-    required this.onLaunch,
+class _MissionBriefingPanel extends StatelessWidget {
+  const _MissionBriefingPanel({
+    required this.card,
+    required this.walletBalance,
+    required this.onBack,
+    required this.onDeploy,
     super.key,
   });
 
-  final MissionConfig config;
-  final bool isSelected;
-  final bool completed;
-  final bool reducedMotion;
-  final VoidCallback onSelectBriefing;
-  final VoidCallback onLaunch;
-
-  @override
-  State<_CampaignMissionCard> createState() => _CampaignMissionCardState();
-}
-
-class _CampaignMissionCardState extends State<_CampaignMissionCard> {
-  bool _pressed = false;
+  final MissionSelectionCardData card;
+  final int walletBalance;
+  final VoidCallback onBack;
+  final VoidCallback onDeploy;
 
   @override
   Widget build(BuildContext context) {
-    final cfg = widget.config;
-    final primaryName = VehicleRegistry.definitionForType(
+    final cfg = card.config;
+    final vehicleName = VehicleRegistry.definitionForType(
       cfg.resolvedAssignedVehicle,
     ).displayName;
-    final companionNames = cfg.companionVehicles
+    final companions = cfg.companionVehicles
         .map((v) => VehicleRegistry.definitionForType(v).displayName)
         .join(', ');
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
-      child: InkWell(
-        onTap: widget.onSelectBriefing,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
-        child: AnimatedScale(
-          scale: (_pressed && !widget.reducedMotion) ? 0.98 : 1.0,
-          duration: widget.reducedMotion
-              ? Duration.zero
-              : AppDesignTokens.pressDuration,
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              gradient: AppDesignTokens.surfaceGradient,
-              borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
-              border: Border.all(
-                color: widget.isSelected
-                    ? AppUiPalette.accentYellow
-                    : AppUiPalette.borderSubtle,
-                width: widget.isSelected ? 1.5 : 1,
-              ),
-              boxShadow: AppDesignTokens.panelShadow,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'LEVEL ${cfg.missionNumber}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppUiPalette.accentYellow,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: widget.completed
-                            ? const Color(0x334CAF50)
-                            : AppUiPalette.surfaceElevated,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        widget.completed ? 'COMPLETED' : 'AVAILABLE',
-                        style: TextStyle(
-                          color: widget.completed
-                              ? AppUiPalette.statusSuccess
-                              : AppUiPalette.textSecondary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  cfg.shortTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppUiPalette.textPrimary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  companionNames.isEmpty
-                      ? 'Vehicle: $primaryName'
-                      : 'Vehicle: $primaryName + $companionNames',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppUiPalette.textSecondary,
-                    fontSize: 10,
-                  ),
-                ),
-                Text(
-                  'Site: ${cfg.environment.displayName}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppUiPalette.textSecondary,
-                    fontSize: 9.5,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${cfg.rewardCoins} COINS',
-                      style: const TextStyle(
-                        color: AppUiPalette.accentYellow,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
-                    FilledButton(
-                      key: ValueKey('campaign_launch_${cfg.missionId}'),
-                      onPressed: widget.onLaunch,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppUiPalette.accentYellow,
-                        foregroundColor: AppUiPalette.textOnAccent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        minimumSize: const Size(0, 30),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: Text(
-                        widget.completed ? 'REPLAY' : 'PLAY',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Modern Mission Briefing Panel opened when selecting a mission card in [CampaignScreen].
-class _CampaignBriefingView extends StatelessWidget {
-  const _CampaignBriefingView({
-    required this.config,
-    required this.isCompleted,
-    required this.walletBalance,
-    required this.reducedMotion,
-    required this.onBack,
-    required this.onPlayMission,
-    super.key,
-  });
-
-  final MissionConfig config;
-  final bool isCompleted;
-  final int walletBalance;
-  final bool reducedMotion;
-  final VoidCallback onBack;
-  final VoidCallback onPlayMission;
-
-  @override
-  Widget build(BuildContext context) {
-    final primaryDef = VehicleRegistry.definitionForType(
-      config.resolvedAssignedVehicle,
-    );
-    final companionNames = config.companionVehicles
-        .map((v) => VehicleRegistry.definitionForType(v).displayName)
-        .join(', ');
-    final vehicleLabel = companionNames.isEmpty
-        ? primaryDef.displayName
-        : '${primaryDef.displayName} (+ $companionNames)';
-    final objectives = config.objectives;
+    final vehicleLabel = companions.isEmpty
+        ? vehicleName
+        : '$vehicleName (+ $companions)';
+    final objectives = <String>[
+      if (cfg.customObjectives != null && cfg.customObjectives!.isNotEmpty)
+        for (final obj in cfg.customObjectives!) obj.title
+      else ...[
+        'Excavate pit to ${cfg.requiredDepthPx.toInt()} px depth',
+        'Excavate ${cfg.requiredVolume.toInt()} soil volume',
+        'Dispose soil at ${cfg.disposalZone.label}',
+      ],
+    ];
 
     return Column(
       key: const ValueKey('campaign_briefing_panel'),
       children: [
-        AppScreenHeader(
-          title: 'LEVEL ${config.missionNumber} — MISSION BRIEFING',
-          subtitle: config.title,
+        IndustrialHeaderBar(
+          title: 'LEVEL ${cfg.missionNumber} — MISSION BRIEFING',
+          subtitle: cfg.title,
           walletBalance: walletBalance,
           onBack: onBack,
         ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final compact = constraints.maxHeight < 420;
+              final compact = constraints.maxHeight < 400;
               return Padding(
-                padding: EdgeInsets.all(compact ? 10 : 16),
+                padding: EdgeInsets.all(compact ? 10 : 14),
                 child: Row(
                   children: [
-                    // Left: Construction-site & assigned vehicle preview
+                    // Left: Vehicle & Site preview
                     Expanded(
                       flex: 5,
                       child: Container(
                         padding: EdgeInsets.all(compact ? 10 : 14),
-                        decoration: BoxDecoration(
-                          gradient: AppDesignTokens.showcaseGradient,
-                          borderRadius:
-                              BorderRadius.circular(AppDesignTokens.radiusMd),
-                          border: Border.all(color: AppUiPalette.borderSubtle),
-                          boxShadow: AppDesignTokens.panelShadow,
+                        decoration: IndustrialTokens.panelDecoration(
+                          color: IndustrialPalette.surfaceSecondary,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            GameSectionHeading(
-                              label:
-                                  'SITE: ${config.environment.displayName.toUpperCase()}',
+                            IndustrialSectionLabel(
+                              title:
+                                  'SITE: ${cfg.environment.displayName.toUpperCase()}',
                             ),
                             Expanded(
                               child: Center(
                                 child: VehicleShowcaseArtwork(
-                                  vehicleType: config.resolvedAssignedVehicle,
+                                  vehicleType: cfg.resolvedAssignedVehicle,
                                   height: compact ? 105 : 185,
                                 ),
                               ),
                             ),
                             Text(
-                              'Assigned Vehicle: $vehicleLabel',
+                              'ASSIGNED: ${vehicleLabel.toUpperCase()}',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppUiPalette.textPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Reward: ${config.rewardCoins} COINS${isCompleted ? ' (COMPLETED)' : ''}',
-                              style: const TextStyle(
-                                color: AppUiPalette.accentYellow,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                fontFamily: 'monospace',
+                              style: IndustrialTokens.telemetryValue.copyWith(
+                                color: IndustrialPalette.constructionOrange,
+                                fontSize: 10,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    SizedBox(width: compact ? 10 : 16),
-                    // Right: Objectives + PLAY MISSION / BACK
+                    SizedBox(width: compact ? 10 : 14),
+                    // Right: Objectives, Reward & Deploy
                     Expanded(
-                      flex: 5,
-                      child: GamePanelCard(
+                      flex: 6,
+                      child: Container(
                         padding: EdgeInsets.all(compact ? 10 : 14),
+                        decoration: IndustrialTokens.panelDecoration(
+                          color: IndustrialPalette.surfaceSecondary,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const GameSectionHeading(
-                              label: 'MISSION OBJECTIVES',
+                            const IndustrialSectionLabel(
+                              title: 'MISSION OBJECTIVES',
                             ),
-                            const SizedBox(height: 8),
                             Expanded(
                               child: SingleChildScrollView(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      config.objectiveSummary,
+                                      cfg.objectiveSummary,
                                       style: const TextStyle(
-                                        color: AppUiPalette.textSecondary,
-                                        fontSize: 12,
+                                        color: IndustrialPalette.textSecondary,
+                                        fontSize: 11,
+                                        height: 1.35,
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
-                                    for (int i = 0; i < objectives.length; i++)
+                                    const SizedBox(height: 8),
+                                    for (
+                                      var i = 0;
+                                      i < math.min(5, objectives.length);
+                                      i++
+                                    )
                                       Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 6),
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
                                         child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              '${i + 1}.',
-                                              style: const TextStyle(
-                                                color:
-                                                    AppUiPalette.accentYellow,
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w800,
-                                                fontFamily: 'monospace',
-                                              ),
+                                              '0${i + 1}',
+                                              style: IndustrialTokens
+                                                  .telemetryValue
+                                                  .copyWith(
+                                                    color: IndustrialPalette
+                                                        .constructionOrange,
+                                                  ),
                                             ),
-                                            const SizedBox(width: 6),
+                                            const SizedBox(width: 8),
                                             Expanded(
                                               child: Text(
-                                                objectives[i].title,
+                                                objectives[i],
                                                 style: const TextStyle(
-                                                  color:
-                                                      AppUiPalette.textPrimary,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
+                                                  color: IndustrialPalette
+                                                      .textPrimary,
+                                                  fontSize: 10.5,
                                                 ),
                                               ),
                                             ),
@@ -704,44 +649,58 @@ class _CampaignBriefingView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 8,
-                              alignment: WrapAlignment.end,
+                            const SizedBox(height: 8),
+                            Row(
                               children: [
+                                IndustrialTelemetryChip(
+                                  label: 'REWARD',
+                                  value: '+${cfg.rewardCoins} COINS',
+                                  accent: IndustrialPalette.constructionOrange,
+                                ),
+                                const Spacer(),
                                 OutlinedButton(
                                   key: const ValueKey(
                                     'campaign_briefing_back_btn',
                                   ),
                                   onPressed: onBack,
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppUiPalette.textPrimary,
+                                    foregroundColor:
+                                        IndustrialPalette.textPrimary,
                                     side: const BorderSide(
-                                      color: AppUiPalette.borderSubtle,
+                                      color: IndustrialPalette.hairlineBorder,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        IndustrialTokens.radiusSm,
+                                      ),
                                     ),
                                   ),
                                   child: const Text('BACK'),
                                 ),
+                                const SizedBox(width: 8),
                                 FilledButton.icon(
                                   key: const ValueKey(
                                     'campaign_briefing_play_btn',
                                   ),
-                                  onPressed: onPlayMission,
+                                  onPressed: onDeploy,
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: AppUiPalette.accentYellow,
-                                    foregroundColor: AppUiPalette.textOnAccent,
+                                    backgroundColor:
+                                        IndustrialPalette.constructionOrange,
+                                    foregroundColor: Colors.black,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        IndustrialTokens.radiusSm,
+                                      ),
+                                    ),
                                   ),
                                   icon: const Icon(
                                     Icons.play_arrow_rounded,
-                                    size: 18,
+                                    size: 16,
                                   ),
                                   label: Text(
-                                    isCompleted
-                                        ? 'REPLAY MISSION'
-                                        : 'PLAY MISSION',
+                                    card.entry.completed ? 'REPLAY' : 'DEPLOY',
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w900,
                                     ),
                                   ),
                                 ),

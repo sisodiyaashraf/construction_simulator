@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/components/vehicles/vehicle_registry.dart';
 import '../../game/construction_game.dart';
-import '../home/app_theme.dart';
+import '../home/industrial_theme.dart';
 
 /// Loading screen driven by real world & asset readiness (no fake percentages).
 class LoadingScreen extends StatefulWidget {
@@ -111,7 +111,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppUiPalette.bgDark,
+      backgroundColor: IndustrialPalette.bgPrimary,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -140,13 +140,10 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
                   return Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppUiPalette.surfaceGraphite,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppUiPalette.accentYellow,
-                        width: 1.5,
-                      ),
+                    decoration: IndustrialTokens.panelDecoration(
+                      color: IndustrialPalette.surfaceSecondary,
+                      borderColor: IndustrialPalette.constructionOrange,
+                      borderWidth: 1.4,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -156,8 +153,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                           'CONSTRUCTION SIMULATOR',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppUiPalette.accentYellow,
-                            fontSize: 18,
+                            color: IndustrialPalette.constructionOrange,
+                            fontSize: 16,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.4,
                           ),
@@ -170,8 +167,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: AppUiPalette.textPrimary,
-                              fontSize: 14,
+                              color: IndustrialPalette.textPrimary,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -180,8 +177,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             'Assigned Machine: $vehicleName',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: AppUiPalette.textSecondary,
-                              fontSize: 12,
+                              color: IndustrialPalette.textSecondary,
+                              fontSize: 11.5,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -194,7 +191,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: AppUiPalette.statusDanger,
+                              color: IndustrialPalette.statusDanger,
                               fontSize: 11,
                             ),
                           ),
@@ -215,8 +212,9 @@ class _LoadingScreenState extends State<LoadingScreen> {
                                 FilledButton(
                                   key: const ValueKey('loading_btn_retry'),
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: AppUiPalette.accentYellow,
-                                    foregroundColor: const Color(0xFF11151B),
+                                    backgroundColor:
+                                        IndustrialPalette.constructionOrange,
+                                    foregroundColor: Colors.black,
                                   ),
                                   onPressed: _prepareAndEnter,
                                   child: const Text('RETRY'),
@@ -235,7 +233,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             key: ValueKey('loading_heading_text'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: AppUiPalette.accentYellow,
+                              color: IndustrialPalette.constructionOrange,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.1,
@@ -248,14 +246,15 @@ class _LoadingScreenState extends State<LoadingScreen> {
                                 widget.game.loadingProgressNotifier,
                             builder: (context, progress, _) {
                               return ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(2),
                                 child: LinearProgressIndicator(
                                   value: progress,
-                                  minHeight: 8,
-                                  backgroundColor: AppUiPalette.surfaceElevated,
-                                  valueColor: const AlwaysStoppedAnimation<Color>(
-                                    AppUiPalette.accentYellow,
-                                  ),
+                                  minHeight: 6,
+                                  backgroundColor: IndustrialPalette.bgPrimary,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        IndustrialPalette.constructionOrange,
+                                      ),
                                 ),
                               );
                             },
@@ -266,8 +265,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             key: const ValueKey('loading_status_text'),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: AppUiPalette.textSecondary,
-                              fontSize: 11,
+                              color: IndustrialPalette.textSecondary,
+                              fontSize: 10.5,
                               fontFamily: 'monospace',
                             ),
                           ),
@@ -335,11 +334,11 @@ class _MiniExcavatorPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final swing = math.sin(phase * 2 * math.pi);
-    final bodyPaint = Paint()..color = AppUiPalette.accentYellow;
+    final bodyPaint = Paint()..color = IndustrialPalette.constructionOrange;
     final darkPaint = Paint()..color = const Color(0xFF1F2733);
     final glassPaint = Paint()..color = const Color(0xFF8FD3F4);
     final armPaint = Paint()
-      ..color = AppUiPalette.accentYellow
+      ..color = IndustrialPalette.constructionOrange
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

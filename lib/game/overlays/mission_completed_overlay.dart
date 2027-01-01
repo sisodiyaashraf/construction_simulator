@@ -3,15 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/monetization/monetization_service.dart';
-import '../../features/home/app_theme.dart';
-import '../../features/home/ui_components.dart';
+import '../../features/home/industrial_theme.dart';
 import '../components/vehicles/vehicle_registry.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
 import '../missions/mission_state.dart';
 import '../missions/player_wallet.dart';
 
-/// Modernized mission completion & reward summary overlay using Stage 19.0–19.4 tokens.
+/// Stage 20.3 industrial mission completion & reward debrief overlay.
 class MissionCompletedOverlayWidget extends StatefulWidget {
   const MissionCompletedOverlayWidget({
     required this.game,
@@ -31,48 +30,34 @@ class MissionCompletedOverlayWidget extends StatefulWidget {
 
 class _MissionCompletedOverlayWidgetState
     extends State<MissionCompletedOverlayWidget>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   bool _isLoadingAd = false;
   bool _isExitingWithInterstitial = false;
   bool _watchedRewardedAdThisCompletion = false;
   String? _adFeedback;
 
-  late final AnimationController _entranceController;
-  late final AnimationController _particleController;
-  bool _animationsInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 520),
-    );
-    _particleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-  }
+  late final AnimationController _entranceController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_animationsInitialized) return;
-    _animationsInitialized = true;
+    if (_initialized) return;
+    _initialized = true;
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reducedMotion) {
       _entranceController.value = 1.0;
-      _particleController.value = 1.0;
     } else {
       _entranceController.forward();
-      _particleController.forward();
     }
   }
 
   @override
   void dispose() {
     _entranceController.dispose();
-    _particleController.dispose();
     super.dispose();
   }
 
@@ -151,13 +136,6 @@ class _MissionCompletedOverlayWidgetState
     proceed();
   }
 
-  Animation<double> _staggeredFade(double begin, double end) {
-    return CurvedAnimation(
-      parent: _entranceController,
-      curve: Interval(begin, end, curve: Curves.easeOutCubic),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final game = widget.game;
@@ -166,569 +144,362 @@ class _MissionCompletedOverlayWidgetState
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     return Align(
-      alignment: const Alignment(0.0, -0.04),
+      alignment: Alignment.center,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isCompact = constraints.maxHeight < 430;
+          final isCompact = constraints.maxHeight < 420;
           final maxW = math.min(
             520.0,
-            constraints.maxWidth * (constraints.maxWidth < 850 ? 0.86 : 0.68),
+            constraints.maxWidth * (constraints.maxWidth < 850 ? 0.88 : 0.68),
           );
-          final maxH = math.max(200.0, constraints.maxHeight - (isCompact ? 48.0 : 96.0));
+          final maxH = math.max(
+            200.0,
+            constraints.maxHeight - (isCompact ? 32.0 : 80.0),
+          );
 
           return ValueListenableBuilder<MissionUiState>(
             valueListenable: game.missionUiNotifier,
             builder: (context, ui, _) {
               final cfg = ui.config;
               final p = ui.progress;
-              final vehicleType = cfg.resolvedAssignedVehicle;
-              final vehicleName = VehicleRegistry.catalog
-                      .where((d) => d.type == vehicleType)
-                      .firstOrNull
-                      ?.displayName ??
-                  vehicleType.name.toUpperCase();
+              final vehicleName = VehicleRegistry.definitionForType(
+                cfg.resolvedAssignedVehicle,
+              ).displayName;
 
               return FadeTransition(
-                opacity: _staggeredFade(0.0, 0.5),
-                child: ScaleTransition(
-                  scale: Tween<double>(begin: 0.94, end: 1.0).animate(
-                    _staggeredFade(0.0, 0.6),
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: maxW,
-                      maxHeight: maxH,
+                opacity: CurvedAnimation(
+                  parent: _entranceController,
+                  curve: Curves.easeOutCubic,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxW, maxHeight: maxH),
+                  child: Container(
+                    decoration: IndustrialTokens.panelDecoration(
+                      color: IndustrialPalette.surfaceSecondary,
+                      borderColor: IndustrialPalette.statusSuccess,
+                      borderWidth: 1.4,
                     ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: AppDesignTokens.surfaceGradient,
-                        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-                        border: Border.all(
-                          color: AppUiPalette.statusSuccess.withAlpha(200),
-                          width: 1.6,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isCompact ? 14 : 18,
+                          vertical: isCompact ? 12 : 14,
                         ),
-                        boxShadow: AppDesignTokens.panelShadow,
-                      ),
-                      child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(AppDesignTokens.radiusLg),
-                        child: Stack(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (!reducedMotion)
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                  child: AnimatedBuilder(
-                                    animation: _particleController,
-                                    builder: (context, _) {
-                                      return CustomPaint(
-                                        painter: _CelebrationParticlesPainter(
-                                          progress: _particleController.value,
-                                        ),
-                                      );
-                                    },
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: IndustrialTokens.panelDecoration(
+                                    color: IndustrialPalette.statusSuccess
+                                        .withAlpha(28),
+                                    borderColor:
+                                        IndustrialPalette.statusSuccess,
+                                  ),
+                                  child: const Icon(
+                                    Icons.verified_rounded,
+                                    color: IndustrialPalette.statusSuccess,
+                                    size: 18,
                                   ),
                                 ),
-                              ),
-                            Material(
-                              color: Colors.transparent,
-                              child: SingleChildScrollView(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: isCompact ? 14 : 18,
-                                  vertical: isCompact ? 12 : 16,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    // Header + Verified Completion Emblem
-                                    FadeTransition(
-                                      opacity: _staggeredFade(0.0, 0.45),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: AppUiPalette.statusSuccess
-                                                  .withAlpha(36),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: AppUiPalette
-                                                    .statusSuccess
-                                                    .withAlpha(160),
-                                              ),
-                                            ),
-                                            child: const Icon(
-                                              Icons.emoji_events_rounded,
-                                              color: AppUiPalette.accentYellow,
-                                              size: 22,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                const Text(
-                                                  'MISSION COMPLETED',
-                                                  style: TextStyle(
-                                                    color: AppUiPalette
-                                                        .statusSuccess,
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w800,
-                                                    letterSpacing: 1.0,
-                                                    fontFamily: 'monospace',
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  cfg.title,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: AppUiPalette
-                                                        .textPrimary,
-                                                    fontSize: 11.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontFamily: 'monospace',
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppUiPalette.accentYellowMuted,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                              border: Border.all(
-                                                color: AppUiPalette.accentYellow
-                                                    .withAlpha(140),
-                                              ),
-                                            ),
-                                            child: Text(
-                                              '${ui.overallPercent}%',
-                                              style: const TextStyle(
-                                                color:
-                                                    AppUiPalette.accentYellow,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w800,
-                                                fontFamily: 'monospace',
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    // Assigned Vehicle Pill
-                                    FadeTransition(
-                                      opacity: _staggeredFade(0.12, 0.55),
-                                      child: Wrap(
-                                        spacing: 8,
-                                        runSpacing: 6,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        children: [
-                                          _InfoChip(
-                                            icon: Icons.precision_manufacturing,
-                                            label: vehicleName.toUpperCase(),
-                                          ),
-                                          _InfoChip(
-                                            icon: Icons.verified_rounded,
-                                            label:
-                                                p.completionStatus.displayLabel,
-                                            accentColor:
-                                                AppUiPalette.statusSuccess,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    // Statistics Card
-                                    FadeTransition(
-                                      opacity: _staggeredFade(0.22, 0.68),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 8,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black26,
-                                          borderRadius: BorderRadius.circular(
-                                            AppDesignTokens.radiusSm,
-                                          ),
-                                          border: Border.all(
-                                            color: AppUiPalette.borderSubtle,
-                                          ),
-                                        ),
-                                        child: (cfg.customObjectives != null &&
-                                                cfg.customObjectives!
-                                                    .isNotEmpty)
-                                            ? Column(
-                                                children: [
-                                                  _StatLine(
-                                                    label:
-                                                        'Objectives Completed',
-                                                    value:
-                                                        '${game.missionManager.mission.objectiveTracker.progressList.where((o) => o.isCompleted).length} / ${cfg.customObjectives!.length}',
-                                                  ),
-                                                  for (final o in game
-                                                      .missionManager
-                                                      .mission
-                                                      .objectiveTracker
-                                                      .progressList
-                                                      .take(4))
-                                                    _StatLine(
-                                                      label: o.title,
-                                                      value: o.formattedStatus,
-                                                    ),
-                                                ],
-                                              )
-                                            : Column(
-                                                children: [
-                                                  _StatLine(
-                                                    label: 'Max Pit Depth',
-                                                    value:
-                                                        '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toInt()} px',
-                                                  ),
-                                                  _StatLine(
-                                                    label: 'Soil Excavated',
-                                                    value:
-                                                        '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
-                                                  ),
-                                                  _StatLine(
-                                                    label: 'Soil Disposed',
-                                                    value:
-                                                        '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
-                                                  ),
-                                                ],
-                                              ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    // Reward & Wallet Balance Card
-                                    FadeTransition(
-                                      opacity: _staggeredFade(0.38, 0.85),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 8,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppUiPalette.accentYellowMuted,
-                                          borderRadius: BorderRadius.circular(
-                                            AppDesignTokens.radiusSm,
-                                          ),
-                                          border: Border.all(
-                                            color: AppUiPalette.accentYellow
-                                                .withAlpha(160),
-                                          ),
-                                        ),
-                                        child: Wrap(
-                                          alignment:
-                                              WrapAlignment.spaceBetween,
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          spacing: 8,
-                                          runSpacing: 6,
-                                          children: [
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  ui.lastCompletionCoinsGranted >
-                                                          0
-                                                      ? 'MISSION REWARD'
-                                                      : 'REPLAY COMPLETE',
-                                                  style: const TextStyle(
-                                                    color: AppUiPalette
-                                                        .textSecondary,
-                                                    fontSize: 9.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontFamily: 'monospace',
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                TweenAnimationBuilder<int>(
-                                                  tween: IntTween(
-                                                    begin: 0,
-                                                    end: ui
-                                                        .lastCompletionCoinsGranted,
-                                                  ),
-                                                  duration: reducedMotion
-                                                      ? Duration.zero
-                                                      : const Duration(
-                                                          milliseconds: 650,
-                                                        ),
-                                                  builder: (context, val, _) {
-                                                    return Text(
-                                                      ui.lastCompletionCoinsGranted >
-                                                              0
-                                                          ? '+$val COINS'
-                                                          : 'NO DUPLICATE REWARD',
-                                                      style: const TextStyle(
-                                                        color: AppUiPalette
-                                                            .accentYellow,
-                                                        fontSize: 12.5,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                        fontFamily: 'monospace',
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ],
-                                            ),
-                                            AnimatedWalletBadge(
-                                              balance: ui.totalCoins,
-                                            ),
-                                          ],
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'MISSION COMPLETED',
+                                        style: TextStyle(
+                                          color:
+                                              IndustrialPalette.statusSuccess,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.0,
+                                          fontFamily: 'monospace',
                                         ),
                                       ),
-                                    ),
-                                    if (ui.unlockedNextMissionTitle !=
-                                        null) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppUiPalette.statusSuccess
-                                              .withAlpha(24),
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: AppUiPalette.statusSuccess
-                                                .withAlpha(120),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'UNLOCKED: ${ui.unlockedNextMissionTitle}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AppUiPalette.statusSuccess,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: 'monospace',
-                                          ),
+                                      Text(
+                                        cfg.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: IndustrialPalette.textPrimary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ],
-                                    if (game.monetizationService != null &&
-                                        p.state == MissionState.completed) ...[
-                                      const SizedBox(height: 8),
-                                      _buildRewardedBonusCard(
-                                        cfg.missionId,
-                                        game,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IndustrialTelemetryChip(
+                                  label: 'UNIT',
+                                  value: vehicleName.toUpperCase(),
+                                  accent: IndustrialPalette.constructionOrange,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: IndustrialTokens.panelDecoration(
+                                color: IndustrialPalette.bgPrimary,
+                              ),
+                              child: (cfg.customObjectives != null &&
+                                      cfg.customObjectives!.isNotEmpty)
+                                  ? Column(
+                                      children: [
+                                        _StatLine(
+                                          label: 'Objectives Completed',
+                                          value:
+                                              '${game.missionManager.mission.objectiveTracker.progressList.where((o) => o.isCompleted).length} / ${cfg.customObjectives!.length}',
+                                        ),
+                                        for (final o in game
+                                            .missionManager
+                                            .mission
+                                            .objectiveTracker
+                                            .progressList
+                                            .take(4))
+                                          _StatLine(
+                                            label: o.title,
+                                            value: o.formattedStatus,
+                                          ),
+                                      ],
+                                    )
+                                  : Column(
+                                      children: [
+                                        _StatLine(
+                                          label: 'Max Pit Depth',
+                                          value:
+                                              '${p.maxDepthAchievedPx.toStringAsFixed(0)} / ${cfg.requiredDepthPx.toInt()} px',
+                                        ),
+                                        _StatLine(
+                                          label: 'Soil Excavated',
+                                          value:
+                                              '${p.excavatedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                                        ),
+                                        _StatLine(
+                                          label: 'Soil Disposed',
+                                          value:
+                                              '${p.disposedVolume.toStringAsFixed(0)} / ${cfg.requiredVolume.toInt()}',
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: IndustrialTokens.panelDecoration(
+                                color: IndustrialPalette.constructionOrangeMuted,
+                                borderColor:
+                                    IndustrialPalette.constructionOrange,
+                              ),
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        ui.lastCompletionCoinsGranted > 0
+                                            ? 'MISSION REWARD'
+                                            : 'REPLAY COMPLETE',
+                                        style: IndustrialTokens.telemetryLabel,
+                                      ),
+                                      TweenAnimationBuilder<int>(
+                                        tween: IntTween(
+                                          begin: 0,
+                                          end: ui.lastCompletionCoinsGranted,
+                                        ),
+                                        duration: reducedMotion
+                                            ? Duration.zero
+                                            : const Duration(
+                                                milliseconds: 450,
+                                              ),
+                                        builder: (context, val, _) {
+                                          return Text(
+                                            ui.lastCompletionCoinsGranted > 0
+                                                ? '+$val COINS'
+                                                : 'NO DUPLICATE REWARD',
+                                            style: IndustrialTokens
+                                                .telemetryValue
+                                                .copyWith(
+                                                  color: IndustrialPalette
+                                                      .constructionOrange,
+                                                  fontSize: 12,
+                                                ),
+                                          );
+                                        },
                                       ),
                                     ],
-                                    const SizedBox(height: 12),
-                                    // Navigation Actions
-                                    FadeTransition(
-                                      opacity: _staggeredFade(0.55, 1.0),
-                                      child: Wrap(
-                                        alignment: WrapAlignment.spaceBetween,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 8,
-                                        runSpacing: 8,
-                                        children: [
-                                          TextButton.icon(
-                                            key: const ValueKey(
-                                              'mission_btn_completed_select',
-                                            ),
-                                            onPressed: () {
-                                              _continueWithOptionalInterstitial(
-                                                missionId: cfg.missionId,
-                                                isCompleted: p.state ==
-                                                    MissionState.completed,
-                                                proceed: () {
-                                                  game.missionManager
-                                                      .dismissCompletionModal();
-                                                  if (onReturnCampaign !=
-                                                      null) {
-                                                    onReturnCampaign();
-                                                  } else {
-                                                    game.campaignManager
-                                                        .openSelection();
-                                                  }
-                                                },
-                                              );
-                                            },
-                                            icon: const Icon(
-                                              Icons.map_rounded,
-                                              size: 14,
-                                              color: AppUiPalette.accentYellow,
-                                            ),
-                                            label: const Text(
-                                              'MISSIONS',
-                                              style: TextStyle(
-                                                color:
-                                                    AppUiPalette.accentYellow,
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: 'monospace',
-                                              ),
-                                            ),
-                                            style: TextButton.styleFrom(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 6,
-                                              ),
-                                              minimumSize: Size.zero,
-                                              tapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                            ),
-                                          ),
-                                          TextButton.icon(
-                                            key: const ValueKey(
-                                              'mission_btn_replay',
-                                            ),
-                                            onPressed: () {
-                                              _continueWithOptionalInterstitial(
-                                                missionId: cfg.missionId,
-                                                isCompleted: p.state ==
-                                                    MissionState.completed,
-                                                proceed: () {
-                                                  game.missionManager
-                                                      .dismissCompletionModal();
-                                                  game.campaignManager
-                                                      .selectMission(
-                                                    cfg.missionId,
-                                                    openBriefingPanel: true,
-                                                  );
-                                                },
-                                              );
-                                            },
-                                            icon: const Icon(
-                                              Icons.replay,
-                                              size: 14,
-                                              color:
-                                                  AppUiPalette.textSecondary,
-                                            ),
-                                            label: const Text(
-                                              'REPLAY',
-                                              style: TextStyle(
-                                                color:
-                                                    AppUiPalette.textSecondary,
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: 'monospace',
-                                              ),
-                                            ),
-                                            style: TextButton.styleFrom(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 6,
-                                              ),
-                                              minimumSize: Size.zero,
-                                              tapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                            ),
-                                          ),
-                                          if (onReturnHome != null)
-                                            TextButton.icon(
-                                              key: const ValueKey(
-                                                'mission_btn_completed_home',
-                                              ),
-                                              onPressed: () {
-                                                _continueWithOptionalInterstitial(
-                                                  missionId: cfg.missionId,
-                                                  isCompleted: p.state ==
-                                                      MissionState.completed,
-                                                  proceed: () {
-                                                    game.missionManager
-                                                        .dismissCompletionModal();
-                                                    onReturnHome();
-                                                  },
-                                                );
-                                              },
-                                              icon: const Icon(
-                                                Icons.home_outlined,
-                                                size: 14,
-                                                color:
-                                                    AppUiPalette.textSecondary,
-                                              ),
-                                              label: const Text(
-                                                'HOME',
-                                                style: TextStyle(
-                                                  color: AppUiPalette
-                                                      .textSecondary,
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontFamily: 'monospace',
-                                                ),
-                                              ),
-                                              style: TextButton.styleFrom(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 8,
-                                                  vertical: 6,
-                                                ),
-                                                minimumSize: Size.zero,
-                                                tapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .shrinkWrap,
-                                              ),
-                                            ),
-                                          ElevatedButton(
-                                            key: const ValueKey(
-                                              'mission_btn_continue',
-                                            ),
-                                            onPressed: () {
-                                              _continueWithOptionalInterstitial(
-                                                missionId: cfg.missionId,
-                                                isCompleted: p.state ==
-                                                    MissionState.completed,
-                                                proceed: game.missionManager
-                                                    .dismissCompletionModal,
-                                              );
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppUiPalette.statusSuccess,
-                                              foregroundColor: Colors.black,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 14,
-                                                vertical: 8,
-                                              ),
-                                              minimumSize: Size.zero,
-                                              tapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                            ),
-                                            child: const Text(
-                                              'CONTINUE',
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w800,
-                                                fontFamily: 'monospace',
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                  ),
+                                  IndustrialWalletBadge(balance: ui.totalCoins),
+                                ],
+                              ),
+                            ),
+                            if (game.monetizationService != null &&
+                                p.state == MissionState.completed) ...[
+                              const SizedBox(height: 8),
+                              _buildRewardedBonusCard(cfg.missionId, game),
+                            ],
+                            const SizedBox(height: 10),
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                TextButton.icon(
+                                  key: const ValueKey(
+                                    'mission_btn_completed_select',
+                                  ),
+                                  onPressed: () {
+                                    _continueWithOptionalInterstitial(
+                                      missionId: cfg.missionId,
+                                      isCompleted:
+                                          p.state == MissionState.completed,
+                                      proceed: () {
+                                        game.missionManager
+                                            .dismissCompletionModal();
+                                        if (onReturnCampaign != null) {
+                                          onReturnCampaign();
+                                        } else {
+                                          game.campaignManager.openSelection();
+                                        }
+                                      },
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.map_rounded,
+                                    size: 14,
+                                    color: IndustrialPalette.constructionOrange,
+                                  ),
+                                  label: const Text(
+                                    'MISSIONS',
+                                    style: TextStyle(
+                                      color:
+                                          IndustrialPalette.constructionOrange,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  key: const ValueKey('mission_btn_replay'),
+                                  onPressed: () {
+                                    _continueWithOptionalInterstitial(
+                                      missionId: cfg.missionId,
+                                      isCompleted:
+                                          p.state == MissionState.completed,
+                                      proceed: () {
+                                        game.missionManager
+                                            .dismissCompletionModal();
+                                        game.campaignManager.selectMission(
+                                          cfg.missionId,
+                                          openBriefingPanel: true,
+                                        );
+                                      },
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.replay,
+                                    size: 14,
+                                    color: IndustrialPalette.textSecondary,
+                                  ),
+                                  label: const Text(
+                                    'REPLAY',
+                                    style: TextStyle(
+                                      color: IndustrialPalette.textSecondary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                                if (onReturnHome != null)
+                                  TextButton.icon(
+                                    key: const ValueKey(
+                                      'mission_btn_completed_home',
+                                    ),
+                                    onPressed: () {
+                                      _continueWithOptionalInterstitial(
+                                        missionId: cfg.missionId,
+                                        isCompleted:
+                                            p.state == MissionState.completed,
+                                        proceed: () {
+                                          game.missionManager
+                                              .dismissCompletionModal();
+                                          onReturnHome();
+                                        },
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.home_outlined,
+                                      size: 14,
+                                      color: IndustrialPalette.textSecondary,
+                                    ),
+                                    label: const Text(
+                                      'HOME',
+                                      style: TextStyle(
+                                        color: IndustrialPalette.textSecondary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        fontFamily: 'monospace',
                                       ),
                                     ),
-                                  ],
+                                  ),
+                                FilledButton(
+                                  key: const ValueKey('mission_btn_continue'),
+                                  onPressed: () {
+                                    _continueWithOptionalInterstitial(
+                                      missionId: cfg.missionId,
+                                      isCompleted:
+                                          p.state == MissionState.completed,
+                                      proceed: game
+                                          .missionManager
+                                          .dismissCompletionModal,
+                                    );
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor:
+                                        IndustrialPalette.statusSuccess,
+                                    foregroundColor: Colors.black,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        IndustrialTokens.radiusSm,
+                                      ),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'CONTINUE',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w900,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           ],
                         ),
@@ -753,14 +524,11 @@ class _MissionCompletedOverlayWidgetState
     return Container(
       key: const ValueKey('rewarded_bonus_card'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black26,
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
-        border: Border.all(
-          color: claimed
-              ? AppUiPalette.statusSuccess.withAlpha(150)
-              : AppUiPalette.accentYellow.withAlpha(130),
-        ),
+      decoration: IndustrialTokens.panelDecoration(
+        color: IndustrialPalette.bgPrimary,
+        borderColor: claimed
+            ? IndustrialPalette.statusSuccess
+            : IndustrialPalette.constructionOrange,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -777,55 +545,54 @@ class _MissionCompletedOverlayWidgetState
                     : 'BONUS: +${MonetizationService.defaultRewardedBonusCoins} COINS',
                 style: TextStyle(
                   color: claimed
-                      ? AppUiPalette.statusSuccess
-                      : AppUiPalette.accentYellow,
+                      ? IndustrialPalette.statusSuccess
+                      : IndustrialPalette.constructionOrange,
                   fontSize: 10,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
                   fontFamily: 'monospace',
                 ),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: OutlinedButton.icon(
-                  key: const ValueKey('mission_btn_watch_bonus_ad'),
-                  onPressed: (claimed || _isLoadingAd)
-                      ? null
-                      : () => _onWatchRewardedAd(missionId, txId),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppUiPalette.accentYellow,
-                    side: BorderSide(
-                      color: claimed ? Colors.white24 : AppUiPalette.accentYellow,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    minimumSize: const Size(0, 28),
+              OutlinedButton.icon(
+                key: const ValueKey('mission_btn_watch_bonus_ad'),
+                onPressed: (claimed || _isLoadingAd)
+                    ? null
+                    : () => _onWatchRewardedAd(missionId, txId),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: IndustrialPalette.constructionOrange,
+                  side: BorderSide(
+                    color: claimed
+                        ? IndustrialPalette.hairlineBorder
+                        : IndustrialPalette.constructionOrange,
                   ),
-                  icon: _isLoadingAd
-                      ? const SizedBox(
-                          width: 12,
-                          height: 12,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 1.8,
-                            color: AppUiPalette.accentYellow,
-                          ),
-                        )
-                      : Icon(
-                          claimed ? Icons.check_circle : Icons.ondemand_video,
-                          size: 13,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(0, 28),
+                ),
+                icon: _isLoadingAd
+                    ? const SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.8,
+                          color: IndustrialPalette.constructionOrange,
                         ),
-                  label: Text(
-                    claimed
-                        ? 'CLAIMED'
-                        : (_isLoadingAd
-                              ? 'LOADING...'
-                              : 'Watch Ad for Bonus Coins'),
-                    style: const TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'monospace',
-                    ),
+                      )
+                    : Icon(
+                        claimed ? Icons.check_circle : Icons.ondemand_video,
+                        size: 13,
+                      ),
+                label: Text(
+                  claimed
+                      ? 'CLAIMED'
+                      : (_isLoadingAd
+                            ? 'LOADING...'
+                            : 'Watch Ad for Bonus Coins'),
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'monospace',
                   ),
                 ),
               ),
@@ -838,8 +605,8 @@ class _MissionCompletedOverlayWidgetState
               key: const ValueKey('rewarded_bonus_feedback'),
               style: TextStyle(
                 color: claimed
-                    ? AppUiPalette.statusSuccess
-                    : AppUiPalette.textSecondary,
+                    ? IndustrialPalette.statusSuccess
+                    : IndustrialPalette.textSecondary,
                 fontSize: 9.5,
                 fontFamily: 'monospace',
               ),
@@ -851,51 +618,8 @@ class _MissionCompletedOverlayWidgetState
   }
 }
 
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-    this.accentColor = AppUiPalette.accentYellow,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: accentColor.withAlpha(24),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: accentColor.withAlpha(110)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: accentColor),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              color: accentColor,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'monospace',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _StatLine extends StatelessWidget {
-  const _StatLine({
-    required this.label,
-    required this.value,
-  });
+  const _StatLine({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -912,11 +636,7 @@ class _StatLine extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppUiPalette.textSecondary,
-                fontSize: 10,
-                fontFamily: 'monospace',
-              ),
+              style: IndustrialTokens.telemetryLabel,
             ),
           ),
           const SizedBox(width: 8),
@@ -925,63 +645,12 @@ class _StatLine extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppUiPalette.statusSuccess,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'monospace',
+            style: IndustrialTokens.telemetryValue.copyWith(
+              color: IndustrialPalette.statusSuccess,
             ),
           ),
         ],
       ),
     );
   }
-}
-
-/// Finite construction-themed spark celebration painted across the top of the card.
-class _CelebrationParticlesPainter extends CustomPainter {
-  const _CelebrationParticlesPainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress <= 0.0 || progress >= 1.0) return;
-    final fade = (1.0 - progress).clamp(0.0, 1.0);
-    const colors = <Color>[
-      AppUiPalette.accentYellow,
-      AppUiPalette.statusSuccess,
-      Color(0xFFFFE082),
-    ];
-
-    for (var i = 0; i < 18; i++) {
-      final t = (i / 18.0);
-      final angle = -math.pi * (0.1 + 0.8 * t);
-      final speed = 55.0 + (i % 4) * 24.0;
-      final startX = size.width * (0.15 + 0.7 * t);
-      const startY = 26.0;
-      final dx = math.cos(angle) * speed * progress * 0.6;
-      final dy =
-          math.sin(angle) * speed * progress * 0.4 + 42.0 * progress * progress;
-
-      final paint = Paint()
-        ..color = colors[i % colors.length].withAlpha((200 * fade).round())
-        ..style = PaintingStyle.fill;
-
-      final cx = startX + dx;
-      final cy = startY + dy;
-      if (i.isEven) {
-        canvas.drawCircle(Offset(cx, cy), 2.5, paint);
-      } else {
-        canvas.drawRect(
-          Rect.fromCenter(center: Offset(cx, cy), width: 4.5, height: 3.0),
-          paint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CelebrationParticlesPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
