@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/config/game_config.dart';
 import '../../features/home/industrial_theme.dart';
+import '../components/ui/mechanical_console.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
@@ -59,18 +60,15 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       ),
                     );
                   },
-                  child: Container(
+                  child: SizedBox(
                     key: const ValueKey('mission_hud_card'),
-                    width: 242,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    decoration: IndustrialTokens.panelDecoration(
+                    width: 244,
+                    child: ChamferedConsoleFrame(
+                      title: 'PANEL 01 • MISSION RADAR',
                       borderColor: accent.withAlpha(180),
-                      borderWidth: 1.2,
-                    ),
-                    child: Column(
+                      accentColor: accent,
+                      padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
+                      child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -169,9 +167,21 @@ class MissionHudOverlayWidget extends StatelessWidget {
                         builder: (context, animProgress, _) {
                           return Row(
                             children: [
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  value: animProgress.clamp(0.0, 1.0),
+                                  strokeWidth: 2.5,
+                                  backgroundColor: Colors.white12,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(accent),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(3),
+                                  borderRadius: BorderRadius.circular(2),
                                   child: LinearProgressIndicator(
                                     value: animProgress.clamp(0.0, 1.0),
                                     minHeight: 5,
@@ -324,8 +334,9 @@ class MissionHudOverlayWidget extends StatelessWidget {
                       ],
                     ],
                   ),
-                ),
-              );
+                    ),
+                  ),
+                );
             },
           ),
           ),

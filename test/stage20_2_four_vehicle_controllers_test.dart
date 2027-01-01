@@ -51,24 +51,16 @@ void main() {
         );
         await tester.pump();
 
-        final driveCenter = tester.getCenter(
-          find.byKey(const ValueKey('dt_joystick_drive')),
+        final fwdCenter = tester.getCenter(
+          find.byKey(const ValueKey('dt_btn_forward')),
         );
         final bedUpCenter = tester.getCenter(
           find.byKey(const ValueKey('dt_btn_bed_up')),
         );
 
-        // Deadzone check
+        // Multi-touch: Drive FWD + BED UP
         final p1 = TestPointer(1, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(p1.down(driveCenter));
-        await tester.sendEventToBinding(p1.move(driveCenter + const Offset(3, 0)));
-        await tester.pump();
-        expect(game.world.dumpTruck.isDrivingForward, isFalse);
-
-        // Multi-touch: Drive (+X) + BED UP
-        await tester.sendEventToBinding(
-          p1.move(driveCenter + const Offset(36, 0)),
-        );
+        await tester.sendEventToBinding(p1.down(fwdCenter));
         final p2 = TestPointer(2, PointerDeviceKind.touch);
         await tester.sendEventToBinding(p2.down(bedUpCenter));
         await tester.pump();
@@ -123,28 +115,21 @@ void main() {
         );
         await tester.pump();
 
-        final driveCenter = tester.getCenter(
-          find.byKey(const ValueKey('th_joystick_drive')),
+        final revCenter = tester.getCenter(
+          find.byKey(const ValueKey('th_btn_reverse')),
         );
-        final boomCenter = tester.getCenter(
-          find.byKey(const ValueKey('th_joystick_boom')),
+        final boomUpCenter = tester.getCenter(
+          find.byKey(const ValueKey('th_btn_boom_up')),
         );
 
         final p1 = TestPointer(1, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(p1.down(driveCenter));
-        await tester.sendEventToBinding(
-          p1.move(driveCenter + const Offset(-36, 0)),
-        );
+        await tester.sendEventToBinding(p1.down(revCenter));
         final p2 = TestPointer(2, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(p2.down(boomCenter));
-        await tester.sendEventToBinding(
-          p2.move(boomCenter + const Offset(32, -32)),
-        );
+        await tester.sendEventToBinding(p2.down(boomUpCenter));
         await tester.pump();
 
         expect(game.world.telehandler.isDrivingReverse, isTrue);
         expect(game.world.telehandler.isRaisingBoom, isTrue);
-        expect(game.world.telehandler.isExtendingBoom, isTrue);
 
         await tester.sendEventToBinding(p1.up());
         await tester.sendEventToBinding(p2.up());
@@ -152,7 +137,6 @@ void main() {
 
         expect(game.world.telehandler.isDrivingReverse, isFalse);
         expect(game.world.telehandler.isRaisingBoom, isFalse);
-        expect(game.world.telehandler.isExtendingBoom, isFalse);
         expect(tester.takeException(), isNull);
         game.disposeSession();
       },
@@ -190,16 +174,21 @@ void main() {
         );
         await tester.pump();
 
-        final hhCenter = tester.getCenter(
-          find.byKey(const ValueKey('hh_joystick_drive')),
+        final hhFwd = tester.getCenter(
+          find.byKey(const ValueKey('hh_btn_forward')),
         );
-        final pHh = TestPointer(10, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(pHh.down(hhCenter));
-        await tester.sendEventToBinding(pHh.move(hhCenter + const Offset(32, -32)));
+        final hhSteerL = tester.getCenter(
+          find.byKey(const ValueKey('hh_btn_steer_l')),
+        );
+        final pHh1 = TestPointer(10, PointerDeviceKind.touch);
+        final pHh2 = TestPointer(13, PointerDeviceKind.touch);
+        await tester.sendEventToBinding(pHh1.down(hhFwd));
+        await tester.sendEventToBinding(pHh2.down(hhSteerL));
         await tester.pump();
         expect(game.world.heavyHaul.input.moveForward, isTrue);
         expect(game.world.heavyHaul.input.steerLeft, isTrue);
-        await tester.sendEventToBinding(pHh.up());
+        await tester.sendEventToBinding(pHh1.up());
+        await tester.sendEventToBinding(pHh2.up());
         await tester.pump();
         expect(game.world.heavyHaul.input.moveForward, isFalse);
         expect(game.world.heavyHaul.input.steerLeft, isFalse);
@@ -220,34 +209,26 @@ void main() {
         );
         await tester.pump();
 
-        final mcDrive = tester.getCenter(
-          find.byKey(const ValueKey('mc_joystick_drive')),
+        final mcFwd = tester.getCenter(
+          find.byKey(const ValueKey('mc_btn_forward')),
         );
-        final mcBoom = tester.getCenter(
-          find.byKey(const ValueKey('mc_joystick_boom')),
+        final mcBoomDn = tester.getCenter(
+          find.byKey(const ValueKey('mc_btn_boom_dn')),
         );
         final pMc1 = TestPointer(11, PointerDeviceKind.touch);
         final pMc2 = TestPointer(12, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(pMc1.down(mcDrive));
-        await tester.sendEventToBinding(
-          pMc1.move(mcDrive + const Offset(36, 0)),
-        );
-        await tester.sendEventToBinding(pMc2.down(mcBoom));
-        await tester.sendEventToBinding(
-          pMc2.move(mcBoom + const Offset(-32, 32)),
-        );
+        await tester.sendEventToBinding(pMc1.down(mcFwd));
+        await tester.sendEventToBinding(pMc2.down(mcBoomDn));
         await tester.pump();
 
         expect(game.world.mobileCrane.input.moveForward, isTrue);
         expect(game.world.mobileCrane.input.lowerBoom, isTrue);
-        expect(game.world.mobileCrane.input.retractBoom, isTrue);
 
         await tester.sendEventToBinding(pMc1.cancel());
         await tester.sendEventToBinding(pMc2.up());
         await tester.pump();
         expect(game.world.mobileCrane.input.moveForward, isFalse);
         expect(game.world.mobileCrane.input.lowerBoom, isFalse);
-        expect(game.world.mobileCrane.input.retractBoom, isFalse);
 
         expect(tester.takeException(), isNull);
         game.disposeSession();

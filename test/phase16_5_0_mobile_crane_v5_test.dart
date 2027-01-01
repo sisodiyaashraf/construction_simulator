@@ -279,12 +279,16 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byKey(const ValueKey('mc_joystick_drive')), findsOneWidget);
-      expect(find.byKey(const ValueKey('mc_joystick_boom')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_reverse')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_forward')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_brake')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_stab')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_rot_l')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_rot_r')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_boom_up')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_boom_dn')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_boom_ext')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mc_btn_boom_ret')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_hook_dn')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_hook_up')), findsOneWidget);
       expect(find.byKey(const ValueKey('mc_btn_hook_cargo')), findsOneWidget);

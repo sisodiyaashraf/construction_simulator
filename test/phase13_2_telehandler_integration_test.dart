@@ -391,11 +391,15 @@ void main() {
         final th = game.world.telehandler;
         expect(th.hasModularRig, isTrue);
 
-        // Verify Telehandler dual joysticks + compact hold controls + interact pill exist
-        expect(find.byKey(const ValueKey('th_joystick_drive')), findsOneWidget);
-        expect(find.byKey(const ValueKey('th_joystick_boom')), findsOneWidget);
+        // Verify Telehandler mechanical drive + boom + fork + outrigger + interact controls
         const holdKeys = [
+          ValueKey('th_btn_reverse'),
+          ValueKey('th_btn_forward'),
           ValueKey('th_btn_brake'),
+          ValueKey('th_btn_boom_up'),
+          ValueKey('th_btn_boom_dn'),
+          ValueKey('th_btn_boom_ext'),
+          ValueKey('th_btn_boom_ret'),
           ValueKey('th_btn_fork_up'),
           ValueKey('th_btn_fork_dn'),
           ValueKey('th_btn_outrigger_deploy'),
@@ -454,12 +458,12 @@ void main() {
         th.showCalibrationOverlay = false;
 
         // Verify zero overlap between bottom control pods and centered vehicle silhouette
-        final fwdRect = tester.getRect(find.byKey(const ValueKey('th_joystick_drive')));
-        final extRect = tester.getRect(find.byKey(const ValueKey('th_joystick_boom')));
+        final fwdRect = tester.getRect(find.byKey(const ValueKey('th_btn_forward')));
+        final extRect = tester.getRect(find.byKey(const ValueKey('th_btn_boom_ext')));
         expect(fwdRect.top, greaterThan(570.0));
         expect(extRect.top, greaterThan(570.0));
-        expect(fwdRect.right, lessThan(300.0));
-        expect(extRect.left, greaterThan(980.0));
+        expect(fwdRect.right, lessThan(420.0));
+        expect(extRect.left, greaterThan(860.0));
 
         // Verify Excavator & Dump Truck remain cleanly unaffected
         game.campaignManager.unlockAllMissions();

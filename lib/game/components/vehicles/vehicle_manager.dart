@@ -94,6 +94,25 @@ class VehicleManager {
 
   double get activeVehicleWorldX => activeVehicleComponent.position.x;
 
+  /// Returns the live horizontal linear velocity (`px/s`) of the active vehicle.
+  double get activeVehicleVelocityX {
+    switch (_activeVehicleType) {
+      case VehicleType.excavator:
+        return excavator.currentVelocityX;
+      case VehicleType.dumpTruck:
+        return dumpTruck.linearVelocity;
+      case VehicleType.telehandler:
+        return telehandler?.linearVelocity ?? 0.0;
+      case VehicleType.heavyHaul:
+        return heavyHaul?.linearVelocity ?? 0.0;
+      case VehicleType.mobileCrane:
+        return mobileCrane?.linearVelocity ?? 0.0;
+      case VehicleType.backhoeLoader:
+      case VehicleType.cementMixer:
+        return 0.0;
+    }
+  }
+
   /// Returns whether [type] is currently marked visible in the active scene.
   bool isVehicleVisible(VehicleType type) => _visibleVehicles.contains(type);
 

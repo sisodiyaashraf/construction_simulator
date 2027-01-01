@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:construction_simulator/core/config/game_config.dart';
 import 'package:construction_simulator/features/home/app_shell.dart';
 import 'package:construction_simulator/features/home/home_screen.dart';
-import 'package:construction_simulator/features/home/ui_components.dart';
+import 'package:construction_simulator/features/home/industrial_theme.dart';
 import 'package:construction_simulator/features/settings/settings_controller.dart';
 import 'package:construction_simulator/game/construction_game.dart';
 import 'package:construction_simulator/game/missions/campaign_archive.dart';
@@ -54,8 +54,8 @@ void main() {
       expect(find.byKey(const ValueKey('home_btn_play_campaign')), findsOneWidget);
       expect(find.byKey(const ValueKey('home_btn_garage')), findsOneWidget);
       expect(find.byKey(const ValueKey('home_btn_settings_card')), findsOneWidget);
-      expect(find.byType(AnimatedWalletBadge), findsOneWidget);
-      expect(find.byType(AnimatedIndustrialProgress), findsOneWidget);
+      expect(find.byType(IndustrialWalletBadge), findsOneWidget);
+      expect(find.text('0 / 30'), findsOneWidget);
 
       // Wallet update animates cleanly
       final m1 = game.campaignManager.config.missions.first;

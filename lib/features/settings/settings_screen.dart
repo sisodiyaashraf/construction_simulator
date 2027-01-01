@@ -230,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                             monetization.snapshot.privacyOptionsRequired) ...[
                           _IndustrialActionRow(
                             buttonKey: const ValueKey(
-                              'settings_btn_ad_privacy',
+                              'settings_btn_privacy_options',
                             ),
                             icon: Icons.privacy_tip_outlined,
                             title: 'Ad Privacy Choices',

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../game/components/vehicles/vehicle_registry.dart';
 import '../../game/construction_game.dart';
 import '../../game/missions/campaign_manager.dart';
-import '../../game/missions/mission_config.dart';
 import '../home/app_theme.dart';
 import '../home/industrial_theme.dart';
 
@@ -285,9 +284,13 @@ class _CampaignScreenState extends State<CampaignScreen>
                           child: LayoutBuilder(
                             builder: (context, constraints) {
                               final w = constraints.maxWidth;
-                              final cols = w >= 1650
-                                  ? 4
-                                  : (w >= 1000 ? 3 : (w >= 640 ? 2 : 1));
+                              final cols = w >= 2000
+                                  ? 5
+                                  : (w >= 1100
+                                        ? 4
+                                        : (w >= 850
+                                              ? 3
+                                              : (w >= 640 ? 2 : 1)));
                               final tileW =
                                   (w - 28.0 - (cols - 1) * 8.0) / cols;
                               final aspect = (tileW / 108.0).clamp(1.6, 3.0);
@@ -650,59 +653,70 @@ class _MissionBriefingPanel extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Row(
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 6,
                               children: [
                                 IndustrialTelemetryChip(
                                   label: 'REWARD',
                                   value: '+${cfg.rewardCoins} COINS',
                                   accent: IndustrialPalette.constructionOrange,
                                 ),
-                                const Spacer(),
-                                OutlinedButton(
-                                  key: const ValueKey(
-                                    'campaign_briefing_back_btn',
-                                  ),
-                                  onPressed: onBack,
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor:
-                                        IndustrialPalette.textPrimary,
-                                    side: const BorderSide(
-                                      color: IndustrialPalette.hairlineBorder,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    OutlinedButton(
+                                      key: const ValueKey(
+                                        'campaign_briefing_back_btn',
+                                      ),
+                                      onPressed: onBack,
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor:
+                                            IndustrialPalette.textPrimary,
+                                        side: const BorderSide(
+                                          color:
+                                              IndustrialPalette.hairlineBorder,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            IndustrialTokens.radiusSm,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text('BACK'),
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        IndustrialTokens.radiusSm,
+                                    const SizedBox(width: 8),
+                                    FilledButton.icon(
+                                      key: const ValueKey(
+                                        'campaign_briefing_play_btn',
+                                      ),
+                                      onPressed: onDeploy,
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: IndustrialPalette
+                                            .constructionOrange,
+                                        foregroundColor: Colors.black,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            IndustrialTokens.radiusSm,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        card.entry.completed
+                                            ? 'REPLAY'
+                                            : 'DEPLOY',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  child: const Text('BACK'),
-                                ),
-                                const SizedBox(width: 8),
-                                FilledButton.icon(
-                                  key: const ValueKey(
-                                    'campaign_briefing_play_btn',
-                                  ),
-                                  onPressed: onDeploy,
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor:
-                                        IndustrialPalette.constructionOrange,
-                                    foregroundColor: Colors.black,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        IndustrialTokens.radiusSm,
-                                      ),
-                                    ),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    size: 16,
-                                  ),
-                                  label: Text(
-                                    card.entry.completed ? 'REPLAY' : 'DEPLOY',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),

@@ -92,6 +92,7 @@ class IndustrialHeaderBar extends StatelessWidget {
         children: [
           if (onBack != null) ...[
             InkWell(
+              key: const ValueKey('screen_btn_back'),
               onTap: onBack,
               borderRadius: BorderRadius.circular(IndustrialTokens.radiusSm),
               child: Container(

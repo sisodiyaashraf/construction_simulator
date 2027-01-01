@@ -151,8 +151,12 @@ class _HomeScreenState extends State<HomeScreen>
                                                 .selectedVehicleType,
                                       );
                                   return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Row(
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 4,
                                         children: [
                                           IndustrialTelemetryChip(
                                             label: 'FLEET UNIT',
@@ -161,7 +165,6 @@ class _HomeScreenState extends State<HomeScreen>
                                             accent: IndustrialPalette
                                                 .constructionOrange,
                                           ),
-                                          const SizedBox(width: 8),
                                           IndustrialTelemetryChip(
                                             label: 'CAMPAIGN',
                                             value:

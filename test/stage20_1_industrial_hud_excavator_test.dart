@@ -106,52 +106,40 @@ void main() {
         );
         await tester.pump();
 
-        final driveCenter = tester.getCenter(
-          find.byKey(const ValueKey('exc_joystick_drive')),
+        final fwdCenter = tester.getCenter(
+          find.byKey(const ValueKey('op_btn_forward')),
         );
         final boomCenter = tester.getCenter(
-          find.byKey(const ValueKey('exc_joystick_boom_stick')),
+          find.byKey(const ValueKey('op_btn_boom_up')),
         );
         final digCenter = tester.getCenter(
           find.byKey(const ValueKey('op_btn_dig')),
         );
 
-        // 1. Dead-zone check: tiny 3 px move stays neutral
+        // 1. Multi-touch: Simultaneous Forward, Boom Up, and DIG mechanical buttons
         final p1 = TestPointer(1, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(p1.down(driveCenter));
-        await tester.sendEventToBinding(p1.move(driveCenter + const Offset(3, 0)));
-        await tester.pump();
-        expect(game.operatorInput.moveForward, isFalse);
-        expect(game.operatorInput.moveReverse, isFalse);
-
-        // 2. Simultaneous Drive (+X), Boom/Stick (-Y, +X), and DIG button
-        await tester.sendEventToBinding(p1.move(driveCenter + const Offset(36, 0)));
+        await tester.sendEventToBinding(p1.down(fwdCenter));
         final p2 = TestPointer(2, PointerDeviceKind.touch);
         await tester.sendEventToBinding(p2.down(boomCenter));
-        await tester.sendEventToBinding(
-          p2.move(boomCenter + const Offset(32, -32)),
-        );
         final p3 = TestPointer(3, PointerDeviceKind.touch);
         await tester.sendEventToBinding(p3.down(digCenter));
         await tester.pump();
 
         expect(game.operatorInput.moveForward, isTrue);
         expect(game.operatorInput.boomRaise, isTrue);
-        expect(game.operatorInput.stickExtend, isTrue);
         expect(game.operatorInput.dig, isTrue);
 
-        // 3. Cancel p1 -> only drive resets, boom/dig stay active
+        // 2. Cancel p1 -> only drive resets, boom/dig stay active
         await tester.sendEventToBinding(p1.cancel());
         await tester.pump();
         expect(game.operatorInput.moveForward, isFalse);
         expect(game.operatorInput.boomRaise, isTrue);
         expect(game.operatorInput.dig, isTrue);
 
-        // 4. Pause clears all held inputs cleanly
+        // 3. Pause clears all held inputs cleanly
         game.pauseGameplay();
         await tester.pump();
         expect(game.operatorInput.boomRaise, isFalse);
-        expect(game.operatorInput.stickExtend, isFalse);
         expect(game.operatorInput.dig, isFalse);
 
         await tester.sendEventToBinding(p2.up());

@@ -382,6 +382,7 @@ void main() {
           .where((p) => !groupBPaths.contains(p))
           .where((p) => !envV21Paths.contains(p))
           .where((p) => !p.startsWith('assets/images/vehicles/'))
+          .where((p) => !p.startsWith('assets/images/ui/map_icons/'))
           .toList();
 
       expect(outsideManifestAndComponents, [

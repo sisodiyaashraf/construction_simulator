@@ -173,41 +173,6 @@ void main() {
     int maxSteps = 200,
     double stepDt = 0.05,
   }) async {
-    const joystickMap = <String, (String, Offset)>{
-      'dt_btn_forward': ('dt_joystick_drive', Offset(36, 0)),
-      'dt_btn_reverse': ('dt_joystick_drive', Offset(-36, 0)),
-      'th_btn_forward': ('th_joystick_drive', Offset(36, 0)),
-      'th_btn_reverse': ('th_joystick_drive', Offset(-36, 0)),
-      'th_btn_boom_up': ('th_joystick_boom', Offset(0, -36)),
-      'th_btn_boom_dn': ('th_joystick_boom', Offset(0, 36)),
-      'th_btn_boom_ext': ('th_joystick_boom', Offset(36, 0)),
-      'th_btn_boom_ret': ('th_joystick_boom', Offset(-36, 0)),
-      'hh_btn_forward': ('hh_joystick_drive', Offset(36, 0)),
-      'hh_btn_reverse': ('hh_joystick_drive', Offset(-36, 0)),
-      'hh_btn_steer_l': ('hh_joystick_drive', Offset(0, -36)),
-      'hh_btn_steer_r': ('hh_joystick_drive', Offset(0, 36)),
-      'mc_btn_forward': ('mc_joystick_drive', Offset(36, 0)),
-      'mc_btn_reverse': ('mc_joystick_drive', Offset(-36, 0)),
-      'mc_btn_boom_up': ('mc_joystick_boom', Offset(0, -36)),
-      'mc_btn_boom_dn': ('mc_joystick_boom', Offset(0, 36)),
-      'mc_btn_boom_ext': ('mc_joystick_boom', Offset(36, 0)),
-      'mc_btn_boom_ret': ('mc_joystick_boom', Offset(-36, 0)),
-    };
-    final keyVal = key is ValueKey<String> ? key.value : '';
-    final mapped = joystickMap[keyVal];
-    if (mapped != null) {
-      final finder = find.byKey(ValueKey(mapped.$1));
-      expect(finder, findsOneWidget);
-      final gesture = await tester.startGesture(tester.getCenter(finder));
-      await gesture.moveBy(mapped.$2);
-      await tester.pump();
-      for (int i = 0; i < maxSteps && !stopWhen(); i++) {
-        game.update(stepDt);
-      }
-      await gesture.up();
-      await tester.pump();
-      return;
-    }
     final finder = find.byKey(key);
     expect(finder, findsOneWidget);
     final gesture = await tester.startGesture(tester.getCenter(finder));

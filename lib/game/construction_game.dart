@@ -31,6 +31,52 @@ import 'world/terrain/terrain_config.dart';
 import 'world/terrain/terrain_region_archive.dart';
 import 'world/terrain/world_state_archive.dart';
 
+/// Immutable per-frame mini-map tracking snapshot derived from live world state.
+class MapTrackingState {
+  const MapTrackingState({
+    this.vehicleType = VehicleType.excavator,
+    this.worldX = 0.0,
+    this.worldY = 0.0,
+    this.velocityX = 0.0,
+    this.headingRadians = 0.0,
+    this.terrainProfileOffsets = const <double>[],
+    this.modifiedTerrainSamples = 0,
+  });
+
+  final VehicleType vehicleType;
+  final double worldX;
+  final double worldY;
+  final double velocityX;
+  final double headingRadians;
+
+  /// Sampled ground-height offsets (`surfaceY - baseGroundY`, positive = deeper pit)
+  /// across the active mission's world bounds for side-view mini-map rendering.
+  final List<double> terrainProfileOffsets;
+  final int modifiedTerrainSamples;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MapTrackingState &&
+          other.vehicleType == vehicleType &&
+          other.worldX == worldX &&
+          other.worldY == worldY &&
+          other.velocityX == velocityX &&
+          other.headingRadians == headingRadians &&
+          other.modifiedTerrainSamples == modifiedTerrainSamples &&
+          identical(other.terrainProfileOffsets, terrainProfileOffsets);
+
+  @override
+  int get hashCode => Object.hash(
+    vehicleType,
+    worldX,
+    worldY,
+    velocityX,
+    headingRadians,
+    modifiedTerrainSamples,
+  );
+}
+
 /// Immutable lightweight telemetry snapshot throttled for debug & HUD readouts.
 class ExcavatorTelemetry {
   const ExcavatorTelemetry({
@@ -227,6 +273,16 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   /// Throttled telemetry snapshot updated periodically (~10 Hz) to avoid UI thrashing.
   final ValueNotifier<ExcavatorTelemetry> telemetryNotifier =
       ValueNotifier<ExcavatorTelemetry>(const ExcavatorTelemetry());
+
+  /// Real-time mini-map tracking snapshot updated from the game tick when position/heading changes.
+  final ValueNotifier<MapTrackingState> mapTrackingNotifier =
+      ValueNotifier<MapTrackingState>(const MapTrackingState());
+
+  double _lastValidHeadingRadians = 0.0;
+  VehicleType? _lastTrackedVehicleType;
+  String? _lastTrackedMissionId;
+  int _lastTrackedTerrainSamples = -1;
+  List<double> _cachedTerrainProfile = const <double>[];
 
   /// Notifier exposing the active configuration to overlay UI controls.
   late final ValueNotifier<GameConfig> configNotifier;
@@ -691,6 +747,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     }
     super.update(dt);
     _syncInterlockWarning();
+    _publishMapTracking();
 
     if (_cameraJitterTimer > 0.0) {
       _cameraJitterTimer = math.max(0.0, _cameraJitterTimer - dt);
@@ -772,15 +829,73 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   Future<void> saveAndFlushAllState() =>
       world.flushPersistentState(checkpointDirty: true);
 
+  void _publishMapTracking() {
+    if (_disposed || !world.isReady) return;
+    final vm = world.vehicleManager;
+    final activeType = vm.activeVehicleType;
+    final cfg = world.missionManager.config;
+    if (_lastTrackedVehicleType != activeType) {
+      _lastTrackedVehicleType = activeType;
+      _lastValidHeadingRadians = 0.0;
+    }
+    final modifiedCount = world.terrain.deformationStore.modifiedSampleCount;
+    if (_lastTrackedMissionId != cfg.missionId ||
+        _lastTrackedTerrainSamples != modifiedCount) {
+      _lastTrackedMissionId = cfg.missionId;
+      _lastTrackedTerrainSamples = modifiedCount;
+      _cachedTerrainProfile = _sampleMissionTerrainProfile(cfg);
+    }
+    final vx = vm.activeVehicleVelocityX;
+    if (vx > 2.0) {
+      _lastValidHeadingRadians = 0.0;
+    } else if (vx < -2.0) {
+      _lastValidHeadingRadians = math.pi;
+    }
+    final pos = vm.activeVehicleComponent.position;
+    final next = MapTrackingState(
+      vehicleType: activeType,
+      worldX: pos.x,
+      worldY: pos.y,
+      velocityX: vx,
+      headingRadians: _lastValidHeadingRadians,
+      terrainProfileOffsets: _cachedTerrainProfile,
+      modifiedTerrainSamples: modifiedCount,
+    );
+    if (mapTrackingNotifier.value != next) {
+      mapTrackingNotifier.value = next;
+    }
+  }
+
+  List<double> _sampleMissionTerrainProfile(MissionConfig cfg) {
+    const sampleCount = 48;
+    final minWorld = math.min(
+      -200.0,
+      math.min(cfg.excavationZone.minX, cfg.disposalZone.minX) - 250.0,
+    );
+    final maxWorld = math.max(
+      2400.0,
+      math.max(cfg.excavationZone.maxX, cfg.disposalZone.maxX) + 250.0,
+    );
+    final span = math.max(1.0, maxWorld - minWorld);
+    final baseY = world.terrain.config.baseGroundY;
+    return List<double>.unmodifiable(
+      List<double>.generate(sampleCount, (i) {
+        final wx = minWorld + (i / (sampleCount - 1)) * span;
+        return world.terrain.getGroundHeightAt(wx) - baseY;
+      }),
+    );
+  }
+
   void _publishTelemetry() {
-    if (!world.isReady) return;
+    if (_disposed || !world.isReady) return;
+    _publishMapTracking();
     final ex = world.excavator;
     final tip = ex.computeBucketTipWorld();
     final t = world.terrain;
     telemetryNotifier.value = ExcavatorTelemetry(
       worldX: world.vehicleManager.activeVehicleWorldX,
       worldY: world.vehicleManager.activeVehicleComponent.position.y,
-      velocityX: ex.currentVelocityX,
+      velocityX: world.vehicleManager.activeVehicleVelocityX,
       bucketTipX: tip.x,
       bucketTipY: tip.y,
       cameraX: camera.viewfinder.position.x,
@@ -865,6 +980,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
     unawaited(world.flushPersistentState(checkpointDirty: true));
     fpsNotifier.dispose();
     telemetryNotifier.dispose();
+    mapTrackingNotifier.dispose();
     configNotifier.dispose();
     isPausedNotifier.dispose();
     interlockWarningNotifier.dispose();

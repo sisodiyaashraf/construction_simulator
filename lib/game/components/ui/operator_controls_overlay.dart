@@ -6,8 +6,9 @@ import '../../construction_game.dart';
 import '../../missions/mission_manager.dart';
 import '../vehicles/cement_mixer/cement_mixer_drum_state.dart';
 import '../vehicles/heavy_haul/lowboy_cargo_type.dart';
+import '../vehicles/vehicle_type.dart';
 import 'attachment_selection_dialog.dart';
-import 'industrial_joystick.dart';
+import 'mechanical_console.dart';
 
 /// Responsive landscape touchscreen operator interface kept fixed on screen.
 ///
@@ -173,32 +174,84 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
           onTap: game.pauseGameplay,
         ),
         const SizedBox(width: 6),
-        // Top-Center: Compact single-line mission status pill
+        // Top-Center: PANEL 02 — 2D Side-View Game Map & Telemetry
         Expanded(
           child: ValueListenableBuilder<MissionUiState>(
             valueListenable: game.missionUiNotifier,
             builder: (context, ui, _) {
-              return Container(
+              final cfg = ui.config;
+              return ChamferedConsoleFrame(
                 key: const ValueKey('mission_hud_top_status'),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: IndustrialTokens.panelDecoration(),
-                child: Row(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                chamfer: 5.0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.flag_rounded,
-                      size: 11,
-                      color: IndustrialPalette.constructionOrange,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        '${ui.config.shortTitle} • ${ui.overallPercent}%',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: IndustrialTokens.telemetryValue.copyWith(
-                          fontSize: 9.0,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.flag_rounded,
+                          size: 10,
+                          color: IndustrialPalette.constructionOrange,
                         ),
-                      ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${cfg.shortTitle} • ${ui.overallPercent}%',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: IndustrialTokens.telemetryValue.copyWith(
+                              fontSize: 8.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    ValueListenableBuilder<MapTrackingState>(
+                      valueListenable: game.mapTrackingNotifier,
+                      builder: (context, track, _) {
+                        if (!game.world.isReady) {
+                          return SideViewMiniMap(
+                            key: const ValueKey('panel02_side_map'),
+                            vehicleType: track.vehicleType,
+                            vehicleX: track.worldX,
+                            headingRadians: track.headingRadians,
+                            terrainProfileOffsets: track.terrainProfileOffsets,
+                            excavationMinX: cfg.excavationZone.minX,
+                            excavationMaxX: cfg.excavationZone.maxX,
+                            disposalMinX: cfg.disposalZone.minX,
+                            disposalMaxX: cfg.disposalZone.maxX,
+                          );
+                        }
+                        return ValueListenableBuilder<VehicleType>(
+                          valueListenable:
+                              game.world.vehicleManager.activeVehicleNotifier,
+                          builder: (context, activeType, _) {
+                            final isSameVehicle =
+                                track.vehicleType == activeType;
+                            return SideViewMiniMap(
+                              key: const ValueKey('panel02_side_map'),
+                              vehicleType: activeType,
+                              vehicleX: isSameVehicle
+                                  ? track.worldX
+                                  : game
+                                        .world
+                                        .vehicleManager
+                                        .activeVehicleWorldX,
+                              headingRadians: isSameVehicle
+                                  ? track.headingRadians
+                                  : 0.0,
+                              terrainProfileOffsets:
+                                  track.terrainProfileOffsets,
+                              excavationMinX: cfg.excavationZone.minX,
+                              excavationMaxX: cfg.excavationZone.maxX,
+                              disposalMinX: cfg.disposalZone.minX,
+                              disposalMaxX: cfg.disposalZone.maxX,
+                            );
+                          },
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -538,54 +591,51 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
 
   Widget _buildDumpTruckControlPads() {
     final dt = game.world.dumpTruck;
-    final sensitivity = game.config.joystickSensitivity;
     return ValueListenableBuilder<ExcavatorTelemetry>(
       valueListenable: game.telemetryNotifier,
       builder: (context, telemetry, _) {
-        final size = MediaQuery.sizeOf(context);
-        final isCompact = size.height < 410 || size.width < 850;
-        final joySize = isCompact ? 92.0 : 108.0;
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IndustrialVirtualJoystick(
-                  key: const ValueKey('dt_joystick_drive'),
-                  label: 'DRIVE',
-                  size: joySize,
-                  horizontalOnly: true,
-                  sensitivity: sensitivity,
-                  onAxisChanged: (axis) {
-                    dt.isDrivingForward = axis.dx > 0.0;
-                    dt.isDrivingReverse = axis.dx < 0.0;
-                  },
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(),
-                  child: _HoldControlButton(
+            ChamferedConsoleFrame(
+              title: 'PANEL 03 • DRIVE & BRAKE',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MechanicalHoldButton(
+                    key: const ValueKey('dt_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 52,
+                    height: 44,
+                    onHoldChanged: (pressed) => dt.isDrivingReverse = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  MechanicalHoldButton(
+                    key: const ValueKey('dt_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 52,
+                    height: 44,
+                    onHoldChanged: (pressed) => dt.isDrivingForward = pressed,
+                  ),
+                  const SizedBox(width: 4),
+                  MechanicalHoldButton(
                     key: const ValueKey('dt_btn_brake'),
                     icon: Icons.stop_circle,
                     label: 'BRAKE',
-                    width: 54,
-                    height: 46,
+                    width: 52,
+                    height: 44,
                     activeColor: IndustrialPalette.statusDanger,
-                    accentColor: IndustrialPalette.statusDanger,
                     onHoldChanged: (pressed) => dt.isBraking = pressed,
                   ),
-                ),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: IndustrialTokens.panelDecoration(
-                borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
+                ],
               ),
+            ),
+            ChamferedConsoleFrame(
+              title: 'PANEL 04 • DUMP BED',
+              borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -596,43 +646,34 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                     isActive:
                         game.world.isReady &&
                         game.world.excavator.bucketSoil.hasSoil,
-                    onTap: () {
-                      game.world.transferSoilFromBucketToTruck();
-                    },
+                    onTap: game.world.transferSoilFromBucketToTruck,
                   ),
-                  const SizedBox(width: 5),
-                  _HoldControlButton(
+                  const SizedBox(width: 4),
+                  MechanicalHoldButton(
                     key: const ValueKey('dt_btn_bed_up'),
                     icon: Icons.navigation,
                     label: 'BED UP',
-                    width: 54,
-                    height: 46,
-                    activeColor: IndustrialPalette.constructionOrange,
-                    accentColor: IndustrialPalette.constructionOrange,
+                    width: 52,
+                    height: 44,
                     onHoldChanged: (pressed) => dt.isRaisingBed = pressed,
                   ),
-                  const SizedBox(width: 5),
-                  _HoldControlButton(
+                  const SizedBox(width: 4),
+                  MechanicalHoldButton(
                     key: const ValueKey('dt_btn_bed_dn'),
                     icon: Icons.south,
                     label: 'BED DN',
-                    width: 54,
-                    height: 46,
-                    activeColor: IndustrialPalette.constructionOrange,
-                    accentColor: IndustrialPalette.constructionOrange,
+                    width: 52,
+                    height: 44,
                     onHoldChanged: (pressed) => dt.isLoweringBed = pressed,
                   ),
-                  const SizedBox(width: 5),
-                  _HoldControlButton(
+                  const SizedBox(width: 4),
+                  MechanicalHoldButton(
                     key: const ValueKey('dt_btn_unload'),
                     icon: Icons.unarchive,
                     label: dt.cargoVolume > 0 ? 'UNLOAD' : 'EMPTY',
-                    width: 56,
-                    height: 46,
+                    width: 54,
+                    height: 44,
                     activeColor: IndustrialPalette.statusSuccess,
-                    accentColor: dt.isReadyToUnload
-                        ? IndustrialPalette.statusSuccess
-                        : IndustrialPalette.textSecondary,
                     onHoldChanged: (pressed) => dt.isUnloadingCargo = pressed,
                   ),
                 ],
@@ -646,128 +687,173 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
 
   Widget _buildTelehandlerControlPads() {
     final th = game.world.telehandler;
-    final sensitivity = game.config.joystickSensitivity;
     return ValueListenableBuilder<ExcavatorTelemetry>(
       valueListenable: game.telemetryNotifier,
       builder: (context, telemetry, _) {
-        final size = MediaQuery.sizeOf(context);
-        final isCompact = size.height < 410 || size.width < 850;
-        final joySize = isCompact ? 92.0 : 108.0;
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IndustrialVirtualJoystick(
-                  key: const ValueKey('th_joystick_drive'),
-                  label: 'DRIVE',
-                  size: joySize,
-                  horizontalOnly: true,
-                  sensitivity: sensitivity,
-                  onAxisChanged: (axis) {
-                    th.isDrivingForward = axis.dx > 0.0;
-                    th.isDrivingReverse = axis.dx < 0.0;
-                  },
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(),
-                  child: Column(
+            ChamferedConsoleFrame(
+              title: 'PANEL 03 • DRIVE & STAB',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _HoldControlButton(
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_reverse'),
+                        icon: Icons.arrow_back,
+                        label: 'REV',
+                        width: 48,
+                        height: 36,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isDrivingReverse = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_forward'),
+                        icon: Icons.arrow_forward,
+                        label: 'FWD',
+                        width: 48,
+                        height: 36,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isDrivingForward = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
                         key: const ValueKey('th_btn_brake'),
                         icon: Icons.stop_circle,
                         label: 'BRAKE',
-                        width: 72,
+                        width: 50,
                         height: 36,
-                        iconSize: 13,
                         fontSize: 8.0,
                         activeColor: IndustrialPalette.statusDanger,
-                        accentColor: IndustrialPalette.statusDanger,
                         onHoldChanged: (pressed) => th.isBraking = pressed,
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HoldControlButton(
-                            key: const ValueKey('th_btn_outrigger_deploy'),
-                            icon: Icons.vertical_align_bottom,
-                            label: th.isOutriggerDeployed ? 'OUT ON' : 'OUT DN',
-                            width: 62,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8.0,
-                            activeColor: IndustrialPalette.constructionOrange,
-                            accentColor: IndustrialPalette.constructionOrange,
-                            onHoldChanged: (pressed) =>
-                                th.isDeployingOutriggers = pressed,
-                          ),
-                          const SizedBox(width: 4),
-                          _HoldControlButton(
-                            key: const ValueKey('th_btn_outrigger_retract'),
-                            icon: Icons.vertical_align_top,
-                            label: 'OUT UP',
-                            width: 62,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8.0,
-                            onHoldChanged: (pressed) =>
-                                th.isRetractingOutriggers = pressed,
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(),
-                  child: Column(
+                  const SizedBox(height: 3),
+                  Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HoldControlButton(
-                            key: const ValueKey('th_btn_fork_up'),
-                            icon: Icons.rotate_left,
-                            label: 'FK UP',
-                            width: 50,
-                            height: 36,
-                            iconSize: 14,
-                            fontSize: 8.5,
-                            onHoldChanged: (pressed) =>
-                                th.isTiltingForkUp = pressed,
-                          ),
-                          const SizedBox(width: 3),
-                          _HoldControlButton(
-                            key: const ValueKey('th_btn_fork_dn'),
-                            icon: Icons.rotate_right,
-                            label: 'FK DN',
-                            width: 50,
-                            height: 36,
-                            iconSize: 14,
-                            fontSize: 8.5,
-                            onHoldChanged: (pressed) =>
-                                th.isTiltingForkDown = pressed,
-                          ),
-                        ],
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_outrigger_deploy'),
+                        icon: Icons.vertical_align_bottom,
+                        label: th.isOutriggerDeployed ? 'OUT ON' : 'OUT DN',
+                        width: 74,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isDeployingOutriggers = pressed,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(width: 4),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_outrigger_retract'),
+                        icon: Icons.vertical_align_top,
+                        label: 'OUT UP',
+                        width: 74,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isRetractingOutriggers = pressed,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            ChamferedConsoleFrame(
+              title: 'PANEL 04 • BOOM & FORK',
+              borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_boom_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'BOOM UP',
+                        width: 48,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) => th.isRaisingBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_boom_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'BOOM DN',
+                        width: 48,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) => th.isLoweringBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_boom_ext'),
+                        icon: Icons.east,
+                        label: 'EXTEND',
+                        width: 46,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            th.isExtendingBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_boom_ret'),
+                        icon: Icons.west,
+                        label: 'RETRACT',
+                        width: 46,
+                        height: 36,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            th.isRetractingBoom = pressed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_fork_up'),
+                        icon: Icons.rotate_left,
+                        label: 'FK UP',
+                        width: 50,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isTiltingForkUp = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('th_btn_fork_dn'),
+                        icon: Icons.rotate_right,
+                        label: 'FK DN',
+                        width: 50,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 8.0,
+                        onHoldChanged: (pressed) =>
+                            th.isTiltingForkDown = pressed,
+                      ),
+                      const SizedBox(width: 5),
                       _ActionPillButton(
                         key: const ValueKey('th_btn_interact'),
                         icon: Icons.pan_tool_alt,
@@ -777,22 +863,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                IndustrialVirtualJoystick(
-                  key: const ValueKey('th_joystick_boom'),
-                  label: 'BOOM / EXT',
-                  size: joySize,
-                  horizontalOnly: false,
-                  sensitivity: sensitivity,
-                  onAxisChanged: (axis) {
-                    th.isRaisingBoom = axis.dy < 0.0;
-                    th.isLoweringBoom = axis.dy > 0.0;
-                    th.isExtendingBoom = axis.dx > 0.0;
-                    th.isRetractingBoom = axis.dx < 0.0;
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         );
@@ -1005,35 +1077,59 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
 
   Widget _buildHeavyHaulControlPads() {
     final hh = game.world.heavyHaul;
-    final sensitivity = game.config.joystickSensitivity;
     return ValueListenableBuilder<ExcavatorTelemetry>(
       valueListenable: game.telemetryNotifier,
       builder: (context, telemetry, _) {
-        final size = MediaQuery.sizeOf(context);
-        final isCompact = size.height < 410 || size.width < 850;
-        final joySize = isCompact ? 92.0 : 108.0;
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            IndustrialVirtualJoystick(
-              key: const ValueKey('hh_joystick_drive'),
-              label: 'TRACTOR',
-              size: joySize,
-              horizontalOnly: false,
-              sensitivity: sensitivity,
-              onAxisChanged: (axis) {
-                hh.input.moveForward = axis.dx > 0.0;
-                hh.input.moveReverse = axis.dx < 0.0;
-                hh.input.steerLeft = axis.dy < 0.0;
-                hh.input.steerRight = axis.dy > 0.0;
-              },
-            ),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: IndustrialTokens.panelDecoration(
-                borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
+            ChamferedConsoleFrame(
+              title: 'PANEL 03 • TRACTOR',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MechanicalHoldButton(
+                    key: const ValueKey('hh_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 46,
+                    height: 44,
+                    onHoldChanged: (pressed) => hh.input.moveReverse = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('hh_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 46,
+                    height: 44,
+                    onHoldChanged: (pressed) => hh.input.moveForward = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('hh_btn_steer_l'),
+                    icon: Icons.rotate_left,
+                    label: 'L',
+                    width: 38,
+                    height: 44,
+                    onHoldChanged: (pressed) => hh.input.steerLeft = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('hh_btn_steer_r'),
+                    icon: Icons.rotate_right,
+                    label: 'R',
+                    width: 38,
+                    height: 44,
+                    onHoldChanged: (pressed) => hh.input.steerRight = pressed,
+                  ),
+                ],
               ),
+            ),
+            ChamferedConsoleFrame(
+              title: 'PANEL 04 • LOWBOY & CARGO',
+              borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -1121,139 +1217,173 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
 
   Widget _buildMobileCraneControlPads() {
     final mc = game.world.mobileCrane;
-    final sensitivity = game.config.joystickSensitivity;
     return ValueListenableBuilder<ExcavatorTelemetry>(
       valueListenable: game.telemetryNotifier,
       builder: (context, telemetry, _) {
-        final size = MediaQuery.sizeOf(context);
-        final isCompact = size.height < 410 || size.width < 850;
-        final joySize = isCompact ? 92.0 : 108.0;
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IndustrialVirtualJoystick(
-                  key: const ValueKey('mc_joystick_drive'),
-                  label: 'CARRIER',
-                  size: joySize,
-                  horizontalOnly: true,
-                  sensitivity: sensitivity,
-                  onAxisChanged: (axis) {
-                    mc.input.moveForward = axis.dx > 0.0;
-                    mc.input.moveReverse = axis.dx < 0.0;
-                  },
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(),
-                  child: Column(
+            ChamferedConsoleFrame(
+              title: 'PANEL 03 • CARRIER & STAB',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MechanicalHoldButton(
+                    key: const ValueKey('mc_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 44,
+                    height: 44,
+                    onHoldChanged: (pressed) => mc.input.moveReverse = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('mc_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 44,
+                    height: 44,
+                    onHoldChanged: (pressed) => mc.input.moveForward = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('mc_btn_brake'),
+                    icon: Icons.stop_circle_outlined,
+                    label: 'BRAKE',
+                    width: 46,
+                    height: 44,
+                    activeColor: IndustrialPalette.statusDanger,
+                    onHoldChanged: (pressed) => mc.input.brake = pressed,
+                  ),
+                  const SizedBox(width: 3),
+                  MechanicalHoldButton(
+                    key: const ValueKey('mc_btn_stab'),
+                    icon: Icons.vertical_align_bottom,
+                    label: mc.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
+                    width: 54,
+                    height: 44,
+                    onHoldChanged: (pressed) {
+                      if (pressed) {
+                        mc.input.deployOutriggers = !mc.isOutriggerDeployed;
+                        mc.input.retractOutriggers = !mc.input.deployOutriggers;
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            ChamferedConsoleFrame(
+              title: 'PANEL 04 • CRANE & WINCH',
+              borderColor: IndustrialPalette.constructionOrange.withAlpha(150),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _HoldControlButton(
-                        key: const ValueKey('mc_btn_brake'),
-                        icon: Icons.stop_circle_outlined,
-                        label: 'BRAKE',
-                        width: 56,
-                        height: 36,
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_rot_l'),
+                        icon: Icons.rotate_left,
+                        label: 'ROT L',
+                        width: 42,
+                        height: 34,
                         iconSize: 13,
-                        fontSize: 8.0,
-                        activeColor: IndustrialPalette.statusDanger,
-                        accentColor: IndustrialPalette.statusDanger,
-                        onHoldChanged: (pressed) => mc.input.brake = pressed,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.rotateLeft = pressed,
                       ),
-                      const SizedBox(height: 4),
-                      _HoldControlButton(
-                        key: const ValueKey('mc_btn_stab'),
-                        icon: Icons.vertical_align_bottom,
-                        label: mc.isOutriggerDeployed ? 'STAB ON' : 'STAB OFF',
-                        width: 56,
-                        height: 36,
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_rot_r'),
+                        icon: Icons.rotate_right,
+                        label: 'ROT R',
+                        width: 42,
+                        height: 34,
                         iconSize: 13,
-                        fontSize: 8.0,
-                        activeColor: IndustrialPalette.constructionOrange,
-                        accentColor: IndustrialPalette.constructionOrange,
-                        onHoldChanged: (pressed) {
-                          if (pressed) {
-                            mc.input.deployOutriggers = !mc.isOutriggerDeployed;
-                            mc.input.retractOutriggers =
-                                !mc.input.deployOutriggers;
-                          }
-                        },
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.rotateRight = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_boom_up'),
+                        icon: Icons.arrow_upward,
+                        label: 'BM UP',
+                        width: 42,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.raiseBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_boom_dn'),
+                        icon: Icons.arrow_downward,
+                        label: 'BM DN',
+                        width: 42,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.lowerBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_boom_ext'),
+                        icon: Icons.east,
+                        label: 'EXT',
+                        width: 38,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.extendBoom = pressed,
+                      ),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_boom_ret'),
+                        icon: Icons.west,
+                        label: 'RET',
+                        width: 38,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.retractBoom = pressed,
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(),
-                  child: Column(
+                  const SizedBox(height: 3),
+                  Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HoldControlButton(
-                            key: const ValueKey('mc_btn_rot_l'),
-                            icon: Icons.rotate_left,
-                            label: 'ROT L',
-                            width: 44,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8,
-                            onHoldChanged: (pressed) =>
-                                mc.input.rotateLeft = pressed,
-                          ),
-                          const SizedBox(width: 3),
-                          _HoldControlButton(
-                            key: const ValueKey('mc_btn_rot_r'),
-                            icon: Icons.rotate_right,
-                            label: 'ROT R',
-                            width: 44,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8,
-                            onHoldChanged: (pressed) =>
-                                mc.input.rotateRight = pressed,
-                          ),
-                          const SizedBox(width: 3),
-                          _HoldControlButton(
-                            key: const ValueKey('mc_btn_hook_dn'),
-                            icon: Icons.south,
-                            label: 'HOOK DN',
-                            width: 50,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8,
-                            onHoldChanged: (pressed) =>
-                                mc.input.lowerHook = pressed,
-                          ),
-                          const SizedBox(width: 3),
-                          _HoldControlButton(
-                            key: const ValueKey('mc_btn_hook_up'),
-                            icon: Icons.north,
-                            label: 'HOOK UP',
-                            width: 50,
-                            height: 36,
-                            iconSize: 13,
-                            fontSize: 8,
-                            onHoldChanged: (pressed) =>
-                                mc.input.raiseHook = pressed,
-                          ),
-                        ],
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_hook_dn'),
+                        icon: Icons.south,
+                        label: 'HOOK DN',
+                        width: 50,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.lowerHook = pressed,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(width: 3),
+                      MechanicalHoldButton(
+                        key: const ValueKey('mc_btn_hook_up'),
+                        icon: Icons.north,
+                        label: 'HOOK UP',
+                        width: 50,
+                        height: 34,
+                        iconSize: 13,
+                        fontSize: 7.5,
+                        onHoldChanged: (pressed) =>
+                            mc.input.raiseHook = pressed,
+                      ),
+                      const SizedBox(width: 5),
                       _ActionPillButton(
                         key: const ValueKey('mc_btn_hook_cargo'),
                         icon: mc.isCarryingCargo
@@ -1265,22 +1395,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                IndustrialVirtualJoystick(
-                  key: const ValueKey('mc_joystick_boom'),
-                  label: 'BOOM / EXT',
-                  size: joySize,
-                  horizontalOnly: false,
-                  sensitivity: sensitivity,
-                  onAxisChanged: (axis) {
-                    mc.input.raiseBoom = axis.dy < 0.0;
-                    mc.input.lowerBoom = axis.dy > 0.0;
-                    mc.input.extendBoom = axis.dx > 0.0;
-                    mc.input.retractBoom = axis.dx < 0.0;
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         );
@@ -1402,17 +1518,11 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   }
 
   Widget _buildExcavatorControlPads() {
-    final sensitivity = game.config.joystickSensitivity;
-    return LayoutBuilder(
-      builder: (context, _) {
-        final size = MediaQuery.sizeOf(context);
-        final isCompact = size.height < 410 || size.width < 850;
-        final joySize = isCompact ? 92.0 : 108.0;
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-        // LEFT: Virtual Drive Joystick + live ground speed telemetry
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        // PANEL 03: Physical Drive & Traction Console
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -1422,65 +1532,63 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               builder: (context, telemetry, _) {
                 final isDriving = telemetry.velocityX.abs() > 1.0;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 4),
+                  margin: const EdgeInsets.only(bottom: 3),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
-                    vertical: 3,
+                    vertical: 2,
                   ),
                   decoration: IndustrialTokens.panelDecoration(
                     borderColor: isDriving
                         ? IndustrialPalette.constructionOrange
                         : IndustrialPalette.hairlineBorder,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isDriving
-                              ? IndustrialPalette.constructionOrange
-                              : IndustrialPalette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'TRACK ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
-                        style: IndustrialTokens.telemetryValue.copyWith(
-                          color: isDriving
-                              ? IndustrialPalette.constructionOrange
-                              : IndustrialPalette.textPrimary,
-                          fontSize: 8.5,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'TRACK ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
+                    style: IndustrialTokens.telemetryValue.copyWith(
+                      color: isDriving
+                          ? IndustrialPalette.constructionOrange
+                          : IndustrialPalette.textPrimary,
+                      fontSize: 8.5,
+                    ),
                   ),
                 );
               },
             ),
-            IndustrialVirtualJoystick(
-              key: const ValueKey('exc_joystick_drive'),
-              label: 'DRIVE',
-              size: joySize,
-              horizontalOnly: true,
-              sensitivity: sensitivity,
-              onAxisChanged: (axis) {
-                game.setOperatorControl(
-                  OperatorControlAction.moveForward,
-                  axis.dx > 0.0,
-                );
-                game.setOperatorControl(
-                  OperatorControlAction.moveReverse,
-                  axis.dx < 0.0,
-                );
-              },
+            ChamferedConsoleFrame(
+              title: 'PANEL 03 • TRACTION',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MechanicalHoldButton(
+                    key: const ValueKey('op_btn_reverse'),
+                    icon: Icons.arrow_back,
+                    label: 'REV',
+                    width: 58,
+                    height: 48,
+                    onHoldChanged: (pressed) => game.setOperatorControl(
+                      OperatorControlAction.moveReverse,
+                      pressed,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  MechanicalHoldButton(
+                    key: const ValueKey('op_btn_forward'),
+                    icon: Icons.arrow_forward,
+                    label: 'FWD',
+                    width: 58,
+                    height: 48,
+                    onHoldChanged: (pressed) => game.setOperatorControl(
+                      OperatorControlAction.moveForward,
+                      pressed,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
 
-        // RIGHT: Compact DIG/DUMP + Slew/Bucket + Boom/Stick Virtual Joystick
+        // PANEL 04: Ergonomic Kinetic Machinery Controls
         Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -1561,16 +1669,14 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                     );
                   },
                 ),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: IndustrialTokens.panelDecoration(
-                    borderColor: IndustrialPalette.constructionOrange
-                        .withAlpha(150),
-                  ),
+                ChamferedConsoleFrame(
+                  borderColor: IndustrialPalette.constructionOrange
+                      .withAlpha(150),
+                  padding: const EdgeInsets.all(5),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _HoldControlButton(
+                      MechanicalHoldButton(
                         key: const ValueKey('op_btn_dig'),
                         icon: Icons.hardware,
                         label: 'DIG',
@@ -1579,14 +1685,13 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         iconSize: 16,
                         fontSize: 9,
                         activeColor: IndustrialPalette.constructionOrange,
-                        accentColor: IndustrialPalette.constructionOrange,
                         onHoldChanged: (pressed) => game.setOperatorControl(
                           OperatorControlAction.dig,
                           pressed,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      _HoldControlButton(
+                      MechanicalHoldButton(
                         key: const ValueKey('op_btn_dump'),
                         icon: Icons.arrow_downward,
                         label: 'DUMP',
@@ -1595,7 +1700,6 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         iconSize: 16,
                         fontSize: 9,
                         activeColor: IndustrialPalette.statusSuccess,
-                        accentColor: IndustrialPalette.statusSuccess,
                         onHoldChanged: (pressed) => game.setOperatorControl(
                           OperatorControlAction.dump,
                           pressed,
@@ -1607,81 +1711,99 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: IndustrialTokens.panelDecoration(),
+            ChamferedConsoleFrame(
+              title: 'PANEL 04 • KINETIC ARM',
+              padding: const EdgeInsets.all(5),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildPairGroup(
-                    title: 'SLEW',
-                    leftKey: const ValueKey('op_btn_cabin_left'),
-                    leftIcon: Icons.rotate_left,
-                    leftLabel: 'L',
-                    onLeft: (p) => game.setOperatorControl(
-                      OperatorControlAction.cabinLeft,
-                      p,
-                    ),
-                    rightKey: const ValueKey('op_btn_cabin_right'),
-                    rightIcon: Icons.rotate_right,
-                    rightLabel: 'R',
-                    onRight: (p) => game.setOperatorControl(
-                      OperatorControlAction.cabinRight,
-                      p,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildPairGroup(
+                        title: 'SLEW',
+                        leftKey: const ValueKey('op_btn_cabin_left'),
+                        leftIcon: Icons.rotate_left,
+                        leftLabel: 'L',
+                        onLeft: (p) => game.setOperatorControl(
+                          OperatorControlAction.cabinLeft,
+                          p,
+                        ),
+                        rightKey: const ValueKey('op_btn_cabin_right'),
+                        rightIcon: Icons.rotate_right,
+                        rightLabel: 'R',
+                        onRight: (p) => game.setOperatorControl(
+                          OperatorControlAction.cabinRight,
+                          p,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      _buildPairGroup(
+                        title: 'BOOM',
+                        leftKey: const ValueKey('op_btn_boom_up'),
+                        leftIcon: Icons.arrow_upward,
+                        leftLabel: 'UP',
+                        onLeft: (p) => game.setOperatorControl(
+                          OperatorControlAction.boomRaise,
+                          p,
+                        ),
+                        rightKey: const ValueKey('op_btn_boom_down'),
+                        rightIcon: Icons.arrow_downward,
+                        rightLabel: 'DN',
+                        onRight: (p) => game.setOperatorControl(
+                          OperatorControlAction.boomLower,
+                          p,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
-                  _buildPairGroup(
-                    title: 'BUCKET',
-                    leftKey: const ValueKey('op_btn_bucket_open'),
-                    leftIcon: Icons.open_in_full,
-                    leftLabel: 'OPN',
-                    onLeft: (p) => game.setOperatorControl(
-                      OperatorControlAction.bucketOpen,
-                      p,
-                    ),
-                    rightKey: const ValueKey('op_btn_bucket_curl'),
-                    rightIcon: Icons.close_fullscreen,
-                    rightLabel: 'CRL',
-                    onRight: (p) => game.setOperatorControl(
-                      OperatorControlAction.bucketCurl,
-                      p,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildPairGroup(
+                        title: 'STICK',
+                        leftKey: const ValueKey('op_btn_stick_extend'),
+                        leftIcon: Icons.unfold_more,
+                        leftLabel: 'OUT',
+                        onLeft: (p) => game.setOperatorControl(
+                          OperatorControlAction.stickExtend,
+                          p,
+                        ),
+                        rightKey: const ValueKey('op_btn_stick_retract'),
+                        rightIcon: Icons.unfold_less,
+                        rightLabel: 'IN',
+                        onRight: (p) => game.setOperatorControl(
+                          OperatorControlAction.stickRetract,
+                          p,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      _buildPairGroup(
+                        title: 'BUCKET',
+                        leftKey: const ValueKey('op_btn_bucket_open'),
+                        leftIcon: Icons.open_in_full,
+                        leftLabel: 'OPN',
+                        onLeft: (p) => game.setOperatorControl(
+                          OperatorControlAction.bucketOpen,
+                          p,
+                        ),
+                        rightKey: const ValueKey('op_btn_bucket_curl'),
+                        rightIcon: Icons.close_fullscreen,
+                        rightLabel: 'CRL',
+                        onRight: (p) => game.setOperatorControl(
+                          OperatorControlAction.bucketCurl,
+                          p,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            IndustrialVirtualJoystick(
-              key: const ValueKey('exc_joystick_boom_stick'),
-              label: 'BOOM / STICK',
-              size: joySize,
-              horizontalOnly: false,
-              sensitivity: sensitivity,
-              onAxisChanged: (axis) {
-                game.setOperatorControl(
-                  OperatorControlAction.boomRaise,
-                  axis.dy < 0.0,
-                );
-                game.setOperatorControl(
-                  OperatorControlAction.boomLower,
-                  axis.dy > 0.0,
-                );
-                game.setOperatorControl(
-                  OperatorControlAction.stickExtend,
-                  axis.dx > 0.0,
-                );
-                game.setOperatorControl(
-                  OperatorControlAction.stickRetract,
-                  axis.dx < 0.0,
-                );
-              },
-            ),
           ],
         ),
       ],
-    );
-      },
     );
   }
 
@@ -1750,8 +1872,6 @@ class _HoldControlButton extends StatefulWidget {
     this.height = 46,
     this.iconSize = 16,
     this.fontSize = 9.5,
-    this.activeColor = Colors.amber,
-    this.accentColor = Colors.amberAccent,
     super.key,
   });
 
@@ -1762,8 +1882,6 @@ class _HoldControlButton extends StatefulWidget {
   final double height;
   final double iconSize;
   final double fontSize;
-  final Color activeColor;
-  final Color accentColor;
 
   @override
   State<_HoldControlButton> createState() => _HoldControlButtonState();
@@ -1825,17 +1943,17 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
             height: widget.height,
             decoration: BoxDecoration(
               color: held
-                  ? widget.activeColor.withAlpha(225)
+                  ? Colors.amber.withAlpha(225)
                   : const Color(0xFF1A222D).withAlpha(148),
               borderRadius: BorderRadius.circular(7),
               border: Border.all(
-                color: held ? widget.accentColor : Colors.white30,
+                color: held ? Colors.amberAccent : Colors.white30,
                 width: held ? 2.0 : 1.0,
               ),
               boxShadow: held
                   ? [
                       BoxShadow(
-                        color: widget.activeColor.withAlpha(130),
+                        color: Colors.amber.withAlpha(130),
                         blurRadius: 8,
                         spreadRadius: 0.5,
                       ),
@@ -1857,7 +1975,7 @@ class _HoldControlButtonState extends State<_HoldControlButton> {
                     Icon(
                       widget.icon,
                       size: widget.iconSize,
-                      color: held ? Colors.black : widget.accentColor,
+                      color: held ? Colors.black : Colors.amberAccent,
                     ),
                     Text(
                       widget.label,
