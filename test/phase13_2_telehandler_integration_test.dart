@@ -391,15 +391,11 @@ void main() {
         final th = game.world.telehandler;
         expect(th.hasModularRig, isTrue);
 
-        // Verify all 11 required Telehandler hold controls + interact pill exist
+        // Verify Telehandler dual joysticks + compact hold controls + interact pill exist
+        expect(find.byKey(const ValueKey('th_joystick_drive')), findsOneWidget);
+        expect(find.byKey(const ValueKey('th_joystick_boom')), findsOneWidget);
         const holdKeys = [
-          ValueKey('th_btn_forward'),
-          ValueKey('th_btn_reverse'),
           ValueKey('th_btn_brake'),
-          ValueKey('th_btn_boom_up'),
-          ValueKey('th_btn_boom_dn'),
-          ValueKey('th_btn_boom_ext'),
-          ValueKey('th_btn_boom_ret'),
           ValueKey('th_btn_fork_up'),
           ValueKey('th_btn_fork_dn'),
           ValueKey('th_btn_outrigger_deploy'),
@@ -458,10 +454,10 @@ void main() {
         th.showCalibrationOverlay = false;
 
         // Verify zero overlap between bottom control pods and centered vehicle silhouette
-        final fwdRect = tester.getRect(find.byKey(const ValueKey('th_btn_forward')));
-        final extRect = tester.getRect(find.byKey(const ValueKey('th_btn_boom_ext')));
-        expect(fwdRect.top, greaterThan(610.0));
-        expect(extRect.top, greaterThan(610.0));
+        final fwdRect = tester.getRect(find.byKey(const ValueKey('th_joystick_drive')));
+        final extRect = tester.getRect(find.byKey(const ValueKey('th_joystick_boom')));
+        expect(fwdRect.top, greaterThan(570.0));
+        expect(extRect.top, greaterThan(570.0));
         expect(fwdRect.right, lessThan(300.0));
         expect(extRect.left, greaterThan(980.0));
 
