@@ -49,11 +49,13 @@ class TerrainGenerator {
   /// Stage 15.1 maintains a flat drivable grade at `config.baseGroundY` (`120.0`) so
   /// excavator tracks stay aligned flush; uneven heightfields plug in here in Stage 15.2.
   double evaluateSurfaceY(double worldX) {
+    final profileOffset = config.elevationProfile.offsetAt(worldX);
     if (config.flatDrivableGrade) {
-      return config.baseGroundY;
+      return config.baseGroundY + profileOffset;
     }
     final phase = (config.seed % 997) * 0.013;
     return config.baseGroundY +
+        profileOffset +
         math.sin(worldX * 0.0045 + phase) * 6.0 +
         math.cos(worldX * 0.011 + phase * 1.7) * 2.5;
   }
@@ -62,6 +64,7 @@ class TerrainGenerator {
   double evaluateTopsoilStrataY(double worldX) {
     final phase = (config.seed % 733) * 0.019;
     return config.baseGroundY +
+        config.elevationProfile.offsetAt(worldX) +
         42.0 +
         math.sin(worldX * 0.007 + phase) * 8.0 +
         math.cos(worldX * 0.018 + phase) * 4.0;
@@ -71,6 +74,7 @@ class TerrainGenerator {
   double evaluateSubsoilStrataY(double worldX) {
     final phase = (config.seed % 613) * 0.023;
     return config.baseGroundY +
+        config.elevationProfile.offsetAt(worldX) +
         118.0 +
         math.cos(worldX * 0.0055 + phase) * 11.0 +
         math.sin(worldX * 0.015 + phase * 1.3) * 5.0;

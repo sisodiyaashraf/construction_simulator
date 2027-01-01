@@ -552,6 +552,12 @@ class TelehandlerComponent extends PositionComponent
     }
   }
 
+  double _terrainGradeRad = 0.0;
+  double get currentTerrainGradeRad => _terrainGradeRad;
+  void setTerrainGradeAngle(double gradeRad) {
+    _terrainGradeRad = gradeRad.clamp(-0.14, 0.14);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
@@ -559,6 +565,7 @@ class TelehandlerComponent extends PositionComponent
 
     final safeDt = GameConstants.clampPhysicsDt(dt);
     if (safeDt <= 0.0) return;
+    angle += (_terrainGradeRad - angle) * math.min(1.0, safeDt * 12.0);
 
     final wantsDeployOutriggers =
         isDeployingOutriggers && !isRetractingOutriggers;

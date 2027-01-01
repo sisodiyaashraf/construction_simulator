@@ -169,6 +169,7 @@ class DumpTruckComponent extends PositionComponent
   double _rearFrontWheelAngleRad;
   double _rearBackWheelAngleRad;
   double _bedAngleRad; // 0.0 (horizontal) to 0.75 rad (~43 degrees raised)
+  double _bedAngularVel = 0.0;
   double _cargoVolume;
   String _cargoMaterialType = 'soil';
 
@@ -423,12 +424,19 @@ class DumpTruckComponent extends PositionComponent
     }
   }
 
+  double _terrainGradeRad = 0.0;
+  double get currentTerrainGradeRad => _terrainGradeRad;
+  void setTerrainGradeAngle(double gradeRad) {
+    _terrainGradeRad = gradeRad.clamp(-0.14, 0.14);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
     final safeDt = GameConstants.clampPhysicsDt(dt);
 
     if (safeDt > 0.0) {
+      angle += (_terrainGradeRad - angle) * math.min(1.0, safeDt * 12.0);
       // 1. Locomotion & Braking Physics (Safety lock while body is raised > 0.30 rad)
       double targetVel = 0.0;
       var activeAccel = acceleration;
@@ -468,11 +476,21 @@ class DumpTruckComponent extends PositionComponent
         _rearBackWheelAngleRad += deltaAngle;
       }
 
-      // 2. Cargo Bed Tipping Physics
-      if (isRaisingBed) {
-        _bedAngleRad = math.min(maxBedAngleRad, _bedAngleRad + bedRaiseSpeedRadPerSec * safeDt);
-      } else if (isLoweringBed) {
-        _bedAngleRad = math.max(0.0, _bedAngleRad - bedRaiseSpeedRadPerSec * safeDt);
+      // 2. Cargo Bed Tipping Physics with smooth hydraulic ramp-in/out
+      final targetBedVel = isRaisingBed
+          ? bedRaiseSpeedRadPerSec
+          : (isLoweringBed ? -bedRaiseSpeedRadPerSec : 0.0);
+      _bedAngularVel +=
+          (targetBedVel - _bedAngularVel) * math.min(1.0, safeDt * 14.0);
+      if (targetBedVel == 0.0 && _bedAngularVel.abs() < 1e-3) {
+        _bedAngularVel = 0.0;
+      }
+      if (_bedAngularVel != 0.0) {
+        _bedAngleRad =
+            (_bedAngleRad + _bedAngularVel * safeDt).clamp(0.0, maxBedAngleRad);
+        if (_bedAngleRad == 0.0 || _bedAngleRad == maxBedAngleRad) {
+          _bedAngularVel = 0.0;
+        }
       }
     }
 

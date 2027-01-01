@@ -281,6 +281,7 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
   double _lastValidHeadingRadians = 0.0;
   VehicleType? _lastTrackedVehicleType;
   String? _lastTrackedMissionId;
+  Object? _lastTrackedElevationProfile;
   int _lastTrackedTerrainSamples = -1;
   List<double> _cachedTerrainProfile = const <double>[];
 
@@ -839,9 +840,12 @@ class ConstructionGame extends FlameGame<ConstructionWorld>
       _lastValidHeadingRadians = 0.0;
     }
     final modifiedCount = world.terrain.deformationStore.modifiedSampleCount;
+    final elevationProfile = world.terrain.config.elevationProfile;
     if (_lastTrackedMissionId != cfg.missionId ||
+        _lastTrackedElevationProfile != elevationProfile ||
         _lastTrackedTerrainSamples != modifiedCount) {
       _lastTrackedMissionId = cfg.missionId;
+      _lastTrackedElevationProfile = elevationProfile;
       _lastTrackedTerrainSamples = modifiedCount;
       _cachedTerrainProfile = _sampleMissionTerrainProfile(cfg);
     }

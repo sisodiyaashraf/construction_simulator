@@ -205,7 +205,7 @@ class TerrainSegment {
           matrix,
         );
       c.drawRect(
-        Rect.fromLTRB(startX, baseGroundY - 2.0, endX + 0.5, bottomY),
+        Rect.fromLTRB(startX, baseGroundY - 48.0, endX + 0.5, bottomY),
         texPaint,
       );
       // Add subtle dug-trench bevel rim so excavated walls remain crisp.

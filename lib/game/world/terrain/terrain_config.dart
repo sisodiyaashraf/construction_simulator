@@ -1,4 +1,5 @@
 import '../../../core/constants/game_constants.dart';
+import 'terrain_elevation_profile.dart';
 
 /// Centralized configuration for infinite side-view terrain generation & deformation.
 class TerrainConfig {
@@ -12,6 +13,7 @@ class TerrainConfig {
     this.sampleSpacing = 8.0,
     this.seed = 42151,
     this.flatDrivableGrade = true,
+    this.elevationProfile = TerrainElevationProfile.flat,
     this.maxDigDepth = 110.0,
     this.digRatePerSecond = 85.0,
     this.maxDeformationPerUpdate = 6.0,
@@ -51,6 +53,9 @@ class TerrainConfig {
   /// Keeps the base procedural driving grade flat at [baseGroundY] (`120.0`) before deformation.
   final bool flatDrivableGrade;
 
+  /// Mission-specific uphill/downhill/ramp elevation profile.
+  final TerrainElevationProfile elevationProfile;
+
   /// Maximum excavation depth below base surface (`<= soilDepth - 32.0`).
   final double maxDigDepth;
 
@@ -70,4 +75,25 @@ class TerrainConfig {
   final int maxStoredDeformationSamples;
 
   int get samplesPerSegment => (segmentWidth / sampleSpacing).round().clamp(4, 256);
+
+  TerrainConfig copyWith({TerrainElevationProfile? elevationProfile}) {
+    return TerrainConfig(
+      segmentWidth: segmentWidth,
+      baseGroundY: baseGroundY,
+      soilDepth: soilDepth,
+      generateAheadMargin: generateAheadMargin,
+      retainBehindMargin: retainBehindMargin,
+      maxRetainedSegments: maxRetainedSegments,
+      sampleSpacing: sampleSpacing,
+      seed: seed,
+      flatDrivableGrade: flatDrivableGrade,
+      elevationProfile: elevationProfile ?? this.elevationProfile,
+      maxDigDepth: maxDigDepth,
+      digRatePerSecond: digRatePerSecond,
+      maxDeformationPerUpdate: maxDeformationPerUpdate,
+      deformationRadius: deformationRadius,
+      maxSamplesPerUpdate: maxSamplesPerUpdate,
+      maxStoredDeformationSamples: maxStoredDeformationSamples,
+    );
+  }
 }

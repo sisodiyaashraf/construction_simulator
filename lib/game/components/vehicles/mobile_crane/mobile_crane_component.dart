@@ -378,11 +378,18 @@ class MobileCraneComponent extends PositionComponent {
     restoreKinematicState();
   }
 
+  double _terrainGradeRad = 0.0;
+  double get currentTerrainGradeRad => _terrainGradeRad;
+  void setTerrainGradeAngle(double gradeRad) {
+    _terrainGradeRad = gradeRad.clamp(-0.14, 0.14);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
     final safeDt = GameConstants.clampPhysicsDt(dt);
     if (safeDt <= 0.0) return;
+    angle += (_terrainGradeRad - angle) * math.min(1.0, safeDt * 12.0);
     final prevVelocity = _linearVelocity;
 
     final wantsDeployOutriggers =

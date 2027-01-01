@@ -22,6 +22,14 @@ class ExcavatorAttachmentManager {
 
   ExcavatorAttachment? activeAttachmentComponent;
 
+  /// Smooth coupler seat/lock progress (`0.0` = approaching coupler, `1.0` = locked).
+  double couplerLockProgress = 1.0;
+
+  void stepCouplerTransition(double dt) {
+    if (couplerLockProgress >= 1.0 || dt <= 0.0) return;
+    couplerLockProgress = (couplerLockProgress + dt / 0.25).clamp(0.0, 1.0);
+  }
+
   ExcavatorAttachmentDefinition get activeDefinition =>
       ExcavatorAttachmentDefinition.forType(activeType);
 
@@ -45,8 +53,9 @@ class ExcavatorAttachmentManager {
       excavator.bucketSoil.clear();
     }
 
-    // 2. Update active type
+    // 2. Update active type and start smooth coupler lock transition
     activeType = targetType;
+    couplerLockProgress = 0.0;
 
     // 3. Soil Restoration Rule: restore stored soil when remounting bucket
     if (activeType == ExcavatorAttachmentType.standardBucket) {
@@ -79,6 +88,7 @@ class ExcavatorAttachmentManager {
 
   void resetToDefault() {
     activeType = ExcavatorAttachmentType.standardBucket;
+    couplerLockProgress = 1.0;
     preservedBucketSoilVolume = 0.0;
     preservedCarriedObjectId = null;
     preservedCarriedObjectType = null;

@@ -158,6 +158,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   final GarageStateController garageController = GarageStateController();
 
   final TerrainConfig _terrainConfig;
+  TerrainConfig get _activeTerrainConfig => _terrainConfig.copyWith(
+        elevationProfile: _missionManager.config.elevationProfile,
+      );
   late TerrainDeformationStore _deformationStore;
   bool _hasCustomArchiveBackend;
   SoilStateArchiveBackend _soilStateArchiveBackend;
@@ -1019,7 +1022,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     await add(backdrop);
 
     terrain = TerrainComponent(
-      config: _terrainConfig,
+      config: _activeTerrainConfig,
       deformationStore: _deformationStore,
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
@@ -1334,6 +1337,9 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   void syncVehicleForActiveMission() {
     if (!_initialized) return;
     final cfg = _missionManager.config;
+    if (terrain.config.elevationProfile != cfg.elevationProfile) {
+      applyConfig();
+    }
     final expected = cfg.resolvedAssignedVehicle;
     final allowed = cfg.requiredSceneVehicles;
     final sceneVisible = game.config.developerDebugMode
@@ -2062,6 +2068,26 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
         excavator.setTerrainGradeAngle(
           math.atan2(frontSupportY - rearSupportY, 96.0),
         );
+      } else {
+        final halfBase = switch (vType) {
+          VehicleType.dumpTruck => 65.0,
+          VehicleType.telehandler => 55.0,
+          VehicleType.heavyHaul => 90.0,
+          VehicleType.mobileCrane => 80.0,
+          _ => 50.0,
+        };
+        final rearY = terrain.getTrackSupportHeightAt(comp.position.x - halfBase);
+        final frontY = terrain.getTrackSupportHeightAt(comp.position.x + halfBase);
+        final grade = math.atan2(frontY - rearY, halfBase * 2.0);
+        if (comp is DumpTruckComponent) {
+          comp.setTerrainGradeAngle(grade);
+        } else if (comp is TelehandlerComponent) {
+          comp.setTerrainGradeAngle(grade);
+        } else if (comp is HeavyHaulComponent) {
+          comp.setTerrainGradeAngle(grade);
+        } else if (comp is MobileCraneComponent) {
+          comp.setTerrainGradeAngle(grade);
+        }
       }
     }
 
@@ -2474,7 +2500,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     // Update terrain debug mode cleanly while preserving world-space soil deformation.
     terrain.removeFromParent();
     final updatedTerrain = TerrainComponent(
-      config: _terrainConfig,
+      config: _activeTerrainConfig,
       deformationStore: _deformationStore,
       showSegmentDebug: game.config.showTerrainDebug,
       showDiggingDebug: game.config.showDiggingDebug,
@@ -2968,7 +2994,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
         terrain.removeFromParent();
         final freshTerrain = TerrainComponent(
-          config: _terrainConfig,
+          config: _activeTerrainConfig,
           deformationStore: _deformationStore,
           showSegmentDebug: game.config.showTerrainDebug,
           showDiggingDebug: game.config.showDiggingDebug,

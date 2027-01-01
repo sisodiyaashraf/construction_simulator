@@ -620,6 +620,8 @@ class ExcavatorComponent extends PositionComponent {
       dt,
     );
 
+    attachmentManager.stepCouplerTransition(dt);
+
     if (_cabinVelDeg == 0.0 &&
         _boomVelDeg == 0.0 &&
         _stickVelDeg == 0.0 &&

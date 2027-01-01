@@ -1,6 +1,7 @@
 import '../../core/constants/game_constants.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../environment/construction_environment_config.dart';
+import '../world/terrain/terrain_elevation_profile.dart';
 import 'objectives/construction_objective_definition.dart';
 import 'objectives/construction_objective_type.dart';
 
@@ -63,6 +64,7 @@ class MissionConfig {
     this.companionVehicles = const <VehicleType>[],
     this.companionSpawnX = const <VehicleType, double>{},
     this.environmentType = ConstructionEnvironmentType.foundationSite,
+    this.elevationProfile = TerrainElevationProfile.flat,
     this.customObjectives,
   })  : assert(missionNumber >= 1),
         assert(requiredVolume > 0.0),
@@ -915,6 +917,7 @@ class MissionConfig {
   /// mission IDs. Defaults to the foundation site so legacy/custom mission
   /// configs (including compact test configs) behave exactly as before.
   final ConstructionEnvironmentType environmentType;
+  final TerrainElevationProfile elevationProfile;
 
   /// Resolved Stage 16.0 environment profile for scenery/terrain skin.
   ConstructionEnvironmentConfig get environment =>
@@ -1009,6 +1012,7 @@ class MissionConfig {
     required double requiredVolume,
     required int rewardCoins,
     required ConstructionEnvironmentType environmentType,
+    TerrainElevationProfile elevationProfile = TerrainElevationProfile.flat,
     required double slabX,
     required double pipePickupX,
     bool includeRoadbed = true,
@@ -1035,6 +1039,7 @@ class MissionConfig {
       startingExcavatorX: 0.0,
       assignedVehicle: VehicleType.excavator,
       environmentType: environmentType,
+      elevationProfile: elevationProfile,
       customObjectives: [
         ConstructionObjectiveDefinition(
           id: '${p}_1_break',
@@ -1112,6 +1117,7 @@ class MissionConfig {
     required double cargoTarget,
     required int rewardCoins,
     required ConstructionEnvironmentType environmentType,
+    TerrainElevationProfile elevationProfile = TerrainElevationProfile.flat,
   }) {
     final p = 'm${missionNumber}_obj';
     return MissionConfig(
@@ -1137,6 +1143,7 @@ class MissionConfig {
       companionVehicles: const [VehicleType.excavator],
       companionSpawnX: {VehicleType.excavator: loadMinX - 280.0},
       environmentType: environmentType,
+      elevationProfile: elevationProfile,
       customObjectives: [
         ConstructionObjectiveDefinition(
           id: '${p}_1_position_loading',
@@ -1208,6 +1215,7 @@ class MissionConfig {
     required double parkX,
     required int rewardCoins,
     required ConstructionEnvironmentType environmentType,
+    TerrainElevationProfile elevationProfile = TerrainElevationProfile.flat,
   }) {
     final p = 'm${missionNumber}_obj';
     return MissionConfig(
@@ -1231,6 +1239,7 @@ class MissionConfig {
       startingExcavatorX: 400.0,
       assignedVehicle: VehicleType.telehandler,
       environmentType: environmentType,
+      elevationProfile: elevationProfile,
       customObjectives: [
         ConstructionObjectiveDefinition(
           id: '${p}_1_familiarization',
@@ -1355,6 +1364,7 @@ class MissionConfig {
     required double deliveryMaxX,
     required int rewardCoins,
     required ConstructionEnvironmentType environmentType,
+    TerrainElevationProfile elevationProfile = TerrainElevationProfile.flat,
   }) {
     final p = 'm${missionNumber}_obj';
     return MissionConfig(
@@ -1378,6 +1388,7 @@ class MissionConfig {
       startingExcavatorX: 400.0,
       assignedVehicle: VehicleType.heavyHaul,
       environmentType: environmentType,
+      elevationProfile: elevationProfile,
       customObjectives: [
         ConstructionObjectiveDefinition(
           id: '${p}_1_position_depot',
@@ -1463,6 +1474,7 @@ class MissionConfig {
     required double erectionMaxX,
     required int rewardCoins,
     required ConstructionEnvironmentType environmentType,
+    TerrainElevationProfile elevationProfile = TerrainElevationProfile.flat,
   }) {
     final p = 'm${missionNumber}_obj';
     return MissionConfig(
@@ -1486,6 +1498,7 @@ class MissionConfig {
       startingExcavatorX: 400.0,
       assignedVehicle: VehicleType.mobileCrane,
       environmentType: environmentType,
+      elevationProfile: elevationProfile,
       customObjectives: [
         ConstructionObjectiveDefinition(
           id: '${p}_1_position_site',
@@ -1585,6 +1598,7 @@ class MissionConfig {
           cargoTarget: 2600.0,
           rewardCoins: 4200,
           environmentType: ConstructionEnvironmentType.clearanceSite,
+          elevationProfile: TerrainElevationProfile.gentleUphillAccess,
         ),
         _excavatorSite(
           missionId: 'highway_subgrade_10',
@@ -1600,6 +1614,7 @@ class MissionConfig {
           requiredVolume: 3500.0,
           rewardCoins: 4400,
           environmentType: ConstructionEnvironmentType.roadside,
+          elevationProfile: TerrainElevationProfile.downhillTransport,
           slabX: 1550.0,
           pipePickupX: 1150.0,
         ),
@@ -1705,6 +1720,7 @@ class MissionConfig {
           parkX: 3600.0,
           rewardCoins: 5800,
           environmentType: ConstructionEnvironmentType.clearanceSite,
+          elevationProfile: TerrainElevationProfile.steepAccessRamp,
         ),
         _dumpTruckSite(
           missionId: 'tunnel_portal_haul_18',
@@ -1733,6 +1749,7 @@ class MissionConfig {
           erectionMaxX: 5000.0,
           rewardCoins: 6200,
           environmentType: ConstructionEnvironmentType.roadside,
+          elevationProfile: TerrainElevationProfile.raisedPitAccess,
         ),
         _excavatorSite(
           missionId: 'plant_demolition_20',
@@ -1763,6 +1780,7 @@ class MissionConfig {
           deliveryMaxX: 5200.0,
           rewardCoins: 6600,
           environmentType: ConstructionEnvironmentType.foundationSite,
+          elevationProfile: TerrainElevationProfile.elevatedPlatform,
         ),
         _dumpTruckSite(
           missionId: 'dam_spillway_haul_22',
@@ -1777,6 +1795,7 @@ class MissionConfig {
           cargoTarget: 3200.0,
           rewardCoins: 6800,
           environmentType: ConstructionEnvironmentType.clearanceSite,
+          elevationProfile: TerrainElevationProfile.slopedDirtRoad,
         ),
         _mobileCraneSite(
           missionId: 'highrise_core_lift_23',
@@ -1836,6 +1855,7 @@ class MissionConfig {
           cargoTarget: 3400.0,
           rewardCoins: 7600,
           environmentType: ConstructionEnvironmentType.roadside,
+          elevationProfile: TerrainElevationProfile.downhillTransport,
         ),
         _heavyHaulSite(
           missionId: 'turbine_transport_27',
@@ -1877,6 +1897,7 @@ class MissionConfig {
           cargoTarget: 3600.0,
           rewardCoins: 8500,
           environmentType: ConstructionEnvironmentType.roadside,
+          elevationProfile: TerrainElevationProfile.mixedSiteGrades,
         ),
         _mobileCraneSite(
           missionId: 'mega_tower_finale_30',
