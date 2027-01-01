@@ -266,30 +266,32 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byKey(const ValueKey('op_btn_forward')), findsOneWidget);
-      expect(find.byKey(const ValueKey('op_btn_reverse')), findsOneWidget);
-      expect(find.byKey(const ValueKey('op_btn_boom_up')), findsOneWidget);
+      expect(find.byKey(const ValueKey('exc_joystick_drive')), findsOneWidget);
+      expect(find.byKey(const ValueKey('exc_joystick_boom_stick')), findsOneWidget);
       expect(find.byKey(const ValueKey('op_btn_mode_toggle')), findsOneWidget);
       expect(find.text('OPERATOR'), findsOneWidget);
       expect(game.config.developerDebugMode, isFalse);
 
-      // Press and hold FWD button using TestGesture
-      final fwdCenter =
-          tester.getCenter(find.byKey(const ValueKey('op_btn_forward')));
-      final gesture = await tester.startGesture(fwdCenter);
+      // Press and drag Drive Joystick right (+X) using TestGesture -> moveForward
+      final driveCenter =
+          tester.getCenter(find.byKey(const ValueKey('exc_joystick_drive')));
+      final gesture = await tester.startGesture(driveCenter);
+      await gesture.moveBy(const Offset(36, 0));
       await tester.pump();
       expect(game.operatorInput.moveForward, isTrue);
 
-      // Simulate finger sliding far away outside button then cancelling -> must still release cleanly!
+      // Simulate finger sliding far away then cancelling -> must still release cleanly!
       await gesture.moveTo(const Offset(500, 100));
       await gesture.cancel();
       await tester.pump();
       expect(game.operatorInput.moveForward, isFalse);
 
-      // Hold Boom Up and release normally
-      final boomCenter =
-          tester.getCenter(find.byKey(const ValueKey('op_btn_boom_up')));
+      // Hold Boom/Stick Joystick up (-Y) and release normally -> boomRaise
+      final boomCenter = tester.getCenter(
+        find.byKey(const ValueKey('exc_joystick_boom_stick')),
+      );
       final boomGesture = await tester.startGesture(boomCenter);
+      await boomGesture.moveBy(const Offset(0, -36));
       await tester.pump();
       expect(game.operatorInput.boomRaise, isTrue);
       await boomGesture.up();

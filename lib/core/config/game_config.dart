@@ -30,6 +30,7 @@ class GameConfig {
     this.bucketCapacity = GameConstants.defaultBucketCapacity,
     this.bucketDumpRate = GameConstants.defaultBucketDumpRate,
     this.soundEnabled = false,
+    this.joystickSensitivity = 1.0,
     this.rigPose = const ExcavatorRigPose.defaultPose(),
   });
 
@@ -59,6 +60,7 @@ class GameConfig {
   final double bucketCapacity;
   final double bucketDumpRate;
   final bool soundEnabled;
+  final double joystickSensitivity;
   final ExcavatorRigPose rigPose;
 
   GameConfig copyWith({
@@ -88,6 +90,7 @@ class GameConfig {
     double? bucketCapacity,
     double? bucketDumpRate,
     bool? soundEnabled,
+    double? joystickSensitivity,
     ExcavatorRigPose? rigPose,
   }) {
     return GameConfig(
@@ -118,6 +121,7 @@ class GameConfig {
       bucketCapacity: bucketCapacity ?? this.bucketCapacity,
       bucketDumpRate: bucketDumpRate ?? this.bucketDumpRate,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      joystickSensitivity: joystickSensitivity ?? this.joystickSensitivity,
       rigPose: rigPose ?? this.rigPose,
     );
   }

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/game_config.dart';
-import '../../features/home/app_theme.dart';
+import '../../features/home/industrial_theme.dart';
 import '../components/vehicles/vehicle_type.dart';
 import '../construction_game.dart';
 import '../missions/mission_manager.dart';
@@ -22,7 +22,8 @@ class MissionHudOverlayWidget extends StatelessWidget {
     return ValueListenableBuilder<GameConfig>(
       valueListenable: game.configNotifier,
       builder: (context, config, _) {
-        final topOffset = config.showDebugOverlay ? 44.0 : 8.0;
+        // Always dock below the top bar (y >= 46) so MENU is never covered.
+        const topOffset = 46.0;
         return Positioned(
           top: topOffset,
           left: config.showDebugOverlay ? null : 10.0,
@@ -36,8 +37,10 @@ class MissionHudOverlayWidget extends StatelessWidget {
                 final isDone = p.state == MissionState.completed;
                 final isBriefing = p.state == MissionState.briefing;
                 final accent = isDone
-                    ? Colors.lightGreenAccent
-                    : (isBriefing ? Colors.amberAccent : Colors.amber);
+                    ? IndustrialPalette.statusSuccess
+                    : (isBriefing
+                          ? IndustrialPalette.constructionOrange
+                          : IndustrialPalette.constructionOrange);
                 final reducedMotion =
                     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
@@ -57,21 +60,15 @@ class MissionHudOverlayWidget extends StatelessWidget {
                     );
                   },
                   child: Container(
+                    key: const ValueKey('mission_hud_card'),
                     width: 242,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 6,
                     ),
-                    decoration: BoxDecoration(
-                      gradient: AppDesignTokens.surfaceGradient,
-                      borderRadius: BorderRadius.circular(
-                        AppDesignTokens.radiusSm,
-                      ),
-                      border: Border.all(
-                        color: accent.withAlpha(170),
-                        width: 1.2,
-                      ),
-                      boxShadow: AppDesignTokens.panelShadow,
+                    decoration: IndustrialTokens.panelDecoration(
+                      borderColor: accent.withAlpha(180),
+                      borderWidth: 1.2,
                     ),
                     child: Column(
                     mainAxisSize: MainAxisSize.min,

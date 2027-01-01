@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../core/config/game_config.dart';
+import '../../../features/home/industrial_theme.dart';
 import '../../../systems/input/excavator_operator_input.dart';
 import '../../construction_game.dart';
+import '../../missions/mission_manager.dart';
 import '../vehicles/cement_mixer/cement_mixer_drum_state.dart';
 import '../vehicles/heavy_haul/lowboy_cargo_type.dart';
 import 'attachment_selection_dialog.dart';
+import 'industrial_joystick.dart';
 
 /// Responsive landscape touchscreen operator interface kept fixed on screen.
 ///
@@ -150,106 +153,164 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   Widget _buildTopModeBar(BuildContext context, GameConfig config) {
     final showEquip =
         !game.world.isReady || game.world.vehicleManager.isExcavatorActive;
-    return Align(
-      alignment: Alignment.topRight,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            _ActionPillButton(
-              key: const ValueKey('op_btn_pause'),
-              icon: Icons.pause,
-              label: 'PAUSE',
-              isActive: false,
-              onTap: game.pauseGameplay,
-            ),
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_pause_menu'),
-              icon: Icons.settings,
-              label: 'MENU',
-              isActive: false,
-              onTap: () => _openPauseSettingsMenu(context),
-            ),
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_reset_pose'),
-              icon: Icons.restart_alt,
-              label: 'RESET',
-              isActive: false,
-              onTap: game.resetRigPose,
-            ),
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_cam_follow'),
-              icon: config.cameraFollowEnabled
-                  ? Icons.videocam
-                  : Icons.videocam_off,
-              label: config.cameraFollowEnabled ? 'CAM FOLLOW' : 'CAM FIXED',
-              isActive: config.cameraFollowEnabled,
-              onTap: () => game.updateConfig(
-                config.copyWith(
-                  cameraFollowEnabled: !config.cameraFollowEnabled,
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_vehicle_switch'),
-              icon: _activeVehicleIcon(),
-              label: _activeVehicleLabel(),
-              isActive:
-                  game.world.isReady &&
-                  !game.world.vehicleManager.isExcavatorActive,
-              onTap: () {
-                if (game.world.isReady) {
-                  game.world.handleTopBarVehicleAction(
-                    developerDebugMode: config.developerDebugMode,
-                  );
-                }
-              },
-            ),
-            if (showEquip) ...[
-              const SizedBox(width: 4),
-              _ActionPillButton(
-                key: const ValueKey('op_btn_equip'),
-                icon: Icons.extension_rounded,
-                label:
-                    game.world.isReady &&
-                        !game.world.excavator.attachmentManager.isBucketActive
-                    ? game.world.excavator.attachmentManager.activeDefinition
-                          .name
-                          .toUpperCase()
-                    : 'EQUIP',
-                isActive:
-                    game.world.isReady &&
-                    !game.world.excavator.attachmentManager.isBucketActive,
-                onTap: () => _openAttachmentSelectionDialog(context),
-              ),
-            ],
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_interact'),
-              icon: _interactionButtonIcon(),
-              label: _interactionButtonLabel(),
-              isActive: game.world.isReady && game.world.isInteractionAvailable,
-              onTap: game.performContextualInteraction,
-            ),
-            const SizedBox(width: 4),
-            _ActionPillButton(
-              key: const ValueKey('op_btn_mode_toggle'),
-              icon: config.developerDebugMode
-                  ? Icons.bug_report
-                  : Icons.construction,
-              label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
-              isActive: config.developerDebugMode,
-              onTap: game.toggleDeveloperMode,
-            ),
-          ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Top-Left: Permanently visible MENU + PAUSE (never covered by Mission HUD)
+        _ActionPillButton(
+          key: const ValueKey('op_btn_pause_menu'),
+          icon: Icons.menu_rounded,
+          label: 'MENU',
+          isActive: false,
+          onTap: () => _openPauseSettingsMenu(context),
         ),
-      ),
+        const SizedBox(width: 4),
+        _ActionPillButton(
+          key: const ValueKey('op_btn_pause'),
+          icon: Icons.pause,
+          label: 'PAUSE',
+          isActive: false,
+          onTap: game.pauseGameplay,
+        ),
+        const SizedBox(width: 6),
+        // Top-Center: Compact single-line mission status pill
+        Expanded(
+          child: ValueListenableBuilder<MissionUiState>(
+            valueListenable: game.missionUiNotifier,
+            builder: (context, ui, _) {
+              return Container(
+                key: const ValueKey('mission_hud_top_status'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: IndustrialTokens.panelDecoration(),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.flag_rounded,
+                      size: 11,
+                      color: IndustrialPalette.constructionOrange,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        '${ui.config.shortTitle} • ${ui.overallPercent}%',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: IndustrialTokens.telemetryValue.copyWith(
+                          fontSize: 9.0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 6),
+        // Top-Right: Existing supported HUD toggles & actions
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ActionPillButton(
+                    key: const ValueKey('op_btn_reset_pose'),
+                    icon: Icons.restart_alt,
+                    label: 'RESET',
+                    isActive: false,
+                    onTap: game.resetRigPose,
+                  ),
+                  const SizedBox(width: 4),
+                  _ActionPillButton(
+                    key: const ValueKey('op_btn_cam_follow'),
+                    icon: config.cameraFollowEnabled
+                        ? Icons.videocam
+                        : Icons.videocam_off,
+                    label: config.cameraFollowEnabled
+                        ? 'CAM FOLLOW'
+                        : 'CAM FIXED',
+                    isActive: config.cameraFollowEnabled,
+                    onTap: () => game.updateConfig(
+                      config.copyWith(
+                        cameraFollowEnabled: !config.cameraFollowEnabled,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  _ActionPillButton(
+                    key: const ValueKey('op_btn_vehicle_switch'),
+                    icon: _activeVehicleIcon(),
+                    label: _activeVehicleLabel(),
+                    isActive:
+                        game.world.isReady &&
+                        !game.world.vehicleManager.isExcavatorActive,
+                    onTap: () {
+                      if (game.world.isReady) {
+                        game.world.handleTopBarVehicleAction(
+                          developerDebugMode: config.developerDebugMode,
+                        );
+                      }
+                    },
+                  ),
+                  if (showEquip) ...[
+                    const SizedBox(width: 4),
+                    _ActionPillButton(
+                      key: const ValueKey('op_btn_equip'),
+                      icon: Icons.extension_rounded,
+                      label:
+                          game.world.isReady &&
+                              !game
+                                  .world
+                                  .excavator
+                                  .attachmentManager
+                                  .isBucketActive
+                          ? game
+                                .world
+                                .excavator
+                                .attachmentManager
+                                .activeDefinition
+                                .name
+                                .toUpperCase()
+                          : 'EQUIP',
+                      isActive:
+                          game.world.isReady &&
+                          !game
+                              .world
+                              .excavator
+                              .attachmentManager
+                              .isBucketActive,
+                      onTap: () => _openAttachmentSelectionDialog(context),
+                    ),
+                  ],
+                  const SizedBox(width: 4),
+                  _ActionPillButton(
+                    key: const ValueKey('op_btn_interact'),
+                    icon: _interactionButtonIcon(),
+                    label: _interactionButtonLabel(),
+                    isActive:
+                        game.world.isReady && game.world.isInteractionAvailable,
+                    onTap: game.performContextualInteraction,
+                  ),
+                  const SizedBox(width: 4),
+                  _ActionPillButton(
+                    key: const ValueKey('op_btn_mode_toggle'),
+                    icon: config.developerDebugMode
+                        ? Icons.bug_report
+                        : Icons.construction,
+                    label: config.developerDebugMode ? 'DEV DEBUG' : 'OPERATOR',
+                    isActive: config.developerDebugMode,
+                    onTap: game.toggleDeveloperMode,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1453,11 +1514,17 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
   }
 
   Widget _buildExcavatorControlPads() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        // LEFT: Locomotion (Reverse / Forward) + live ground speed & active drive indicator
+    final sensitivity = game.config.joystickSensitivity;
+    return LayoutBuilder(
+      builder: (context, _) {
+        final size = MediaQuery.sizeOf(context);
+        final isCompact = size.height < 410 || size.width < 850;
+        final joySize = isCompact ? 92.0 : 108.0;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+        // LEFT: Virtual Drive Joystick + live ground speed telemetry
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -1467,19 +1534,15 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
               builder: (context, telemetry, _) {
                 final isDriving = telemetry.velocityX.abs() > 1.0;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 3),
+                  margin: const EdgeInsets.only(bottom: 4),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
-                    vertical: 2,
+                    vertical: 3,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(135),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: isDriving
-                          ? Colors.amberAccent.withAlpha(180)
-                          : Colors.white24,
-                    ),
+                  decoration: IndustrialTokens.panelDecoration(
+                    borderColor: isDriving
+                        ? IndustrialPalette.constructionOrange
+                        : IndustrialPalette.hairlineBorder,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1490,20 +1553,18 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isDriving
-                              ? Colors.amberAccent
-                              : Colors.white38,
+                              ? IndustrialPalette.constructionOrange
+                              : IndustrialPalette.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 5),
                       Text(
                         'TRACK ${telemetry.velocityX.toStringAsFixed(0)} px/s | X:${telemetry.worldX.toStringAsFixed(0)}',
-                        style: TextStyle(
+                        style: IndustrialTokens.telemetryValue.copyWith(
                           color: isDriving
-                              ? Colors.amberAccent
-                              : Colors.white70,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'monospace',
+                              ? IndustrialPalette.constructionOrange
+                              : IndustrialPalette.textPrimary,
+                          fontSize: 8.5,
                         ),
                       ),
                     ],
@@ -1511,46 +1572,27 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 );
               },
             ),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(115),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white24),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _HoldControlButton(
-                    key: const ValueKey('op_btn_reverse'),
-                    icon: Icons.arrow_back,
-                    label: 'REV',
-                    width: 58,
-                    height: 48,
-                    onHoldChanged: (pressed) => game.setOperatorControl(
-                      OperatorControlAction.moveReverse,
-                      pressed,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  _HoldControlButton(
-                    key: const ValueKey('op_btn_forward'),
-                    icon: Icons.arrow_forward,
-                    label: 'FWD',
-                    width: 58,
-                    height: 48,
-                    onHoldChanged: (pressed) => game.setOperatorControl(
-                      OperatorControlAction.moveForward,
-                      pressed,
-                    ),
-                  ),
-                ],
-              ),
+            IndustrialVirtualJoystick(
+              key: const ValueKey('exc_joystick_drive'),
+              label: 'DRIVE',
+              size: joySize,
+              horizontalOnly: true,
+              sensitivity: sensitivity,
+              onAxisChanged: (axis) {
+                game.setOperatorControl(
+                  OperatorControlAction.moveForward,
+                  axis.dx > 0.0,
+                );
+                game.setOperatorControl(
+                  OperatorControlAction.moveReverse,
+                  axis.dx < 0.0,
+                );
+              },
             ),
           ],
         ),
 
-        // RIGHT: Separated Bucket Operations (Fill Gauge + DIG/DUMP) & 2x2 Arm Controls
+        // RIGHT: Compact DIG/DUMP + Slew/Bucket + Boom/Stick Virtual Joystick
         Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -1572,12 +1614,12 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         telemetry.bucketSoilVolume > 0.0 &&
                         !telemetry.isBucketDumpOriented;
                     final Color statusColor = isDig
-                        ? Colors.deepOrangeAccent
+                        ? IndustrialPalette.constructionOrange
                         : (needTilt
                               ? Colors.amberAccent
                               : (isDump
-                                    ? Colors.lightGreenAccent
-                                    : Colors.white70));
+                                    ? IndustrialPalette.statusSuccess
+                                    : IndustrialPalette.textSecondary));
                     final String statusLabel = isDig
                         ? 'DIG'
                         : (needTilt
@@ -1593,14 +1635,10 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         horizontal: 5,
                         vertical: 2,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(140),
-                        borderRadius: BorderRadius.circular(5),
-                        border: Border.all(
-                          color: (isDig || isDump)
-                              ? statusColor.withAlpha(200)
-                              : Colors.white24,
-                        ),
+                      decoration: IndustrialTokens.panelDecoration(
+                        borderColor: (isDig || isDump)
+                            ? statusColor
+                            : IndustrialPalette.hairlineBorder,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -1625,7 +1663,7 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                               backgroundColor: Colors.white12,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 pct >= 95.0
-                                    ? Colors.deepOrangeAccent
+                                    ? IndustrialPalette.constructionOrange
                                     : Colors.amberAccent,
                               ),
                             ),
@@ -1637,12 +1675,9 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(115),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.deepOrangeAccent.withAlpha(135),
-                    ),
+                  decoration: IndustrialTokens.panelDecoration(
+                    borderColor: IndustrialPalette.constructionOrange
+                        .withAlpha(150),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1655,8 +1690,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         height: 44,
                         iconSize: 16,
                         fontSize: 9,
-                        activeColor: Colors.deepOrangeAccent,
-                        accentColor: Colors.deepOrangeAccent,
+                        activeColor: IndustrialPalette.constructionOrange,
+                        accentColor: IndustrialPalette.constructionOrange,
                         onHoldChanged: (pressed) => game.setOperatorControl(
                           OperatorControlAction.dig,
                           pressed,
@@ -1671,8 +1706,8 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                         height: 44,
                         iconSize: 16,
                         fontSize: 9,
-                        activeColor: Colors.lightGreenAccent,
-                        accentColor: Colors.lightGreenAccent,
+                        activeColor: IndustrialPalette.statusSuccess,
+                        accentColor: IndustrialPalette.statusSuccess,
                         onHoldChanged: (pressed) => game.setOperatorControl(
                           OperatorControlAction.dump,
                           pressed,
@@ -1683,104 +1718,82 @@ class OperatorControlsOverlayWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(110),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white24),
-              ),
+              decoration: IndustrialTokens.panelDecoration(),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildPairGroup(
-                        title: 'CABIN',
-                        leftKey: const ValueKey('op_btn_cabin_left'),
-                        leftIcon: Icons.rotate_left,
-                        leftLabel: 'L',
-                        onLeft: (p) => game.setOperatorControl(
-                          OperatorControlAction.cabinLeft,
-                          p,
-                        ),
-                        rightKey: const ValueKey('op_btn_cabin_right'),
-                        rightIcon: Icons.rotate_right,
-                        rightLabel: 'R',
-                        onRight: (p) => game.setOperatorControl(
-                          OperatorControlAction.cabinRight,
-                          p,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      _buildPairGroup(
-                        title: 'BOOM',
-                        leftKey: const ValueKey('op_btn_boom_up'),
-                        leftIcon: Icons.arrow_upward,
-                        leftLabel: 'UP',
-                        onLeft: (p) => game.setOperatorControl(
-                          OperatorControlAction.boomRaise,
-                          p,
-                        ),
-                        rightKey: const ValueKey('op_btn_boom_down'),
-                        rightIcon: Icons.arrow_downward,
-                        rightLabel: 'DN',
-                        onRight: (p) => game.setOperatorControl(
-                          OperatorControlAction.boomLower,
-                          p,
-                        ),
-                      ),
-                    ],
+                  _buildPairGroup(
+                    title: 'SLEW',
+                    leftKey: const ValueKey('op_btn_cabin_left'),
+                    leftIcon: Icons.rotate_left,
+                    leftLabel: 'L',
+                    onLeft: (p) => game.setOperatorControl(
+                      OperatorControlAction.cabinLeft,
+                      p,
+                    ),
+                    rightKey: const ValueKey('op_btn_cabin_right'),
+                    rightIcon: Icons.rotate_right,
+                    rightLabel: 'R',
+                    onRight: (p) => game.setOperatorControl(
+                      OperatorControlAction.cabinRight,
+                      p,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildPairGroup(
-                        title: 'STICK',
-                        leftKey: const ValueKey('op_btn_stick_extend'),
-                        leftIcon: Icons.unfold_more,
-                        leftLabel: 'OUT',
-                        onLeft: (p) => game.setOperatorControl(
-                          OperatorControlAction.stickExtend,
-                          p,
-                        ),
-                        rightKey: const ValueKey('op_btn_stick_retract'),
-                        rightIcon: Icons.unfold_less,
-                        rightLabel: 'IN',
-                        onRight: (p) => game.setOperatorControl(
-                          OperatorControlAction.stickRetract,
-                          p,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      _buildPairGroup(
-                        title: 'BUCKET',
-                        leftKey: const ValueKey('op_btn_bucket_open'),
-                        leftIcon: Icons.open_in_full,
-                        leftLabel: 'OPN',
-                        onLeft: (p) => game.setOperatorControl(
-                          OperatorControlAction.bucketOpen,
-                          p,
-                        ),
-                        rightKey: const ValueKey('op_btn_bucket_curl'),
-                        rightIcon: Icons.close_fullscreen,
-                        rightLabel: 'CRL',
-                        onRight: (p) => game.setOperatorControl(
-                          OperatorControlAction.bucketCurl,
-                          p,
-                        ),
-                      ),
-                    ],
+                  _buildPairGroup(
+                    title: 'BUCKET',
+                    leftKey: const ValueKey('op_btn_bucket_open'),
+                    leftIcon: Icons.open_in_full,
+                    leftLabel: 'OPN',
+                    onLeft: (p) => game.setOperatorControl(
+                      OperatorControlAction.bucketOpen,
+                      p,
+                    ),
+                    rightKey: const ValueKey('op_btn_bucket_curl'),
+                    rightIcon: Icons.close_fullscreen,
+                    rightLabel: 'CRL',
+                    onRight: (p) => game.setOperatorControl(
+                      OperatorControlAction.bucketCurl,
+                      p,
+                    ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
+            IndustrialVirtualJoystick(
+              key: const ValueKey('exc_joystick_boom_stick'),
+              label: 'BOOM / STICK',
+              size: joySize,
+              horizontalOnly: false,
+              sensitivity: sensitivity,
+              onAxisChanged: (axis) {
+                game.setOperatorControl(
+                  OperatorControlAction.boomRaise,
+                  axis.dy < 0.0,
+                );
+                game.setOperatorControl(
+                  OperatorControlAction.boomLower,
+                  axis.dy > 0.0,
+                );
+                game.setOperatorControl(
+                  OperatorControlAction.stickExtend,
+                  axis.dx > 0.0,
+                );
+                game.setOperatorControl(
+                  OperatorControlAction.stickRetract,
+                  axis.dx < 0.0,
+                );
+              },
+            ),
           ],
         ),
       ],
+    );
+      },
     );
   }
 

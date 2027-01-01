@@ -308,16 +308,12 @@ void main() {
           'op_btn_reset_pose',
           'op_btn_cam_follow',
           'op_btn_mode_toggle',
-          'op_btn_reverse',
-          'op_btn_forward',
+          'exc_joystick_drive',
+          'exc_joystick_boom_stick',
           'op_btn_dig',
           'op_btn_dump',
           'op_btn_cabin_left',
           'op_btn_cabin_right',
-          'op_btn_boom_up',
-          'op_btn_boom_down',
-          'op_btn_stick_extend',
-          'op_btn_stick_retract',
           'op_btn_bucket_open',
           'op_btn_bucket_curl',
         ];
@@ -349,16 +345,24 @@ void main() {
           }
         }
 
-        // Center playable window between FWD and DIG must stay unobstructed
-        final fwdRight = rects['op_btn_forward']!.right;
+        // Center playable window between Drive joystick and DIG must stay unobstructed
+        final fwdRight = rects['exc_joystick_drive']!.right;
         final digLeft = rects['op_btn_dig']!.left;
         expect(digLeft - fwdRight, greaterThan(220.0));
 
-        // Multi-touch pointer safety: hold FWD + BOOM UP simultaneously & cancel one
+        // Multi-touch pointer safety: hold Drive (+X) + Boom (-Y) simultaneously & cancel one
         final p1 = TestPointer(1, PointerDeviceKind.touch);
         final p2 = TestPointer(2, PointerDeviceKind.touch);
-        await tester.sendEventToBinding(p1.down(rects['op_btn_forward']!.center));
-        await tester.sendEventToBinding(p2.down(rects['op_btn_boom_up']!.center));
+        await tester.sendEventToBinding(p1.down(rects['exc_joystick_drive']!.center));
+        await tester.sendEventToBinding(
+          p1.move(rects['exc_joystick_drive']!.center + const Offset(36, 0)),
+        );
+        await tester.sendEventToBinding(
+          p2.down(rects['exc_joystick_boom_stick']!.center),
+        );
+        await tester.sendEventToBinding(
+          p2.move(rects['exc_joystick_boom_stick']!.center + const Offset(0, -36)),
+        );
         await tester.pump();
         expect(game.operatorInput.moveForward, isTrue);
         expect(game.operatorInput.boomRaise, isTrue);

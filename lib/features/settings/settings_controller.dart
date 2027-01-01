@@ -13,6 +13,7 @@ class GameSettings {
     this.showFps = false,
     this.showCoordinates = false,
     this.developerDebugMode = false,
+    this.joystickSensitivity = 1.0,
   });
 
   final bool soundEnabled;
@@ -20,6 +21,7 @@ class GameSettings {
   final bool showFps;
   final bool showCoordinates;
   final bool developerDebugMode;
+  final double joystickSensitivity;
 
   GameSettings copyWith({
     bool? soundEnabled,
@@ -27,6 +29,7 @@ class GameSettings {
     bool? showFps,
     bool? showCoordinates,
     bool? developerDebugMode,
+    double? joystickSensitivity,
   }) {
     return GameSettings(
       soundEnabled: soundEnabled ?? this.soundEnabled,
@@ -34,6 +37,8 @@ class GameSettings {
       showFps: showFps ?? this.showFps,
       showCoordinates: showCoordinates ?? this.showCoordinates,
       developerDebugMode: developerDebugMode ?? this.developerDebugMode,
+      joystickSensitivity: (joystickSensitivity ?? this.joystickSensitivity)
+          .clamp(0.5, 1.5),
     );
   }
 
@@ -43,6 +48,7 @@ class GameSettings {
     showFps: showFps,
     showCoordinates: showCoordinates,
     developerDebugMode: developerDebugMode,
+    joystickSensitivity: joystickSensitivity,
   );
 
   Map<String, dynamic> toJsonMap() => {
@@ -51,10 +57,14 @@ class GameSettings {
     'show_fps': showFps,
     'show_coordinates': showCoordinates,
     'developer_debug_mode': developerDebugMode,
+    'joystick_sensitivity': joystickSensitivity,
   };
 
   static bool _readBool(Object? raw, bool fallback) =>
       raw is bool ? raw : fallback;
+
+  static double _readDouble(Object? raw, double fallback) =>
+      raw is num ? raw.toDouble().clamp(0.5, 1.5) : fallback;
 
   static GameSettings fromJsonMap(Map<String, dynamic> map) => GameSettings(
     soundEnabled: _readBool(map['sound_enabled'], false),
@@ -62,6 +72,7 @@ class GameSettings {
     showFps: _readBool(map['show_fps'], false),
     showCoordinates: _readBool(map['show_coordinates'], false),
     developerDebugMode: _readBool(map['developer_debug_mode'], false),
+    joystickSensitivity: _readDouble(map['joystick_sensitivity'], 1.0),
   );
 }
 

@@ -398,18 +398,18 @@ void main() {
       final digBox = tester.renderObject<RenderBox>(
         find.byKey(const ValueKey('op_btn_dig')),
       );
-      final fwdBox = tester.renderObject<RenderBox>(
-        find.byKey(const ValueKey('op_btn_forward')),
+      final driveJoyBox = tester.renderObject<RenderBox>(
+        find.byKey(const ValueKey('exc_joystick_drive')),
       );
-      final boomUpBox = tester.renderObject<RenderBox>(
-        find.byKey(const ValueKey('op_btn_boom_up')),
+      final boomJoyBox = tester.renderObject<RenderBox>(
+        find.byKey(const ValueKey('exc_joystick_boom_stick')),
       );
       expect(digBox.size.width, greaterThanOrEqualTo(52.0));
       expect(digBox.size.height, greaterThanOrEqualTo(44.0));
-      expect(fwdBox.size.width, greaterThanOrEqualTo(58.0));
-      expect(fwdBox.size.height, greaterThanOrEqualTo(48.0));
-      expect(boomUpBox.size.width, greaterThanOrEqualTo(48.0));
-      expect(boomUpBox.size.height, greaterThanOrEqualTo(38.0));
+      expect(driveJoyBox.size.width, greaterThanOrEqualTo(92.0));
+      expect(driveJoyBox.size.height, greaterThanOrEqualTo(92.0));
+      expect(boomJoyBox.size.width, greaterThanOrEqualTo(92.0));
+      expect(boomJoyBox.size.height, greaterThanOrEqualTo(92.0));
 
       // Verify pressed -> released semantics and live DIG badge
       final digFinder = find.byKey(const ValueKey('op_btn_dig'));
