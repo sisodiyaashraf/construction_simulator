@@ -455,12 +455,14 @@ class DumpTruckDumpBedComponent extends PositionComponent {
   DumpTruckTailgateComponent? tailgate;
   double cargoFillRatio = 0.0;
   String cargoMaterialType = 'soil';
+  double _bedAngleRad = 0.0;
 
   void setDumpPose({
     required double bedAngleRad,
     required double fillRatio,
     required String materialType,
   }) {
+    _bedAngleRad = bedAngleRad;
     angle = -bedAngleRad;
     cargoFillRatio = fillRatio.clamp(0.0, 1.0);
     cargoMaterialType = materialType;
@@ -469,18 +471,24 @@ class DumpTruckDumpBedComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // Render carried soil/gravel mound inside upper bed cavity behind steel body side panel
+    // Render carried soil/gravel mound inside upper bed cavity behind steel body side panel,
+    // sliding progressively toward the rear tailgate as the bed elevates.
     if (cargoFillRatio > 0.0) {
       final fillH = size.y * 0.24 * cargoFillRatio;
+      final slideRatio = (_bedAngleRad / 0.75).clamp(0.0, 1.0);
+      final rearShift = size.x * 0.14 * slideRatio;
       final soilColor = cargoMaterialType == 'soil'
           ? const Color(0xFF8D6E63)
           : const Color(0xFF78909C);
       final baseY = size.y * 0.22;
+      final frontX = (size.x * 0.82 - rearShift).clamp(size.x * 0.34, size.x * 0.82);
+      final frontTopX = (size.x * 0.74 - rearShift).clamp(size.x * 0.28, size.x * 0.74);
+      final rearX = (size.x * 0.16 - rearShift * 0.45).clamp(size.x * 0.08, size.x * 0.16);
       final path = Path()
-        ..moveTo(size.x * 0.16, baseY)
-        ..lineTo(size.x * 0.82, baseY)
-        ..lineTo(size.x * 0.74, baseY - fillH)
-        ..lineTo(size.x * 0.24, baseY - fillH)
+        ..moveTo(rearX, baseY)
+        ..lineTo(frontX, baseY)
+        ..lineTo(frontTopX, baseY - fillH)
+        ..lineTo(size.x * 0.24 - rearShift * 0.35, baseY - fillH)
         ..close();
       canvas.drawPath(path, Paint()..color = soilColor);
     }

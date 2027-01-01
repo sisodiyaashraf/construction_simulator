@@ -160,6 +160,7 @@ class ExcavatorComponent extends PositionComponent {
   double _stickVelDeg = 0.0;
   double _bucketVelDeg = 0.0;
   Vector2 _baseChassisPosition = Vector2.zero();
+  Vector2 _baseBucketPosition = Vector2.zero();
   double _chassisSinkOffsetY = 0.0;
   double _chassisSinkVelY = 0.0;
   double _chassisPitchOffsetRad = 0.0;
@@ -271,6 +272,7 @@ class ExcavatorComponent extends PositionComponent {
       size: Vector2(40, 35),
       soilStorage: bucketSoil,
     );
+    _baseBucketPosition = bucket.position.clone();
     await stick.add(bucket);
     _bucketLinkPinRelToWrist = Vector2(6.0, -10.0);
     bucketLinkage = ExcavatorBucketLinkage(
@@ -490,6 +492,7 @@ class ExcavatorComponent extends PositionComponent {
       anchor: Anchor(bktPivot.x / bktSize.x, bktPivot.y / bktSize.y),
       soilStorage: bucketSoil,
     );
+    _baseBucketPosition = bucket.position.clone();
     await stick.add(bucket);
   }
 
@@ -621,6 +624,11 @@ class ExcavatorComponent extends PositionComponent {
     );
 
     attachmentManager.stepCouplerTransition(dt);
+    if (_childrenInitialized) {
+      bucket.position.y =
+          _baseBucketPosition.y +
+          (1.0 - attachmentManager.couplerLockProgress) * 7.0;
+    }
 
     if (_cabinVelDeg == 0.0 &&
         _boomVelDeg == 0.0 &&
