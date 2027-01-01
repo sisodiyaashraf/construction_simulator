@@ -897,6 +897,7 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
         ..lineTo(pts[1].x, pts[1].y)
         ..lineTo(pts[2].x, pts[2].y)
         ..lineTo(pts[3].x, pts[3].y);
+      _cablePaint.strokeWidth = _cargo != null ? 1.9 : 1.65;
       canvas.drawPath(path, _cablePaint);
     }
 
@@ -905,10 +906,29 @@ class MobileCraneV611WinchCableAndHook extends PositionComponent {
       canvas.save();
       canvas.translate(_hookTop.x, _hookTop.y);
       canvas.rotate(-_cargoSwayAngleRad);
+
+      // Twin steel rigging slings connecting the lifting hook tip to beam lift lugs
+      const hookTipY = 176.0 * s;
+      const beamTopY = 235.0 * s;
+      final slingPaint = Paint()
+        ..color = const Color(0xFF37474F)
+        ..strokeWidth = 1.4
+        ..style = PaintingStyle.stroke;
+      canvas.drawLine(
+        const Offset(0.0, hookTipY),
+        const Offset(-72 * s, beamTopY),
+        slingPaint,
+      );
+      canvas.drawLine(
+        const Offset(0.0, hookTipY),
+        const Offset(72 * s, beamTopY),
+        slingPaint,
+      );
+
       final cargoRect = RRect.fromRectAndRadius(
         Rect.fromLTWH(
           -110 * s,
-          235 * s,
+          beamTopY,
           220 * s,
           95 * s,
         ),

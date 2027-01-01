@@ -472,25 +472,68 @@ class DumpTruckDumpBedComponent extends PositionComponent {
   @override
   void render(Canvas canvas) {
     // Render carried soil/gravel mound inside upper bed cavity behind steel body side panel,
-    // sliding progressively toward the rear tailgate as the bed elevates.
+    // growing with cargoFillRatio and sliding progressively toward the rear tailgate on tip.
     if (cargoFillRatio > 0.0) {
-      final fillH = size.y * 0.24 * cargoFillRatio;
+      final fillH = size.y * 0.27 * cargoFillRatio;
       final slideRatio = (_bedAngleRad / 0.75).clamp(0.0, 1.0);
-      final rearShift = size.x * 0.14 * slideRatio;
-      final soilColor = cargoMaterialType == 'soil'
-          ? const Color(0xFF8D6E63)
+      final rearShift = size.x * 0.16 * slideRatio;
+      final isSoil = cargoMaterialType == 'soil';
+      final soilColor = isSoil
+          ? const Color(0xFF795548)
           : const Color(0xFF78909C);
+      final deepColor = isSoil
+          ? const Color(0xFF4E342E)
+          : const Color(0xFF546E7A);
+      final rimColor = isSoil
+          ? const Color(0xFF3E2723)
+          : const Color(0xFF37474F);
+
       final baseY = size.y * 0.22;
-      final frontX = (size.x * 0.82 - rearShift).clamp(size.x * 0.34, size.x * 0.82);
-      final frontTopX = (size.x * 0.74 - rearShift).clamp(size.x * 0.28, size.x * 0.74);
-      final rearX = (size.x * 0.16 - rearShift * 0.45).clamp(size.x * 0.08, size.x * 0.16);
-      final path = Path()
+      final frontX = (size.x * 0.82 - rearShift).clamp(size.x * 0.30, size.x * 0.82);
+      final rearX = (size.x * 0.16 - rearShift * 0.45).clamp(size.x * 0.06, size.x * 0.16);
+      final peakX = rearX + (frontX - rearX) * (0.52 - 0.18 * slideRatio);
+      final peakY = baseY - fillH * (1.12 - 0.15 * slideRatio);
+
+      final moundPath = Path()
+        ..moveTo(rearX, baseY)
+        ..quadraticBezierTo(
+          (rearX + peakX) * 0.5,
+          peakY + fillH * 0.12,
+          peakX,
+          peakY,
+        )
+        ..quadraticBezierTo(
+          (peakX + frontX) * 0.5,
+          peakY + fillH * 0.20,
+          frontX,
+          baseY,
+        )
+        ..close();
+
+      canvas.drawPath(moundPath, Paint()..color = soilColor);
+
+      // Darker shaded lower aggregate band inside the mound
+      final lowerBand = Path()
         ..moveTo(rearX, baseY)
         ..lineTo(frontX, baseY)
-        ..lineTo(frontTopX, baseY - fillH)
-        ..lineTo(size.x * 0.24 - rearShift * 0.35, baseY - fillH)
+        ..lineTo(frontX - (frontX - rearX) * 0.08, baseY - fillH * 0.38)
+        ..lineTo(rearX + (frontX - rearX) * 0.08, baseY - fillH * 0.38)
         ..close();
-      canvas.drawPath(path, Paint()..color = soilColor);
+      canvas.drawPath(lowerBand, Paint()..color = deepColor);
+
+      // Subtle crest outline & aggregate clod specks
+      canvas.drawPath(
+        moundPath,
+        Paint()
+          ..color = rimColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+      if (fillH > 4.0) {
+        final clodPaint = Paint()..color = rimColor;
+        canvas.drawCircle(Offset(peakX - 6.0, baseY - fillH * 0.45), 1.6, clodPaint);
+        canvas.drawCircle(Offset(peakX + 8.0, baseY - fillH * 0.35), 1.4, clodPaint);
+      }
     }
 
     bedSprite.render(canvas, size: size);

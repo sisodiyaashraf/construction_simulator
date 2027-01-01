@@ -183,6 +183,10 @@ class LowboyTrailerComponent extends PositionComponent {
       final p = cargoAnimProgress.clamp(0.0, 1.0);
       final masterCargoX = 180.0 + (1016.0 - 180.0) * p;
       final masterCargoY = 1098.0 + (976.0 - 1098.0) * p;
+      // Pitch cargo smoothly along the deployed ramp incline before settling flat on deck
+      final rampClimbPitch = p < 0.48
+          ? -0.18 * (1.0 - (p / 0.48))
+          : 0.0;
 
       Sprite? targetSprite;
       double pivotX = 238.0;
@@ -215,7 +219,16 @@ class LowboyTrailerComponent extends PositionComponent {
       }
 
       if (targetSprite != null) {
-        renderPart(targetSprite, masterCargoX, masterCargoY, pivotX, pivotY, width, height);
+        renderPart(
+          targetSprite,
+          masterCargoX,
+          masterCargoY,
+          pivotX,
+          pivotY,
+          width,
+          height,
+          rotation: rampClimbPitch,
+        );
       } else {
         // Fallback cargo visual block
         final cargoPaint = Paint()

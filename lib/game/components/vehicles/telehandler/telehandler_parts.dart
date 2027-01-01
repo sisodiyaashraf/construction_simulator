@@ -476,14 +476,19 @@ class TelehandlerPayloadVisualComponent extends PositionComponent {
       return;
     }
 
-    // Brick pallet seated squarely above horizontal fork tines
-    const palletBase = Rect.fromLTWH(-22.0, -6.0, 44.0, 6.0);
-    const brickStack = Rect.fromLTWH(-20.0, -24.0, 40.0, 18.0);
+    // Brick pallet seated squarely above horizontal fork tines with visible fork-tine pockets
+    const palletBase = Rect.fromLTWH(-22.0, -7.0, 44.0, 7.0);
+    const leftPocket = Rect.fromLTWH(-16.0, -4.5, 9.0, 3.5);
+    const rightPocket = Rect.fromLTWH(7.0, -4.5, 9.0, 3.5);
+    const brickStack = Rect.fromLTWH(-20.0, -25.0, 40.0, 18.0);
     canvas.drawRect(palletBase, _woodBasePaint);
+    canvas.drawRect(leftPocket, _rebarStroke);
+    canvas.drawRect(rightPocket, _rebarStroke);
     canvas.drawRect(brickStack, _brickPaint);
     canvas.drawRect(brickStack, _brickStroke);
-    canvas.drawLine(const Offset(-20, -15), const Offset(20, -15), _brickStroke);
-    canvas.drawLine(const Offset(0, -24), const Offset(0, -6), _brickStroke);
+    canvas.drawLine(const Offset(-20, -16), const Offset(20, -16), _brickStroke);
+    canvas.drawLine(const Offset(-7, -25), const Offset(-7, -7), _brickStroke);
+    canvas.drawLine(const Offset(7, -25), const Offset(7, -7), _brickStroke);
   }
 }
 

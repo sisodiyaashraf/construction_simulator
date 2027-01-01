@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flame/components.dart';
 import '../../core/constants/game_constants.dart';
 import '../../data/models/excavator_component_metadata.dart';
@@ -343,7 +344,14 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
   );
 
   bool equipAttachment(ExcavatorAttachmentType targetType) {
-    return excavator.attachmentManager.equipAttachment(targetType);
+    final tip = excavator.computeBucketTipWorld();
+    final groundY = terrainActive_
+        ? terrain.getTrackSupportHeightAt(tip.x)
+        : excavator.position.y;
+    return excavator.attachmentManager.equipAttachment(
+      targetType,
+      groundY: groundY,
+    );
   }
 
   bool performBreakerAction() {
@@ -588,6 +596,12 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     if (accepted > 0.0) {
       _bucketSoil!.remove(accepted);
       _soilStateDirty = true;
+      soilParticles.emitForTransfer(
+        mouthWorld: Vector2(bucketTip.x, bucketTip.y),
+        transferredVolume: accepted,
+        groundY: truckCenter.y - 52.0,
+        initialVx: dumpTruck.linearVelocity,
+      );
       final receiveObj = _objBySuffix('_2_receive_cargo');
       _missionManager.recordPickup(
         objectId: 'dt_load_${++_truckLoadSeq}',
@@ -1153,6 +1167,7 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
 
     soilParticles = SoilPourParticleSystem(priority: 6);
     await add(soilParticles);
+    await add(_DetachedAttachmentsLayer(worldRef: this, priority: 4));
 
     final initialSupportY = terrain.getTrackSupportHeightAt(initialX);
 
@@ -3131,5 +3146,69 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
       showRiggingDebugInfo: game.config.showRiggingDebugInfo,
       onPoseChanged: game.syncPoseFromExcavator,
     );
+  }
+}
+
+/// Renders detached excavator attachments resting at their actual world positions.
+class _DetachedAttachmentsLayer extends PositionComponent {
+  _DetachedAttachmentsLayer({
+    required this.worldRef,
+    super.priority = 4,
+  });
+
+  final ConstructionWorld worldRef;
+
+  static final Paint _bodyPaint = Paint()..color = const Color(0xFF455A64);
+  static final Paint _accentPaint = Paint()..color = const Color(0xFFFFB300);
+  static final Paint _strokePaint = Paint()
+    ..color = const Color(0xFF1C262B)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.4;
+
+  @override
+  void render(Canvas canvas) {
+    final detached = worldRef.excavator.attachmentManager.detachedAttachments;
+    if (detached.isEmpty) return;
+
+    for (final rec in detached.values) {
+      final cx = rec.worldX;
+      final gy = rec.groundY;
+      canvas.save();
+      canvas.translate(cx, gy);
+
+      switch (rec.type) {
+        case ExcavatorAttachmentType.standardBucket:
+          final bucketRect = RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-18, -22, 36, 22),
+            const Radius.circular(4),
+          );
+          canvas.drawRRect(bucketRect, _bodyPaint);
+          canvas.drawRRect(bucketRect, _strokePaint);
+          // Coupler ears
+          canvas.drawRect(const Rect.fromLTWH(-10, -28, 20, 6), _accentPaint);
+        case ExcavatorAttachmentType.hydraulicBreaker:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(-12, -32, 24, 24),
+              const Radius.circular(3),
+            ),
+            _accentPaint,
+          );
+          canvas.drawRect(const Rect.fromLTWH(-4, -8, 8, 8), _bodyPaint);
+        case ExcavatorAttachmentType.grapple:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(-16, -24, 32, 16),
+              const Radius.circular(4),
+            ),
+            _bodyPaint,
+          );
+          canvas.drawLine(const Offset(-14, -8), const Offset(-8, 0), _strokePaint);
+          canvas.drawLine(const Offset(14, -8), const Offset(8, 0), _strokePaint);
+        default:
+          canvas.drawRect(const Rect.fromLTWH(-14, -18, 28, 18), _bodyPaint);
+      }
+      canvas.restore();
+    }
   }
 }
