@@ -20,11 +20,13 @@ class MissionZonesComponent extends PositionComponent {
   MissionZonesComponent({
     required this.missionManager,
     this.physicsManager,
+    this.isObjectTransitioningInVehicle,
     super.priority = 4,
   }) : super(position: Vector2.zero());
 
   final MissionManager missionManager;
   final ConstructionObjectPhysicsManager? physicsManager;
+  final bool Function(String objectId)? isObjectTransitioningInVehicle;
 
   static final Paint _excavFillActivePaint = Paint()
     ..color = const Color(0x22FFB300)
@@ -143,25 +145,47 @@ class MissionZonesComponent extends PositionComponent {
     if (pm == null) return;
     for (final ConstructionObjectPhysicalState obj in pm.objects.values) {
       if (obj.isCarried) continue;
+      if (isObjectTransitioningInVehicle?.call(obj.id) == true) continue;
       final cx = obj.worldX;
       final gy = obj.groundY;
       final w = obj.width;
       final h = obj.height;
-      final Color color;
       if (obj.id == 'brick_pallet_01') {
-        color = const Color(0xFFB5651D);
-      } else if (obj.id == 'rebar_grid_01' || obj.id == 'steel_beam_01') {
-        color = const Color(0xFF1565C0);
+        // Matching wood pallet base with fork-tine pockets & stacked bricks
+        canvas.drawRect(
+          Rect.fromLTWH(cx - w * 0.5, gy - 8.0, w, 8.0),
+          Paint()..color = const Color(0xFF795548),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(cx - w * 0.34, gy - 5.5, 11.0, 4.0),
+          Paint()..color = const Color(0xFF263238),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(cx + w * 0.14, gy - 5.5, 11.0, 4.0),
+          Paint()..color = const Color(0xFF263238),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(cx - w * 0.44, gy - h, w * 0.88, h - 8.0),
+            const Radius.circular(2.0),
+          ),
+          Paint()..color = const Color(0xFFD84315),
+        );
       } else {
-        color = const Color(0xFFE65100);
+        final Color color;
+        if (obj.id == 'rebar_grid_01' || obj.id == 'steel_beam_01') {
+          color = const Color(0xFF1565C0);
+        } else {
+          color = const Color(0xFFE65100);
+        }
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(cx - w * 0.5, gy - h, w, h),
+            const Radius.circular(3.0),
+          ),
+          Paint()..color = color,
+        );
       }
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(cx - w * 0.5, gy - h, w, h),
-          const Radius.circular(3.0),
-        ),
-        Paint()..color = color,
-      );
       _drawWorldTag(
         canvas,
         centerX: cx,

@@ -1161,6 +1161,8 @@ class ConstructionWorld extends World with HasGameReference<ConstructionGame> {
     missionZones = MissionZonesComponent(
       missionManager: _missionManager,
       physicsManager: physicsManager,
+      isObjectTransitioningInVehicle: (id) =>
+          id == 'heavy_excavator_cargo' && heavyHaul.isCargoTransitioning,
       priority: 4,
     );
     await add(missionZones);

@@ -124,6 +124,7 @@ class HeavyHaulComponent extends PositionComponent {
   bool get isRampFullyDeployed => _rampDeployRatio >= 0.999;
   bool get isCargoLoaded => _isCargoLoaded;
   bool get isCargoSecured => _isCargoSecured;
+  bool get isCargoTransitioning => _isCargoTransitioning;
   LowboyCargoType get selectedCargoType => _selectedCargoType;
 
   /// Authoritative Transport Safety Interlock:
